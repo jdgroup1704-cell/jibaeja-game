@@ -2229,7 +2229,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1122074633'; let updReady = null;
+  const BUILD = '1122075836'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -2380,7 +2380,7 @@
     // 2 해골 기사단장
     combo3(b) { cutin('3연속 베기!'); for (let i = 0; i < 3; i++) later(i * 22, () => { if (!alive(b)) return; b.x += Math.cos(aim(b)) * 40; b.y += Math.sin(aim(b)) * 40; HN(b.x, b.y, aim(b) + (i - 1) * .4, 1.3, 210, 26, 8, 1.1); }); },
     shieldCharge(b) { cutin('방패 돌진!'); charge(b, aim(b), 9, 70, 1, 34); },
-    boneVolley(b) { cutin('일제 사격!'); for (let w = 0; w < 3; w++) later(22 + w * 26, () => { if (!alive(b)) return; const a0 = aim(b); for (let i = -7; i <= 7; i++) eb(b.x, b.y, a0 + i * .09, 3 + Math.abs(i) * .05, { c: 'r', r: 6 }); sfx.warn(); }); },
+    boneVolley(b) { cutin('일제 사격!'); for (let w = 0; w < 3; w++) later(w * 26, () => { if (!alive(b)) return; const a0 = aim(b), x0 = b.x, y0 = b.y; [-.63, 0, .63].forEach(d => hazards.push({ k: 'line', x: x0, y: y0, a: a0 + d, len: 380, w: 22, warn: 22, on: 0 })); later(22, () => { if (!alive(b)) return; for (let i = -7; i <= 7; i++) eb(x0, y0, a0 + i * .09, 3 + Math.abs(i) * .05, { c: 'r', r: 6 }); sfx.warn(); }); }); },
     graveHands(b) { cutin('무덤의 손!'); for (let i = 0; i < 8; i++) later(i * 9, () => HC(P.x, P.y, 44, 30, 8, 1, { sc: 1 })); sfx.warn(); },
     // 3 어둠의 리치
     boneSpear(b) { cutin('뼈의 창!'); for (let i = 0; i < 5; i++) later(i * 10, () => { if (alive(b)) HB(b.x, b.y, aim(b) + rnd(-.25, .25), 700, 22, 28, 8, 1.1); }); },
