@@ -2133,7 +2133,7 @@
       L398.forEach((k, ii) => { const ix = 34 + ii * g156 + is398 * .42, iy = 80 + is398 * .38, lv = lvOf(k), hid = CARDS[k].hidden || (typeof HIDDEN !== 'undefined' && HIDDEN.includes(k)); ctx.fillStyle = 'rgba(14,10,4,.92)'; ctx.beginPath(); ctx.arc(ix, iy, 8, 0, 6.283); ctx.fill(); ctx.strokeStyle = hid ? '#ff9cff' : lv >= 5 ? '#ffe680' : '#c89a40'; ctx.lineWidth = 1.5; ctx.stroke(); txt(lv, ix, iy + .5, 12.5, hid ? '#ffd0ff' : lv >= 5 ? '#fff2a8' : '#ffd28a', FB, 'center', 'rgba(0,0,0,0)'); }); }
     if (boss && !boss.dead) { const bw = W - 40; txt((boss.final ? '최종 보스 ' + (floor === 100 ? (boss.final + (boss.sw || boss.final === 3 ? 1 : 0)) + '/4' : boss.final + '/3') + ' · ' : '') + boss.def.n, W / 2, R.y0 + 10, 15, '#ffb0a0', FT); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(20, R.y0 + 20, bw, 8); ctx.fillStyle = boss.phase2 ? '#ff3b3b' : '#e8702c'; ctx.fillRect(20, R.y0 + 20, bw * Math.max(0, boss.hp / boss.maxHp), 8); }
     if (boss && !boss.dead) { const bw = W - 40; ctx.fillStyle = '#000'; [1, 2].forEach(i => ctx.fillRect(20 + bw * i / 3 - 2, R.y0 + 16, 4, 16)); if (boss.stun > 0) txt('그로기! 지금 공격!', W / 2, R.y0 + 42, 14, '#fff38a', FB); }
-    else if (!cleared && floor % 5) txt('남은 적 ' + (spawnLeft + enemies.length), W / 2, R.y0 + 40, 13, '#c8a888');
+    else if (!cleared && floor % 5 && (window.__RE520 || !(bannerT > 0 && banner))) txt('남은 적 ' + (spawnLeft + enemies.length), W / 2, R.y0 + 40, 13, '#c8a888');
   }
   function draw() {
     buttons = [];
@@ -2236,7 +2236,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1122213919'; let updReady = null;
+  const BUILD = '1122214640'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -6879,9 +6879,9 @@
         const k = mgKey(it), cn = ST266(it) < 3 ? mc[k] || 0 : 0, sel = BG386.it === it;
         ctx.fillStyle = 'rgba(30,24,40,.94)'; rrect(x, yy, CS, CS, 12); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = sel ? 4 : up ? 3 : 2; ctx.stroke(); gFrame(x, yy, CS, CS, 12, it.g);
         if (!eqIcon(it.s, it.g, cx, yy + 32, 48)) txt(IEMO[it.s], cx, yy + 32, 30, '#fff', FB, 'center', 'rgba(0,0,0,0)');
-        tfit(IG[it.g][0], cx, yy + CS - 11, 11, c, CS - 8, FB, 'center');
-        if (ST266(it)) { ctx.fillStyle = 'rgba(150,40,190,.95)'; rrect(x + 3, yy + 3, 26, 16, 7); ctx.fill(); txt('★' + ST266(it), x + 16, yy + 11.5, 11, '#fff', FB, 'center'); }
-        if (up) { ctx.fillStyle = 'rgba(20,110,40,.95)'; rrect(x + CS - 23, yy + 3, 20, 18, 7); ctx.fill(); txt('▲', x + CS - 13, yy + 12, 12, '#bfffc8', FB, 'center'); }
+        tfit(IG[it.g][0], cx, yy + CS - 11, 12.5, c, CS - 8, FB, 'center');
+        if (ST266(it)) { ctx.fillStyle = 'rgba(150,40,190,.95)'; rrect(x + 3, yy + 3, 30, 18, 7); ctx.fill(); txt('★' + ST266(it), x + 18, yy + 12.5, 12.5, '#fff', FB, 'center'); }
+        if (up) { ctx.fillStyle = 'rgba(20,110,40,.95)'; rrect(x + CS - 23, yy + 3, 20, 18, 7); ctx.fill(); txt('▲', x + CS - 13, yy + 12, 12.5, '#bfffc8', FB, 'center'); }
         else if (cn >= 3) { ctx.fillStyle = 'rgba(110,40,150,.95)'; rrect(x + CS - 23, yy + 3, 20, 18, 7); ctx.fill(); txt('🔮', x + CS - 13, yy + 12, 11, '#fff', FB, 'center', 'rgba(0,0,0,0)'); }
         if (!BG386.it) buttons.push({ x, y: yy, w: CS, h: CS, act: () => { BG386 = { it, t0: t }; try { sfx.pick(); } catch (e) {} }, dis: false }); });
       if (list.length && !BG386.it) tclip('👆 장비를 누르면 자세히 보고 착용 · 옵션 · 분해를 해요', W / 2, y + Math.min(PER / 5, Math.ceil(Math.min(PER, list.length - bagPg * PER) / 5)) * (CS + 8) + 2, 12.5, '#c8a888', W - 40, FB, 'center'); }
