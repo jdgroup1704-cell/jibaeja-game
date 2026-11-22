@@ -2238,7 +2238,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123080424'; let updReady = null;
+  const BUILD = '1123082027'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -8673,7 +8673,7 @@ function qr4(text) { const by = Array.from(new TextEncoder().encode(text)); if (
         ctx.fillStyle = 'rgba(14,20,48,.92)'; rrect(x, y, CW4, 58, 10); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.stroke(); if (it) gFrame(x, y, CW4, 58, 10, it.g);
         if (!op) { txt('🔒', x + 20, y + 29, 18, '#fff', FB, 'center', 'rgba(0,0,0,0)'); tfit(EQ2N[i][0], x + 40, y + 20, 12.5, '#9aa4c0', CW4 - 44, FB, 'left'); tfit('심연 ' + EQ2N[i][1] + '층', x + 40, y + 40, 11, '#7f8aa8', CW4 - 44, FB, 'left'); }
         else { if (!(it && eqIcon(k, it.g, x + 22, y + 29, 36))) txt(IEMO[k], x + 22, y + 29, 22, '#fff', FB, 'center', 'rgba(0,0,0,0)'); tfit(it ? INAME[k][it.g] : EQ2N[i][0], x + 43, y + 16, 12.5, it ? c : '#9aa4c0', CW4 - 46, FB, 'left'); txt('+' + lv, x + 43, y + 35, 14, '#ffe0b0', FT, 'left'); tfit(it ? IG[it.g][0] : '없음', x + 43, y + 50, 12.5, it ? c : '#7f8aa8', CW4 - 46, FB, 'left'); }
-        buttons.push({ x, y, w: CW4, h: 58, act: () => { try { sfx.pick(); } catch (_) {} townPop = !op ? { txt: '🔒 ' + EQ2N[i][0], sub: '심연 ' + EQ2N[i][1] + '층에서 열려요', t0: t } : it ? { txt: IEMO[k] + ' ' + INAME[k][it.g] + ' · ' + IG[it.g][0], sub: itBase(it) + (it.o.length ? ' · ' + itText(it) : ''), t0: t } : { txt: IEMO[k] + ' ' + EQ2N[i][0] + ' 없음', sub: '💎 장비 뽑기 「🪖 심연」 · 심연 몬스터에게서 나와요', t0: t }; } }); }); } catch (_) {} }; }
+        buttons.push({ x, y, w: CW4, h: 58, act: () => { try { sfx.pick(); } catch (_) {} if (op && it && it.o && it.o.length && !window.__AO562) { rrOpen270({ eq: k }); return; } townPop = !op ? { txt: '🔒 ' + EQ2N[i][0], sub: '심연 ' + EQ2N[i][1] + '층에서 열려요', t0: t } : it ? { txt: IEMO[k] + ' ' + INAME[k][it.g] + ' · ' + IG[it.g][0], sub: itBase(it) + (it.o.length ? ' · ' + itText(it) : ''), t0: t } : { txt: IEMO[k] + ' ' + EQ2N[i][0] + ' 없음', sub: '💎 장비 뽑기 「🪖 심연」 · 심연 몬스터에게서 나와요', t0: t }; } }); }); } catch (_) {} }; }
 
   // ===================== 빌드 440: 심연 칸 첫 보스 = 그 부위 전설 확정 =====================
   { const _ke440 = killEnemy; killEnemy = function (e) { const wasB = e && !e.dead && e === boss; _ke440(e); try { if (!wasB || trial || state !== 'play') return; const k = K2.find(q => UL2[q] === floor); if (!k) return; meta.fk440 = meta.fk440 || {}; if (meta.fk440[k]) return; meta.fk440[k] = 1;
