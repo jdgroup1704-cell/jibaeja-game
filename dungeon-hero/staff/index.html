@@ -1992,7 +1992,7 @@
     if (payAsk) { buttons = []; ctx.fillStyle = 'rgba(5,3,8,.86)'; ctx.fillRect(-ox / scale, -oy / scale, innerWidth / scale, innerHeight / scale); ctx.fillStyle = '#2a1c14'; rrect(36, 250, W - 72, 250, 20); ctx.fill(); ctx.strokeStyle = '#ffc864'; ctx.lineWidth = 3; ctx.stroke();
       txt(payAsk.e + ' ' + payAsk.n, W / 2, 292, 24, '#ffd27a', FT); if (payAsk.d) txt(payAsk.d, W / 2, 326, 13, '#ffe0b0'); txt(won(payAsk.p), W / 2, 364, 30, '#fff', FT); txt('시연용 결제 · 실제 돈은 나가지 않아요', W / 2, 396, 12.5, '#9fe0ff');
       button('결제하기 (시연)', 60, 416, W - 120, 48, () => payBuy(payAsk), true); button('취소', 150, 470, W - 300, 26, () => { payAsk = null; }, false); }
-    drawPopups(650);
+    drawPopups(window.__PP522 ? 650 : 300);
   }
   const openShop = from => { payFrom = from; payAsk = null; state = 'pshop'; };
   function drawForge() {
@@ -2236,7 +2236,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1122215249'; let updReady = null;
+  const BUILD = '1122215914'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -5692,7 +5692,7 @@
           ctx.globalAlpha = .9 * q; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = q; txt('❄', x + ww * .3, y - hh * .75, 13, '#ffffff', FB); }
         if (boss && frzB247 > 0) { const [x, y] = project(boss.x, boss.y, 0); ctx.globalAlpha = .5; ctx.globalCompositeOperation = 'lighter'; glow(x, y - 60, 110, '160,220,255', .55); ctx.globalCompositeOperation = 'source-over'; }
         ctx.globalAlpha = .22 * q; ctx.fillStyle = '#a8e4ff'; ctx.fillRect(-ox / scale, -oy / scale, innerWidth / scale, innerHeight / scale); ctx.restore(); }
-      if (ib247 && t >= ib247.t0 && t - ib247.t0 < 90) { const a = t - ib247.t0, pop = 1 + Math.max(0, 1 - a / 8) * .4, al = a > 70 ? (90 - a) / 20 : 1, y = R.y0 + 260; ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(10,8,20,.78)'; rrect(30, y - 34, W - 60, 74, 18); ctx.fill(); ctx.strokeStyle = `rgb(${ib247.col})`; ctx.lineWidth = 3; ctx.stroke();
+      if (ib247 && t >= ib247.t0 && t - ib247.t0 < 90) { const a = t - ib247.t0, pop = 1 + Math.max(0, 1 - a / 8) * .4, y = R.y0 + 260; let al = a > 70 ? (90 - a) / 20 : 1; if (!window.__IB522 && state === 'play') { try { const [, py] = project(P.x, P.y, 0); if (Math.abs(py - y) < 110) al *= .45; } catch (e) {} } ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(10,8,20,.78)'; rrect(30, y - 34, W - 60, 74, 18); ctx.fill(); ctx.strokeStyle = `rgb(${ib247.col})`; ctx.lineWidth = 3; ctx.stroke();
         ctx.globalCompositeOperation = 'lighter'; glow(W / 2, y, 140, ib247.col, .3); ctx.globalCompositeOperation = 'source-over'; ctx.translate(W / 2, y - 6); ctx.scale(pop, pop); tfit(ib247.ic + ' ' + ib247.a, 0, 0, 26, '#ffffff', W - 90, FT, 'center'); ctx.restore(); ctx.save(); ctx.globalAlpha = al; tfit(ib247.b, W / 2, y + 26, 13.5, `rgb(${ib247.col})`, W - 90, FB, 'center'); ctx.restore(); } } catch (e) {} }; }
   // ===================== 빌드 246: 천마 등장 장면 =====================
   const cmIn6 = () => !!(raidRun && raidRun.B && raidRun.B.id === 'cheonma' && raidRun.in6 !== undefined && raidRun.in6 < 220 && !raidRun.skI);
