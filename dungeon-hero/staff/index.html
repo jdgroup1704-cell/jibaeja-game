@@ -612,6 +612,7 @@
     comic(x, y - 30, kind === 'gold' ? '반짝!' : '등장!', 1.2);
   }
   function spawnEnemy(type, x, y) {
+    try { if (type === 'ogre' && !meta.og528 && !trial && state === 'play' && !window.__OI528 && typeof itBan === 'function') { meta.og528 = 1; saveMeta(); itBan('👹', '오우거 등장!', '몸에 닿지 말고 · 빨간 원이 보이면 밖으로', '255,120,80'); } } catch (_) {}
     const b = ETYPES[type], m = mult();
     const hk = floor > 20 ? 1 - .35 * Math.min(1, (floor - 20) / 10) : 1;
     enemies.push({ type, x, y, r: b.r, hp: b.hp * m * hk * Math.pow(overP(), .85), maxHp: b.hp * m * hk * Math.pow(overP(), .85), spd: b.spd * .88 * 1.12 * (1 + Math.min(floor, 35) * .012), dmg: Math.round(b.dmg * .8 * (1 + FL() * .06) * DF()), xp: b.xp, t: Math.random() * 100, flash: 0, ocd: 0, shootT: rnd(60, 140), st: 'move', stT: 0, slow: 1, kx: 0, ky: 0 });
@@ -2236,7 +2237,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123002550'; let updReady = null;
+  const BUILD = '1123004008'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
