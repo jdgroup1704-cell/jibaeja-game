@@ -2238,7 +2238,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123073321'; let updReady = null;
+  const BUILD = '1123075144'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -6857,13 +6857,13 @@
   const GRW269 = { '일반': 0, '고급': 6, '희귀': 1, '영웅': 2, '전설': 3, '신화': 4, '심연': 5 };
   let EMK269 = Object.keys(EMI269).sort((a, b) => b.length - a.length), RX269 = new RegExp('(' + EMK269.map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + '|(?:일반|고급|희귀|영웅|전설|신화|심연) 장비)', 'g');
   const icOk269 = e => { const k = EMI269[e]; return k && ICN[k] && ICN[k].ok; };
-  function txtI269(str, x, y, sz, col, maxW, al) { str = '' + str; ctx.font = sz + 'px ' + FB; const parts = str.split(RX269).filter(p => p !== '' && p !== undefined), isz = sz * 1.32;
+  function txtI269(str, x, y, sz, col, maxW, al, fnt) { fnt = fnt || FB; str = '' + str; ctx.font = sz + 'px ' + fnt; const parts = str.split(RX269).filter(p => p !== '' && p !== undefined), isz = sz * 1.32;
     const wOf = p => EMI269[p] && icOk269(p) ? isz + 1 : GRW269[p.split(' ')[0]] !== undefined && / 장비$/.test(p) ? isz + 2 + ctx.measureText(p).width : ctx.measureText(p).width;
     let tot = 0; parts.forEach(p => { tot += wOf(p); }); let cx = al === 'center' ? x - Math.min(tot, maxW) / 2 : x; const end = cx + maxW;
     for (const p of parts) { const w = wOf(p); if (cx + w > end + 1) { txt('…', cx, y, sz, col, FB, 'left'); break; }
       if (EMI269[p] && icOk269(p)) { icn(EMI269[p], cx + isz / 2, y, isz); }
       else if (/ 장비$/.test(p) && GRW269[p.split(' ')[0]] !== undefined) { const g = GRW269[p.split(' ')[0]]; if (!eqIcon('w', g, cx + isz / 2, y, isz)) txt('⚔️', cx + isz / 2, y, sz, '#fff', FB, 'center'); txt(p, cx + isz + 2, y, sz, IG[g] ? IG[g][1] : col, FB, 'left'); }
-      else txt(p, cx, y, sz, col, FB, 'left');
+      else txt(p, cx, y, sz, col, fnt, 'left');
       cx += w; } }
   let PSP269 = { tab: "", pg: 0, n: 1, c: false };
   function bigI269(e, x, y, sz, fsz) { const k = EMI269[e]; if (k && icn(k, x, y, sz)) return; txt(e, x, y, fsz, '#fff', FB, 'center', 'rgba(0,0,0,0)'); }
@@ -8728,11 +8728,11 @@ function qr4(text) { const by = Array.from(new TextEncoder().encode(text)); if (
   { const _tf448 = tfit, EMJ448 = /[☀-➿]|[\uD83C-\uDBFF]/;
     tfit = function (s, x, y, size, col, maxw, font, align) {
       try { s = '' + s; if (typeof jo301 === 'function') s = jo301(s);
-        if ((!font || font === FB) && align !== 'right' && EMJ448.test(s) && lbI274(s)) {
+        if ((!font || font === FB || (font === FT && !window.__FT559)) && align !== 'right' && EMJ448.test(s) && lbI274(s)) {
           ctx.font = size + 'px ' + FB; const parts = s.split(RX269).filter(p => p !== '' && p !== undefined); let tot = 0;
           for (const p of parts) tot += EMI269[p] && icOk269(p) ? size * 1.32 + 1 : / 장비$/.test(p) && GRW269[p.split(' ')[0]] !== undefined ? size * 1.32 + 2 + ctx.measureText(p).width : ctx.measureText(p).width;
           if (tot > maxw) size = Math.max(9, size * maxw / tot * .985);
-          return txtI269(s, x, y, size, col, maxw + 2, align || 'left'); } } catch (e) {}
+          return txtI269(s, x, y, size, col, maxw + 2, align || 'left', font || FB); } } catch (e) {}
       return _tf448(s, x, y, size, col, maxw, font, align); }; }
 
   // ===================== 빌드 449: 글 속 이모지 → 그림 4차 · tclip 줄 =====================
@@ -8743,10 +8743,10 @@ function qr4(text) { const by = Array.from(new TextEncoder().encode(text)); if (
     const W449 = (s, size) => { let t = 0; for (const p of s.split(RX269)) { if (p === '' || p === undefined) continue; t += EMI269[p] && icOk269(p) ? size * 1.32 + 1 : / 장비$/.test(p) && GRW269[p.split(' ')[0]] !== undefined ? size * 1.32 + 2 + ctx.measureText(p).width : ctx.measureText(p).width; } return t; };
     tclip = function (s, x, y, size, col, maxw, font, align) {
       try { s = '' + s;
-        if ((!font || font === FB) && align !== 'right' && EMJ449.test(s) && lbI274(s)) {
+        if ((!font || font === FB || (font === FT && !window.__FT559)) && align !== 'right' && EMJ449.test(s) && lbI274(s)) {
           ctx.font = size + 'px ' + FB; let c = Array.from(s), t = s;
           if (W449(s, size) > maxw) { while (c.length > 2 && W449(c.join('') + '…', size) > maxw) c.pop(); t = c.join('') + '…'; }
-          return txtI269(t, x, y, size, col, maxw + 4, align || 'left'); } } catch (e) {}
+          return txtI269(t, x, y, size, col, maxw + 4, align || 'left', font || FB); } } catch (e) {}
       return _tc449(s, x, y, size, col, maxw, font, align); }; }
 
   // ===================== 빌드 450: 대장간 강화 한 번마다 손맛 연출 =====================
