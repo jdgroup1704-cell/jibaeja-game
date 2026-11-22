@@ -2237,7 +2237,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123004008'; let updReady = null;
+  const BUILD = '1123010721'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -2615,7 +2615,7 @@
   const _drawHUDV = drawHUD;
   drawHUD = function () { const v = vipLv(); if (v && gl && (state === 'play' || state === 'levelup')) { const [px, py] = project(P.x, P.y, 0), [, hy] = project(P.x, P.y, 2.6), c = vipCol();
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(px, py - 6, 46 + v * 8 + 5 * Math.sin(t * .12), c, .32 + .05 * v); for (let i = 0; i < v + 1; i++) { const a = t * .06 + i * 6.28 / (v + 1); glow(px + Math.cos(a) * (30 + v * 4), py - 10 + Math.sin(a) * (12 + v * 2), 9, c, .9); } ctx.restore();
-      txt('👑 VIP ' + v, px, hy - 30, 12, 'rgb(' + c + ')', FT); }
+      if (window.__VL529 || !P._top) txt('👑 VIP ' + v, px, hy - 30, 12, 'rgb(' + c + ')', FT); else txt('👑' + v, (P._tx || px) + 34, P._top + 2.5, 12.5, 'rgb(' + c + ')', FT, 'left'); }
     _drawHUDV(); };
   const _updateV = update;
   update = function (k) { const v = vipLv(); if (v >= 2 && state === 'play' && t % (7 - v) === 0) { const c = vipCol().split(','); fx.push({ k: 'p', x: P.x + rnd(-12, 12), y: P.y + rnd(-4, 10), vx: rnd(-.4, .4), vy: -1.4, life: 22, max: 22, c: 'rgb(' + c.join(',') + ')', s: 3 + v * .4 }); } return _updateV(k); };
