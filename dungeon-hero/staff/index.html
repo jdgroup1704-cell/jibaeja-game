@@ -2237,7 +2237,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123021249'; let updReady = null;
+  const BUILD = '1123022336'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -6871,6 +6871,10 @@
   const rrIt270 = () => RR270.eq ? meta.item[RR270.eq] : meta.bag[RR270.bi];
   function rrOpen270(o) { RR270.on = true; RR270.bi = o.bi === undefined ? -1 : o.bi; RR270.eq = o.eq || ''; RR270.lk = {}; RR270.note = ''; RR270.last = null; try { sfx.pick(); } catch (e) {} }
   const rrCost270 = () => 30 + 30 * Object.keys(RR270.lk).filter(k => RR270.lk[k]).length;
+  const RF533 = 8;
+  function rf533(i) { const it = rrIt270(); if (!it || !it.o[i]) return; if (meta.dia < RF533) { RR270.note = '💎가 모자라요 (' + RF533 + ' 필요)'; RR270.nt = t; try { sfx.warn(); } catch (e) {} return; }
+    const p0 = power(), [k] = it.o[i], sc = 1 + GRK(it.g) * .12; meta.dia -= RF533; RR270.last = it.o.map(o => o.slice()); it.o = it.o.map((o, j) => j === i ? [k, Math.round((IOPT[k][1] + Math.pow(Math.random(), 2.5) * (IOPT[k][2] - IOPT[k][1])) * sc * 1000) / 1000] : o);
+    meta.rr270 = (meta.rr270 || 0) + 1; saveMeta(); if (RR270.eq) powPop = { from: p0, to: power(), t0: t }; RR270.note = '🔧 ' + IOPT[k][0] + ' 수치만 다시! (−💎' + RF533 + ')'; RR270.nt = t; try { sfx.buy(); } catch (e) {} flash = .15; flashC = '160,220,255'; }
   function rrRoll270() { const it = rrIt270(); if (!it || !it.o.length) return; const c = rrCost270(); if (meta.dia < c) { RR270.note = '💎가 모자라요 (' + c.toLocaleString() + ' 필요)'; RR270.nt = t; try { sfx.warn(); } catch (e) {} return; }
     const p0 = power(); meta.dia -= c; const keep = it.o.filter((o, i) => RR270.lk[i]), used = new Set(keep.map(o => o[0])), sc = 1 + GRK(it.g) * .12;
     const pool = Object.keys(IOPT).filter(k => !used.has(k) && (k !== 'ls' || it.g === 4 || it.g === 5)).map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
@@ -6882,12 +6886,12 @@
     const X = 18, Y = 150, CW = W - 36, CH = 470, c = IG[it.g][1]; ctx.fillStyle = '#231a12'; rrect(X, Y, CW, CH, 18); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.stroke(); gFrame(X, Y, CW, CH, 18, it.g);
     if (!eqIcon(it.s, it.g, X + 44, Y + 44, 54)) txt(IEMO[it.s], X + 44, Y + 44, 30, '#fff', FB, 'center', 'rgba(0,0,0,0)');
     tfit(INAME[it.s][it.g], X + 80, Y + 32, 19, c, CW - 100, FT, 'left'); txt('[' + IG[it.g][0] + STAR266(it) + '] ' + itBase(it) + (RR270.eq ? ' · 착용 중' : ''), X + 80, Y + 58, 13, '#e8d8c0', FB, 'left');
-    tfit('🎲 옵션 다시 굴리기 · 잠근 줄은 그대로 남아요', W / 2, Y + 92, 13.5, '#ffe0b0', CW - 20, FB, 'center');
+    tfit(window.__RF533 ? '🎲 옵션 다시 굴리기 · 잠근 줄은 그대로 남아요' : '🎲 옵션 다시 굴리기 · 🔧 그 줄 수치만 💎' + RF533, W / 2, Y + 92, 13.5, '#ffe0b0', CW - 20, FB, 'center');
     let y = Y + 108; button(RR270.info ? '🎲 옵션' : '📊 확률', X + CW - 96, Y + 12, 82, 30, () => { RR270.info = !RR270.info; }, !!RR270.info); if (RR270.info) { RRI276().forEach((l, i) => tfit(l, X + 18, y + 12 + i * 24, 12.5, l[0] === ' ' ? '#9fe0ff' : '#e8d8c0', CW - 36, FB, 'left')); it = { o: [] }; } else if (!it.o.length) txt('이 장비는 옵션이 없어요 (희귀 이상부터)', W / 2, y + 60, 15, '#c8b8a0', FB);
     it.o.forEach(([k, v], i) => { const q = optQ266(k, v, it.g), lk = !!RR270.lk[i], col = k === 'ls' ? '#ff9ab8' : q >= .8 ? '#ffd34d' : q >= .45 ? '#9fe0ff' : '#b8b0a8';
       ctx.fillStyle = lk ? 'rgba(90,70,10,.85)' : 'rgba(0,0,0,.35)'; rrect(X + 14, y, CW - 28, 36, 10); ctx.fill();
-      tfit((q >= .8 ? '★ ' : '') + IOPT[k][0] + ' +' + pct266(v), X + 28, y + 18, 15, col, CW - 190, FT, 'left');
-      ctx.fillStyle = 'rgba(255,255,255,.12)'; rrect(X + CW - 168, y + 13, 70, 10, 5); ctx.fill(); ctx.fillStyle = col; rrect(X + CW - 168, y + 13, Math.max(6, 70 * q), 10, 5); ctx.fill();
+      const rf = !window.__RF533; tfit((q >= .8 ? '★ ' : '') + IOPT[k][0] + ' +' + pct266(v), X + 28, y + 18, 15, col, rf ? CW - 236 : CW - 190, FT, 'left');
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; rrect(X + CW - (rf ? 206 : 168), y + 13, rf ? 62 : 70, 10, 5); ctx.fill(); ctx.fillStyle = col; rrect(X + CW - (rf ? 206 : 168), y + 13, Math.max(6, (rf ? 62 : 70) * q), 10, 5); ctx.fill(); if (rf) button('🔧', X + CW - 138, y + 3, 42, 30, () => rf533(i), false, lk || meta.dia < RF533);
       if (it.o.length > 1) button(lk ? '🔒 잠금' : '🔓', X + CW - 92, y + 3, 78, 30, () => { const n = Object.keys(RR270.lk).filter(z => RR270.lk[z]).length; if (!lk && n >= it.o.length - 1) { RR270.note = '모두 잠글 수는 없어요'; RR270.nt = t; return; } RR270.lk[i] = !lk; }, lk); y += 40; });
     if (t - RR270.nt < 200) tfit(RR270.note, W / 2, Y + CH - 106, 14, '#ffe14d', CW - 20, FB, 'center');
     const cost = rrCost270(); txt('💎 ' + meta.dia.toLocaleString() + ' 보유', W / 2, Y + CH - 88, 13, '#bff4ff', FB);
@@ -7192,16 +7196,18 @@
       ks.forEach((k, i) => { const cx = X + 16 + (i % 2) * ((CW - 32) / 2), cy = y + Math.floor(i / 2) * 34; ctx.fillStyle = 'rgba(0,0,0,.35)'; rrect(cx, cy, (CW - 32) / 2 - 6, 30, 8); ctx.fill();
         tfit(IOPT[k][0], cx + 10, cy + 15, 13, '#fff0d0', 80, FT, 'left'); tfit(pct266(IOPT[k][1] * sc) + ' ~ ' + pct266(IOPT[k][2] * sc), cx + (CW - 32) / 2 - 16, cy + 15, 12.5, '#9fe0ff', 92, FB, 'right'); });
       y += Math.ceil(ks.length / 2) * 34 + 4; tfit('줄 수: 희귀 1 · 영웅 2 · 전설 3 · 신화 · 심연 4', W / 2, y + 8, 12.5, '#c8b8a0', CW - 30, FB, 'center'); }
-    else { tfit('바꾸고 싶지 않은 줄은 🔒 잠그고 굴려요', W / 2, y + 2, 13, '#ffe0b0', CW - 20, FB, 'center'); y += 18;
+    else { tfit(window.__RF533 ? '바꾸고 싶지 않은 줄은 🔒 잠그고 굴려요' : '🔒 잠근 줄은 그대로 · 🔧 그 줄 수치만 💎' + RF533, W / 2, y + 2, 13, '#ffe0b0', CW - 20, FB, 'center'); y += 18;
       if (!it.o.length) txt('이 장비는 옵션이 없어요 (희귀 이상부터)', W / 2, y + 60, 15, '#c8b8a0', FB);
       it.o.forEach(([k, v], i) => { const q = optQ266(k, v, it.g), lk = !!RR270.lk[i], tag = q >= .8 ? '★ 높음' : q >= .45 ? '보통' : '낮음', col = q >= .8 ? '#ffd34d' : q >= .45 ? '#9fe0ff' : '#c8c0b8';
-        ctx.fillStyle = lk ? 'rgba(90,70,10,.9)' : 'rgba(0,0,0,.38)'; rrect(X + 12, y, CW - 24, 56, 12); ctx.fill(); if (lk) { ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 2; ctx.stroke(); }
-        tfit(IOPT[k][0] + ' +' + pct266(v), X + 26, y + 19, 17, '#fff4e0', CW - 200, FT, 'left');
-        ctx.fillStyle = 'rgba(0,0,0,.55)'; rrect(X + CW - 196, y + 8, 58, 22, 11); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); tfit(tag, X + CW - 167, y + 19.5, 12.5, col, 52, FB, 'center');
-        ctx.fillStyle = 'rgba(255,255,255,.14)'; rrect(X + 26, y + 38, CW - 230, 8, 4); ctx.fill(); ctx.fillStyle = col; rrect(X + 26, y + 38, Math.max(6, (CW - 230) * q), 8, 4); ctx.fill();
-        tfit(pct266(IOPT[k][1] * sc) + '~' + pct266(IOPT[k][2] * sc), X + CW - 136, y + 42, 12.5, '#a89878', 58, FB, 'right');
-        if (it.o.length > 1) button(lk ? '🔒 잠김' : '🔓 잠그기', X + CW - 108, y + 10, 92, 36, () => { const n = Object.keys(RR270.lk).filter(z => RR270.lk[z]).length; if (!lk && n >= it.o.length - 1) { RR270.note = '모두 잠글 수는 없어요'; RR270.nt = t; return; } RR270.lk[i] = !lk; }, lk);
-        y += 62; }); }
+        const rh = !window.__RF533 && it.o.length >= 5 ? 44 : 56, rf = !window.__RF533, dy = rh - 56;
+        ctx.fillStyle = lk ? 'rgba(90,70,10,.9)' : 'rgba(0,0,0,.38)'; rrect(X + 12, y, CW - 24, rh, 12); ctx.fill(); if (lk) { ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 2; ctx.stroke(); }
+        tfit(IOPT[k][0] + ' +' + pct266(v), X + 26, y + 19 + dy * .4, rh < 56 ? 15.5 : 17, '#fff4e0', CW - (rf ? 246 : 200), FT, 'left');
+        const tx = rf ? X + CW - 242 : X + CW - 196; ctx.fillStyle = 'rgba(0,0,0,.55)'; rrect(tx, y + 8 + dy * .3, 58, 22, 11); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); tfit(tag, tx + 29, y + 19.5 + dy * .3, 12.5, col, 52, FB, 'center');
+        ctx.fillStyle = 'rgba(255,255,255,.14)'; rrect(X + 26, y + 38 + dy, CW - (rf ? 276 : 230), 8, 4); ctx.fill(); ctx.fillStyle = col; rrect(X + 26, y + 38 + dy, Math.max(6, (CW - (rf ? 276 : 230)) * q), 8, 4); ctx.fill();
+        tfit(pct266(IOPT[k][1] * sc) + '~' + pct266(IOPT[k][2] * sc), tx + 60, y + 42 + dy, 12.5, '#a89878', 58, FB, 'right');
+        if (rf) button('🔧', X + CW - 150, y + 8 + dy * .5, 40, rh - 16, () => rf533(i), false, lk || meta.dia < RF533);
+        if (it.o.length > 1) button(lk ? (rf ? '🔒' : '🔒 잠김') : (rf ? '🔓' : '🔓 잠그기'), rf ? X + CW - 104 : X + CW - 108, y + 10 + dy * .5, rf ? 88 : 92, rh - 20, () => { const n = Object.keys(RR270.lk).filter(z => RR270.lk[z]).length; if (!lk && n >= it.o.length - 1) { RR270.note = '모두 잠글 수는 없어요'; RR270.nt = t; return; } RR270.lk[i] = !lk; }, lk);
+        y += rh + 6; }); }
     if (t - RR270.nt < 200) tfit(RR270.note, W / 2, Y + CH - 106, 14, '#ffe14d', CW - 20, FB, 'center');
     const cost = rrCost270(), g291 = rrGold291(), bw291 = (CW - 40 - 100 - 16) / 2; txt('💎 ' + meta.dia.toLocaleString() + '  ·  💰 ' + kfmt(meta.gold) + ' 보유', W / 2, Y + CH - 88, 13, '#bff4ff', FB);
     button('🎲 💰' + kfmt(g291), X + 20, Y + CH - 70, bw291, 50, rrRollG291, false, !it.o.length || meta.gold < g291); button('🎲 💎' + cost, X + 28 + bw291, Y + CH - 70, bw291, 50, rrRoll270, true, !it.o.length || meta.dia < cost); button('닫기', X + CW - 120, Y + CH - 70, 100, 50, () => { RR270.on = false; }, false); };
