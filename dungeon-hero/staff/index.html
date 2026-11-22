@@ -2238,7 +2238,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123082027'; let updReady = null;
+  const BUILD = '1123083354'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -9078,7 +9078,7 @@ function qr4(text) { const by = Array.from(new TextEncoder().encode(text)); if (
   // ===================== 빌드 468: 심연 장비도 옵션 굴리기 =====================
   { const _db468 = drawBag; drawBag = function () { _db468(); try { if (state !== 'bag' || RR270.on || (typeof RL277 !== 'undefined' && RL277.on) || BG386.it) return; const cs = buttons.filter(b => b.y === 207 && b.h === 58);
         cs.forEach((b, i) => { const k = K2[i], it = k && meta.item && meta.item[k]; if (!it || !eq2Open(k)) return; b.act = () => rrOpen270({ eq: k });
-          ctx.fillStyle = 'rgba(120,70,200,.95)'; rrect(b.x + b.w - 26, b.y + 3, 23, 19, 7); ctx.fill(); txt('🎲', b.x + b.w - 14.5, b.y + 13, 12, '#fff', FB, 'center', 'rgba(0,0,0,0)'); }); } catch (_) {} }; }
+          ctx.fillStyle = 'rgba(120,70,200,.95)'; rrect(b.x + b.w - 24, b.y + 24, 21, 18, 7); ctx.fill(); txt('🎲', b.x + b.w - 13.5, b.y + 33.5, 11.5, '#fff', FB, 'center', 'rgba(0,0,0,0)'); }); } catch (_) {} }; }
 
   // ===================== 빌드 469: 200층 심연 최종 결전 등장 =====================
   { const _sf469 = startFloorRun; startFloorRun = function (f, resumed) { if (f >= 195 && f < 200) kv478(); const r = _sf469(f, resumed); try { if (f === 200 && !arenaRun && !raidRun && (KV478.ok || KV467.ok) && !K300.on) { K300.on = { t: 0, vid: 1, ab: 1 }; try { const vv = KV478.ok ? KV478.v : KV467.v; vv.pause(); vv.currentTime = 0; sfx.horn(); } catch (_) {} } } catch (_) {} return r; }; }
