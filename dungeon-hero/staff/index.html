@@ -411,8 +411,8 @@
   function mkItem(luck, slot) { const wt = IWT(luck); let r = Math.random() * wt.reduce((a, b) => a + b, 0), g = 0; for (let i = 0; i < 5; i++) { r -= wt[i]; if (r <= 0) { g = i; break; } }
     const s = slot || (floor > 100 && K2o436().length && Math.random() < .3 ? K2o436()[Math.random() * K2o436().length | 0] : ['w', 'a', 'r'][Math.random() * 3 | 0]), keys = Object.keys(IOPT).filter(k => k !== 'ls').map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]).slice(0, g);
     return { s, g, o: keys.map(k => [k, Math.round((IOPT[k][1] + Math.pow(Math.random(), 2.5) * (IOPT[k][2] - IOPT[k][1])) * (1 + g * .12) * 1000) / 1000]) }; }
-  const itScore = it => it ? IGM[it.g] * (1 + .1 * (it.st | 0)) * 100 + it.o.reduce((a, o) => a + o[1] / IOPT[o[0]][2] * 6, 0) : 0;
-  function itMul(k) { const it = meta.item && meta.item[k]; if (!it) return 1; const m0 = IGM[it.g] * (1 + .1 * (it.st | 0)); return k === 'r' ? 1 + (m0 - 1) * .6 : m0; }
+  const itScore = it => it ? IGM[it.g] * (1 + .1 * (it.st | 0) + (window.__TR534 ? 0 : .03 * (it.tr | 0))) * 100 + it.o.reduce((a, o) => a + o[1] / IOPT[o[0]][2] * 6, 0) : 0;
+  function itMul(k) { const it = meta.item && meta.item[k]; if (!it) return 1; const m0 = IGM[it.g] * (1 + .1 * (it.st | 0) + (window.__TR534 ? 0 : .03 * (it.tr | 0))); return k === 'r' ? 1 + (m0 - 1) * .6 : m0; }
   function itOpt(key) { let v = 0; try { v += ab436(key); } catch (_) {} if (meta.item) for (const k of SL436()) { const it = meta.item[k]; if (it) for (const o of it.o) if (o[0] === key) v += o[1]; } return v; }
   const itText = it => it.o.length ? it.o.map(o => IOPT[o[0]][0] + ' +' + Math.round(o[1] * 100) + '%').join(' · ') : '붙은 옵션 없음';
   const itBase = it => { if (K2.indexOf(it.s) >= 0) return AB436N_(it.s) + ' +' + Math.round(ab436v(it) * 100) + '%'; const m0 = Math.round(IGM[it.g] * (1 + .1 * (it.st | 0)) * 100) / 100; return it.s === 'w' ? '공격 ×' + m0 : it.s === 'a' ? '체력 ×' + m0 : '골드 ×' + (1 + (m0 - 1) * .6).toFixed(2); };
@@ -2237,7 +2237,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123022336'; let updReady = null;
+  const BUILD = '1123023447'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -6745,7 +6745,7 @@
       try { const L = ls266(); if (L > 0 && e && state === 'play' && P.hp > 0 && P.hp < P.maxHp) { const d = Math.max(0, h0 - Math.max(0, e.hp)); if (d > 0) { const half = boss && !boss.dead ? .5 : 1, sec = t / 60 | 0;
           if (P.lsS !== sec) { P.lsS = sec; P.lsB = 0; } const hv = Math.min(P.maxHp * Math.min(.08, L * 1.6) * half - (P.lsB || 0), d * L * half); if (hv > 0) { P.hp = Math.min(P.maxHp, P.hp + hv); P.lsB = (P.lsB || 0) + hv; } } } } catch (_) {} return r; }; }
   // ---- 합성 (별) ----
-  const ST266 = it => it ? it.st | 0 : 0, STAR266 = it => ST266(it) ? ' · 합성 ' + ST266(it) + '단계' : '';
+  const ST266 = it => it ? it.st | 0 : 0, STAR266 = it => (ST266(it) ? ' · 합성 ' + ST266(it) + '단계' : '') + (it && it.tr && !window.__TR534 ? ' · 🌟초월 ' + it.tr : '');
   const optQ266 = (k, v, g) => { const o = IOPT[k]; if (!o) return 0; const b = v / (1 + GRK(g) * .12); return Math.max(0, Math.min(1, (b - o[1]) / (o[2] - o[1]))); };
   const mgKey = it => it.s + '|' + it.g + '|' + ST266(it);
   function mgCount() { const c = {}; meta.bag.forEach(it => { if (ST266(it) < 3) c[mgKey(it)] = (c[mgKey(it)] || 0) + 1; }); ['w', 'a', 'r'].forEach(s => { const it = meta.item[s]; if (it && ST266(it) < 3) c[mgKey(it)] = (c[mgKey(it)] || 0) + 1; }); return c; }
@@ -6871,7 +6871,12 @@
   const rrIt270 = () => RR270.eq ? meta.item[RR270.eq] : meta.bag[RR270.bi];
   function rrOpen270(o) { RR270.on = true; RR270.bi = o.bi === undefined ? -1 : o.bi; RR270.eq = o.eq || ''; RR270.lk = {}; RR270.note = ''; RR270.last = null; try { sfx.pick(); } catch (e) {} }
   const rrCost270 = () => 30 + 30 * Object.keys(RR270.lk).filter(k => RR270.lk[k]).length;
-  const RF533 = 8;
+  const RF533 = 8, TRM534 = [1, 1, 2, 2, 3]; let tv534 = false;
+  function tr534need(s) { const it = meta.item && meta.item[s], n = (it && it.tr | 0) + 1, c = eqCost(10 * n), mat = (meta.bag || []).filter(b => b && b.s === s && b.g === 4).sort((a, b) => itScore(a) - itScore(b)); return { it, n, g: c.g * n, st: c.s * n, m: TRM534[n - 1] || 99, mat }; }
+  function tr534ok(s) { try { const q = tr534need(s); return q.it && q.n <= 5 && meta.gold >= q.g && meta.stone >= q.st && q.mat.length >= q.m; } catch (e) { return false; } }
+  function tr534(s) { const q = tr534need(s); if (!q.it || q.n > 5) return; if (!tr534ok(s)) { RR270.note = '🌟 초월 ' + q.n + '단계: 같은 부위 신화 ' + q.m + '개(가방 ' + q.mat.length + ') · 💰' + kfmt(q.g) + ' · 🔷' + q.st; RR270.nt = t; try { sfx.warn(); } catch (e) {} return; }
+    const p0 = power(); meta.gold -= q.g; meta.stone -= q.st; q.mat.slice(0, q.m).forEach(b => { const i = meta.bag.indexOf(b); if (i >= 0) meta.bag.splice(i, 1); }); q.it.tr = q.n; recalc(); saveMeta(); powPop = { from: p0, to: power(), t0: t };
+    RR270.note = '🌟 초월 ' + q.n + '단계! 장비 힘 +3%'; RR270.nt = t; flash = .5; flashC = '255,230,140'; try { sfx.fanfare(); } catch (e) {} }
   function rf533(i) { const it = rrIt270(); if (!it || !it.o[i]) return; if (meta.dia < RF533) { RR270.note = '💎가 모자라요 (' + RF533 + ' 필요)'; RR270.nt = t; try { sfx.warn(); } catch (e) {} return; }
     const p0 = power(), [k] = it.o[i], sc = 1 + GRK(it.g) * .12; meta.dia -= RF533; RR270.last = it.o.map(o => o.slice()); it.o = it.o.map((o, j) => j === i ? [k, Math.round((IOPT[k][1] + Math.pow(Math.random(), 2.5) * (IOPT[k][2] - IOPT[k][1])) * sc * 1000) / 1000] : o);
     meta.rr270 = (meta.rr270 || 0) + 1; saveMeta(); if (RR270.eq) powPop = { from: p0, to: power(), t0: t }; RR270.note = '🔧 ' + IOPT[k][0] + ' 수치만 다시! (−💎' + RF533 + ')'; RR270.nt = t; try { sfx.buy(); } catch (e) {} flash = .15; flashC = '160,220,255'; }
@@ -7187,7 +7192,7 @@
     ctx.fillStyle = 'rgba(5,3,8,.88)'; ctx.fillRect(-ox / scale, -oy / scale, innerWidth / scale, innerHeight / scale);
     const X = 18, Y = 140, CW = W - 36, CH = 500, c = IG[it.g][1], sc = 1 + GRK(it.g) * .12; ctx.fillStyle = '#231a12'; rrect(X, Y, CW, CH, 18); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.stroke(); gFrame(X, Y, CW, CH, 18, it.g);
     if (!eqIcon(it.s, it.g, X + 44, Y + 44, 54)) txt(IEMO[it.s], X + 44, Y + 44, 30, '#fff', FB, 'center', 'rgba(0,0,0,0)');
-    tfit(INAME[it.s][it.g], X + 80, Y + 32, 19, c, CW - 190, FT, 'left'); txt('[' + IG[it.g][0] + STAR266(it) + '] ' + itBase(it) + (RR270.eq ? ' · 착용 중' : ''), X + 80, Y + 58, 13, '#e8d8c0', FB, 'left');
+    if ((tv534 = !window.__TR534 && !RR270.info && !!RR270.eq && ['w', 'a', 'r'].indexOf(RR270.eq) >= 0 && it.g === 4 && (it.st | 0) >= 3)) { const n = (it.tr | 0); button(n >= 5 ? '🌟 초월 5/5' : '🌟 초월 ' + n + '/5', X + CW - 120, Y + 73, 106, 26, () => tr534(RR270.eq), n < 5 && tr534ok(RR270.eq), n >= 5); } tfit(INAME[it.s][it.g], X + 80, Y + 32, 19, c, CW - 190, FT, 'left'); txt('[' + IG[it.g][0] + STAR266(it) + '] ' + itBase(it) + (RR270.eq ? ' · 착용 중' : ''), X + 80, Y + 58, 13, '#e8d8c0', FB, 'left');
     button(RR270.info ? '🎲 옵션' : '📊 확률', X + CW - 96, Y + 12, 82, 30, () => { RR270.info = !RR270.info; }, !!RR270.info);
     let y = Y + 84;
     if (RR270.info) { const ks = Object.keys(IOPT).filter(k => k !== 'ls' || it.g === 4 || it.g === 5);
@@ -7196,7 +7201,7 @@
       ks.forEach((k, i) => { const cx = X + 16 + (i % 2) * ((CW - 32) / 2), cy = y + Math.floor(i / 2) * 34; ctx.fillStyle = 'rgba(0,0,0,.35)'; rrect(cx, cy, (CW - 32) / 2 - 6, 30, 8); ctx.fill();
         tfit(IOPT[k][0], cx + 10, cy + 15, 13, '#fff0d0', 80, FT, 'left'); tfit(pct266(IOPT[k][1] * sc) + ' ~ ' + pct266(IOPT[k][2] * sc), cx + (CW - 32) / 2 - 16, cy + 15, 12.5, '#9fe0ff', 92, FB, 'right'); });
       y += Math.ceil(ks.length / 2) * 34 + 4; tfit('줄 수: 희귀 1 · 영웅 2 · 전설 3 · 신화 · 심연 4', W / 2, y + 8, 12.5, '#c8b8a0', CW - 30, FB, 'center'); }
-    else { tfit(window.__RF533 ? '바꾸고 싶지 않은 줄은 🔒 잠그고 굴려요' : '🔒 잠근 줄은 그대로 · 🔧 그 줄 수치만 💎' + RF533, W / 2, y + 2, 13, '#ffe0b0', CW - 20, FB, 'center'); y += 18;
+    else { if (tv534 && !window.__RF533) tfit('🔒 잠근 줄 그대로 · 🔧 수치만 💎' + RF533, X + 16, y + 2, 13, '#ffe0b0', CW - 142, FB, 'left'); else tfit(window.__RF533 ? '바꾸고 싶지 않은 줄은 🔒 잠그고 굴려요' : '🔒 잠근 줄은 그대로 · 🔧 그 줄 수치만 💎' + RF533, W / 2, y + 2, 13, '#ffe0b0', CW - 20, FB, 'center'); y += 18;
       if (!it.o.length) txt('이 장비는 옵션이 없어요 (희귀 이상부터)', W / 2, y + 60, 15, '#c8b8a0', FB);
       it.o.forEach(([k, v], i) => { const q = optQ266(k, v, it.g), lk = !!RR270.lk[i], tag = q >= .8 ? '★ 높음' : q >= .45 ? '보통' : '낮음', col = q >= .8 ? '#ffd34d' : q >= .45 ? '#9fe0ff' : '#c8c0b8';
         const rh = !window.__RF533 && it.o.length >= 5 ? 44 : 56, rf = !window.__RF533, dy = rh - 56;
