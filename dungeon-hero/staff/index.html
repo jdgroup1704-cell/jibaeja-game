@@ -1877,7 +1877,7 @@
     comicText('변신!!', W / 2, 78, 54, '#fff7a0', -.06);
     comicText(g.n, W / 2, 140, 40, g.c, .03);
     ctx.restore();
-    if (T > 30 && newTitle) { ctx.fillStyle = 'rgba(40,20,0,.85)'; rrect(40, 176, W - 80, 54, 14); ctx.fill(); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 3; ctx.stroke(); txt('👑 새 칭호!', W / 2, 192, 14, '#ffe9a0', FB); txt('「' + newTitle + '」', W / 2, 214, 20, '#ffd34d', FT); }
+    if (T > 30 && newTitle && !window.__GR519) {} else if (T > 30 && newTitle) { ctx.fillStyle = 'rgba(40,20,0,.85)'; rrect(40, 176, W - 80, 54, 14); ctx.fill(); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 3; ctx.stroke(); txt('👑 새 칭호!', W / 2, 192, 14, '#ffe9a0', FB); txt('「' + newTitle + '」', W / 2, 214, 20, '#ffd34d', FT); }
     if (T > 30) {
       txt(g.d, W / 2, 640, 15, '#fff');
       txt('공격력 +' + Math.round((Math.pow(1.08, gearT()) - 1) * 100) + '% · 체력 +' + Math.round((Math.pow(1.06, gearT()) - 1) * 100) + '% (영원히!)', W / 2, 664, 15, '#9fe0ff');
@@ -1886,6 +1886,7 @@
     if (T > 55) button('멋지다! ▶', 110, 708, W - 220, 52, () => openLevelUp(), true);
   }
   let bookPg = 0;
+  { const _dr519 = draw; draw = function () { _dr519(); try { if (window.__GR519 || state !== 'gear' || levelupT <= 30 || !newTitle) return; ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy); ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(40,20,0,.9)'; rrect(40, 166, W - 80, 38, 13); ctx.fill(); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 2.5; ctx.stroke(); tclip('👑 새 칭호 「' + newTitle + '」', W / 2, 185, 18, '#ffd34d', W - 100, FT, 'center'); } catch (e) {} }; }
   function drawBook() {
     ctx.fillStyle = '#120c18'; ctx.fillRect(-ox / scale, -oy / scale, innerWidth / scale, innerHeight / scale);
     tfit('📖 히든 스킬 비법', 216, 44, 30, '#ffb0ff', 208, FT, 'center');
@@ -2235,7 +2236,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1122212746'; let updReady = null;
+  const BUILD = '1122213919'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -6533,7 +6534,7 @@
     txt(!window.__AVW517 && AVD315[A.id] ? '💎 ' + AVD315[A.id].toLocaleString() : (AVPR[A.id] || ''), W / 2, y + 152, 22, '#fff', FT);
     button('💳 상점에서 보기', x + 16, y + h - 60, w * .6 - 20, 46, () => { avEnd = null; psTab = 'av'; openShop('town'); }, true); button('나중에', x + w * .6 + 4, y + h - 60, w * .4 - 20, 46, () => { avEnd = null; skinPrev = ''; }, false); }
   { const _dt111 = drawTown; drawTown = function () { _dt111(); if (avEnd && state === 'town' && (window.__AE518 || avEnd.sh || !(townPop && t - townPop.t0 < 125) && !attPop)) { avEnd.sh = 1; drawAvEnd(); } }; }
-  { const _dg111 = drawGear; drawGear = function () { _dg111(); if (tryId() || meta.skin) tclip('👑 지금은 아바타를 입고 있어요 · 벗으면 이 모습이에요', W / 2, 252, 13, '#ffe6a0', W - 40, FB, 'center'); }; }
+  { const _dg111 = drawGear; drawGear = function () { _dg111(); if (tryId() || meta.skin) tclip('👑 지금은 아바타를 입고 있어요 · 벗으면 이 모습이에요', W / 2, window.__GR519 ? 252 : 616, 13, '#ffe6a0', W - 40, FB, 'center'); }; }
 
   // ===================== 빌드 112: 첫 벽 30층 =====================
   const WK0 = {"30":[12,1],"45":[5,1.5],"55":[4.2,1.5],"70":[3,1.3]}, WK = () => window.__WK || WK0;
