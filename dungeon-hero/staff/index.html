@@ -770,7 +770,7 @@
     if (b.bh > 0) { b.bh -= k; const a = Math.atan2(b.bhy - P.y, b.bhx - P.x), d = Math.hypot(b.bhx - P.x, b.bhy - P.y); if (d > 20) { P.x += Math.cos(a) * .85 * k; P.y += Math.sin(a) * .85 * k; } if (b.bh <= 0) { for (let i = 0; i < 20; i++) eb(b.bhx, b.bhy, i / 20 * Math.PI * 2, 2.3, { c: 'p' }); sfx.slam(); shake = 10; } }
     if (b.spiral > 0) { b.spiral -= k; b.sang += .17 * k; if (Math.floor(b.spiral) % 6 === 0) for (let a = 0; a < (b.phase2 ? 3 : 2); a++) eb(b.x, b.y, b.sang + a / (b.phase2 ? 3 : 2) * Math.PI * 2, 2.6, { c: 'p' }); }
     b.x = clamp(b.x, R.x0 + b.r, R.x1 - b.r); b.y = clamp(b.y, R.y0 + b.r, R.y1 - b.r);
-    if (b.st !== 'jumpWarn' && b.alpha > .5 && dist(b, P) < b.r + P.r) { hurt((8 + FL() * .6) * DF(), b); const pa = Math.atan2(P.y - b.y, P.x - b.x); P.x = clamp(P.x + Math.cos(pa) * 6 * k, R.x0 + P.r, R.x1 - P.r); P.y = clamp(P.y + Math.sin(pa) * 6 * k, R.y0 + P.r, R.y1 - P.r); if (dist(b, P) < b.r + P.r - 1) { b.x = clamp(b.x - Math.cos(pa) * 7 * k, R.x0 + b.r, R.x1 - b.r); b.y = clamp(b.y - Math.sin(pa) * 7 * k, R.y0 + b.r, R.y1 - b.r); } }
+    if (b.st !== 'jumpWarn' && b.alpha > .5 && dist(b, P) < b.r + P.r) { hurt((8 + FL() * .6) * DF(), b); const pa = Math.atan2(P.y - b.y, P.x - b.x); P.x = clamp(P.x + Math.cos(pa) * 6 * k, R.x0 + P.r, R.x1 - P.r); P.y = clamp(P.y + Math.sin(pa) * 6 * k, R.y0 + P.r, R.y1 - P.r); if (dist(b, P) < b.r + P.r - 1) { b.x = clamp(b.x - Math.cos(pa) * 7 * k, R.x0 + b.r, R.x1 - b.r); b.y = clamp(b.y - Math.sin(pa) * 7 * k, R.y0 + b.r, R.y1 - b.r); } if (!window.__CN532) { const wall = P.x <= R.x0 + P.r + 1 || P.x >= R.x1 - P.r - 1 || P.y <= R.y0 + P.r + 1 || P.y >= R.y1 - P.r - 1; if (wall) { const ov = b.r + P.r - dist(b, P) + 3; if (ov > 0) { const ba = Math.atan2(b.y - P.y, b.x - P.x); b.x = clamp(b.x + Math.cos(ba) * ov, R.x0 + b.r, R.x1 - b.r); b.y = clamp(b.y + Math.sin(ba) * ov, R.y0 + b.r, R.y1 - b.r); } } } }
   }
 
   // ===================== COMBAT =====================
@@ -2237,7 +2237,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123014618'; let updReady = null;
+  const BUILD = '1123021249'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
