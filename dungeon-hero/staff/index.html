@@ -2238,7 +2238,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123062427'; let updReady = null;
+  const BUILD = '1123063651'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -9511,7 +9511,7 @@ function qr4(text) { const by = Array.from(new TextEncoder().encode(text)); if (
   const TT546 = [], GW546 = []; let tt546 = 0, gt546 = 0; window.__TT546 = TT546; window.__GW546 = GW546;
   { const _u546 = update; update = function (k) { _u546(k); try { if (state !== 'play' || paused) return; const kk = k * (1 + lvOf('haste') * .07), all = () => enemies.filter(e => !e.dead && e.hp > 0).concat(boss && !boss.dead ? [boss] : []);
       const L1 = lvOf('totem'), lt = lvOf('lifetotem') ? 1 : 0; if (L1) { const n = 1 + (L1 >= 3) + (L1 >= 5); tt546 += kk; if (tt546 >= 300 - L1 * 30) { tt546 = 0; { const a = Math.random() * 6.283; TT546.push({ x: clamp(P.x + Math.cos(a) * 52, R.x0 + 14, R.x1 - 14), y: clamp(P.y + Math.sin(a) * 40, R.y0 + 14, R.y1 - 14), l: 300, m: 300, z: 10 }); } while (TT546.length > n) TT546.shift(); try { sfx.pick(); } catch (_) {} }
-        for (let i = TT546.length - 1; i >= 0; i--) { const o = TT546[i]; o.l -= k; o.z -= kk; if (o.z <= 0) { const tg = nearest(o, 230); if (tg) { o.z = 30; damage(tg, (8 + L1 * 5) * (lt ? 1.5 : 1), { noKb: 1 }); bolts.push({ x1: o.x, y1: o.y - 30, x2: tg.x, y2: tg.y, life: 10, th: lt ? 0 : 1 }); if (lt) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .003); } else o.z = 8; } if (o.l <= 0) TT546.splice(i, 1); } } else TT546.length = 0;
+        for (let i = TT546.length - 1; i >= 0; i--) { const o = TT546[i]; o.l -= k; o.z -= kk; if (o.z <= 0) { const tg = nearest(o, 230); if (tg) { o.z = 30; damage(tg, (10 + L1 * 6) * (lt ? 1.5 : 1), { noKb: 1 }); bolts.push({ x1: o.x, y1: o.y - 30, x2: tg.x, y2: tg.y, life: 10, th: lt ? 0 : 1 }); if (lt) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .003); } else o.z = 8; } if (o.l <= 0) TT546.splice(i, 1); } } else TT546.length = 0;
       const L2 = lvOf('gwell'), hz = lvOf('horizon') ? 1 : 0; if (L2) { gt546 += kk; if (gt546 >= 220 - L2 * 20) { const es = all(); let best = null, bc = 0; for (const e of es) { if (Math.hypot(e.x - P.x, e.y - P.y) > 300) continue; let c = 0; for (const f of es) if (Math.hypot(e.x - f.x, e.y - f.y) < 90) c++; if (c > bc) { bc = c; best = e; } } if (best) { gt546 = 0; GW546.push({ x: best.x, y: best.y, l: 90, m: 90, z: 0 }); fx.push({ k: 'vfx', a: 'dark', x: best.x, y: best.y, r: 60, life: 30, max: 30 }); } }
         const rr = (90 + L2 * 10) * (hz ? 1.4 : 1); for (let i = GW546.length - 1; i >= 0; i--) { const g = GW546[i]; g.l -= k; g.z -= k; for (const e of all()) { const dx = g.x - e.x, dy = g.y - e.y, d = Math.hypot(dx, dy); if (d < rr && d > 4) { const pull = (e === boss ? .25 : 1.6) * k; e.x += dx / d * Math.min(pull, d); e.y += dy / d * Math.min(pull, d); if (hz && e !== boss && !e.boss && e.hp < (e.maxHp || e.hp) * .15 && d < 30) { damage(e, e.hp + 1, { noKb: 1 }); } } } if (g.z <= 0) { g.z = 15; for (const e of all()) if (Math.hypot(g.x - e.x, g.y - e.y) < rr) damage(e, 2 + L2 * 1.8, { noKb: 1 }); } if (g.l <= 0) GW546.splice(i, 1); } } else GW546.length = 0;
     } catch (_) {} }; }
@@ -9539,7 +9539,7 @@ function qr4(text) { const by = Array.from(new TextEncoder().encode(text)); if (
   { const _u547 = update; update = function (k) { _u547(k); try { if (state !== 'play' || paused) return; const kk = k * (1 + lvOf('haste') * .07);
       if (lvOf('dronefleet') && lvOf('drone') && typeof ot453 !== 'undefined') ot453 += k;
       const L = lvOf('needles'); if (L) { nt547 += kk; if (nt547 >= 110 - L * 10) { nt547 = 0; burst547(); }
-        const dm = 9 + L * 5; for (let i = ND547.length - 1; i >= 0; i--) { const p = ND547[i]; p.x += p.vx * k; p.y += p.vy * k; p.l -= k;
+        const dm = 8 + L * 4; for (let i = ND547.length - 1; i >= 0; i--) { const p = ND547[i]; p.x += p.vx * k; p.y += p.vy * k; p.l -= k;
           for (const e of enemies.concat(boss && !boss.dead ? [boss] : [])) { if (e.dead || e.hp <= 0 || p.hc.has(e)) continue; const rr = (e.r || 12) + 6; if (Math.abs(e.x - p.x) < rr && Math.abs(e.y - p.y) < rr && Math.hypot(e.x - p.x, e.y - p.y) < rr) { p.hc.add(e); damage(e, dm, { kb: 1 }); } }
           if (p.l <= 0 || p.x < R.x0 || p.x > R.x1 || p.y < R.y0 || p.y > R.y1) ND547.splice(i, 1); } } else ND547.length = 0;
     } catch (_) {} }; }
