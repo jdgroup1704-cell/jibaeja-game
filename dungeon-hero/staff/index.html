@@ -2235,7 +2235,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1122193819'; let updReady = null;
+  const BUILD = '1122194947'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -5013,7 +5013,7 @@
       '① 이 게임은 지금 시험판이에요. 정식 출시 전에', '   기록 · 재화가 초기화될 수 있어요.',
       '② 계정은 한 사람이 한 개를 써요. 남의 계정을', '   쓰거나 팔고 사는 것은 안 돼요.',
       '③ 조작 프로그램 · 버그 악용 · 기록 조작이 확인되면', '   순위 제외 · 이용 제한을 할 수 있어요.',
-      '④ 채팅에서 욕설 · 비방 · 광고 · 개인정보 요구는', '   금지예요. 신고가 쌓이면 채팅이 제한돼요.',
+      '④ 채팅에서 욕설 · 비방 · 광고 · 개인정보 요구는', '   금지예요. 운영자가 확인하면 채팅을 막을 수 있어요.',
       '⑤ 유료 상품은 아직 팔지 않아요(잠금). 판매를', '   시작하면 환불 기준을 이 자리에 먼저 알려요.',
       '⑥ 게임 내용 · 밸런스 · 이벤트는 미리 알리고', '   바뀔 수 있어요.',
       '⑦ 약관이 바뀌면 게임 소식으로 7일 전에 알려요.',
@@ -5021,12 +5021,13 @@
     2: ['🔒 개인정보 처리방침 (초안)', [
       '① 모으는 것: 구글 로그인 정보(계정 고유 번호 ·', '   이메일 · 이름), 게임 기록(층 · 장비 · 재화),', '   순위 이름, 채팅에 쓴 글.',
       '② 쓰는 곳: 기록 저장, 폰 · PC 이어 하기, 순위,', '   채팅, 부정 이용 확인. 그 밖에는 쓰지 않아요.',
-      '③ 보관: 게임을 쓰는 동안. 탈퇴(삭제)를 요청하면', '   지체 없이 지워요.',
+      '③ 보관: 게임을 쓰는 동안. 삭제를 요청하면', '   지체 없이 지우고 되살릴 수 없게 해요(⑨번 곳으로).',
       '④ 맡기는 곳: 구글 Firebase(해외 서버)에', '   저장돼요. 다른 회사에 팔거나 넘기지 않아요.',
-      '⑤ 광고 · 홍보 알림은 「내 계정」에서 따로 동의한', '   분께만 보내요(언제든 끌 수 있어요).',
-      '⑥ 사업을 넘기게 되면 미리 알려요.',
-      '⑦ 만 14세 미만은 보호자 동의가 필요해요.',
-      '⑧ 문의 · 삭제 요청: 게임 안 채팅 운영자 또는', '   출시 때 이 자리에 적힐 연락처.',
+      '⑤ 광고 · 홍보 알림은 보내지 않아요.',
+      '⑥ 폰 · PC 브라우저에 게임 기록을 저장해요.',
+      '⑦ 사업을 넘기게 되면 미리 알려요.',
+      '⑧ 만 14세 미만은 보호자 동의가 필요해요.',
+      '⑨ 보호책임자 · 연락처는 출시 때 여기에 적어요.', '   그 전엔 문의 · 삭제 요청을 채팅 운영자에게.',
       '', '※ 초안이에요. 정식 출시 전에 확정본으로 바뀌어요.'] ] };
   function drawLegal() { buttons = []; ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy); const X0 = -ox / scale, Y0 = -oy / scale; ctx.fillStyle = 'rgba(6,5,12,.97)'; ctx.fillRect(X0, Y0, innerWidth / scale, innerHeight / scale);
     const D = LEGAL[legalPop] || LEGAL[1], X = 18, Y = 70, CW = W - 36, CH = 660; ctx.fillStyle = '#1a2032'; rrect(X, Y, CW, CH, 18); ctx.fill(); ctx.strokeStyle = '#8fb8e8'; ctx.lineWidth = 2; ctx.stroke();
@@ -6231,7 +6232,7 @@
   { const _hud208 = drawHUD; drawHUD = function () { _hud208(); try { if (state !== 'play') return; const D = dev;
       if (D) { const C = DV[D.w], [x, y] = project(D.x, D.y, .4), b = Math.sin(t * .12) * 4; ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x, y, 46, C.c, .35 + .15 * Math.sin(t * .15)); ctx.restore();
         ctx.strokeStyle = 'rgba(' + C.c + ',.8)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y + 10, 26 + 3 * Math.sin(t * .1), 10, 0, 0, 6.283); ctx.stroke();
-        if (DVA.ok) dvSpr(D.w, x, y + 14 + b * .5, 50); else txt(C.e, x, y - 10 + b, 30, '#fff', FB, 'center', 'rgba(0,0,0,0)'); if (!dvSeen || D.t < 200) tfit(C.d, x, y - 40 + b, 13, '#fff6e0', 160, FB, 'center'); }
+        if (DVA.ok) dvSpr(D.w, x, y + 14 + b * .5, 50); else txt(C.e, x, y - 10 + b, 30, '#fff', FB, 'center', 'rgba(0,0,0,0)'); if (!dvSeen || D.t < 200) (y - 40 < 150 && !window.__DVL515 ? (bannerT > 0 ? 0 : tfit(C.d, x, y + 58 + b, 13, '#fff6e0', 160, FB, 'center')) : tfit(C.d, x, y - 40 + b, 13, '#fff6e0', 160, FB, 'center')); }
       const A = dvAct; if (A) { const [x, y] = project(A.x, A.y, .3), C = DV[A.w]; ctx.save(); ctx.globalCompositeOperation = 'lighter';
         if (A.w === 1) { for (let i = 0; i < 6; i++) { const a = t * .03 + i; glow(x + Math.cos(a) * 60, y + Math.sin(a) * 26, 56, '170,70,255', .22); } }
         if (A.w === 2) { for (let i = 0; i < 4; i++) glow(x, y - i * 22, 40 - i * 4, '240,200,110', .3); ctx.restore(); ctx.save(); t228(); if (T228.sandTor) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.hypot(P.x - A.x, P.y - A.y) < 60 ? .4 : .85; const S2 = VX.tornado, fi = ((t / 60) * S2.fps | 0) % S2.n; ctx.drawImage(T228.sandTor, fi * S2.w, 0, S2.w, S2.h, x - 36, y + 8 - 96, 72, 104); } else { ctx.translate(x, y - 30); ctx.rotate(t * .4); txt('🌪️', 0, 0, 44, '#fff', FB, 'center', 'rgba(0,0,0,0)'); } }
