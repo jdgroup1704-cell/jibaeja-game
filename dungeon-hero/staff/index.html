@@ -1883,7 +1883,7 @@
       txt('공격력 +' + Math.round((Math.pow(1.08, gearT()) - 1) * 100) + '% · 체력 +' + Math.round((Math.pow(1.06, gearT()) - 1) * 100) + '% (영원히!)', W / 2, 664, 15, '#9fe0ff');
       if (gearT() < GMAX) txt('다음 변신: ' + nextGearFloor() + '층 보스', W / 2, 686, 13, '#c8a888');
     }
-    if (T > 55) button('멋지다! ▶', 110, 708, W - 220, 52, () => openLevelUp(), true);
+    if (T > (window.__GB521 ? 55 : 32)) button('멋지다! ▶', 110, 708, W - 220, 52, () => openLevelUp(), true);
   }
   let bookPg = 0;
   { const _dr519 = draw; draw = function () { _dr519(); try { if (window.__GR519 || state !== 'gear' || levelupT <= 30 || !newTitle) return; ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy); ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(40,20,0,.9)'; rrect(40, 166, W - 80, 38, 13); ctx.fill(); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 2.5; ctx.stroke(); tclip('👑 새 칭호 「' + newTitle + '」', W / 2, 185, 18, '#ffd34d', W - 100, FT, 'center'); } catch (e) {} }; }
@@ -1960,7 +1960,7 @@
     ctx.fillStyle = 'rgba(60,20,70,.92)'; rrect(16, y, W - 32, hh, 12); ctx.fill(); ctx.strokeStyle = can ? `rgba(255,214,110,${.6 + .4 * Math.sin(t * .15)})` : 'rgba(220,160,255,.45)'; ctx.lineWidth = 2; ctx.stroke();
     txt('🏆', 44, y + hh / 2, 26, '#fff', FB, 'center', 'rgba(0,0,0,0)'); txt('누적 결제 보상', 70, y + 18, 16, '#ffe0ff', FT, 'left');
     tclip(got >= CUM.length ? '모두 받았어요 · 고마워요!' : won(nx[0]) + ' 넘으면 ' + nx[1] + ' (지금 ' + won(paid) + ')', 70, y + 41, 12.5, '#e8c8ff', W - 230, FB, 'left');
-    const bw = 108, bx = W - 138, p = got >= CUM.length ? 1 : Math.min(1, paid / nx[0]); if (!can) { ctx.fillStyle = 'rgba(0,0,0,.4)'; rrect(bx, y + 21, bw, 16, 8); ctx.fill(); ctx.fillStyle = '#c87aff'; rrect(bx, y + 21, Math.max(8, bw * p), 16, 8); ctx.fill(); txt(Math.round(p * 100) + '%', bx + bw / 2, y + 29.5, 11.5, '#fff', FB); }
+    const bw = 108, bx = W - 138, p = got >= CUM.length ? 1 : Math.min(1, paid / nx[0]); if (!can) { ctx.fillStyle = 'rgba(0,0,0,.4)'; rrect(bx, y + 20, bw, 18, 9); ctx.fill(); ctx.fillStyle = '#c87aff'; rrect(bx, y + 20, Math.max(8, bw * p), 18, 9); ctx.fill(); txt(Math.round(p * 100) + '%', bx + bw / 2, y + 29.5, 12.5, '#fff', FB); }
     else button('🎁 받기', bx, y + 11, bw, 36, () => { CUM[got][2](); meta.cumGot = got + 1; saveMeta(); try { sfx.chest(); } catch (e) {} townPop = { txt: '🏆 누적 결제 보상', sub: CUM[got][1] + ' 받았어요', t0: t }; }, true);
     return y + hh + 6; }
   function isT157() { try { const u = fbUser && fbUser.uid; if (!u) return false; if (isT157.u !== u) { let a = 2166136261, b = 5381; for (let i = 0; i < u.length; i++) { const c = u.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 33) + c) >>> 0; } isT157.u = u; isT157.v = ['dff18652-1e27c894-28', '9455a7a5-d157d6a9-28'].indexOf(a.toString(16) + '-' + b.toString(16) + '-' + u.length) >= 0; } return isT157.v; } catch (e) { return false; } }
@@ -2236,7 +2236,7 @@
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1122214640'; let updReady = null;
+  const BUILD = '1122215249'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
