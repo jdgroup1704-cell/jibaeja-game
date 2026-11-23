@@ -2253,7 +2253,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123180204'; let updReady = null;
+  const BUILD = '1123184318'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -3441,7 +3441,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   const OPEN595 = { d1: 40, early: 15, mid: 100, abyss: 5 };
   function day595() { if (!meta.t0) { meta.t0 = Date.now(); try { saveMeta(); } catch (_) {} } const a = new Date(meta.t0), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.max(1, Math.round((b - a) / 864e5) + 1); }
   function open595(d) { const O = OPEN595, e = O.d1 + O.early * (d - 1); if (e <= O.mid) return e; const dm = (O.mid - O.d1) / O.early + 1; return Math.min(200, O.mid + O.abyss * Math.max(0, d - Math.ceil(dm))); }
-  function lim595() { if (window.__OPEN595 || trial) return 999; return Math.max(meta.best || 0, open595(day595())); }
+  function lim595() { try { if (!meta.o595) { meta.o595 = 1; if ((meta.best || 0) > 1) meta.t0 = Math.min(meta.t0 || Date.now(), Date.now() - 40 * 864e5); saveMeta(); } } catch (e) {} if (window.__OPEN595 || trial) return 999; return Math.max(meta.best || 0, open595(day595())); }
   function lockMsg595() { const d = day595(), L = lim595(), n2 = open595(d + 1); townPop = { txt: '🔒 ' + (L + 1) + '층은 내일 열려요', sub: '오늘은 ' + L + '층까지 · 내일 ' + Math.max(L, n2) + '층까지 열려요 (날마다 새 층이 열려요)', t0: t }; }
   { const _nf595 = nextFloor; nextFloor = function () { try { if (!trial && !window.__OPEN595 && floor < 200 && !(floor === 100 && !meta.abyss) && floor + 1 > lim595()) { trans = 40; later(20, () => { meta.cp = Math.max(meta.cp || 1, floor); saveMeta(); try { localStorage.removeItem('dh-run-staff5'); } catch (_) {} runSave = null; state = 'town'; lockMsg595(); }); return; } } catch (e) {} return _nf595(); }; }
   { const _sf595 = startFloorRun; startFloorRun = function (f, resumed) { try { if (!trial && !window.__OPEN595 && f > lim595()) { f = lim595(); later(30, lockMsg595); } } catch (e) {} return _sf595(f, resumed); }; }
