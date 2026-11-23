@@ -2252,7 +2252,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123164921'; let updReady = null;
+  const BUILD = '1123165714'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -4218,6 +4218,19 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   function statTable(rows) { const by = {}; rows.forEach(r => { (by[r.d0] = by[r.d0] || []).push(r); }); const td = day83();
     return Object.keys(by).sort().reverse().slice(0, 14).map(d0 => { const v = by[d0], n = v.length, back = k => { const dd = add83(d0, k); return dd > td ? null : v.filter(r => r.days.includes(dd)).length; };
       return { d0, n, d1: back(1), d3: back(3), d7: back(7), best: Math.round(v.reduce((s, r) => s + r.best, 0) / n) }; }); }
+  const FL593 = { on: false, rows: null, busy: false, pg: 0 };
+  async function fl593Load() { if (!fb || !fbUser || FL593.busy) return; FL593.busy = true;
+    try { const { S, db } = fb, sn = await S.getDocs(S.query(S.collection(db, 'fl'), S.limit(500))), A = {}; let np = 0;
+      sn.forEach(d => { const x = d.data() || {}, f = x.f || {}; np++; Object.keys(f).forEach(k => { const v = f[k]; if (!Array.isArray(v) || v.length < 2 || !/^\d+$/.test(k)) return; const a = A[k] || (A[k] = { p: 0, t: 0, s: 0, sec: [] }); a.p++; a.t += +v[0] || 0; a.s += +v[1] || 0; if (v[1] > 0 && v[2] > 0) a.sec.push(+v[2]); }); });
+      FL593.rows = Object.keys(A).map(Number).sort((a, b) => a - b).map(k => { const a = A[k], m = a.sec.sort((x, y) => x - y)[a.sec.length >> 1] || 0; return { f: k, p: a.p, t: a.t, s: a.s, r: a.t ? a.s / a.t : 0, m }; }); FL593.np = np; }
+    catch (e) { FL593.rows = { err: (e && e.code) || 'read' }; } FL593.busy = false; }
+  function drawFl593() { txt('🧱 층별 막힘', W / 2, 56, 26, '#ffe6a8', FT); tfit('사람 실제 기록(층마다 처음 깬 판까지) · 성공률 40% 아래 빨강', W / 2, 88, 12.5, '#9fb4e8', W - 30, FB, 'center');
+    if (!FL593.rows) { txt('불러오는 중…', W / 2, 200, 16, '#c8d4f0', FB); fl593Load(); return; } if (FL593.rows.err) { txt('읽을 수 없어요 (' + FL593.rows.err + ')', W / 2, 200, 16, '#ffb0a0', FB); return; }
+    const R = FL593.rows, per = 26, pages = Math.max(1, Math.ceil(R.length / per)); FL593.pg = Math.max(0, Math.min(pages - 1, FL593.pg));
+    const cx = [30, 110, 190, 280, 380]; ['층', '사람', '도전', '성공률', '깬 시간'].forEach((h, i) => txt(h, cx[i], 112, 12.5, '#9fb4e8', FB, i ? 'right' : 'left'));
+    R.slice(FL593.pg * per, FL593.pg * per + per).forEach((r, i) => { const y = 132 + i * 20, bad = r.r < .4; if (i % 2) { ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(20, y - 9, W - 40, 20); }
+      txt(r.f + '층', cx[0], y, 13, '#f0e6d0', FB, 'left'); txt(r.p + '명', cx[1], y, 13, '#fff', FB, 'right'); txt('' + r.t, cx[2], y, 13, '#c8d4f0', FB, 'right'); txt(Math.round(r.r * 100) + '%', cx[3], y, 13.5, bad ? '#ff8a7a' : r.r < .7 ? '#ffd34d' : '#7aff9a', FT, 'right'); txt(r.m ? r.m + '초' : '—', cx[4], y, 13, '#c8b8a0', FB, 'right'); });
+    if (pages > 1) { button('◀', 30, 660, 50, 30, () => { FL593.pg--; }, false, FL593.pg <= 0); txt((FL593.pg + 1) + ' / ' + pages + ' · ' + (FL593.np | 0) + '명 기록', W / 2, 675, 13, '#c8d4f0', FB); button('▶', W - 80, 660, 50, 30, () => { FL593.pg++; }, false, FL593.pg >= pages - 1); } }
   const SU585 = { on: false, rows: null, busy: false, rp: null };
   async function su585Load() { if (!fb || !fbUser || SU585.busy) return; SU585.busy = true;
     try { const { S, db } = fb, sn = await S.getDocs(S.query(S.collection(db, 'rank', RK_SEASON, 'list'), S.orderBy('power', 'desc'), S.limit(50))), a = [], nm = {};
@@ -4237,7 +4250,8 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
       tclip(r.name, 26, y - 4, 14, '#fff', 130, FB, 'left'); txt(r.id.slice(0, 6) + ' · ' + r.best + '층 · VIP' + r.vip, 26, y + 11, 11, '#8f9ab8', FB, 'left');
       tclip(r.why.join(' · '), W - 26, y, 13, '#ff9a8a', W - 200, FB, 'right'); }); }
   function drawStats() { const X0 = -ox / scale, Y0 = -oy / scale; ctx.fillStyle = '#04060e'; ctx.fillRect(X0, Y0, innerWidth / scale, innerHeight / scale);
-    if (SU585.on) { drawSus585(); button('🔄 새로 읽기', 24, 700, 130, 42, () => { SU585.rows = null; }, false); button('📊 손님', 162, 700, 120, 42, () => { SU585.on = false; }, true); button('닫기', 290, 700, W - 314, 42, () => { statShow = false; }, false); return; }
+    if (FL593.on) { drawFl593(); button('🔄 새로 읽기', 24, 700, 130, 42, () => { FL593.rows = null; }, false); button('📊 손님', 162, 700, 120, 42, () => { FL593.on = false; }, true); button('닫기', 290, 700, W - 314, 42, () => { statShow = false; }, false); return; }
+    if (SU585.on) { drawSus585(); button('🔄 새로 읽기', 24, 700, 130, 42, () => { SU585.rows = null; }, false); button('🧱 층별', 162, 700, 120, 42, () => { SU585.on = false; FL593.on = true; }, true); button('닫기', 290, 700, W - 314, 42, () => { statShow = false; }, false); return; }
     txt('📊 손님 숫자', W / 2, 56, 28, '#ffe6a8', FT); const td = day83();
     if (!statRows) { txt(fbReady ? '불러오는 중…' : '서버에 연결하는 중…', W / 2, 200, 16, '#c8d4f0', FB); if (fbReady) statLoad(); }
     else if (statRows.err) { txt('아직 숫자를 읽을 수 없어요', W / 2, 190, 18, '#ffb0a0', FT); txt('서버 보안 규칙에 「stat」 줄이 필요해요 (' + statRows.err + ')', W / 2, 220, 13, '#c8d4f0', FB); }
