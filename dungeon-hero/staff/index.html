@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><script>(function(){try{if(/notime=1/.test(location.search))return;var K='dh-toff',RN=Date.now,RD=Date,off=0;
+<head><script>(function(){try{if(!/[?&]fresh=1/.test(location.search))return;window.__FRESH=1;var P=Storage.prototype,g=P.getItem,st=P.setItem,r=P.removeItem,m=function(k){k=String(k);return k.indexOf('dh-')===0?'dhF-'+k.slice(3):k;};P.getItem=function(k){return g.call(this,m(k));};P.setItem=function(k,v){return st.call(this,m(k),v);};P.removeItem=function(k){return r.call(this,m(k));};}catch(e){}})();</script>
+<script>(function(){try{if(/notime=1/.test(location.search))return;var K='dh-toff',RN=Date.now,RD=Date,off=0;
 try{var v=JSON.parse(localStorage.getItem(K)||'null');if(v&&typeof v.o==='number'&&Math.abs(v.o)>12e4&&Math.abs(v.o)<3e9)off=v.o;}catch(e){}
 function apply(o){off=o;window.__toff581=o;}
 function N(){return RN.call(RD)+off;}
@@ -2252,7 +2253,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123174259'; let updReady = null;
+  const BUILD = '1123180204'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -3366,7 +3367,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
     txt('한 층만 더', W / 2, 80, 40, '#ffd27a', FT);
     txtI269('🛡️ ' + GEARN[Math.min(GMAX, gearT() + [0, 1, 2, 3, 4, 99, 99, 99, 99, 99, 99][vipLv()])].n + (vipLv() ? ' · VIP ' + vipLv() : '') + (ttlB()[0] > 0 ? ' · 칭호 ⚔️+' + Math.round(ttlB()[0] * 100) + '%' : ''), W / 2, 112, 13.5, GEARN[gearT()].c, W - 40, 'center');
     if (vipLv()) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(W / 2, 400, 150 + 10 * Math.sin(t * .1), vipCol(), .22 + .04 * vipLv()); ctx.restore(); }
-    { const nw2 = meta.newsSeen !== NEWS[0][0]; button('', 30, 128, W - 60, 32, () => { meta.newsSeen = NEWS[0][0]; saveMeta(); openHelp(3, 'town'); }, false); tclip((nw2 ? '🆕 ' : '📰 ') + NEWS[0][1][0], W / 2, 144.5, 14.5, nw2 ? '#ffe9b0' : '#c8b090', W - 84, FB, 'center'); }
+    { const nw2 = meta.newsSeen !== NEWS[0][0]; button('', 30, 128, W - 60, 32, () => { meta.newsSeen = NEWS[0][0]; saveMeta(); openHelp(3, 'town'); }, false); if (window.__FRESH) tclip('🧪 새 손님 체험 중 · 진짜 계정과 따로 저장돼요', W / 2, 144.5, 14.5, '#9affb0', W - 84, FB, 'center'); else tclip((nw2 ? '🆕 ' : '📰 ') + NEWS[0][1][0], W / 2, 144.5, 14.5, nw2 ? '#ffe9b0' : '#c8b090', W - 84, FB, 'center'); }
     // 3) 양옆 작은 아이콘(가끔 쓰는 것)
     { const ig = idleGold(), is = idleStone(), ready = ig >= 50, m = Math.floor(idleMin()); let y = 196;
       if (offerOn()) { ibtn('🔥', '특가 ' + offerLeft(0), 10, y, () => { offerFirst = false; offerPop = true; }, true, '-89%'); y += 62; }
@@ -3513,7 +3514,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   // ===================== 빌드 64: 서버 저장 + 구글 로그인 =====================
   const FB_CFG = {"apiKey": "AIzaSyAhMP7rb-v03_k63U3SwILkWYaRQJ1A1Jk", "authDomain": "dungeon-hero-jd.firebaseapp.com", "projectId": "dungeon-hero-jd", "storageBucket": "dungeon-hero-jd.firebasestorage.app", "messagingSenderId": "917108683360", "appId": "1:917108683360:web:0ec3033c33a522a30e8905"}, FB_BASE = 'https://www.gstatic.com/firebasejs/13.3.0/', FB_SEASON = 'dh-save-staff5', LINK_DIA = 0;
   let fb = null, fbUser = null, fbState = 'off', fbErr = '', fbDirty = false, fbLastUp = 0, fbReady = false, fbHold = false, fbCloud = null, fbAsk = null, fbBusy = false, fbChk = 0, acctPop = false, acctMsg = '', acctMsgT = -999;
-  const fbOK = () => { try { return !AUTO && (location.protocol === 'https:' || !!window.__FBUI) && !window.__NO3D; } catch (e) { return false; } };
+  const fbOK = () => { try { return !AUTO && !window.__FRESH && (location.protocol === 'https:' || !!window.__FBUI) && !window.__NO3D; } catch (e) { return false; } };
   const fbLinked = () => !!(fbUser && !fbUser.isAnonymous);
   const acctSay = s => { acctMsg = s; acctMsgT = t; };
   async function fbInit() {
