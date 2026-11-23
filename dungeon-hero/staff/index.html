@@ -2256,7 +2256,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   requestAnimationFrame(frame);
 
   // ===================== 자동 업데이트 =====================
-  const BUILD = '1123202408'; let updReady = null;
+  const BUILD = '1123203035'; let updReady = null;
   const MENU = ['town', 'shop', 'book', 'forge', 'dshop', 'pshop', 'trialsel', 'bag', 'hero'], UPD2 = ['raid', 'arena', 'help', 'gear', 'cosm', 'dgsel'];
   function updToast() { try { if (document.getElementById('updT')) return; const d = document.createElement('div'); d.id = 'updT'; d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:98;background:rgba(40,16,8,.94);border:2px solid #ffc864;border-radius:14px;padding:10px 16px;color:#ffe9b0;font:15px "Do Hyeon","Black Han Sans",sans-serif;text-align:center;pointer-events:none;max-width:92vw'; d.innerHTML = '🆕 새 업데이트가 올라왔어요<div style="font-size:12.5px;font-weight:700;color:#fff;margin-top:3px">마을로 가면 바로 적용돼요</div>'; document.body.appendChild(d); setTimeout(() => { try { d.remove(); } catch (e) {} }, 6000); } catch (e) {} }
   function updGo() { let rec = null; try { rec = JSON.parse(sessionStorage.getItem('dh-upd-try') || 'null'); } catch (e) {} if (rec && rec.v === updReady && Date.now() - rec.t < 180000) return;
@@ -3491,7 +3491,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
     const n = T.length, gap = 4, w = (W - 16 - gap * (n - 1)) / n;
     T.forEach(([e, l, on, f, bd], i) => { const x = 8 + i * (w + gap);
       button('', x, y, w, h, on ? () => {} : () => { try { sfx.pick(); } catch (_) {} f(); }, false);
-      if (on) { ctx.fillStyle = 'rgba(255,200,70,.28)'; rrect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.fillStyle = '#ffd34d'; rrect(x + w / 2 - 14, y - 7, 28, 5, 2.5); ctx.fill(); }
+      if (on) { if (uiOk('tile_on')) { const im = UIA.im.tile_on; nine605(im, 0, 0, im.width, im.height, 34, 34, 34, 34, x - 3, y - 3, w + 6, h + 6, .45); } else { ctx.fillStyle = 'rgba(255,200,70,.28)'; rrect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 3.5; ctx.stroke(); } ctx.fillStyle = '#ffd34d'; rrect(x + w / 2 - 14, y - 7, 28, 5, 2.5); ctx.fill(); }
       try { bigI269(e, x + w / 2, y + 20, 30, 22); } catch (_) { txt(e, x + w / 2, y + 20, 20, '#fff', FB); }
       txt(l, x + w / 2, y + 44, 13, on ? '#ffd34d' : '#ffe0b0', FB);
       if (bd) { const bw = Math.max(20, 10 + bd.length * 8); ctx.fillStyle = '#ff3b3b'; rrect(x + w - bw + 2, y - 6, bw, 19, 9.5); ctx.fill(); txt(bd, x + w - bw / 2 + 2, y + 3.5, 12.5, '#fff', FB); } });
@@ -4166,6 +4166,7 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   function panelArt605(x, y, w, h) { const im = UIA.im.panel, k = Math.max(.55, Math.min(.9, w / im.width)); nine605(im, 0, 58, im.width, im.height - 58, 34, 34, 34, 34, x, y, w, h, k, 30, 110);
     const cw = 170 * k, ch = 72 * k; ctx.drawImage(im, 120, 0, 171, 72, x + w / 2 - cw / 2, y - ch + 14 * k, cw, ch); }
   { const _ub605 = uiBtn; uiBtn = function (label, x, y, w, h, main, dis) { const n = dis ? 'btn_off' : main ? 'btn_red' : 'btn_blue'; if (!uiOk(n) || w < 24 || h < 18) return _ub605.apply(this, arguments);
+      if (!label && y >= 700 && w <= 90 && h >= 50 && uiOk('tile_off')) { const im = UIA.im.tile_off; nine605(im, 0, 0, im.width, im.height, 30, 30, 30, 30, x, y, w, h, .45); return true; }
       ctx.save(); if (main && !dis) { ctx.globalCompositeOperation = 'lighter'; glow(x + w / 2, y + h / 2, Math.max(w, h) * .6, '255,120,80', .14 + .05 * Math.sin(t * .09)); ctx.globalCompositeOperation = 'source-over'; } btnArt605(n, x, y, w, h); ctx.restore();
       if (label) { let bfs = main ? 22 : 18; ctx.font = bfs + 'px ' + FB; const bmw = ctx.measureText(label).width; if (bmw > w - 14) bfs = Math.max(10, bfs * (w - 14) / bmw); const bc = dis ? '#9a9aa2' : main ? '#fff6dc' : '#ffefc8'; if (lbI274(label)) txtI269(label, x + w / 2, y + h / 2 + 1, bfs, bc, w - 12, 'center'); else txt(label, x + w / 2, y + h / 2 + 1, bfs, bc, FB, 'center', 'rgba(20,8,0,.85)'); }
       return true; }; }
@@ -4175,7 +4176,8 @@ var t0=RN.call(RD);fetch('version.json?t='+t0,{cache:'no-store'}).then(function(
   { const f0 = ctx.fill.bind(ctx), s0 = ctx.stroke.bind(ctx), bp0 = ctx.beginPath.bind(ctx);
     const dark = c => { if (typeof c !== 'string') return false; let m = /^#([0-9a-f]{6})$/i.exec(c); if (m) { const n = parseInt(m[1], 16); return ((n >> 16) + (n >> 8 & 255) + (n & 255)) < 150; } m = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c); return !!m && (+m[1] + +m[2] + +m[3]) < 150 && (m[4] == null || +m[4] >= .85); };
     ctx.beginPath = function () { RR605.live = 0; return bp0(); };
-    ctx.fill = function () { try { if (RR605.live && uiOk('panel') && RR605.w >= 240 && RR605.h >= 180 && ctx.globalAlpha > .9 && dark(ctx.fillStyle)) { const { x, y, w, h } = RR605; RR605.live = 0; RR605.skip = 1; panelArt605(x, y, w, h); return; } } catch (e) {} return f0.apply(null, arguments); };
+    ctx.fill = function () { try { if (RR605.live && uiOk('panel') && RR605.w >= 240 && RR605.h >= 180 && ctx.globalAlpha > .9 && dark(ctx.fillStyle)) { const { x, y, w, h } = RR605; RR605.live = 0; RR605.skip = 1; panelArt605(x, y, w, h); return; }
+        if (RR605.live && uiOk('slot') && RR605.w >= 300 && RR605.h >= 56 && RR605.h < 180 && ctx.globalAlpha > .9 && dark(ctx.fillStyle)) { const { x, y, w, h } = RR605, im = UIA.im.slot; RR605.live = 0; RR605.skip = 1; nine605(im, 0, 0, im.width, im.height, 34, 34, 34, 34, x, y, w, h, Math.min(.6, h / 150)); return; } } catch (e) {} return f0.apply(null, arguments); };
     ctx.stroke = function () { if (RR605.skip) { RR605.skip = 0; return; } return s0.apply(null, arguments); }; }
   setTimeout(() => { try { Object.assign(window.__dh, { uiaX: () => Object.keys(UIA.im).filter(k => UIA.im[k].ok).length }); } catch (e) {} }, 0);
 
