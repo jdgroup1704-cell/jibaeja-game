@@ -1,0 +1,45 @@
+# 던전 히어로 직원판 — 돌파석 밸런스 로봇 (손으로 시작: Actions → dh_balance → Run workflow)
+# 11-26 확인: 1일(40분 놀이) = 약 62초. 60일이면 한 갈래 약 1~1.5시간 → 갈래마다 따로 동시에 돈다.
+name: dh_balance
+on:
+  workflow_dispatch:
+    inputs:
+      days:     { description: '최대 날 수', default: '60' }
+      play:     { description: '하루 노는 분', default: '40' }
+      profiles: { description: '돈 쓰는 갈래(JSON 목록)', default: '["f2p","d1m"]' }
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        prof: ${{ fromJSON(inputs.profiles) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: dungeon-hero }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 로봇 코드 만들기
+        run: |
+          cd dungeon-hero/ci
+          python3 make_bot_js.py ../staff/index.html g.js
+          cat ../staff/version.json
+      - name: 로봇 돌리기
+        run: |
+          cd dungeon-hero/ci
+          node n3.js g.js ${{ matrix.prof }} ${{ inputs.play }} ${{ inputs.days }} 19800 | tee out_${{ matrix.prof }}.txt
+      - name: 요약
+        if: always()
+        run: |
+          cd dungeon-hero/ci
+          f=out_${{ matrix.prof }}.txt
+          { echo "### ${{ matrix.prof }} (v$(grep -o '[0-9]\{6,\}' ../staff/version.json))"; echo '```';
+            grep -E '200층 도달|시간 끝' $f || true; grep -E "^${{ matrix.prof }} 일 " $f | awk 'NR%5==1' | cut -c1-200; grep -E "^${{ matrix.prof }} 일 " $f | tail -1 | cut -c1-200;
+            echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out_${{ matrix.prof }}
+          path: dungeon-hero/ci/out_${{ matrix.prof }}.txt
+          retention-days: 30
