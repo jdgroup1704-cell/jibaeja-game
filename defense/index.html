@@ -1477,17 +1477,20 @@ const SOCBTN = () => ({ x: W - 64, y: 54, w: 56, h: 56 });
 const TAB_OPEN = { up: 2, summon: 2, gear: 3, social: 5 };
 const tabLocked = k => TAB_OPEN[k] && Math.max(SAVE.stage || 1, SAVE.best || 0) < TAB_OPEN[k] && !(SAVE.rb > 0);
 // [12-19 로드맵 R26 · 근거: AFK 저니 · 레전드 오브 머쉬룸 = 돌아오면 「자는 동안 얻은 것」 창부터(돌아온 보람)] 돌아옴 창 + 빠른 사냥(R25)
-function openReturn(auto) { const g = idleGold(Date.now()), mins = Math.floor((Date.now() - (SAVE.idleT || Date.now())) / 60000); if (auto && (mins < 10 || g <= 0)) return; LOB.ret = { t: 0, g, mins, kills: Math.floor(mins * (3 + (SAVE.best || 1) * 0.6)) }; }
-const RET_W = () => ({ x: 40, y: HH / 2 - 230, w: W - 80, h: 430 }), RET_OK = () => { const p = RET_W(); return { x: p.x + 30, y: p.y + 262, w: p.w - 60, h: 60 }; }, RET_Q = () => { const p = RET_W(); return { x: p.x + 30, y: p.y + 330, w: p.w - 60, h: 60 }; };
+function openReturn(auto) { const g = idleGold(Date.now()), mins = Math.floor((Date.now() - (SAVE.idleT || Date.now())) / 60000); if (auto && (mins < 10 || g <= 0)) return; LOB.ret = { t: 0, g, mins, kills: Math.floor(mins * (3 + (SAVE.best || 1) * 0.6)), come: mins >= COME_MIN && (SAVE.best || 0) >= 3 && !(SAVE.comeAt > (SAVE.idleT || 0)) }; }
+// [12-19 로드맵 R83] 돌아온 용사 선물: 3일 넘게 안 들어오면 한 번(방치 금화는 8시간에서 멈춰 오래 쉰 손님이 손해 · 근거: 궁수의 전설 · AFK 저니 복귀 보상, 옛 기록 · 3일은 추정)
+const COME_MIN = 3 * 24 * 60, COME_REW = [['gem', 300], ['gbox', 2]];
+const RET_CX = () => (LOB.ret && LOB.ret.come ? 76 : 0), RET_W = () => ({ x: 40, y: HH / 2 - 230 - RET_CX() / 2, w: W - 80, h: 430 + RET_CX() }), RET_OK = () => { const p = RET_W(); return { x: p.x + 30, y: p.y + 262 + RET_CX(), w: p.w - 60, h: 60 }; }, RET_Q = () => { const p = RET_W(); return { x: p.x + 30, y: p.y + 330 + RET_CX(), w: p.w - 60, h: 60 }; };
 function drawReturn() { const R = LOB.ret, p = RET_W(), z = Math.min(1, R.t / 0.2); ctx.save(); ctx.globalAlpha = z; if (typeof dimBack === 'function') dimBack();
   img('pnl_tall', p.x, p.y, p.w, p.h); img('ui_ribbon', p.x + 10, p.y - 24, p.w - 20, 86); text('어서 와요!', W / 2, p.y + 14, 22, '#fff6a0', '#2a0f4a');
   const hh = Math.floor(R.mins / 60), mm = R.mins % 60; text((hh ? hh + '시간 ' : '') + mm + '분 동안', W / 2, p.y + 78, 16, '#c9f0ff', '#0d0a2a');
   imgC('ic_skull', W / 2 - 70, p.y + 124, 44, 44); text(fmt(R.kills) + '마리 막음', W / 2 + 20, p.y + 124, 19, '#ffffff', '#0d0a2a');
   const bob = 1 + 0.05 * Math.sin(R.t * 5); ctx.save(); ctx.translate(W / 2 - 60, p.y + 196); ctx.scale(bob, bob); imgC('ic_chest_open', 0, 0, 74, 74); ctx.restore(); imgC('fx_p_coin', W / 2 + 4, p.y + 196, 34, 34); text(fmt(R.g), W / 2 + 64, p.y + 196, 24, '#ffe680', '#0d0a2a');
-  const o = RET_OK(); img('btn_gold', o.x, o.y, o.w, o.h); text(R.g > 0 ? '받기' : '닫기', o.x + o.w / 2, o.y + o.h / 2 + 1, 20, '#ffffff', '#5a2a00');
-  const q = RET_Q(), left = quickLeft(), c = QUICK_COST[3 - left] || 0; img('btn_navy', q.x, q.y, q.w, q.h, left > 0 ? 1 : 0.55); imgC('ic_ff', q.x + 36, q.y + q.h / 2, 32, 32); text('빠른 사냥 ' + left + '/3', q.x + q.w / 2 - 6, q.y + q.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); if (left > 0) { if (c) { imgC('ic_gem', q.x + q.w - 58, q.y + q.h / 2, 22, 22); text(String(c), q.x + q.w - 32, q.y + q.h / 2 + 1, 15, '#e9c8ff', '#0d0a2a'); } else text('무료', q.x + q.w - 40, q.y + q.h / 2 + 1, 15, '#9dffb0', '#0d0a2a'); }
+  if (R.come) { const y = p.y + 250; img('ui_tab_on', p.x + 24, y, p.w - 48, 66); text('돌아온 용사 선물', W / 2, y + 20, 16, '#fff6a0', '#14104a'); COME_REW.forEach((rw, i) => rewIcon(rw, W / 2 - 74 + i * 100, y + 46)); }
+  const o = RET_OK(); img('btn_gold', o.x, o.y, o.w, o.h); text(R.g > 0 || R.come ? '받기' : '닫기', o.x + o.w / 2, o.y + o.h / 2 + 1, 20, '#ffffff', '#5a2a00');
+  const q = RET_Q(), left = quickLeft(), qmax = monthOn() ? 5 : 3, c = monthOn() ? 0 : (QUICK_COST[3 - left] || 0); img('btn_navy', q.x, q.y, q.w, q.h, left > 0 ? 1 : 0.55); imgC('ic_ff', q.x + 36, q.y + q.h / 2, 32, 32); text('빠른 사냥 ' + left + '/' + qmax, q.x + q.w / 2 - 6, q.y + q.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); if (left > 0) { if (c) { imgC('ic_gem', q.x + q.w - 58, q.y + q.h / 2, 22, 22); text(String(c), q.x + q.w - 32, q.y + q.h / 2 + 1, 15, '#e9c8ff', '#0d0a2a'); } else text('무료', q.x + q.w - 40, q.y + q.h / 2 + 1, 15, '#9dffb0', '#0d0a2a'); }
   ctx.restore(); }
-function tapReturn(x, y) { if (inRect(x, y, RET_OK())) { const g = collectIdle(); if (g > 0) { playSfx('chest'); toast('금화 +' + fmt(g)); } LOB.ret = null; return; }
+function tapReturn(x, y) { if (inRect(x, y, RET_OK())) { const R = LOB.ret, g = collectIdle(); if (R && R.come && typeof give === 'function') { SAVE.comeAt = Date.now(); COME_REW.forEach(rw => give(rw)); saveNow(); toast('돌아온 용사 선물 받음'); playSfx('chest'); } else if (g > 0) { playSfx('chest'); toast('금화 +' + fmt(g)); } LOB.ret = null; return; }
   if (inRect(x, y, RET_Q())) { const g = quickHunt(); if (g > 0) { playSfx('coin'); toast('빠른 사냥 · 금화 +' + fmt(g)); } else toast(g === -1 ? '오늘은 다 썼어요' : '보석이 모자라요'); return; } }
 function toast(txt) { LOB.toast = { txt, t: 0 }; }
 function gradeName(g) { return GRADES[g].name; }
