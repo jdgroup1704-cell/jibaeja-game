@@ -585,6 +585,11 @@ function update(dtReal) {
   if (G.state === 'play' && ((G.lv === 0 && G.t >= 1.0) || (G.lv > 0 && G.xp >= NUM.xpNeed(G.lv) && G.t - G.pickAt >= NUM.cardGap))) openPick();   // 첫 카드는 싸움 시작 1초에 바로(시작 스킬 고르기) · 그다음은 처치 + 5초 간격
   // 파동
   G.waveT -= dt;
+  // [12-19 로드맵 R3] 처음 한 판 첫 30초: 성벽 위 외침 → 종 · 떼가 몰려옴 알림 → 「첫 카드로 한 방」 안내(처음 하는 손님만 · 근거: 궁수의 전설 · 탕탕특공대 첫 판 = 3초 안에 쏘고 맞히는 맛)
+  if (G.mode === 'stage' && G.st === 1 && typeof SAVE !== 'undefined' && !(SAVE.best > 0) && !G.introDone && typeof HEADLESS !== 'undefined' && !HEADLESS) { G.introT = (G.introT || 0) + dt;
+    if (!G.intro1 && G.introT > 0.4) { G.intro1 = 1; pushBanner({ txt: '성벽을 지켜라!', icon: 'ic_battle', t: 0, next: '새벽까지 버티면 이겨요' }); if (G.hero) bark(G.hero, '모두 집중!', true); sfx('v_focus'); G.shake = Math.max(G.shake || 0, 0.25); }
+    if (!G.intro2 && G.introT > 3.2) { G.intro2 = 1; barkAny(['뭔가 온다!']); sfx('bell'); }
+    if (G.introT > 6) G.introDone = 1; }
   { const RR = regionRule(); if (RR && !G.ruleShown && G.t > 0.6) { G.ruleShown = 1; pushBanner({ txt: '지역 · ' + RR.n, icon: RR.ic, t: 0, next: RR.d }); }
     if (RR && RR.lava && G.state === 'play') { G.lavaT = (G.lavaT || 0) + dt; if (G.lavaT >= 10) { G.lavaT = 0; for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die' && !o.boss) hurt(o, o.max * RR.lava, 'lava', 'pink'); if (RR.lavaWall) G.wall = Math.max(1, G.wall - G.wallMax * RR.lavaWall); addFx('boom', W / 2, (TOP_Y + WALL_Y) / 2, 300, 0.4); G.shake = Math.max(G.shake || 0, 0.1); } } }
   if (G.mode === 'daily' && !G.ruleShown) { G.ruleShown = 1; pushBanner({ txt: '오늘 · ' + G.rule.n, icon: 'ic_daily', t: 0, next: G.rule.d }); }
