@@ -13,7 +13,7 @@ function spend(M) { const S = M.SAVE;
   while (S.gem >= 900) M.pullMerc(10); while (S.gem >= 500 && M.pullGear) { if (!M.pullGear(10) && !M.pullGear(1)) break; } while (S.gem >= 100) M.pullMerc(1);
   for (const id of Object.keys(S.mercs)) { while (M.starMerc && M.starMerc(id)) {} }
   for (let k = 0; k < 400; k++) { const hc = Math.min(M.heroUpCost(S.atkLv), M.heroUpCost(S.wallLv));
-    const c = [['h', 'atkLv', M.heroUpCost(S.atkLv)], ['h', 'wallLv', M.heroUpCost(S.wallLv)], ...['weapon', 'armor', 'ring', 'neck'].filter(s => S.equip[s]).map(s => ['g', s, M.gearUpCost(S.equip[s].lv || 1)]), ['t', 0, M.talCost ? M.talCost() * 1.3 : 1e18], ...Object.entries(S.mercs).filter(([id, m]) => M.mercGold && m.lv < M.lvCap(m) && m.sh >= M.mercNeed(m.lv)).map(([id, m]) => ['m', id, M.mercGold(m.lv) * (S.team.includes(id) ? 0.7 : 1.5)])].sort((a, b) => a[2] - b[2])[0];
+    const c = [['h', 'atkLv', M.heroUpCost(S.atkLv)], ['h', 'wallLv', M.heroUpCost(S.wallLv)], ...['weapon', 'armor', 'ring', 'neck'].filter(s => S.equip[s]).map(s => ['g', s, M.gearUpCost(S.equip[s])]), ...(M.TALENTS.some((t, i) => i > 1 && S.tal && S.tal.n >= t[4] && S.tal.lv[i] < t[3]) ? [['t', 0, M.talCost() * 1.3]] : []), ...Object.entries(S.mercs).filter(([id, m]) => M.mercGold && m.lv < M.lvCap(m) && m.sh >= M.mercNeed(m.lv)).map(([id, m]) => ['m', id, M.mercGold(m.lv) * (S.team.includes(id) ? 0.7 : 1.5)])].sort((a, b) => a[2] - b[2])[0];
     if (S.gold < c[2]) { if (FL) FL.wait = { k: c[0], cost: c[2] }; break; } if (c[0] === 'h') M.upHero(c[1]); else if (c[0] === 'g') { if (!M.upGear(c[1])) break; } else if (c[0] === 'm') { if (!M.upMerc(c[1])) break; } else if (M.talRoll() < 0) break; }
   for (const id of Object.keys(S.mercs)) { let g = 0; while (g++ < 20 && M.upMerc(id)) {} }
 }

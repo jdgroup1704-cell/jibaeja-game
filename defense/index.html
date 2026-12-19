@@ -902,8 +902,11 @@ function idleGold(now) { if (SAVE.idleT > (now || 0) + 600000) SAVE.idleT = now;
 
 // ---------- 재능(강화 화면 · 12-18 아처로식 무작위 재능 뽑기) — 효과 숫자는 모두 시험값(대표님 허락 전) ----------
 //   [이름, 아이콘 번호, 레벨당 효과 글, 최대, 풀리는 뽑기 수]
+// [12-20 R67] 공격력 · 성벽 체력 두 칸 = 「영웅 훈련」: 금화로 바로 +1(끝 없음 · 값 60×1.15^레벨) · 뽑기에는 안 나옴. 30일 로봇이 쓰던 영웅 강화(upHero)가 화면에 없어
+//   실제 손님은 공격 ×1.1^10 에서 막히던 것(로봇 실제 길만: 이김 36% · 스테이지 6~10 에서 멈춤)을 바로잡음. 근거(오늘 조사): 더 타워 작업장(코인으로 공격 · 체력 끝없이) · 아처로(재능 뽑기 + 장비 강화가 금화 주 사용처)
+const TRAIN_I = [0, 1];
 const TALENTS = [
-  ['공격력', 0, '+10%', 10, 0], ['성벽 체력', 1, '+10%', 10, 0], ['치명타', 2, '+2%', 10, 0], ['공격 속도', 3, '+3%', 10, 3],
+  ['공격력', 0, '+10%', 999, 0], ['성벽 체력', 1, '+10%', 999, 0], ['치명타', 2, '+2%', 10, 0], ['공격 속도', 3, '+3%', 10, 3],
   ['금화 주머니', 4, '+5%', 10, 6], ['재사용 단축', 5, '-2%', 10, 9], ['용병 피해', 6, '+5%', 10, 12], ['방치 보상', 7, '+10%', 10, 15],
   ['카드 공부', 8, '+5%', 10, 18], ['종 충전', 9, '+5%', 10, 21], ['보스 사냥꾼', 10, '+6%', 10, 24], ['환생 축복', 11, '+20%', 10, 27]];
 function talLv(i) { const T = SAVE.tal || (SAVE.tal = { lv: [SAVE.atkLv || 0, SAVE.wallLv || 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], n: (SAVE.atkLv || 0) + (SAVE.wallLv || 0), pity: 0 }); return T.lv[i]; }   // 옛 저장의 공격 · 성벽 레벨을 그대로 옮김
@@ -911,7 +914,7 @@ function talCost() { talLv(0); return Math.round(60 * Math.pow(1.12, SAVE.tal.n)
 function talOpen(i) { talLv(0); return SAVE.tal.n >= TALENTS[i][4]; }
 function talRoll(pick) {   // 무작위(또는 확정 칸 pick) 재능 +1 · 돌려줌: 오른 칸 번호 · 못 하면 -1
   const c = talCost(); if (SAVE.gold < c) return -1;
-  const can = TALENTS.map((t, i) => i).filter(i => talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]); if (!can.length) return -1;
+  const can = TALENTS.map((t, i) => i).filter(i => !TRAIN_I.includes(i) && talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]); if (!can.length) return -1;
   const i = pick != null && can.includes(pick) ? pick : can[Math.floor(rnd() * can.length)];
   SAVE.gold -= c; SAVE.tal.lv[i]++; SAVE.tal.n++; SAVE.tal.pity = pick != null ? 0 : Math.min(10, (SAVE.tal.pity || 0) + 1); SAVE.atkLv = SAVE.tal.lv[0]; SAVE.wallLv = SAVE.tal.lv[1]; applyMeta(); saveNow(); return i;
 }
@@ -1015,7 +1018,7 @@ function mergeAllGear() {
   if (made.length) { applyMeta(); saveNow(); } return made;
 }
 function upGear(slot) { const it = SAVE.equip[slot]; if (!it) return false; const c = gearUpCost(it); if (SAVE.gold < c) return false; SAVE.gold -= c; it.lv++; applyMeta(); saveNow(); return true; }
-function upHero(k) { const lv = SAVE[k]; const c = heroUpCost(lv); if (SAVE.gold < c) return false; SAVE.gold -= c; SAVE[k]++; applyMeta(); saveNow(); return true; }
+function upHero(k) { talLv(0); const lv = SAVE[k] || 0; const c = heroUpCost(lv); if (SAVE.gold < c) return false; SAVE.gold -= c; SAVE[k] = lv + 1; SAVE.tal.lv[k === 'atkLv' ? 0 : 1] = SAVE[k]; applyMeta(); saveNow(); return true; }   // 영웅 훈련(재능 칸 0 · 1 과 같은 레벨)
 function upMerc(id) { const m = SAVE.mercs[id]; if (!m) return false; const sh = mercNeed(m.lv), go = mercGold(m.lv); if (m.lv >= lvCap(m) || m.sh < sh || SAVE.gold < go) return false; m.sh -= sh; SAVE.gold -= go; m.lv++; applyMeta(); saveNow(); return true; }
 // [12-19 로드맵 R71 · 근거: 러시 로얄 덱 5칸 · 운빨존많겜 = 들고 가는 동료 조합이 판을 바꿈] 출전 칸이 자라는 성장 줄: 2칸 → 스테이지 10에서 3칸 → 25에서 4칸
 function teamCap() { const b = SAVE.best || 0; return b >= 25 ? 4 : b >= 10 ? 3 : 2; }
@@ -1046,7 +1049,7 @@ function probTable() {
   T.push({ k: 'gear', nm: '장비 상자', pay: '보석 ' + COST.gear1 + ' · 10번 ' + COST.gear10, grades: GRADES.map(g => [g.name, g.p]), items: gi, notes: ['등급과 종류는 따로 뽑음(종류는 모두 같은 확률)'] });
   T.push({ k: 'drop', nm: '스테이지 첫 승리 장비', pay: '무료(싸움 보상)', grades: GRADES.map((g, i) => [g.name, GEAR_GRADE_P[i]]), items: gi, notes: ['종류는 모두 같은 확률'] });
   T.push({ k: 'luck', nm: '운빨 한 방', pay: '싸움 안 금화(용병값의 1.5배)', grades: [['꽝', NUM.luckP[0]], ['2성 용병', NUM.luckP[1]], ['3성 용병', NUM.luckP[2]]], items: [], notes: ['나오는 용병은 출전한 동료 중 같은 확률'] });
-  { const open = TALENTS.map((t, i) => i).filter(i => talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]);
+  { const open = TALENTS.map((t, i) => i).filter(i => !TRAIN_I.includes(i) && talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]);
     T.push({ k: 'tal', nm: '재능 돌리기', pay: '금화', grades: [], items: open.map(i => [TALENTS[i][0], 1 / open.length]), notes: ['열린 재능 중 같은 확률(재능 수에 따라 바뀜)', '10번 돌리면 다음 한 번은 원하는 재능을 고름'] }); }
   T.push({ k: 'relic', nm: '보스 유물', pay: '무료(5스테이지마다 처음 깰 때)', grades: [['일반', RELIC_P[0]], ['희귀', RELIC_P[1]], ['전설', RELIC_P[2]]], items: RELICS.map((r, i) => [r[0] + ' (' + ['일반', '희귀', '전설'][r[2]] + ')', RELIC_P[r[2]] / RELICS.filter(x => x[2] === r[2]).length]), notes: ['등급 안에서는 같은 확률 · 최대 레벨(5)이 된 유물은 빼고 뽑음'] });
   return T;
@@ -1087,10 +1090,11 @@ function fateOpen(i) { const F = G && G.reward && G.reward.fate; if (!F || F.don
 // [12-19 생각] 자동 강화(멈춤 창에서 켬 · 처음엔 꺼짐): 스테이지가 끝날 때마다 모은 금화를 가장 싼 강화(재능 뽑기 · 낀 장비 강화)에 씀 — 이어 하기 · 반복 사냥 동안 로비에 안 가도 조금씩 강해짐
 function autoSpend() { if (!SAVE.autoUp) return 0; let n = 0;
   for (let k = 0; k < 40; k++) { const c = [];
-    if (TALENTS.some((t, i) => talOpen(i) && SAVE.tal.lv[i] < t[3])) c.push(['t', null, talCost()]);
+    if (TALENTS.some((t, i) => !TRAIN_I.includes(i) && talOpen(i) && SAVE.tal.lv[i] < t[3])) c.push(['t', null, talCost()]);
+    c.push(['h', 'atkLv', heroUpCost(SAVE.atkLv || 0)], ['h', 'wallLv', heroUpCost(SAVE.wallLv || 0)]);
     for (const sl of GSL) if (SAVE.equip[sl]) c.push(['g', sl, gearUpCost(SAVE.equip[sl])]);
     c.sort((a, b) => a[2] - b[2]); const o = c[0]; if (!o || SAVE.gold < o[2]) break;
-    if (o[0] === 't') { if (talRoll() < 0) break; } else if (!upGear(o[1])) break; n++; }
+    if (o[0] === 't') { if (talRoll() < 0) break; } else if (o[0] === 'h') { if (!upHero(o[1])) break; } else if (!upGear(o[1])) break; n++; }
   return n; }
 // ---------- 싸움이 끝나면 보상 ----------
 function onBattleEnd(res) {
@@ -1344,7 +1348,7 @@ function render() {
     const sw = 15, n = m.star; for (let k = 0; k < n; k++) imgC('ic_star', m.x + (k - (n - 1) / 2) * (sw - 2), m.y - hh - 6, sw, sw);
     const e = ELEM[m.id]; if (G.reso && G.reso[e] > 0) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_' + (e === 'fire' ? 'boom' : e === 'ice' ? 'ice' : 'bolt'), m.x, m.y - 4, 70, 18, 0.35 + 0.15 * Math.sin(G.t * 4)); ctx.globalCompositeOperation = 'source-over'; } }
   if (dragM) { ctx.globalAlpha = 0.85; drawAnim(dragM.a, G.drag.wx, G.drag.wy + 30, 70, false); ctx.globalAlpha = 1; }
-  if (G.sel && G.state === 'play' && G.slots[G.sel.slot] === G.sel) { const m = G.sel, bx = Math.max(6, Math.min(W - 86, m.x - 40)), by = m.y - 120; img('ui_tab_on', bx, by, 80, 38); imgC('ui_coin', bx + 18, by + 19, 18, 18); fitText('팔기 +' + fmt(sellVal(m)), bx + 48, by + 19, 12, 52, '#ffe680', '#14104a', 'center'); }   // 고른 용병 머리 위 「팔기」(칸 막힘을 푸는 길)
+  if (G.sel && G.state === 'play' && G.slots[G.sel.slot] === G.sel) { const m = G.sel, bx = Math.max(6, Math.min(W - 86, m.x - 40)), by = m.y - 120; img('ui_tab_on', bx, by, 80, 38); imgC('fx_p_coin', bx + 18, by + 19, 18, 18); fitText('팔기 +' + fmt(sellVal(m)), bx + 48, by + 19, 12, 52, '#ffe680', '#14104a', 'center'); }   // 고른 용병 머리 위 「팔기」(칸 막힘을 푸는 길)
   const h = G.hero; drawAnim(h.a, h.x, h.y, 80, h.a.m === 'run' && h.face < 0);   // 영웅은 빛 위에(효과가 영웅을 가리지 않게)
 
   // 피해 숫자
@@ -1380,7 +1384,7 @@ function render() {
   // 보스 체력(리본 아래 · 이름은 보스 등장 때 크게 보였으니 숫자만)
   if (G.boss && G.boss.hp > 0) { const bx = 80, by = 78, bw = 290, bh = 34, r = Math.max(0, G.boss.hp / G.boss.max); { const wk = typeof bossOf === 'function' && bossOf().weak; if (wk && G.boss.boss) imgC(WEAK_IC[wk], bx + bw + 22, by + bh / 2, 34, 34); } /* 보스 약점 속성 그림(R85) */ img('ui_prog', bx, by, bw, bh); barFill(bx, by - 2, bw, bh + 4, r, 'hue-rotate(-60deg)'); imgC('ic_skull', bx + 2, by + bh / 2, 30, 30); fitText(fmt(G.boss.hp), W / 2 + 10, by + bh / 2, 14, 160, '#ffffff', '#14104a', 'center'); }
   roundBtn(BTN.pause, 'ic_pause', !G.paused);
-  { const g = BTN.gold; imgC('ui_coin', g.x + 12, g.y + 13, 24, 24); fitText(fmt(G.gold), g.x + 28, g.y + 13, 15, 60, '#ffe680', '#14104a', 'left'); }
+  { const g = BTN.gold; imgC('fx_p_coin', g.x + 12, g.y + 13, 24, 24); fitText(fmt(G.gold), g.x + 28, g.y + 13, 15, 60, '#ffe680', '#14104a', 'left'); }
   roundBtn(BTN.speed, 'ic_ff', G.speed > 1, G.speed > 1 ? String(G.speed) : null);
   roundBtn(BTN.auto, 'ic_auto', G.auto);
   if (isFarm() && G.state === 'play') { const b = BTN_CH; roundBtn(b, 'ic_portal', true, String(SAVE.stage));   // 반복 사냥 중: 둥근 도전 단추(숫자 = 도전할 스테이지)
@@ -1553,7 +1557,7 @@ function drawEnd() {
   { const items = [['k_pause', fmtT(G.t)], ['k_skull', String(G.kills)], ['k_star', String(G.log.combo || 0)]].concat(G.reward && G.reward.auto ? [['k_anvil', String(G.reward.auto)]] : []); const gw = 96, x0 = W / 2 - gw * items.length / 2;   // [12-19 HTML 고정] 글씨 줄 → 그림 + 숫자
     items.forEach(([ic, n], i) => { imgC(ic, x0 + i * gw + 18, 404, 30, 30); text(n, x0 + i * gw + 54, 404, 16, '#ffffff', '#14104a'); }); }
   const Rw = G.reward; if (Rw) {   // 보상: 금화 · 보석 · 장비(이기면)
-    const bw = Rw.item ? 280 : 370; img('ui_bar', 34, 214, bw, 50); img('ui_coin', 48, 222, 34, 34); text('+' + fmt(Rw.gold), 110, 239, 18, '#ffe680', '#14104a');
+    const bw = Rw.item ? 280 : 370; img('ui_bar', 34, 214, bw, 50); img('fx_p_coin', 48, 222, 34, 34); text('+' + fmt(Rw.gold), 110, 239, 18, '#ffe680', '#14104a');
     img('ic_gem', 160, 222, 34, 34); fitText(G.mode === 'daily' ? (Rw.gem ? '+' + Rw.gem + ' 오늘 보상' : G.state === 'win' ? '오늘 보상은 받았어요' : '보석 없음') : G.mode === 'night' ? (Rw.gem ? '+' + Rw.gem + ' 새벽 보상' : '') + (Rw.first ? (Rw.gem ? ' · ' : '') + '최고 기록!' : '') || '보석 없음' : (G.mode === 'tower' || G.mode === 'rush' || G.mode === 'raid') ? (Rw.gem ? '+' + Rw.gem + (Rw.first ? ' 새 기록' : '') : '보석 없음') : '+' + Rw.gem + (Rw.first ? ' 첫 클리어' : ''), 198, 239, 16, bw - 170, '#e9c8ff', '#14104a', 'left');   // 밤 · 탑에서 「+0 첫 클리어」가 뜨던 것(12-18 20:4x 사진)
     if (Rw.item) { const it = Rw.item; img('frame_' + it.g, 326, 198, 82, 82); imgC(gearIcon(it), 367, 239, 52, 52); fitText(it.name, 367, 290, 13, 96, GRADES[it.g].col, '#14104a', 'center'); }
   }
@@ -1590,7 +1594,7 @@ function drawFate() { const F = G.reward && G.reward.fate; if (!F) return; const
   F.opts.forEach((o, i) => { const r = FATE_R(i), me = i === F.pick, bob = open ? 0 : 6 * Math.sin(G.real * 3 + i * 1.7); ctx.globalAlpha = open && !me ? 0.55 : 1;
     if (me) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + 70, 220 * (0.6 + 0.4 * k), 200 * (0.6 + 0.4 * k), 0.6 * k); ctx.globalCompositeOperation = 'source-over'; }
     imgC(open ? 'ic_chest_open' : 'ic_chest', r.x + r.w / 2, r.y + 70 + bob, 118, 118);
-    if (open) { const ic = o.k === 'gem' ? 'ic_gem' : o.k === 'gold' ? 'ui_coin' : o.k === 'gear' ? (o.it ? gearIcon(o.it) : 'g_fire_w') : 'ic_star'; imgC(ic, r.x + r.w / 2, r.y + 34 - 20 * k, 56, 56); fitText(o.t, r.x + r.w / 2, r.y + 150, 14, r.w - 6, me ? '#ffe680' : '#c9c3e9', '#14104a', 'center'); }
+    if (open) { const ic = o.k === 'gem' ? 'ic_gem' : o.k === 'gold' ? 'fx_p_coin' : o.k === 'gear' ? (o.it ? gearIcon(o.it) : 'g_fire_w') : 'ic_star'; imgC(ic, r.x + r.w / 2, r.y + 34 - 20 * k, 56, 56); fitText(o.t, r.x + r.w / 2, r.y + 150, 14, r.w - 6, me ? '#ffe680' : '#c9c3e9', '#14104a', 'center'); }
     else fitText('누르기', r.x + r.w / 2, r.y + 150, 15, r.w - 6, '#ffffff', '#14104a', 'center');
     ctx.globalAlpha = 1; });
   if (!open) fitText('8초 뒤 저절로 하나를 열어요', W / 2, 540, 13, 300, '#bfb9e9', '#14104a', 'center');
@@ -1908,7 +1912,7 @@ function lobMerc() {
     { const s = mStar(m), need = STAR_NEED[s - 1], sok = s < STAR_MAX && m.sh >= need; img(sok ? 'ui_tab_on' : 'ui_tab', B.star.x, B.star.y, B.star.w, B.star.h, sok ? 1 : 0.7); for (let j = 0; j < STAR_MAX; j++) imgC('ic_star', B.star.x + 22 + j * 19, B.star.y + 14, 18, 18, j < s ? 1 : 0.3);
       if (s < STAR_MAX) { imgC(EL_IC[e], B.star.x + 30, B.star.y + 34, 16, 16); fitText(m.sh + '/' + need, B.star.x + B.star.w / 2 + 10, B.star.y + 34, 13, B.star.w - 40, sok ? '#ffe680' : '#c9c3e9', '#14104a', 'center'); }
       if (sok) redDot(B.star.x + B.star.w - 7, B.star.y + 7); }
-    if (!cap) { imgC('ui_coin', B.up.x + 62, B.up.y + B.up.h / 2, 20, 20); text(fmt(mercGold(m.lv)), B.up.x + 104, B.up.y + B.up.h / 2 + 1, 15, SAVE.gold >= mercGold(m.lv) ? '#ffe680' : '#ff9a9a', '#14104a'); }
+    if (!cap) { imgC('fx_p_coin', B.up.x + 62, B.up.y + B.up.h / 2, 20, 20); text(fmt(mercGold(m.lv)), B.up.x + 104, B.up.y + B.up.h / 2 + 1, 15, SAVE.gold >= mercGold(m.lv) ? '#ffe680' : '#ff9a9a', '#14104a'); }
   } else { img('ui_tab', B.team.x, B.team.y, B.star.x + B.star.w - B.team.x, B.team.h, 0.8); imgC('ic_portal', W / 2 - 40, B.team.y + B.team.h / 2, 32, 32); text('소환', W / 2 + 4, B.team.y + B.team.h / 2 + 1, 16, '#e9e4ff'); }
   // 아래: 모은 수 + 4×4 격자
   if (SAVE.seenMercTip) { imgC('ic_merc', W / 2 - 30, G.y0 - 16, 22, 22); text(own.length + '/' + Object.keys(MERCS).length, W / 2 + 6, G.y0 - 16, 15, '#fff6a0', '#14104a'); }
@@ -1959,7 +1963,7 @@ function lobGear() {   // [12-19 새 틀] 글씨 대신 그림 · 숫자: 칸 �
   // 능력 합(아이콘 + 값)
   { const v = sl => SAVE.equip[sl] ? gearVal(SAVE.equip[sl]) : 0; img('ui_prog', 10, 402, 296, 40, 0.95); GSL.forEach((sl, i) => { imgC(SIC[sl], 30 + i * 70, 422, 22, 22); fitText('+' + v(sl).toFixed(sl === 'ring' ? 1 : 0) + '%', 66 + i * 70, 422, 13, 46, '#fff6a0', '#14104a', 'center'); }); }
   // 강화 단추: 모루 그림 + 금화 값
-  { const sl = LOB.gsel || 'weapon', it = SAVE.equip[sl], b = GUP(); if (it) { const c = gearUpCost(it), ok = SAVE.gold >= c; img('ui_tab_on', b.x, b.y, b.w, b.h, ok ? 1 : 0.55); imgC('ic_anvil', b.x + 26, b.y + b.h / 2, 30, 30); imgC('ui_coin', b.x + 56, b.y + b.h / 2, 16, 16); text(fmt(c), b.x + 92, b.y + b.h / 2 + 1, 14, ok ? '#ffe680' : '#b9b3d9'); } else { img('ui_tab', b.x, b.y, b.w, b.h, 0.6); imgC('ic_anvil', b.x + b.w / 2, b.y + b.h / 2, 30, 30, 0.35); } }
+  { const sl = LOB.gsel || 'weapon', it = SAVE.equip[sl], b = GUP(); if (it) { const c = gearUpCost(it), ok = SAVE.gold >= c; img('ui_tab_on', b.x, b.y, b.w, b.h, ok ? 1 : 0.55); imgC('ic_anvil', b.x + 26, b.y + b.h / 2, 30, 30); imgC('fx_p_coin', b.x + 56, b.y + b.h / 2, 16, 16); text(fmt(c), b.x + 92, b.y + b.h / 2 + 1, 14, ok ? '#ffe680' : '#b9b3d9'); } else { img('ui_tab', b.x, b.y, b.w, b.h, 0.6); imgC('ic_anvil', b.x + b.w / 2, b.y + b.h / 2, 30, 30, 0.35); } }
   // 가방 머리: 상자 그림 + 개수 · 등급 세트 진행(틀 그림 + 몇 칸)
   { const S = gearSet(), E = SAVE.equip, gs = GSL.map(k => E[k] ? E[k].g : -1), lo = Math.min(...gs), nx = Math.min(3, Math.max(1, lo + 1)), have = gs.filter(g => g >= nx).length;
     imgC('ic_chest', W / 2 - 110, 474, 26, 26); text(String(SAVE.bag.length), W / 2 - 84, 474, 15, '#fff6a0'); img('frame_' + nx, W / 2 + 30, 460, 28, 28); text(have + '/4', W / 2 + 80, 474, 15, S ? '#ffe680' : '#fff6a0'); }
@@ -1987,6 +1991,7 @@ function equipBest() { let n = 0; for (const sl of GSL) { const best = SAVE.bag.
 //   칸 12개(드리미나 아이콘) · 뽑기 단추를 누르면 칸 위로 빛이 돌다 느려져 멈춤(틱 소리) · 멈춘 칸 +1 · 10번마다 내가 고르는 확정 칸 · 환생은 작은 단추
 const TG = i => { const top = HH - 548, cw = 100, gx = (W - 4 * cw) / 2; return { x: gx + (i % 4) * cw + 4, y: top + Math.floor(i / 4) * 104, w: cw - 8, h: 96 }; };
 const TBTN = () => ({ x: W / 2 - 130, y: HH - 204, w: 260, h: 86 });
+const TRB = cy => ({ x: 232, y: cy + 14, w: 192, h: 46 });   // [12-20] 영웅 훈련 단추(재능 판 안)
 const RBBTN = { x: W - 78, y: 66, w: 64, h: 64 };
 const RELBTN = { x: W - 78, y: 168, w: 64, h: 64 };   // [R16] 유물 창 단추(환생 문 아래)
 function talShown(i) { const sp = LOB.spin; return talLv(i) - (sp && sp.res === i && sp.t < sp.dur ? 1 : 0); }
@@ -2000,10 +2005,16 @@ function lobUp() {
   const midY = HH - 560; if (IMG.shadow) img('shadow', 70, midY - 10, 110, 24, 0.6);
   drawAnim(LOB.hero, 125, midY, Math.min(150, midY - 170), false);
   { const cx = 330, cy = (170 + midY) / 2, lv = talShown(sel), mx = T[3]; img('ui_panel', 220, cy - 70, 216, 140); imgC('tl_' + T[1], 262, cy - 22, 62, 62);
-    text(T[0], 300, cy - 34, 17, '#ffffff', '#14104a', 'left'); text(lv + ' / ' + mx, 300, cy - 8, 15, '#fff6a0', '#14104a', 'left');
-    const per = parseFloat(T[2]), sg = per > 0 ? '+' : '-', tot = v => sg + Math.abs(per * v).toFixed(0) + '%'; if (lv >= mx) text(tot(lv), cx, cy + 34, 20, '#9dffb0', '#14104a'); else { text(tot(lv), cx - 50, cy + 34, 16, '#ffffff', '#14104a'); imgC('ic_ff', cx - 4, cy + 34, 18, 18); text(tot(lv + 1), cx + 46, cy + 34, 18, '#9dffb0', '#14104a'); } }   // 지금 → 다음(화살 그림)   // 지금 · 다음(기호 화살표 대신 글 · 관문 ⑦)
+    text(T[0], 300, cy - 34, 17, '#ffffff', '#14104a', 'left');
+    if (TRAIN_I.includes(sel)) {   // [12-20 R67] 영웅 훈련: 레벨 · 지금 효과 · 훈련 단추(금화)
+      const k = sel === 0 ? 'atkLv' : 'wallLv', L = SAVE[k] || 0, c = heroUpCost(L), ok = SAVE.gold >= c, B = TRB(cy); text('레벨 ' + L + ' · +' + fmt((Math.pow(1.1, L) - 1) * 100) + '%', 300, cy - 8, 15, '#fff6a0', '#14104a', 'left');
+      if (ok) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', B.x + B.w / 2, B.y + B.h / 2, 220, 90, 0.25 + 0.1 * Math.sin(LOB.t * 5)); ctx.globalCompositeOperation = 'source-over'; }
+      img(ok ? 'ui_tab_on' : 'ui_tab', B.x, B.y, B.w, B.h, ok ? 1 : 0.75); imgC('fx_p_coin', B.x + 26, B.y + B.h / 2, 24, 24); text(fmt(c), B.x + 44, B.y + B.h / 2 + 1, 17, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'left'); text('훈련', B.x + B.w - 34, B.y + B.h / 2 + 1, 16, '#ffffff', '#14104a');
+      if (LOB.trainFx && LOB.t - LOB.trainFx < 0.8) text('+1', B.x + B.w / 2, B.y - 8 - (LOB.t - LOB.trainFx) * 40, 24, '#9dffb0', '#14104a'); }
+    else { text(lv + ' / ' + mx, 300, cy - 8, 15, '#fff6a0', '#14104a', 'left');
+    const per = parseFloat(T[2]), sg = per > 0 ? '+' : '-', tot = v => sg + Math.abs(per * v).toFixed(0) + '%'; if (lv >= mx) text(tot(lv), cx, cy + 34, 20, '#9dffb0', '#14104a'); else { text(tot(lv), cx - 50, cy + 34, 16, '#ffffff', '#14104a'); imgC('ic_ff', cx - 4, cy + 34, 18, 18); text(tot(lv + 1), cx + 46, cy + 34, 18, '#9dffb0', '#14104a'); } } }   // 지금 → 다음(화살 그림)   // 지금 · 다음(기호 화살표 대신 글 · 관문 ⑦)
   // 칸 12개
-  TALENTS.forEach((t, i) => { const r = TG(i), open = talOpen(i), lv = talShown(i), hi = sp && sp.cur === i, pick = (SAVE.tal.pity || 0) >= 10 && open && lv < t[3];
+  TALENTS.forEach((t, i) => { const r = TG(i), open = talOpen(i), lv = talShown(i), hi = sp && sp.cur === i, pick = (SAVE.tal.pity || 0) >= 10 && open && lv < t[3] && !TRAIN_I.includes(i);
     img(hi || sel === i ? 'ui_tab_on' : 'ui_card', r.x, r.y, r.w, r.h, open ? 1 : 0.55);
     if (hi) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + r.h / 2, 120, 120, 0.7); ctx.globalCompositeOperation = 'source-over'; }
     ctx.save(); if (!open) ctx.filter = 'grayscale(1) brightness(0.45)'; imgC('tl_' + t[1], r.x + r.w / 2, r.y + 40, 64, 64); ctx.restore();
@@ -2017,7 +2028,7 @@ function lobUp() {
   { const B = TBTN(), c = talCost(), ok = SAVE.gold >= c && !sp, z = ok ? 1 + 0.03 * Math.sin(LOB.t * 5) : 1;
     if (ok) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', B.x + B.w / 2, B.y + B.h / 2, 300, 150, 0.35); ctx.globalCompositeOperation = 'source-over'; }
     ctx.save(); ctx.translate(B.x + B.w / 2, B.y + B.h / 2); ctx.scale(z, z); img(ok ? 'ui_tab_on' : 'ui_tab', -B.w / 2, -B.h / 2, B.w, B.h, ok ? 1 : 0.7);
-    imgC((SAVE.tal.pity || 0) >= 10 ? 'ic_star' : 'ic_anvil', -50, 0, 44, 44); imgC('ui_coin', 0, 0, 26, 26); text(fmt(c), 46, 1, 19, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'left'); ctx.restore(); }
+    imgC((SAVE.tal.pity || 0) >= 10 ? 'ic_star' : 'ic_anvil', -50, 0, 44, 44); imgC('fx_p_coin', 0, 0, 26, 26); text(fmt(c), 46, 1, 19, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'left'); ctx.restore(); }
   if (!SAVE.seen.upHint && !sp) { const B = TBTN(), bob = Math.sin(LOB.t * 5) * 8; imgC('ic_combo', B.x + B.w - 10, B.y + B.h + 10 + bob, 44, 44); }
 }
 function upSpinStep(dt) {   // 빛이 열린 칸을 돌다 느려지며 결과 칸에 멈춤
@@ -2143,8 +2154,10 @@ function tapLobby(x, y) {
     if (inRect(x, y, RELBTN)) { LOB.panel = 'relic'; SAVE.newRelic = null; saveNow(); playSfx('tap'); return; }
     if (inRect(x, y, RBBTN)) {   // 환생: 되돌리기 어려운 일이라 두 번 눌러야 함
       LOB.panel = 'rb'; playSfx('tap'); return; }   // [R86] 두 번 누르기 대신 환생 창(얻는 것 · 잃는 것을 보고 고름)
+    { const sel = LOB.tsel != null ? LOB.tsel : 0, midY = HH - 560; if (TRAIN_I.includes(sel) && inRect(x, y, TRB((170 + midY) / 2))) { const k = sel === 0 ? 'atkLv' : 'wallLv';
+        if (!upHero(k)) { toast('금화가 모자람 · 전투에서 모아 오세요'); return; } LOB.trainFx = LOB.t; playSfx('u_equip'); return; } }   // [12-20 R67] 영웅 훈련
     for (let i = 0; i < TALENTS.length; i++) if (inRect(x, y, TG(i))) {
-      if ((SAVE.tal.pity || 0) >= 10 && talOpen(i)) { const c = talCost(); if (SAVE.gold < c) { toast('금화가 모자람 · 전투에서 모아 오세요'); return; } const r = talRoll(i); if (r >= 0) { LOB.spin = { t: 0, dur: 0.3, acc: 0, k: 0, cur: r, res: r, open: [r] }; } return; }
+      if ((SAVE.tal.pity || 0) >= 10 && talOpen(i) && !TRAIN_I.includes(i)) { const c = talCost(); if (SAVE.gold < c) { toast('금화가 모자람 · 전투에서 모아 오세요'); return; } const r = talRoll(i); if (r >= 0) { LOB.spin = { t: 0, dur: 0.3, acc: 0, k: 0, cur: r, res: r, open: [r] }; } return; }
       LOB.tsel = i; playSfx('tap'); return; }
     if (inRect(x, y, TBTN())) {
       if ((SAVE.tal.pity || 0) >= 10) { toast('확정 칸 · 올릴 재능 칸을 누르세요'); return; }
@@ -2276,7 +2289,7 @@ function rowBox(r, on) { img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h, on
 function pbtn(r, label, on) { const b = PBTN(r); img(on ? 'ui_tab_on' : 'ui_card', b.x, b.y, b.w, b.h, on ? 1 : 0.7); text(label, b.x + b.w / 2, b.y + b.h / 2 + 1, 15, on ? '#ffffff' : '#d9d2f5', '#14104a'); }
 function barArt(x, y, w, h, p, gold) { img('ui_prog', x, y, w, h); const T = IMG[gold ? 'bar_red' : 'bar_blue']; if (T && p > 0) { const pe = 0.08 + 0.84 * Math.min(1, p); ctx.drawImage(T, 0, 0, T.width * pe, T.height, x, y - 1, w * pe, h + 2); } }   // [12-19 팝업 새 틀] 진행 막대 = 그림
 function stamp(cx, cy, s) { imgC('k_star', cx, cy, s, s); }   // 받음 = 금별 도장(글씨 대신)
-function rewIcon([k, n], x, y) { imgC(k === 'gem' ? 'ic_gem' : k === 'gbox' ? 'ic_chest' : 'ui_coin', x, y, 34, 34); text(fmt(n), x + 24, y + 1, 16, '#fff6a0', '#14104a', 'left'); }
+function rewIcon([k, n], x, y) { imgC(k === 'gem' ? 'ic_gem' : k === 'gbox' ? 'ic_chest' : 'fx_p_coin', x, y, 34, 34); text(fmt(n), x + 24, y + 1, 16, '#fff6a0', '#14104a', 'left'); }
 function dimBack() { const B = IMG['lobby_' + LOB.tab + '_bg']; ctx.save(); ctx.globalAlpha = 0.78; ctx.filter = 'brightness(0.18) blur(3px)'; if (B) { const k = Math.max(W / B.width, HH / B.height), bw = B.width * k, bh = B.height * k; ctx.drawImage(B, (W - bw) / 2, HH - bh, bw, bh); } ctx.restore(); }   // 뒤를 어둡게 = 그림을 어둡게 한 장 더(코드 네모 칠 대신)
 function drawPanel() {
   if (LOB.panel === 'shop') { drawShop(); return; }
@@ -2314,7 +2327,7 @@ function drawPanel() {
       if (now) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + r.h / 2, r.w * 1.5, r.h * 1.3, 0.5); ctx.globalCompositeOperation = 'source-over'; }
       if (got) ctx.globalAlpha = 0.55; img(i === 6 ? 'card_purple' : now ? 'card_red' : 'card_blue', r.x, r.y, r.w, r.h);
       text(String(i + 1), r.x + r.w / 2, r.y + 26, 18, '#ffffff', '#14104a');
-      const big = i === 6 ? 74 : 52; if (rw[0] === 'hero') { const fr = IMG['hi_' + firstHero()] || IMG['front_' + firstHero()]; if (fr) { const hh = r.h * 0.52, ww = fr.width * hh / fr.height; ctx.drawImage(fr, r.x + r.w / 2 - ww / 2, r.y + r.h * 0.22, ww, hh); } } else if (rw[0] === 'gbox') imgC('ic_chest', r.x + r.w / 2, r.y + r.h * 0.5, big, big); else if (rw[0] === 'gem') { if (i === 6) gemPile(r.x + r.w / 2, r.y + r.h * 0.52, 6, 36); else imgC('ic_gem', r.x + r.w / 2, r.y + r.h * 0.5, big, big); } else imgC('ui_coin', r.x + r.w / 2, r.y + r.h * 0.5, big, big);
+      const big = i === 6 ? 74 : 52; if (rw[0] === 'hero') { const fr = IMG['hi_' + firstHero()] || IMG['front_' + firstHero()]; if (fr) { const hh = r.h * 0.52, ww = fr.width * hh / fr.height; ctx.drawImage(fr, r.x + r.w / 2 - ww / 2, r.y + r.h * 0.22, ww, hh); } } else if (rw[0] === 'gbox') imgC('ic_chest', r.x + r.w / 2, r.y + r.h * 0.5, big, big); else if (rw[0] === 'gem') { if (i === 6) gemPile(r.x + r.w / 2, r.y + r.h * 0.52, 6, 36); else imgC('ic_gem', r.x + r.w / 2, r.y + r.h * 0.5, big, big); } else imgC('fx_p_coin', r.x + r.w / 2, r.y + r.h * 0.5, big, big);
       text(rw[0] === 'hero' ? '영웅' : rw[0] === 'gbox' ? '5' : fmt(rw[1]), r.x + r.w / 2, r.y + r.h - 30, i === 6 ? 22 : 17, '#fff6a0', '#14104a'); ctx.globalAlpha = 1;
       if (got) stamp(r.x + r.w / 2, r.y + r.h * 0.5, 64); ctx.restore(); });
   } else if (k === 'quest') {
@@ -2348,7 +2361,7 @@ function drawPanel() {
     const g = rbGain(), now = rbMul(SAVE.rb || 0), aft = rbMul((SAVE.rb || 0) + g);
     { const r = PROW(0); rowBox(r, g > 0); imgC('ic_portal', r.x + 40, r.y + r.h / 2, 56, 56); text('지금 스테이지 ' + (SAVE.stage || 1), r.x + 80, r.y + 26, 17, '#ffffff', '#14104a', 'left'); text(g > 0 ? '환생석 +' + fmt(g) : RB_MIN + '스테이지부터 환생', r.x + 80, r.y + 54, 17, g > 0 ? '#fff6a0' : '#c9f0ff', '#14104a', 'left'); }
     { const r = PROW(1); rowBox(r, false); imgC('ic_power', r.x + 40, r.y + r.h / 2, 48, 48); text('공격 · 성벽', r.x + 80, r.y + 24, 16, '#c9f0ff', '#14104a', 'left'); text('×' + now.toFixed(1) + '  →  ×' + aft.toFixed(1), r.x + 80, r.y + 54, 19, g > 0 ? '#9dffb0' : '#ffffff', '#14104a', 'left'); }
-    { const r = PROW(2); rowBox(r, false); text('처음으로', r.x + 16, r.y + r.h / 2, 16, '#ffb3b3', '#14104a', 'left'); [['ic_battle', '스테이지'], ['ui_coin', '금화'], ['ic_anvil', '재능']].forEach(([ic, nm], i) => { const x = r.x + 130 + i * 86; imgC(ic, x, r.y + 28, 34, 34); text(nm, x, r.y + 58, 13, '#ffffff', '#14104a'); }); }
+    { const r = PROW(2); rowBox(r, false); text('처음으로', r.x + 16, r.y + r.h / 2, 16, '#ffb3b3', '#14104a', 'left'); [['ic_battle', '스테이지'], ['fx_p_coin', '금화'], ['ic_anvil', '재능']].forEach(([ic, nm], i) => { const x = r.x + 130 + i * 86; imgC(ic, x, r.y + 28, 34, 34); text(nm, x, r.y + 58, 13, '#ffffff', '#14104a'); }); }
     { const r = PROW(3); rowBox(r, false); text('그대로', r.x + 16, r.y + r.h / 2, 16, '#9dffb0', '#14104a', 'left'); [['ic_merc', '동료'], ['ic_chest', '장비'], ['ic_gem', '보석'], ['ic_portal', '환생석']].forEach(([ic, nm], i) => { const x = r.x + 120 + i * 70; imgC(ic, x, r.y + 28, 34, 34); text(nm, x, r.y + 58, 13, '#ffffff', '#14104a'); }); }
     { const b = RBTR(); img('btn_navy', b.x, b.y, b.w, b.h); imgC('k_star', b.x + 34, b.y + b.h / 2, 30, 30); text('환생 특성 · 별 ' + (SAVE.rbStar || 0) + '개', b.x + b.w / 2 + 14, b.y + b.h / 2 + 1, 17, '#fff6a0', '#0d0a2a'); if ((SAVE.rbStar || 0) > 0) redDot(b.x + b.w - 8, b.y + 8, 14); }
     { const b = RBGO(), on = g > 0, z = on ? 1 + 0.04 * Math.sin(LOB.t * 5) : 1; ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(z, z); img(on ? 'btn_gold' : 'btn_navy', -b.w / 2, -b.h / 2, b.w, b.h, on ? 1 : 0.6); text(on ? '환생하기' : '아직 못 해요', 0, 1, 20, '#ffffff', on ? '#5a2a00' : '#0d0a2a'); ctx.restore(); }
@@ -2606,7 +2619,7 @@ function drawEvcal() {   // [12-20 R35] 4주 달력: 이번 주는 금빛 칸 ·
   L.forEach(({ E, w, label }, i) => { const r = PROW(i); rowBox(r, w === 0); imgC(E.ic || 'ic_daily', r.x + 40, r.y + r.h / 2, 48, 48); text(label + (w === 0 ? ' · ' + left + '일 남음' : ''), r.x + 80, r.y + 24, 14, w === 0 ? '#fff6a0' : '#c9f0ff', '#14104a', 'left'); fitText((E.n || '쉬는 주') + ' · ' + (E.d || ''), r.x + 80, r.y + 54, 16, r.w - 100, '#ffffff', '#14104a', 'left'); });
 }
 function drawNotif() {
-  [['ic_chest', '방치 보상 가득', '8시간 모이면 알려요'], ['ui_coin', '황금 시간', '12시 · 20시 금화 2배'], ['ic_daily', '출석 선물', '하루 한 번 잊지 않게']].forEach(([ic, a, b], i) => { const r = PROW(i); rowBox(r, false); imgC(ic, r.x + 40, r.y + r.h / 2, 48, 48); text(a, r.x + 80, r.y + 26, 17, '#ffffff', '#14104a', 'left'); fitText(b, r.x + 80, r.y + 54, 13, r.w - 100, '#c9f0ff', '#14104a', 'left'); });
+  [['ic_chest', '방치 보상 가득', '8시간 모이면 알려요'], ['fx_p_coin', '황금 시간', '12시 · 20시 금화 2배'], ['ic_daily', '출석 선물', '하루 한 번 잊지 않게']].forEach(([ic, a, b], i) => { const r = PROW(i); rowBox(r, false); imgC(ic, r.x + 40, r.y + r.h / 2, 48, 48); text(a, r.x + 80, r.y + 26, 17, '#ffffff', '#14104a', 'left'); fitText(b, r.x + 80, r.y + 54, 13, r.w - 100, '#c9f0ff', '#14104a', 'left'); });
   const y0 = PANEL.y + 112 + 3 * 84 + 8; img('btn_gold', W / 2 - 170, y0, 160, 58); text('알림 받기', W / 2 - 90, y0 + 30, 19, '#ffffff', '#5a2a00'); img('btn_navy', W / 2 + 10, y0, 160, 58); text('나중에', W / 2 + 90, y0 + 30, 19, '#ffffff', '#0d0a2a');
   if (LOB.notifMsg) fitText(LOB.notifMsg, W / 2, y0 + 82, 13, PANEL.w - 40, '#fff6a0', '#14104a', 'center');
 }
@@ -2778,7 +2791,7 @@ function lobSocial() {
     if (!(NET.guilds || []).length) text('아직 길드가 없어요 · 첫 길드를 만들어 보세요', W / 2, P.y + 120, 15, '#e9e4ff', '#14104a');
   } else if (SOC.sub === 'friend') { drawFriend(P, rows);
   } else { drawGuild2(P, rows); return;
-    (SOC.members || []).slice(0, rows).forEach((m, i) => { const r = SROW(i); img('ui_tab', r.x, r.y, r.w, r.h); fitText(m.name || '?', r.x + 30, r.y + r.h / 2, 16, r.w - 170, '#ffffff', '#14104a', 'left'); imgC('ui_coin', r.x + r.w - 110, r.y + r.h / 2, 22, 22); text(fmt(m.give || 0), r.x + r.w - 30, r.y + r.h / 2, 16, '#ffe680', '#14104a', 'right'); });
+    (SOC.members || []).slice(0, rows).forEach((m, i) => { const r = SROW(i); img('ui_tab', r.x, r.y, r.w, r.h); fitText(m.name || '?', r.x + 30, r.y + r.h / 2, 16, r.w - 170, '#ffffff', '#14104a', 'left'); imgC('fx_p_coin', r.x + r.w - 110, r.y + r.h / 2, 22, 22); text(fmt(m.give || 0), r.x + r.w - 30, r.y + r.h / 2, 16, '#ffe680', '#14104a', 'right'); });
   }
 }
 function tapSocial(x, y) {
@@ -2928,7 +2941,7 @@ function gLvOf(t) { return Math.min(10, Math.floor(Math.sqrt((t || 0) / 20000)))
 function gBossHp() { const L = SOC.members || [], pw = L.length ? L.reduce((a, m) => a + (m.pw || 0), 0) / L.length : (typeof power === 'function' ? power() : 100); return Math.max(50000, Math.round(pw * 25 * 12 * Math.max(1, L.length))); }
 function gBossDone() { const wk = WKN(); return (SOC.members || []).reduce((a, m) => a + (m.wk === wk ? (m.id === NET.uid ? gWeek().dmg : (m.dmg || 0)) : 0), 0); }
 async function memberWrite() { if (!SAVE.guild) return false; const B = gWeek(); return dSet('guilds/' + SAVE.guild + '/members/' + NET.uid, { name: myName(), give: Math.round(SAVE.gGive || 0), dmg: Math.round(B.dmg || 0), wk: WKN(), pw: typeof power === 'function' ? power() : 0, ti: myTitleName() || '', at: Date.now() }); }
-const GRES = [['atk', '공격', 'ic_power'], ['wall', '성벽', 'k_shield'], ['gold', '금화', 'ui_coin']];   // R77 길드 연구: 길드 레벨 × 2 까지 · 칸마다 +0.5%
+const GRES = [['atk', '공격', 'ic_power'], ['wall', '성벽', 'k_shield'], ['gold', '금화', 'fx_p_coin']];   // R77 길드 연구: 길드 레벨 × 2 까지 · 칸마다 +0.5%
 function gResCost(lv) { return 20 * (lv + 1); }
 function gResBonus(k) { return ((SAVE.gres || {})[k] || 0) * 0.005; }
 const GSHOP = [['gbox', 1, 40, 5, '장비 상자'], ['gem', 100, 60, 3, '보석 100'], ['gold', 0, 30, 5, '금화 꾸러미']];   // [종류, 수, 값(동전), 주마다 몇 번, 이름]
@@ -2964,7 +2977,7 @@ function drawGuild2(P, rows) {
   GSUB.forEach(([k, nm], i) => { const r = GTAB(i); img(sub === k ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h); text(nm, r.x + r.w / 2, r.y + r.h / 2 + 1, 15, '#ffffff', '#14104a'); });
   text('길드 ' + lv + '단계 · 동전 ' + fmt(SAVE.gcoin || 0), W / 2, 172, 13, '#ffd76a', '#14104a');
   const R = i => GROW(i), n = Math.max(3, Math.floor((P.h - 140) / 56));
-  if (sub === 'mem') { L.slice().sort((a, b) => (b.give || 0) - (a.give || 0)).slice(0, n).forEach((m, i) => { const r = R(i); img(m.id === NET.uid ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h); if (m.ti) fitText(m.ti, r.x + 18, r.y + 13, 11.5, r.w - 170, '#ffd76a', '#14104a', 'left'); fitText(m.name || '?', r.x + 18, r.y + (m.ti ? 33 : r.h / 2), 15, r.w - 170, '#ffffff', '#14104a', 'left'); imgC('ui_coin', r.x + r.w - 116, r.y + r.h / 2, 22, 22); text(fmt(m.give || 0), r.x + r.w - 24, r.y + r.h / 2, 15, '#ffe680', '#14104a', 'right'); });
+  if (sub === 'mem') { L.slice().sort((a, b) => (b.give || 0) - (a.give || 0)).slice(0, n).forEach((m, i) => { const r = R(i); img(m.id === NET.uid ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h); if (m.ti) fitText(m.ti, r.x + 18, r.y + 13, 11.5, r.w - 170, '#ffd76a', '#14104a', 'left'); fitText(m.name || '?', r.x + 18, r.y + (m.ti ? 33 : r.h / 2), 15, r.w - 170, '#ffffff', '#14104a', 'left'); imgC('fx_p_coin', r.x + r.w - 116, r.y + r.h / 2, 22, 22); text(fmt(m.give || 0), r.x + r.w - 24, r.y + r.h / 2, 15, '#ffe680', '#14104a', 'right'); });
     const D = gDay('gdDay'); text('오늘 기부 ' + D.n + ' / ' + GD_TRY + ' · 한 번에 동전 10', W / 2, P.y + P.h - 26, 13, '#c9f0ff', '#14104a'); }
   else if (sub === 'boss') { const hp = gBossHp(), done = Math.min(hp, gBossDone()), D = gDay('gbDay'), b = { x: W / 2 - 110, y: P.y + 320, w: 220, h: 60 };
     if (!LOB.gbA && SHEET.boss) { LOB.gbA = new Anim('boss'); LOB.gbA.play('idle'); } if (LOB.gbA) { LOB.gbA.step(0.016); drawAnim(LOB.gbA, W / 2, P.y + 300, 120, false); }
@@ -2972,7 +2985,7 @@ function drawGuild2(P, rows) {
     GB_TIER.forEach(([f, gm, gc], i) => { const x = 60 + (W - 120) * f - 16, ok = done >= hp * f, got = (B.got || {})[i]; imgC(got ? 'ic_chest_open' : 'k_chest', x + 16, P.y + 148, 34, 34, ok ? 1 : 0.4); if (ok && !got) redDot(x + 30, P.y + 136, 11); });
     img(D.n < GB_TRY ? 'btn_gold' : 'btn_navy', b.x, b.y, b.w, b.h, D.n < GB_TRY ? 1 : 0.6); text(D.n < GB_TRY ? '한 방 치기 ' + (GB_TRY - D.n) + '/' + GB_TRY : '내일 또', b.x + b.w / 2, b.y + b.h / 2 + 1, 19, '#ffffff', '#5a2a00');
     text('이번 주 내 피해 ' + fmt(B.dmg || 0), W / 2, P.y + 402, 14, '#c9f0ff', '#14104a'); }
-  else if (sub === 'shop') { const S = gShopWeek(); GSHOP.forEach(([k, n2, c, lim, nm], i) => { const r = R(i), left = lim - (S.n[i] || 0); img('ui_tab', r.x, r.y, r.w, r.h, left > 0 ? 1 : 0.55); imgC(k === 'gbox' ? 'ic_chest' : k === 'gem' ? 'ic_gem' : 'ui_coin', r.x + 30, r.y + r.h / 2, 34, 34); text(nm, r.x + 58, r.y + r.h / 2, 15, '#ffffff', '#14104a', 'left'); text('이번 주 ' + left, r.x + r.w - 130, r.y + r.h / 2, 12.5, '#c9f0ff', '#14104a', 'right'); img('ui_tab_on', r.x + r.w - 104, r.y + 7, 96, 38); text('동전 ' + c, r.x + r.w - 56, r.y + r.h / 2, 14, '#ffd76a', '#14104a'); }); }
+  else if (sub === 'shop') { const S = gShopWeek(); GSHOP.forEach(([k, n2, c, lim, nm], i) => { const r = R(i), left = lim - (S.n[i] || 0); img('ui_tab', r.x, r.y, r.w, r.h, left > 0 ? 1 : 0.55); imgC(k === 'gbox' ? 'ic_chest' : k === 'gem' ? 'ic_gem' : 'fx_p_coin', r.x + 30, r.y + r.h / 2, 34, 34); text(nm, r.x + 58, r.y + r.h / 2, 15, '#ffffff', '#14104a', 'left'); text('이번 주 ' + left, r.x + r.w - 130, r.y + r.h / 2, 12.5, '#c9f0ff', '#14104a', 'right'); img('ui_tab_on', r.x + r.w - 104, r.y + 7, 96, 38); text('동전 ' + c, r.x + r.w - 56, r.y + r.h / 2, 14, '#ffd76a', '#14104a'); }); }
   else if (sub === 'res') { GRES.forEach(([k, nm, ic], i) => { const r = R(i), lv0 = (SAVE.gres || {})[k] || 0, cap = lv * 2; img('ui_tab', r.x, r.y, r.w, r.h); imgC(ic, r.x + 30, r.y + r.h / 2, 32, 32); text(nm + ' +' + (lv0 * 0.5).toFixed(1) + '%', r.x + 58, r.y + r.h / 2, 15, '#ffffff', '#14104a', 'left'); text(lv0 + ' / ' + cap, r.x + r.w - 130, r.y + r.h / 2, 13, '#c9f0ff', '#14104a', 'right'); img(lv0 < cap ? 'ui_tab_on' : 'ui_tab', r.x + r.w - 104, r.y + 7, 96, 38, lv0 < cap ? 1 : 0.5); text('동전 ' + gResCost(lv0), r.x + r.w - 56, r.y + r.h / 2, 14, '#ffd76a', '#14104a'); });
     fitText('길드 단계 × 2 까지 올릴 수 있어요(길드 기부가 쌓이면 단계가 올라요)', W / 2, P.y + 290, 13, W - 80, '#c9f0ff', '#14104a', 'center'); }
   else if (sub === 'chat') { const C = NET.chat.slice(-n); C.forEach((m, i) => { const r = R(i); fitText(m.name || '?', r.x, r.y + 12, 13, 140, m.uid === NET.uid ? '#9dffb0' : '#c9f0ff', '#14104a', 'left'); fitText(m.text || '', r.x, r.y + 34, 15, r.w, '#ffffff', '#14104a', 'left'); }); if (!C.length) text('길드원에게 첫 인사를 남겨 보세요', W / 2, P.y + 150, 15, '#e9e4ff', '#14104a'); }

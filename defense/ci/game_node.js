@@ -895,8 +895,11 @@ function idleGold(now) { if (SAVE.idleT > (now || 0) + 600000) SAVE.idleT = now;
 
 // ---------- 재능(강화 화면 · 12-18 아처로식 무작위 재능 뽑기) — 효과 숫자는 모두 시험값(대표님 허락 전) ----------
 //   [이름, 아이콘 번호, 레벨당 효과 글, 최대, 풀리는 뽑기 수]
+// [12-20 R67] 공격력 · 성벽 체력 두 칸 = 「영웅 훈련」: 금화로 바로 +1(끝 없음 · 값 60×1.15^레벨) · 뽑기에는 안 나옴. 30일 로봇이 쓰던 영웅 강화(upHero)가 화면에 없어
+//   실제 손님은 공격 ×1.1^10 에서 막히던 것(로봇 실제 길만: 이김 36% · 스테이지 6~10 에서 멈춤)을 바로잡음. 근거(오늘 조사): 더 타워 작업장(코인으로 공격 · 체력 끝없이) · 아처로(재능 뽑기 + 장비 강화가 금화 주 사용처)
+const TRAIN_I = [0, 1];
 const TALENTS = [
-  ['공격력', 0, '+10%', 10, 0], ['성벽 체력', 1, '+10%', 10, 0], ['치명타', 2, '+2%', 10, 0], ['공격 속도', 3, '+3%', 10, 3],
+  ['공격력', 0, '+10%', 999, 0], ['성벽 체력', 1, '+10%', 999, 0], ['치명타', 2, '+2%', 10, 0], ['공격 속도', 3, '+3%', 10, 3],
   ['금화 주머니', 4, '+5%', 10, 6], ['재사용 단축', 5, '-2%', 10, 9], ['용병 피해', 6, '+5%', 10, 12], ['방치 보상', 7, '+10%', 10, 15],
   ['카드 공부', 8, '+5%', 10, 18], ['종 충전', 9, '+5%', 10, 21], ['보스 사냥꾼', 10, '+6%', 10, 24], ['환생 축복', 11, '+20%', 10, 27]];
 function talLv(i) { const T = SAVE.tal || (SAVE.tal = { lv: [SAVE.atkLv || 0, SAVE.wallLv || 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], n: (SAVE.atkLv || 0) + (SAVE.wallLv || 0), pity: 0 }); return T.lv[i]; }   // 옛 저장의 공격 · 성벽 레벨을 그대로 옮김
@@ -904,7 +907,7 @@ function talCost() { talLv(0); return Math.round(60 * Math.pow(1.12, SAVE.tal.n)
 function talOpen(i) { talLv(0); return SAVE.tal.n >= TALENTS[i][4]; }
 function talRoll(pick) {   // 무작위(또는 확정 칸 pick) 재능 +1 · 돌려줌: 오른 칸 번호 · 못 하면 -1
   const c = talCost(); if (SAVE.gold < c) return -1;
-  const can = TALENTS.map((t, i) => i).filter(i => talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]); if (!can.length) return -1;
+  const can = TALENTS.map((t, i) => i).filter(i => !TRAIN_I.includes(i) && talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]); if (!can.length) return -1;
   const i = pick != null && can.includes(pick) ? pick : can[Math.floor(rnd() * can.length)];
   SAVE.gold -= c; SAVE.tal.lv[i]++; SAVE.tal.n++; SAVE.tal.pity = pick != null ? 0 : Math.min(10, (SAVE.tal.pity || 0) + 1); SAVE.atkLv = SAVE.tal.lv[0]; SAVE.wallLv = SAVE.tal.lv[1]; applyMeta(); saveNow(); return i;
 }
@@ -1008,7 +1011,7 @@ function mergeAllGear() {
   if (made.length) { applyMeta(); saveNow(); } return made;
 }
 function upGear(slot) { const it = SAVE.equip[slot]; if (!it) return false; const c = gearUpCost(it); if (SAVE.gold < c) return false; SAVE.gold -= c; it.lv++; applyMeta(); saveNow(); return true; }
-function upHero(k) { const lv = SAVE[k]; const c = heroUpCost(lv); if (SAVE.gold < c) return false; SAVE.gold -= c; SAVE[k]++; applyMeta(); saveNow(); return true; }
+function upHero(k) { talLv(0); const lv = SAVE[k] || 0; const c = heroUpCost(lv); if (SAVE.gold < c) return false; SAVE.gold -= c; SAVE[k] = lv + 1; SAVE.tal.lv[k === 'atkLv' ? 0 : 1] = SAVE[k]; applyMeta(); saveNow(); return true; }   // 영웅 훈련(재능 칸 0 · 1 과 같은 레벨)
 function upMerc(id) { const m = SAVE.mercs[id]; if (!m) return false; const sh = mercNeed(m.lv), go = mercGold(m.lv); if (m.lv >= lvCap(m) || m.sh < sh || SAVE.gold < go) return false; m.sh -= sh; SAVE.gold -= go; m.lv++; applyMeta(); saveNow(); return true; }
 // [12-19 로드맵 R71 · 근거: 러시 로얄 덱 5칸 · 운빨존많겜 = 들고 가는 동료 조합이 판을 바꿈] 출전 칸이 자라는 성장 줄: 2칸 → 스테이지 10에서 3칸 → 25에서 4칸
 function teamCap() { const b = SAVE.best || 0; return b >= 25 ? 4 : b >= 10 ? 3 : 2; }
@@ -1039,7 +1042,7 @@ function probTable() {
   T.push({ k: 'gear', nm: '장비 상자', pay: '보석 ' + COST.gear1 + ' · 10번 ' + COST.gear10, grades: GRADES.map(g => [g.name, g.p]), items: gi, notes: ['등급과 종류는 따로 뽑음(종류는 모두 같은 확률)'] });
   T.push({ k: 'drop', nm: '스테이지 첫 승리 장비', pay: '무료(싸움 보상)', grades: GRADES.map((g, i) => [g.name, GEAR_GRADE_P[i]]), items: gi, notes: ['종류는 모두 같은 확률'] });
   T.push({ k: 'luck', nm: '운빨 한 방', pay: '싸움 안 금화(용병값의 1.5배)', grades: [['꽝', NUM.luckP[0]], ['2성 용병', NUM.luckP[1]], ['3성 용병', NUM.luckP[2]]], items: [], notes: ['나오는 용병은 출전한 동료 중 같은 확률'] });
-  { const open = TALENTS.map((t, i) => i).filter(i => talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]);
+  { const open = TALENTS.map((t, i) => i).filter(i => !TRAIN_I.includes(i) && talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]);
     T.push({ k: 'tal', nm: '재능 돌리기', pay: '금화', grades: [], items: open.map(i => [TALENTS[i][0], 1 / open.length]), notes: ['열린 재능 중 같은 확률(재능 수에 따라 바뀜)', '10번 돌리면 다음 한 번은 원하는 재능을 고름'] }); }
   T.push({ k: 'relic', nm: '보스 유물', pay: '무료(5스테이지마다 처음 깰 때)', grades: [['일반', RELIC_P[0]], ['희귀', RELIC_P[1]], ['전설', RELIC_P[2]]], items: RELICS.map((r, i) => [r[0] + ' (' + ['일반', '희귀', '전설'][r[2]] + ')', RELIC_P[r[2]] / RELICS.filter(x => x[2] === r[2]).length]), notes: ['등급 안에서는 같은 확률 · 최대 레벨(5)이 된 유물은 빼고 뽑음'] });
   return T;
@@ -1080,10 +1083,11 @@ function fateOpen(i) { const F = G && G.reward && G.reward.fate; if (!F || F.don
 // [12-19 생각] 자동 강화(멈춤 창에서 켬 · 처음엔 꺼짐): 스테이지가 끝날 때마다 모은 금화를 가장 싼 강화(재능 뽑기 · 낀 장비 강화)에 씀 — 이어 하기 · 반복 사냥 동안 로비에 안 가도 조금씩 강해짐
 function autoSpend() { if (!SAVE.autoUp) return 0; let n = 0;
   for (let k = 0; k < 40; k++) { const c = [];
-    if (TALENTS.some((t, i) => talOpen(i) && SAVE.tal.lv[i] < t[3])) c.push(['t', null, talCost()]);
+    if (TALENTS.some((t, i) => !TRAIN_I.includes(i) && talOpen(i) && SAVE.tal.lv[i] < t[3])) c.push(['t', null, talCost()]);
+    c.push(['h', 'atkLv', heroUpCost(SAVE.atkLv || 0)], ['h', 'wallLv', heroUpCost(SAVE.wallLv || 0)]);
     for (const sl of GSL) if (SAVE.equip[sl]) c.push(['g', sl, gearUpCost(SAVE.equip[sl])]);
     c.sort((a, b) => a[2] - b[2]); const o = c[0]; if (!o || SAVE.gold < o[2]) break;
-    if (o[0] === 't') { if (talRoll() < 0) break; } else if (!upGear(o[1])) break; n++; }
+    if (o[0] === 't') { if (talRoll() < 0) break; } else if (o[0] === 'h') { if (!upHero(o[1])) break; } else if (!upGear(o[1])) break; n++; }
   return n; }
 // ---------- 싸움이 끝나면 보상 ----------
 function onBattleEnd(res) {

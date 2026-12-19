@@ -13,8 +13,8 @@ function grow(M) {   // gate_thrill 과 같은 바깥 성장(지면 사냥 → �
   const S = M.SAVE; S.gold += 2 * Math.round(15 * Math.pow(1.3, S.stage - 1));
   while (S.gem >= 900) M.pullMerc(10); while (S.gem >= 100) M.pullMerc(1);
   for (const id of Object.keys(S.mercs)) { while (M.starMerc && M.starMerc(id)) {} while (M.upMerc(id)) {} }
-  for (let k = 0; k < 50; k++) { const c = [['h', 'atkLv', M.heroUpCost(S.atkLv)], ['h', 'wallLv', M.heroUpCost(S.wallLv)], ...['weapon', 'armor', 'ring', 'neck'].filter(s => S.equip[s]).map(s => ['g', s, M.gearUpCost(S.equip[s].lv || 1)])].sort((a, b) => a[2] - b[2])[0];
-    if (!c || S.gold < c[2]) break; if (c[0] === 'h') M.upHero(c[1]); else M.upGear(c[1]); }
+  for (let k = 0; k < 50; k++) { const c = [['h', 'atkLv', M.heroUpCost(S.atkLv || 0)], ['h', 'wallLv', M.heroUpCost(S.wallLv || 0)], ...(M.TALENTS.some((t, i) => i > 1 && M.SAVE.tal.n >= t[4] && M.SAVE.tal.lv[i] < t[3]) ? [['t', 0, M.talCost() * 1.3]] : []), ...['weapon', 'armor', 'ring', 'neck'].filter(s => S.equip[s]).map(s => ['g', s, M.gearUpCost(S.equip[s])])].sort((a, b) => a[2] - b[2])[0];
+    if (!c || S.gold < c[2]) break; if (c[0] === 'h') { if (!M.upHero(c[1])) break; } else if (c[0] === 't') { if (M.talRoll() < 0) break; } else if (!M.upGear(c[1])) break; }   // [12-20] 화면에 있는 길만: 영웅 훈련 · 재능 뽑기 · 장비 강화(장비 값은 물건으로 계산 — 전엔 레벨 숫자를 넣어 값이 없었음)
 }
 function battle(M, want) {   // want = 길 줄기 · 없으면 게임 추천 그대로
   M.newGame(); const G0 = M.G, farm = !!G0.farm, st = G0.st || M.SAVE.stage;
