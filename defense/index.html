@@ -2168,7 +2168,7 @@ const CCARD = i => { const cw = (PANEL.w - 48) / 2, ch = Math.max(66, Math.min(9
 function comboFaces(C) { const fr = id => IMG['front_' + id] ? 'front_' + id : 'hi_' + id; if (C.need) return C.need.map(fr); if (C.el) return C.el.map(e => ({ fire: 'fx_i_fire', ice: 'fx_i_ice', bolt: 'fx_i_bolt', wind: 'fx_swind' })[e]); return C.grade.map(g => 'frame_' + g); }
 function comboFx(C) { const k = Object.keys(C.fx)[0], ic = { fireR: 'fx_i_fire', steam: 'fx_i_fire', iceSlow: 'fx_i_ice', icePierce: 'fx_i_ice', chain: 'fx_i_bolt', boltDmg: 'fx_i_bolt', arrowDmg: 'fx_sarrow', arrowN: 'fx_sarrow', cd: 'fx_swind', bell: 'k_bell', all: 'k_star', gold: 'fx_p_coin' }[k] || 'k_star', m = C.d.match(/[+-]?\d+%/) || C.d.match(/\d+/); return [ic, m ? (m[0][0] === '+' || m[0][0] === '-' || m[0].includes('%') ? m[0] : '+' + m[0]) : '']; }
 const SNDB = r => [['sfx', '효과'], ['voice', '목소리'], ['music', '음악']].map(([c, nm], i) => [c, nm, { x: r.x + r.w - 3 * 76 + i * 76, y: r.y + 16, w: 72, h: 44 }]);
-const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '이용약관'], ['privacy', 'ic_pass', '개인정보']];
+const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '이용약관'], ['privacy', 'ic_pass', '개인정보'], ['ask', 'ic_mail', '문의']];
 const QTABS = () => [0, 1, 2].map(i => ({ x: PANEL.x + 24 + i * ((PANEL.w - 48) / 3), y: PANEL.y + 74, w: (PANEL.w - 48) / 3 - 6, h: 46 }));
 const QROW = (i, top) => ({ x: PANEL.x + 18, y: PANEL.y + top + i * 66, w: PANEL.w - 36, h: 60 });
 const ACHEST = i => ({ x: PANEL.x + 40 + (PANEL.w - 110) * ACT_CHEST[i][0] / 100 - 26, y: PANEL.y + 122, w: 52, h: 52 });
@@ -2194,7 +2194,8 @@ function drawPanel() {
       else if (on != null) { img(on ? 'btn_gold' : 'btn_navy', b.x, b.y, b.w, b.h); text(on ? '켬' : '끔', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', on ? '#5a2a00' : '#0d0a2a'); }
       else if (key === 'acct') { text(ac.type === 'google' ? '구글' : '손님', r.x + 160, r.y + r.h / 2, 15, '#c9f0ff', '#14104a', 'left'); if (ac.type !== 'google') { img('btn_gold', b.x, b.y, b.w, b.h); text('연결', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#5a2a00'); } }
       else if (key === 'save') { text(ago < 0 ? '아직' : ago === 0 ? '방금' : ago + '분 전', r.x + 160, r.y + r.h / 2, 15, '#c9f0ff', '#14104a', 'left'); img('btn_navy', b.x, b.y, b.w, b.h); text('저장', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); }
-      else if (key === 'terms' || key === 'privacy') { img('btn_navy', b.x, b.y, b.w, b.h); text('보기', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); } });
+      else if (key === 'terms' || key === 'privacy') { img('btn_navy', b.x, b.y, b.w, b.h); text('보기', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); }
+      else if (key === 'ask') { text('하루 3번', r.x + 160, r.y + r.h / 2, 13, '#c9f0ff', '#14104a', 'left'); img('btn_gold', b.x, b.y, b.w, b.h); text('쓰기', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#5a2a00'); } });   // [R66] 고객 문의
     text('시험판 0.9', W / 2, PANEL.y + PH() - 30, 13, '#b9b3d9', '#14104a');
   } else if (k === 'combo') {   // [12-19 대표님께 약속한 조합 도감 · 근거: 러시 로얄 · 운빨존많겜 = 조합 판을 모아 보는 도감이 「다음에 뭘 뽑을까」를 만듦] 12칸: 가진 조합 = 얼굴 + 이름 + 효과 그림 · 아직 = 그림자 + 「?」 · 지금 팀에서 켜진 조합 = 빛
     const ids = Object.keys(SAVE.mercs || {}), team = (SAVE.team || []).concat(['hero']);
@@ -2289,7 +2290,8 @@ function tapPanel(x, y) {
       if (key === 'snd') { const hb = SNDB(r).find(z => inRect(x, y, z[2])); if (hb) { if (!SND.on) { soundToggle(); SND.mute[hb[0]] = true; } muteToggle(hb[0]); playSfx('u_tab'); } } else if (key === 'vib') { SAVE.vib = SAVE.vib === 0 ? 1 : 0; if (SAVE.vib) buzz(30); saveNow(); }
       else if (key === 'acct' && (SAVE.acct || {}).type !== 'google') { LOB.panel = null; MODE = 'title'; BOOT.t = 1; BOOT.login = { t: 0 }; }
       else if (key === 'save') { cloudPush(true).then(ok => toast(ok ? '저장했어요' : (window.claude ? '시험 링크는 이 기기에만 저장돼요' : '연결이 안 돼요'))); }
-      else if (key === 'terms' || key === 'privacy') { try { window.open(key + '.html', '_blank'); } catch (e) {} } }); return; }
+      else if (key === 'terms' || key === 'privacy') { try { window.open(key + '.html', '_blank'); } catch (e) {} }
+      else if (key === 'ask') { const D = gDay('askDay'); if (D.n >= 3) { toast('오늘 문의는 다 보냈어요 · 내일 또'); return; } askText('문의 내용 (500자)').then(v => { const t = (v || '').trim(); if (t.length < 2) return; inquirySend(t).then(ok => { if (ok) { D.n++; saveNow(); } toast(ok ? '문의를 보냈어요 · 답은 우편으로 와요' : '보내지 못했어요 · 연결을 확인해 주세요'); }); }); } }); return; }
   if (k === 'title') { tapTitles(x, y); return; }
   if (k === 'dex') { tapDex(x, y); return; }
   if (k === 'notif') { tapNotif(x, y); return; }
@@ -2708,7 +2710,7 @@ function askText(title, init) {
     const card = document.createElement('div');
     card.style.cssText = 'width:min(86vw,360px);background:#1d2350;border:3px solid #e8c46a;border-radius:16px;padding:18px 16px 14px;box-shadow:0 8px 30px #000a;color:#fff;text-align:center';
     const h = document.createElement('div'); h.textContent = title; h.style.cssText = 'font-size:19px;margin-bottom:12px';
-    const inp = document.createElement('input'); inp.type = 'text'; inp.value = init || ''; inp.maxLength = title.includes('채팅') ? 100 : 12; inp.id = 'asktext_in';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.value = init || ''; inp.maxLength = title.includes('문의') ? 500 : title.includes('채팅') ? 100 : 12; inp.id = 'asktext_in';
     inp.style.cssText = 'width:100%;box-sizing:border-box;font:18px Jua,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid #8fa3ff;background:#0f1433;color:#fff;outline:none';
     const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;margin-top:14px';
     const mk = (t, bg) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'flex:1;height:46px;border-radius:12px;border:2px solid #e8c46a;font:18px Jua,sans-serif;color:#fff;background:' + bg; return b; };
@@ -2908,6 +2910,10 @@ function tapFriend(x, y) {
   for (const q of (SOC.freq || [])) if (q._r && inRect(x, y, q._r)) { friendAccept(q).then(ok => { toast(ok ? q.name + '님과 친구!' : '수락하지 못했어요'); socLoad(true); }); return; }
   for (const h of (SOC._flist || [])) if (h._r && h.merc && inRect(x, y, { x: h._r.x + h._r.w - 104, y: h._r.y, w: 104, h: h._r.h })) { const m = helpTake(h); toast(m); if (/함께/.test(m)) playSfx('vo_' + h.merc + '_in'); return; }
 }
+// [12-20 R66 고객 문의] 설정 「문의」 → 서버 문의함(inquiries · 쓰기만 · 읽기는 콘솔) · 하루 3번 · 내 기기 정보(판 · 스테이지 · 오류 최근 3줄)를 붙여 답하기 쉽게 · 답은 운영자가 우편(SAVE.mailq) 대신 서버 설정 알림으로
+async function inquirySend(t) { if (!(await netAuth())) return false; const body = { uid: NET.uid, name: myName(), text: String(t).slice(0, 500), at: Date.now(), ver: '시험판 0.9', stage: SAVE.best || 0, ua: String(navigator.userAgent || '').slice(0, 120), err: JSON.stringify((SAVE.errs || []).slice(-3)).slice(0, 400) };
+  if (NET.mode === 'cdb') { try { await NET.db.collection('inquiries').add(body); return true; } catch (e) { return false; } }
+  const f = {}; for (const [k, v] of Object.entries(body)) f[k] = fsv(v); return !!(await fsReq('/inquiries', { method: 'POST', body: JSON.stringify({ fields: f }) })); }
 
 // ---------- 처음 켤 때: 불러오기 화면 → 표지(로그인) → 대기실 (12-19 13:27 대표님 「로그인 화면 · 다운받을 때 지루한 것 대비 · 구글 로그인 창 · 진짜 유료처럼 깔끔하게 · 코드처럼 하지 마」) ----------
 // 근거(오늘 조사 · design/화면/표지_로그인.md): 궁수의 전설 · AFK 저니 · 레전드 오브 머쉬룸 = 큰 표지 그림 + 로고 + 「화면을 눌러 시작」 + 받는 동안 팁 · 그림 넘김 · 진행 막대
@@ -2921,7 +2927,7 @@ function bootLoad(list) { return Promise.all(list.map(f => IMG[f.replace(/\.(web
 function bootStart() {
   if (!bootUse()) { loadAll().then(() => requestAnimationFrame(loop)); return; }
   if (typeof liveLoad === 'function') liveLoad();   // [R37] 서버 설정 · 서버 시각(기다리지 않음)
-  try { if (navigator.serviceWorker && typeof Notification !== 'undefined' && Notification.permission === 'granted') navigator.serviceWorker.getRegistration('firebase-messaging-sw.js').then(r => { if (r) PUSH_REG = r; }); } catch (e) {}
+  try { if (navigator.serviceWorker && location.protocol === 'https:' && !/claude|anthropic/.test(location.host)) navigator.serviceWorker.register('sw.js').then(r => { PUSH_REG = r; }).catch(() => {}); } catch (e) {}   // [R63] 설치형 앱 일꾼(오프라인 · 알림 하나로)
   const font = (document.fonts && document.fonts.load) ? document.fonts.load('20px "Jua"').catch(() => {}) : Promise.resolve();
   Promise.all([font, bootLoad(BOOT_ART)]).then(() => {
     MODE = 'boot'; BOOT.run = new Anim('hero'); BOOT.run.play('run'); requestAnimationFrame(loop);
@@ -3029,7 +3035,7 @@ async function notifEnable() {
   if (typeof Notification === 'undefined' || !('serviceWorker' in navigator)) return '이 기기는 알림을 받을 수 없어요';
   if (/claude|anthropic/.test(location.host) || location.protocol !== 'https:') return '시험 링크에서는 알림이 꺼져 있어요 · 출시 판에서 켜져요';
   try { const p = await Notification.requestPermission(); if (p !== 'granted') return '알림을 허락하지 않았어요 · 설정에서 바꿀 수 있어요';
-    PUSH_REG = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+    PUSH_REG = await navigator.serviceWorker.register('sw.js');
     await fbLoad(); await new Promise((ok, no) => { if (firebase.messaging) return ok(); const s = document.createElement('script'); s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     if (!firebase.apps.length) firebase.initializeApp(FB_WEB);
     const tok = await firebase.messaging().getToken({ vapidKey: PUSH_VAPID, serviceWorkerRegistration: PUSH_REG });
