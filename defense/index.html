@@ -1931,6 +1931,12 @@ const QUESTS = [{ k: 'battles', nm: '전투 3번 하기', need: 3, rew: ['gem', 
   { k: 'up', nm: '강화 5번 하기', need: 5, rew: ['gold', 600], act: 15 }, { k: 'idle', nm: '방치 보상 받기', need: 1, rew: ['gem', 30], act: 10 }, { k: 'luck', nm: '운빨 한 방 3번', need: 3, rew: ['gem', 40], act: 20 }];
 const QUESTS_W = [{ k: 'battles', nm: '전투 30번', need: 30, rew: ['gem', 300] }, { k: 'kills', nm: '몬스터 5,000마리', need: 5000, rew: ['gold', 8000] }, { k: 'pulls', nm: '소환 30번', need: 30, rew: ['gem', 400] },
   { k: 'boss', nm: '보스 10마리', need: 10, rew: ['gem', 300] }, { k: 'days', nm: '출석 5일', need: 5, rew: ['gem', 500] }, { k: 'up', nm: '강화 50번', need: 50, rew: ['gbox', 3] }];
+// [12-19 로드맵 R40] 쿠폰: 우편함에서 입력 · 코드는 글자 그대로 두지 않고 숫자 지문(해시)만 · 한 번씩만 · 끝나는 날 있음 — 근거: 한국 모바일 게임 공통(출시 기념 · 방송 · 카페 쿠폰)
+const CPN_HASH = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+const COUPONS = { 1288242372: { rew: [['gem', 1000], ['gbox', 3]], until: '2027-06-30' }, 730159547: { rew: [['gem', 300]], until: '2027-03-31' } };
+function useCoupon(code) { const c = String(code || '').trim().toUpperCase().replace(/\s+/g, ''); if (!c) return '쿠폰을 넣어 주세요'; const C = COUPONS[CPN_HASH(c)]; if (!C) return '없는 쿠폰이에요';
+  if (new Date().toISOString().slice(0, 10) > C.until) return '기간이 끝난 쿠폰이에요'; SAVE.cpn = SAVE.cpn || {}; if (SAVE.cpn[CPN_HASH(c)]) return '이미 받은 쿠폰이에요';
+  SAVE.cpn[CPN_HASH(c)] = Date.now(); const got = C.rew.map(r => give(r)).join(' · '); saveNow(); playSfx('chest'); return got + ' 받음'; }
 const ACT_CHEST = [[40, ['gem', 50]], [70, ['gbox', 1]], [100, ['gem', 150]]];
 const weekNo = () => Math.floor((today() + 3) / 7);
 function actPts(S) { return QUESTS.reduce((a, q) => a + (S.q.got[q.k] ? q.act : 0), 0); }
@@ -2069,7 +2075,7 @@ function drawPanel() {
   } else if (k === 'mail') {
     const r = PROW(0); rowBox(r, !S.mail.welcome); imgC(S.mail.welcome ? 'ic_mail' : 'k_mail', r.x + 40, r.y + r.h / 2, 54, 54); text('환영 선물', r.x + 78, r.y + 26, 17, '#ffffff', '#14104a', 'left'); rewIcon(['gem', 300], r.x + 92, r.y + 54);
     { const b = PBTN(r); if (S.mail.welcome) stamp(b.x + b.w / 2, b.y + b.h / 2, 44); else { const z = 1 + 0.06 * Math.sin(LOB.t * 6); ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(z, z); imgC('k_chest', 0, 0, 50, 50); ctx.restore(); } }
-    const r2 = PROW(1); rowBox(r2, false); imgC('ic_gem', r2.x + 40, r2.y + r2.h / 2, 46, 46); text('시험판 · 결제 없음', r2.x + 78, r2.y + r2.h / 2, 16, '#c9f0ff', '#14104a', 'left');
+    const r2 = PROW(1); rowBox(r2, false); imgC('ic_gift', r2.x + 40, r2.y + r2.h / 2, 46, 46); text('쿠폰 입력', r2.x + 78, r2.y + r2.h / 2, 17, '#ffffff', '#14104a', 'left'); pbtn(r2, '넣기', true);
   } else if (k === 'shop') {
     { const r = PROW(0); const left = 5 - S.ad.n; rowBox(r, left > 0); text('무료 보석 상자', r.x + 16, r.y + 24, 16, '#ffffff', '#14104a', 'left'); text('하루 5번 · 남은 ' + left + '번', r.x + 16, r.y + 54, 14, '#c9f0ff', '#14104a', 'left'); rewIcon(['gem', 20], r.x + 170, r.y + 54); pbtn(r, left > 0 ? '받기' : '내일', left > 0); }
     const rows = Math.min(SHOP.length, Math.floor((h - 200) / 84));
@@ -2108,7 +2114,7 @@ function tapPanel(x, y) {
     if (!wk) ACT_CHEST.forEach(([need, rw], i) => { if (inRect(x, y, ACHEST(i)) && actPts(S) >= need && !S.q.act[i]) { S.q.act[i] = 1; toast(give(rw) + ' 받음'); playSfx('chest'); saveNow(); } });
     L.forEach((q, i) => { if (inRect(x, y, QROW(i, top)) && (C[q.k] || 0) >= q.need && !C.got[q.k]) { C.got[q.k] = 1; toast(give(q.rew) + ' 받음'); playSfx('coin'); saveNow(); } }); }
   else if (k === 'rb') { if (inRect(x, y, RBGO()) && rbGain() > 0) { const g = rebirth(); LOB.panel = null; toast('환생! 환생석 +' + fmt(g)); playSfx('chest'); buzz(60); } }
-  else if (k === 'mail') { if (hit(0) && !S.mail.welcome) { S.mail.welcome = 1; toast(give(['gem', 300]) + ' 받음'); playSfx('chest'); saveNow(); } }
+  else if (k === 'mail') { if (hit(1)) { let c = null; try { c = window.prompt('쿠폰 번호를 넣어 주세요', ''); } catch (e) {} if (c != null) toast(useCoupon(c)); return; } if (hit(0) && !S.mail.welcome) { S.mail.welcome = 1; toast(give(['gem', 300]) + ' 받음'); playSfx('chest'); saveNow(); } }
   else if (k === 'shop') {
     if (hit(0)) { if (S.ad.n < 5) { S.ad.n++; toast(give(['gem', 20]) + ' 받음'); playSfx('coin'); saveNow(); } else toast('오늘은 다 받았어요'); }
     SHOP.forEach((p, i) => { if (hit(i + 1)) toast('시험판 · 결제 없음'); });
