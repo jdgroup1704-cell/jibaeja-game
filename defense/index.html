@@ -237,13 +237,13 @@ function mercSkill(m) {
   if (!m || (m.en || 0) < 100 || G.state !== 'play') return false; if (typeof tipDone === 'function' && !G.auto) tipDone('msk'); m.en = 0; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > 120); if (!live.length) { m.en = 100; return false; }
   const t = live.reduce((a, b) => (b.y > a.y ? b : a)), e = ELEM[m.id] || 'wind', R = 120, dmg = (m.pot || 50) * 3.2 * MSK[e][1];
   for (const o of live) if (Math.hypot(o.x - t.x, o.y - t.y) < R) { hurt(o, dmg, 'merc', e === 'ice' ? 'ice' : 'white'); if (e === 'ice') o.slowT = 2.5; }
-  addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (BARKS[e] || BARKS.wind)[0], true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); return true;
+  addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (BARKS[e] || BARKS.wind)[0], true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); if (typeof buzz === 'function') buzz(40); return true;
 }
 // 판 안 합성: a 를 b 위로(같은 용병 · 같은 별) → b 별 +1 · a 칸 비움
 function canMerge(a, b) { return a && b && a !== b && a.id === b.id && a.star === b.star && b.star < 5; }
 function mergeMerc(a, b) {
   if (!canMerge(a, b)) return false; if (typeof tipDone === 'function') tipDone('merge'); G.slots[a.slot] = null; b.star++; b.pop = 0.7; b.cd = Math.min(b.cd, 0.3); syncMercs();
-  addFx('boom', b.x, b.y - 40, 170, 0.55); addFx('spark', b.x, b.y - 70, 90, 0.7); G.shake = Math.max(G.shake, 0.15); G.log.merges = (G.log.merges || 0) + 1; sfx('merge'); return true;
+  addFx('boom', b.x, b.y - 40, 170, 0.55); addFx('spark', b.x, b.y - 70, 90, 0.7); if (typeof buzz === 'function') buzz(25); G.shake = Math.max(G.shake, 0.15); G.log.merges = (G.log.merges || 0) + 1; sfx('merge'); return true;
 }
 // [12-19 대표님 「1성 · 2성 있으면 자리가 없어서 합성도 못 하고」] 칸이 막혔을 때 빠져나갈 길: 팔기(돌려받기 50%) · 약한 용병 바꾸기 · 자동이면 저절로 합치기
 //   근거(오늘 조사 · 옛 기록): 운빨존많겜(럭키 디펜스) 「판매」 · 러쉬 로얄 「합칠 짝이 없으면 막힘 → 칸이 다섯 개 넘게」
@@ -348,7 +348,7 @@ function spawnMob(boss, kind) {
   if (G.mode === 'rush' && boss) { m.speed *= NUM.rushSpd; m.baseRate *= NUM.rushSpd; }   // 보스 러시: 보스가 빨리 내려옴
   if (G.mode === 'night') { const ph = Math.floor(G.t / 15); m.speed *= 1 + NUM.nightSpd * ph; m.baseRate *= 1 + NUM.nightSpd * ph; }   // 밤이 짙어질수록 빨라짐
   m.a.play('run'); m.a.t = rnd() * m.cycle; if (K.fly) m.a.noShadow = true; else if (!boss) onRoad(m);
-  G.mobs.push(m); if (boss) { G.boss = m; const B = BOSSES.find(b => b.k === kind) || BOSSES[0]; G.bossIntro = { t: 0, k: kind, n: B.n }; sfx('boss_roar'); barkAny(['큰 놈이다!', '모두 집중!', '저게 대장이야!']); G.slow = Math.max(G.slow || 0, 1.1); G.shake = 0.4; }   // 보스 등장 연출 1.6초(12-18 23:5x)
+  G.mobs.push(m); if (boss) { G.boss = m; const B = BOSSES.find(b => b.k === kind) || BOSSES[0]; G.bossIntro = { t: 0, k: kind, n: B.n }; sfx('boss_roar'); if (typeof buzz === 'function') buzz([60, 40, 120]); barkAny(['큰 놈이다!', '모두 집중!', '저게 대장이야!']); G.slow = Math.max(G.slow || 0, 1.1); G.shake = 0.4; }   // 보스 등장 연출 1.6초(12-18 23:5x)
   return m;
 }
 
@@ -1325,6 +1325,7 @@ function soundUnlock() { if (SND.ctx || !SND.on) return; try { SND.ctx = new (wi
   for (const k of SFX_KEYS) fetch('sfx/' + k + '.mp3').then(r => r.arrayBuffer()).then(a => SND.ctx.decodeAudioData(a)).then(b => { SND.buf[k] = b; }).catch(() => {}); }
 function playSfx(k) { if (!SND.on || !SND.ctx || !SND.buf[k]) return; const t = SND.ctx.currentTime; if (t - (SND.last[k] || -9) < (SFX_GAP[k] || 0.05)) return; SND.last[k] = t;
   const s = SND.ctx.createBufferSource(), g = SND.ctx.createGain(); s.buffer = SND.buf[k]; s.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = SFX_VOL[k] || 0.8; s.connect(g).connect(SND.ctx.destination); s.start(); }
+function buzz(ms) { try { if (typeof SAVE !== 'undefined' && SAVE && SAVE.vib === 0) return; if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }   // [12-19 로드맵 R56] 진동(안드로이드 · 설정에서 끔)
 function soundToggle() { SND.on = !SND.on; try { localStorage.setItem('def_sound', SND.on ? '1' : '0'); } catch (e) {} if (SND.on) soundUnlock(); }
 // 손가락
 function tap(px, py) {
@@ -1734,6 +1735,8 @@ function tapLobby(x, y) {
   if (LOB.panel) { tapPanel(x, y); return; }
   for (let i = 0; i < TABS.length; i++) if (inRect(x, y, TABR(i))) { const k = TABS[i][0]; if (tabLocked(k)) { toast('스테이지 ' + TAB_OPEN[k] + '에서 열려요'); return; } LOB.tab = k; if (SAVE.seen) SAVE.seen['tab_' + k] = 1; return; }
   if (LOB.tab === 'home') {
+    if (inRect(x, y, SOCBTN())) { if (tabLocked('social')) toast('스테이지 ' + TAB_OPEN.social + '에서 열려요'); else LOB.tab = 'social'; return; }   // [12-19] 길드 단추 누르기(빠져 있던 것)
+    if (inRect(x, y, { x: 0, y: 0, w: 190 * SX, h: 90 * SX })) { LOB.panel = 'set'; return; }   // 초상 · 이름 막대 = 설정
     if (tapSideBtn(x, y)) return;
     if (inRect(x, y, startBtn())) { startBattle(); return; }
     { const b = DEXBTN(); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.w + 20 })) { SAVE.dexSeen = 1; saveNow(); SHOW.on = true; SHOW.who = 'knightboss'; SHOW.an = {}; return; } }
@@ -1832,8 +1835,9 @@ const PBTN = r => ({ x: r.x + r.w - 118, y: r.y + 14, w: 108, h: 48 });
 const CCARD = i => { const cw = (PANEL.w - 48) / 2, ch = Math.max(66, Math.min(96, (PH() - 120) / 6 - 6)); return { x: PANEL.x + 18 + (i % 2) * (cw + 12), y: PANEL.y + 96 + Math.floor(i / 2) * (ch + 6), w: cw, h: ch }; };
 function comboFaces(C) { const fr = id => IMG['front_' + id] ? 'front_' + id : 'hi_' + id; if (C.need) return C.need.map(fr); if (C.el) return C.el.map(e => ({ fire: 'fx_i_fire', ice: 'fx_i_ice', bolt: 'fx_i_bolt', wind: 'fx_swind' })[e]); return C.grade.map(g => 'frame_' + g); }
 function comboFx(C) { const k = Object.keys(C.fx)[0], ic = { fireR: 'fx_i_fire', steam: 'fx_i_fire', iceSlow: 'fx_i_ice', icePierce: 'fx_i_ice', chain: 'fx_i_bolt', boltDmg: 'fx_i_bolt', arrowDmg: 'fx_sarrow', arrowN: 'fx_sarrow', cd: 'fx_swind', bell: 'k_bell', all: 'k_star', gold: 'fx_p_coin' }[k] || 'k_star', m = C.d.match(/[+-]?\d+%/) || C.d.match(/\d+/); return [ic, m ? (m[0][0] === '+' || m[0][0] === '-' || m[0].includes('%') ? m[0] : '+' + m[0]) : '']; }
+const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '이용약관'], ['privacy', 'ic_pass', '개인정보']];
 const QIC = { battles: 'ic_battle', kills: 'ic_skull', pulls: 'ic_portal' }, QNM = { battles: '전투', kills: '처치', pulls: '소환' };
-const TITLE = { combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스' };
+const TITLE = { set: '설정', combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스' };
 function rowBox(r, on) { img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h, on ? 1 : 0.95); }
 function pbtn(r, label, on) { const b = PBTN(r); img(on ? 'ui_tab_on' : 'ui_card', b.x, b.y, b.w, b.h, on ? 1 : 0.7); text(label, b.x + b.w / 2, b.y + b.h / 2 + 1, 15, on ? '#ffffff' : '#d9d2f5', '#14104a'); }
 function barArt(x, y, w, h, p, gold) { img('ui_prog', x, y, w, h); const T = IMG[gold ? 'bar_red' : 'bar_blue']; if (T && p > 0) { const pe = 0.08 + 0.84 * Math.min(1, p); ctx.drawImage(T, 0, 0, T.width * pe, T.height, x, y - 1, w * pe, h + 2); } }   // [12-19 팝업 새 틀] 진행 막대 = 그림
@@ -1846,7 +1850,16 @@ function drawPanel() {
   dimBack();
   img('ui_panel', PANEL.x, PANEL.y, PANEL.w, h); img('ui_ribbon', PANEL.x + 40, PANEL.y - 18, PANEL.w - 80, 96); text(TITLE[k], W / 2, PANEL.y - 18 + 96 * RIB_MID, 20, '#ffffff', '#2a0f4a');
   const c = PCLOSE(); img('s_ring', c.x, c.y, c.w, c.h); text('닫기', c.x + c.w / 2, c.y + c.h / 2, 15, '#ffffff', '#14104a');
-  if (k === 'combo') {   // [12-19 대표님께 약속한 조합 도감 · 근거: 러시 로얄 · 운빨존많겜 = 조합 판을 모아 보는 도감이 「다음에 뭘 뽑을까」를 만듦] 12칸: 가진 조합 = 얼굴 + 이름 + 효과 그림 · 아직 = 그림자 + 「?」 · 지금 팀에서 켜진 조합 = 빛
+  if (k === 'set') {   // [12-19 로드맵 R54 · 근거: 출시 게임 공통 설정 = 소리 · 진동 · 계정 · 저장 · 약관 · 버전] 줄마다 그림 + 두세 글자 + 켜짐/꺼짐 그림
+    const ac = SAVE.acct || {}, ago = SAVE.cloudAt ? Math.max(0, Math.round((Date.now() - SAVE.cloudAt) / 60000)) : -1;
+    SETROWS().forEach(([key, ic, nm], i) => { const r = PROW(i), b = PBTN(r); rowBox(r, false); imgC(ic, r.x + 38, r.y + r.h / 2, 46, 46); text(nm, r.x + 74, r.y + r.h / 2, 18, '#ffffff', '#14104a', 'left');
+      const on = key === 'snd' ? SND.on : key === 'vib' ? SAVE.vib !== 0 : null;
+      if (on != null) { img(on ? 'btn_gold' : 'btn_navy', b.x, b.y, b.w, b.h); text(on ? '켬' : '끔', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', on ? '#5a2a00' : '#0d0a2a'); }
+      else if (key === 'acct') { text(ac.type === 'google' ? '구글' : '손님', r.x + 160, r.y + r.h / 2, 15, '#c9f0ff', '#14104a', 'left'); if (ac.type !== 'google') { img('btn_gold', b.x, b.y, b.w, b.h); text('연결', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#5a2a00'); } }
+      else if (key === 'save') { text(ago < 0 ? '아직' : ago === 0 ? '방금' : ago + '분 전', r.x + 160, r.y + r.h / 2, 15, '#c9f0ff', '#14104a', 'left'); img('btn_navy', b.x, b.y, b.w, b.h); text('저장', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); }
+      else if (key === 'terms' || key === 'privacy') { img('btn_navy', b.x, b.y, b.w, b.h); text('보기', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); } });
+    text('시험판 0.9', W / 2, PANEL.y + PH() - 30, 13, '#b9b3d9', '#14104a');
+  } else if (k === 'combo') {   // [12-19 대표님께 약속한 조합 도감 · 근거: 러시 로얄 · 운빨존많겜 = 조합 판을 모아 보는 도감이 「다음에 뭘 뽑을까」를 만듦] 12칸: 가진 조합 = 얼굴 + 이름 + 효과 그림 · 아직 = 그림자 + 「?」 · 지금 팀에서 켜진 조합 = 빛
     const ids = Object.keys(SAVE.mercs || {}), team = (SAVE.team || []).concat(['hero']);
     COMBOS.forEach((C, i) => { const r = CCARD(i), have = comboOn(C, ids), on = comboOn(C, SAVE.team || []);
       if (on) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + r.h / 2, r.w * 1.2, r.h * 1.4, 0.3 + 0.1 * Math.sin(LOB.t * 4)); ctx.globalCompositeOperation = 'source-over'; }
@@ -1897,6 +1910,11 @@ function tapPanel(x, y) {
   if (LOB.panel === 'shop') { tapShop(x, y); return; }
   const k = LOB.panel, S = sideSave();
   if (inRect(x, y, PCLOSE())) { LOB.panel = null; return; }
+  if (k === 'set') { SETROWS().forEach(([key], i) => { const r = PROW(i); if (!inRect(x, y, r)) return;
+      if (key === 'snd') soundToggle(); else if (key === 'vib') { SAVE.vib = SAVE.vib === 0 ? 1 : 0; if (SAVE.vib) buzz(30); saveNow(); }
+      else if (key === 'acct' && (SAVE.acct || {}).type !== 'google') { LOB.panel = null; MODE = 'title'; BOOT.t = 1; BOOT.login = { t: 0 }; }
+      else if (key === 'save') { cloudPush(true).then(ok => toast(ok ? '저장했어요' : (window.claude ? '시험 링크는 이 기기에만 저장돼요' : '연결이 안 돼요'))); }
+      else if (key === 'terms' || key === 'privacy') { try { window.open(key + '.html', '_blank'); } catch (e) {} } }); return; }
   const hit = i => k === 'daily' ? inRect(x, y, DCARD(i)) : inRect(x, y, PROW(i));   // [12-19] 칸 전체를 누르면 받음(작은 단추 대신)
   if (k === 'daily') { DAILY_REW.forEach((rw, i) => { if (hit(i) && i === S.dDay && S.dLast !== today()) { S.dLast = today(); S.dDay = (S.dDay + 1) % 7; toast(give(rw) + ' 받음'); playSfx('coin'); saveNow(); } }); }
   else if (k === 'quest') { QUESTS.forEach((q, i) => { if (hit(i) && S.q[q.k] >= q.need && !S.q.got[q.k]) { S.q.got[q.k] = 1; toast(give(q.rew) + ' 받음'); playSfx('coin'); saveNow(); } }); }
@@ -2278,7 +2296,7 @@ function tapBoot(x, y) {
   if (MODE === 'boot') { bootSpark(x, y); return; }
   if (BOOT.login) {
     const B = LG_BTN();
-    if (inRect(x, y, B.agree)) { BOOT.agree = !BOOT.agree; BOOT.login.msg = ''; return; }
+    if (inRect(x, y, B.agree)) { if (x > B.agree.x + 60 && BOOT.agree) { try { window.open('terms.html', '_blank'); } catch (e) {} return; } BOOT.agree = !BOOT.agree; BOOT.login.msg = ''; return; }   // 동의한 뒤 글씨를 누르면 약관 보기
     if (inRect(x, y, B.google) || inRect(x, y, B.guest)) { if (!BOOT.agree) { BOOT.login.msg = '약관에 동의해 주세요'; return; } if (inRect(x, y, B.google)) { googleLogin(); return; } acctSet('guest'); enterGame(); return; }
     if (inRect(x, y, B.close)) { BOOT.login = null; return; }
     return;
