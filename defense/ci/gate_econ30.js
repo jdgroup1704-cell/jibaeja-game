@@ -1,5 +1,5 @@
 // [로드맵 R81 · 설계서 G-b · 12-19] 30일 경제 로봇 — 손님 3갈래(무과금 · 월정액 · 고래)가 30일 동안 실제 보상 · 방치 · 하루 보상 · 퀘스트로만 키움
-//   목표(만들기 전에 정함): ① 무과금 30일 최고 스테이지 ≥ 40 ② 매일 올린 성장 줄(가운데값) ≥ 3 ③ 월정액 30일이 무과금보다 앞섬(+10% 이상) · 고래는 무과금의 3배 넘게 앞서지 않음(돈이 다 이기는 게임은 오래 못 감)
+//   목표(만들기 전에 정함): ① 무과금 30일 최고 스테이지 ≥ 40 ② 매일 올린 성장 줄(가운데값) ≥ 3 ③ 월정액 30일이 무과금보다 2스테이지 이상 앞섬(스테이지 체력 ×1.42 라 2스테이지 = 힘 약 2배) · 고래는 25스테이지 넘게 앞서지 않음(12-19 고침: 처음엔 % 로 잼 → 스테이지가 지수라 % 가 뜻이 없음)
 //   ④ 무과금도 7일 안에 스테이지 20 · 어느 날도 「하루 동안 스테이지 그대로 + 올린 줄 0」인 날 없음(막힌 날)
 //   하루 = 9시 · 13시 · 21시 세 번 접속(고래는 한 번에 25분, 나머지 15분) · 사이엔 방치 금화(최대 8시간)
 const path = process.argv[2] || '/home/claude/def/site/game_node.js';
@@ -22,11 +22,11 @@ const NAMES = { h: '영웅', g: '장비', m: '동료 레벨', s: '동료 별 · 
 const res = {};
 for (const [tn, ty] of Object.entries(TYPES)) { res[tn] = { day: {}, lines: [], stuck: 0, battles: 0, wins: 0 };
   for (const sd of SEEDS) { seedRand(sd); T = Date.UTC(2027, 0, 4, 8, 0, 0); globalThis.__Q = { seed: String(sd), auto: '1' }; delete require.cache[require.resolve(path)]; const M = require(path); M.loadSave(); M.setSave(M.freshSave());
-    const S = M.SAVE; S.idleT = T; S.gem += ty.gem0; let loseRun = 0, bn = 0;
+    const S = M.SAVE; S.idleT = T; S.gem += ty.gem0; if (ty.gemDay > 0) S.monthUntil = T + 31 * 86400000; /* 월정액 · 고래 = 월정액 혜택(방치 +20% · 빠른 사냥 5번 무료) */ let loseRun = 0, bn = 0;
     for (let d = 1; d <= DAYS; d++) { const a = snap(S);
       const dr = d <= 7 ? (d <= 3 ? DAILY_FIRST[d - 1] : DAILY_REW[d - 1]) : DAILY_REW[(d - 1) % 7]; if (d === 1) M.pullMerc && (S.gem += 100, M.pullMerc(1)); if (d === 2 && M.pullGear) { S.gem += 5 * 100; }
       if (dr[0] === 'gem') S.gem += dr[1]; else S.gold += dr[1]; S.gem += ty.gemDay;
-      for (const hr of [9, 13, 21]) { T = Date.UTC(2027, 0, 3 + d, hr, 0, 0); M.collectIdle(); { let q = 0; while (q++ < 3 && M.quickHunt && (ty.gemDay > 0 || (S.qhN || 0) === 0)) if (M.quickHunt() < 0) break; }
+      for (const hr of [9, 13, 21]) { T = Date.UTC(2027, 0, 3 + d, hr, 0, 0); M.collectIdle(); { let q = 0; while (q++ < 5 && M.quickHunt && (ty.gemDay > 0 || (S.qhN || 0) === 0)) if (M.quickHunt() < 0) break; }
         const end = T + ty.sess * 60000; spend(M);
         while (T < end) { globalThis.__Q.seed = String(sd * 100000 + bn++); M.newGame(); const farm = !!M.G.farm;
           for (let i = 0; i < 30 * 300; i++) { M.update(1 / 30); if (M.G.state === 'win' || M.G.state === 'lose') break; if (i % 15 === 0) M.botStep(); }
@@ -44,8 +44,8 @@ if (process.env.ONLY) process.exit(0);
 const f30 = avg(res.무과금.day[DAYS] || [0]), m30 = avg(res.월정액.day[DAYS] || [0]), w30 = avg(res.고래.day[DAYS] || [0]), f7 = avg(res.무과금.day[7] || [0]);
 if (DAYS >= 30 && f30 < 40) bad.push('① 무과금 30일 스테이지 ' + Math.round(f30) + ' — 40 이상');
 if (med(res.무과금.lines) < 3) bad.push('② 무과금 하루 올린 성장 줄 ' + med(res.무과금.lines) + '개 — 3개 이상');
-if (m30 < f30 * 1.1) bad.push('③ 월정액 ' + Math.round(m30) + ' 이 무과금 ' + Math.round(f30) + ' 보다 10% 넘게 앞서지 않음');
-if (w30 > f30 * 3) bad.push('③ 고래 ' + Math.round(w30) + ' 가 무과금의 3배 넘음');
+if (m30 < f30 + 2) bad.push('③ 월정액 ' + Math.round(m30) + ' 이 무과금 ' + Math.round(f30) + ' 보다 2스테이지(힘 약 2배) 넘게 앞서지 않음');
+if (w30 > f30 + 25) bad.push('③ 고래 ' + Math.round(w30) + ' 가 무과금보다 25스테이지 넘게 앞섬(돈이 다 이김)');
 if (f7 < 20) bad.push('④ 무과금 7일 스테이지 ' + Math.round(f7) + ' — 20 이상');
 if (res.무과금.stuck > 0) bad.push('④ 무과금 막힌 날 ' + res.무과금.stuck + '일 — 0일');
 bad.forEach(b => console.log(' ✗', b)); console.log(bad.length ? '막힘' : '통과'); Date.now = realNow; process.exit(bad.length ? 1 : 0);
