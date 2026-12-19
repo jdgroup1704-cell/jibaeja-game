@@ -1043,6 +1043,7 @@ function onBattleEnd(res) {
   if (typeof onBattleRank === 'function') setTimeout(onBattleRank, 50);   // 순위 서버(이긴 뒤 최고 스테이지 · 전투력)
   if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }   // 임무 · 패스(로비 양옆 화면)
   if (G && G.mode === 'stage' && res === 'win') { const E = weekEv(); R.gold = Math.round(R.gold * (E.gold || 1)); R.gem = Math.round(R.gem * (E.gem || 1)); }   // 주간 이벤트(R35)
+  if (monthOn()) R.gold = Math.round(R.gold * 1.15);   // 월정액: 싸움 금화 +15%(R87 · 로봇 셋에서 월정액 앞섬이 +1~3 스테이지로 기준 경계라 체감 늘림)
   SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; R.auto = autoSpend(); applyMeta(); saveNow();
 }
 if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }

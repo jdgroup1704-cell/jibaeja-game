@@ -1050,6 +1050,7 @@ function onBattleEnd(res) {
   if (typeof onBattleRank === 'function') setTimeout(onBattleRank, 50);   // 순위 서버(이긴 뒤 최고 스테이지 · 전투력)
   if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }   // 임무 · 패스(로비 양옆 화면)
   if (G && G.mode === 'stage' && res === 'win') { const E = weekEv(); R.gold = Math.round(R.gold * (E.gold || 1)); R.gem = Math.round(R.gem * (E.gem || 1)); }   // 주간 이벤트(R35)
+  if (monthOn()) R.gold = Math.round(R.gold * 1.15);   // 월정액: 싸움 금화 +15%(R87 · 로봇 셋에서 월정액 앞섬이 +1~3 스테이지로 기준 경계라 체감 늘림)
   SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; R.auto = autoSpend(); applyMeta(); saveNow();
 }
 if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
@@ -2014,7 +2015,7 @@ function actPts(S) { return QUESTS.reduce((a, q) => a + (S.q.got[q.k] ? q.act : 
 const SHOP = [   // [이름, 값, 설명] — 기획서 유료 상품 사다리
   ['첫 결제 팩', '₩1,200', '보석 300 · 희귀 용병 · 장비 상자 10'],
   ['스타터 팩 1', '₩1,200', '보석 200 · 금화 5,000'], ['스타터 팩 2', '₩3,900', '보석 700 · 영웅 용병 조각 10'], ['스타터 팩 3', '₩6,500', '보석 1,300 · 전설 장비 상자 1'],
-  ['월정액', '₩5,900', '보석 500 + 하루 300 · 방치 +20% · 빠른 사냥 5번 무료'], ['큰 월정액', '₩13,000', '하루 보석 800 · 30일 · 2배속'],
+  ['월정액', '₩5,900', '보석 500 + 하루 300 · 금화 +15% · 방치 +20% · 빠른 사냥 5번'], ['큰 월정액', '₩13,000', '하루 보석 800 · 30일 · 2배속'],
   ['성장 펀드', '₩8,900', '5스테이지마다 보석 · 모두 9,000'], ['광고 제거', '₩12,000', '광고 보상을 광고 없이 바로'],
 ];
 // 칸 안에 맞춰 쓰기: 넓으면 글씨를 13까지 줄이고(폰에서 10.5px 이상) 그래도 넓으면 뒤를 …로 자름(넘침 · 가림 금지)
