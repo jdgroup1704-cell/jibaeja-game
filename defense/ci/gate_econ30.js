@@ -71,4 +71,10 @@ if (m30 < f30 + 2) bad.push('③ 월정액 ' + Math.round(m30) + ' 이 무과금
 if (w30 > f30 + 25) bad.push('③ 고래 ' + Math.round(w30) + ' 가 무과금보다 25스테이지 넘게 앞섬(돈이 다 이김)');
 if (f7 < 20) bad.push('④ 무과금 7일 스테이지 ' + Math.round(f7) + ' — 20 이상');
 if (res.무과금.stuck > 0) bad.push('④ 무과금 막힌 날 ' + res.무과금.stuck + '일 — 0일');
+// [R67 · 12-20] 흐름 기준(만들기 전에 정함): ⑤ 무과금 접속 끝에 가장 싼 강화까지 60분 넘게 놀아야 하는 접속 10% 이하(금화가 막히지 않음) ⑥ 무과금 처음 7일 금화 쓴 곳이 두 갈래 이상 15% 넘음(한 곳에 다 몰리면 나머지 강화 화면이 죽은 화면 — 12-19 까지 영웅 강화 100%)
+{ const r = res.무과금; if (r && r.flow) { const all = [].concat(...Object.values(r.flow).map(D => D.waits)), big = all.filter(w => w > 60).length / Math.max(1, all.length);
+  if (big > 0.1) bad.push('⑤ 무과금 강화까지 60분 넘게 기다린 접속 ' + Math.round(big * 100) + '% — 10% 이하');
+  const sink = {}; for (let d = 1; d <= Math.min(7, DAYS); d++) { const D = r.flow[d]; if (D) for (const [l, x] of Object.entries(D['gold-'])) sink[l] = (sink[l] || 0) + x; }
+  const tot = Object.values(sink).reduce((a, b) => a + b, 0) || 1, many = Object.values(sink).filter(x => x / tot > 0.15).length; console.log('무과금 처음 7일 금화 쓴 곳 · ' + Object.entries(sink).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([l, x]) => l + ' ' + Math.round(x / tot * 100) + '%').join(' · '));
+  if (many < 2) bad.push('⑥ 무과금 처음 7일 금화 쓴 곳이 한 갈래에 몰림(15% 넘는 곳 ' + many + '개) — 2개 이상'); } }
 bad.forEach(b => console.log(' ✗', b)); console.log(bad.length ? '막힘' : '통과'); Date.now = realNow; process.exit(bad.length ? 1 : 0);
