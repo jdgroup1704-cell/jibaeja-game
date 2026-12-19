@@ -805,7 +805,7 @@ function goldHourLeft(t) { const d = new Date(t); if (goldHour(t)) return (60 - 
 function applyMeta() {
   talLv(0); const L = SAVE.tal.lv;
   const E = SAVE.equip;
-  const RB = 1 + RB_PER * (1 + 0.2 * (SAVE.tal ? SAVE.tal.lv[11] : 0)) * (SAVE.rb || 0);   // 환생석 1개 = 공격 · 성벽 +8%(영구)
+  const RB = rbMul(SAVE.rb || 0);   // 환생석 1개 = 공격 · 성벽 +8%(영구)
   META.atkMul = Math.pow(1.1, SAVE.atkLv) * (1 + gearVal(E.weapon) / 100) * RB;
   META.wallMul = Math.pow(1.1, SAVE.wallLv) * (1 + gearVal(E.armor) / 100) * RB;
   META.critAdd = gearVal(E.ring) / 100 + 0.02 * L[2];
@@ -891,6 +891,7 @@ function toggleTeam(id) {
 }
 // ---------- 환생(12-18 · 시험용 숫자 · 허락 전): 스테이지 · 금화 · 영웅 강화는 처음으로, 용병 · 장비 · 보석은 그대로 → 환생석으로 영구 배율
 //   근거(오늘 조사): 방치형 「환생 = 처음으로 되돌리고 영구 배율」(Cookie Clicker · AdVenture Capitalist) · 첫 환생은 빨리(15~20분 · Doomscroll 2077 개발 글) → 9스테이지부터
+function rbMul(rb) { return 1 + RB_PER * (1 + 0.2 * (SAVE.tal ? SAVE.tal.lv[11] : 0)) * rb; }   // 환생석 rb 개일 때 공격 · 성벽 배율(환생 창이 전후를 보여 줌)
 function rbGain() { return Math.max(0, (SAVE.stage - (RB_MIN - 1)) * RB_K); }   // (지금 스테이지 - 8) × 6개 · 근거: 첫 환생은 8~10단계에서 큰 배율(스팀 방치형 이용자 셈 183%) · 로봇 40판: 환생 안 함 최고 12.3 → 환생 14.3
 function rebirth() { const g = rbGain(); if (g <= 0) return 0; SAVE.rb = (SAVE.rb || 0) + g; SAVE.rbN = (SAVE.rbN || 0) + 1; SAVE.stage = 1; SAVE.gold = 500; SAVE.atkLv = 0; SAVE.wallLv = 0; SAVE.tal = null; SAVE.idleT = Date.now(); applyMeta(); saveNow(); return g; }
 // [12-19 로드맵 R25 · 근거: AFK 아레나 · AFK 저니 「빠른 사냥」 = 하루 몇 번 2시간치 방치 보상을 바로] 빠른 사냥: 하루 3번(1번째 무료 · 2 · 3번째 보석 50 · 100)

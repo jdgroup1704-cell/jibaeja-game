@@ -812,7 +812,7 @@ function goldHourLeft(t) { const d = new Date(t); if (goldHour(t)) return (60 - 
 function applyMeta() {
   talLv(0); const L = SAVE.tal.lv;
   const E = SAVE.equip;
-  const RB = 1 + RB_PER * (1 + 0.2 * (SAVE.tal ? SAVE.tal.lv[11] : 0)) * (SAVE.rb || 0);   // 환생석 1개 = 공격 · 성벽 +8%(영구)
+  const RB = rbMul(SAVE.rb || 0);   // 환생석 1개 = 공격 · 성벽 +8%(영구)
   META.atkMul = Math.pow(1.1, SAVE.atkLv) * (1 + gearVal(E.weapon) / 100) * RB;
   META.wallMul = Math.pow(1.1, SAVE.wallLv) * (1 + gearVal(E.armor) / 100) * RB;
   META.critAdd = gearVal(E.ring) / 100 + 0.02 * L[2];
@@ -898,6 +898,7 @@ function toggleTeam(id) {
 }
 // ---------- 환생(12-18 · 시험용 숫자 · 허락 전): 스테이지 · 금화 · 영웅 강화는 처음으로, 용병 · 장비 · 보석은 그대로 → 환생석으로 영구 배율
 //   근거(오늘 조사): 방치형 「환생 = 처음으로 되돌리고 영구 배율」(Cookie Clicker · AdVenture Capitalist) · 첫 환생은 빨리(15~20분 · Doomscroll 2077 개발 글) → 9스테이지부터
+function rbMul(rb) { return 1 + RB_PER * (1 + 0.2 * (SAVE.tal ? SAVE.tal.lv[11] : 0)) * rb; }   // 환생석 rb 개일 때 공격 · 성벽 배율(환생 창이 전후를 보여 줌)
 function rbGain() { return Math.max(0, (SAVE.stage - (RB_MIN - 1)) * RB_K); }   // (지금 스테이지 - 8) × 6개 · 근거: 첫 환생은 8~10단계에서 큰 배율(스팀 방치형 이용자 셈 183%) · 로봇 40판: 환생 안 함 최고 12.3 → 환생 14.3
 function rebirth() { const g = rbGain(); if (g <= 0) return 0; SAVE.rb = (SAVE.rb || 0) + g; SAVE.rbN = (SAVE.rbN || 0) + 1; SAVE.stage = 1; SAVE.gold = 500; SAVE.atkLv = 0; SAVE.wallLv = 0; SAVE.tal = null; SAVE.idleT = Date.now(); applyMeta(); saveNow(); return g; }
 // [12-19 로드맵 R25 · 근거: AFK 아레나 · AFK 저니 「빠른 사냥」 = 하루 몇 번 2시간치 방치 보상을 바로] 빠른 사냥: 하루 3번(1번째 무료 · 2 · 3번째 보석 50 · 100)
@@ -1714,7 +1715,7 @@ function lobUp() {
   if (!LOB.hero) { LOB.hero = new Anim('hero'); LOB.hero.play(lobbyM('hero')); }
   talLv(0); SAVE.seen = SAVE.seen || {}; const sp = LOB.spin, sel = LOB.tsel != null ? LOB.tsel : 0, T = TALENTS[sel];
   img('ui_ribbon', 36, 62, 324, 96); imgC('ic_anvil', 198, 62 + 96 * RIB_MID, 40, 40);   // [12-19] 제목 = 모루 그림
-  { const r = RBBTN; img('ui_round', r.x, r.y, r.w, r.h); imgC('ic_portal', r.x + r.w / 2, r.y + r.h / 2 - 2, 44, 44); if (LOB.rbArm > 0) redDot(r.x + r.w - 8, r.y + 8, 20); }
+  { const r = RBBTN; img('ui_round', r.x, r.y, r.w, r.h); imgC('ic_portal', r.x + r.w / 2, r.y + r.h / 2 - 2, 44, 44); if (rbGain() >= 30 && (SAVE.stage || 1) >= (SAVE.best || 0) - 1) redDot(r.x + r.w - 8, r.y + 8, 20); }   // 환생할 만할 때(돌 30개 이상 · 최고 기록 근처에서 막힘) 빨간 점
   // 영웅(화로 앞) + 고른 재능 카드
   const midY = HH - 560; if (IMG.shadow) img('shadow', 70, midY - 10, 110, 24, 0.6);
   drawAnim(LOB.hero, 125, midY, Math.min(150, midY - 170), false);
@@ -1851,9 +1852,7 @@ function tapLobby(x, y) {
   } else if (LOB.tab === 'up') {
     if (LOB.spin) return;   // 도는 동안 다른 단추 막음
     if (inRect(x, y, RBBTN)) {   // 환생: 되돌리기 어려운 일이라 두 번 눌러야 함
-      if (rbGain() <= 0) toast(RB_MIN + '스테이지부터 환생할 수 있어요');
-      else if (LOB.rbArm > 0) { const g = rebirth(); LOB.rbArm = 0; toast('환생! 환생석 +' + g); }
-      else { LOB.rbArm = 3; toast('환생하면 스테이지 · 금화 · 재능이 처음으로 · 한 번 더 누르면 환생'); } return; }
+      LOB.panel = 'rb'; playSfx('tap'); return; }   // [R86] 두 번 누르기 대신 환생 창(얻는 것 · 잃는 것을 보고 고름)
     for (let i = 0; i < TALENTS.length; i++) if (inRect(x, y, TG(i))) {
       if ((SAVE.tal.pity || 0) >= 10 && talOpen(i)) { const c = talCost(); if (SAVE.gold < c) { toast('금화가 모자람 · 전투에서 모아 오세요'); return; } const r = talRoll(i); if (r >= 0) { LOB.spin = { t: 0, dur: 0.3, acc: 0, k: 0, cur: r, res: r, open: [r] }; } return; }
       LOB.tsel = i; playSfx('tap'); return; }
@@ -1943,6 +1942,7 @@ function drawSideBtns() {
 const PANEL = { x: 16, y: 96, w: 418 };
 const PH = () => HH - 96 - 120;
 const PCLOSE = () => ({ x: PANEL.x + PANEL.w - 74, y: PANEL.y + 6, w: 64, h: 64 });
+const RBGO = () => ({ x: W / 2 - 120, y: PANEL.y + 112 + 4 * 84 + 10, w: 240, h: 62 });
 const PROW = i => ({ x: PANEL.x + 18, y: PANEL.y + (LOB.panel === 'quest' ? 140 : 112) + i * 84, w: PANEL.w - 36, h: 76 });
 const DCARD = i => { const cw = (PANEL.w - 56) / 3, ch = Math.min(170, (PH() - 150) / 3 - 8); return i < 6 ? { x: PANEL.x + 20 + (i % 3) * (cw + 8), y: PANEL.y + 96 + Math.floor(i / 3) * (ch + 10), w: cw, h: ch } : { x: PANEL.x + 20, y: PANEL.y + 96 + 2 * (ch + 10), w: PANEL.w - 40, h: ch }; };
 const PBTN = r => ({ x: r.x + r.w - 118, y: r.y + 14, w: 108, h: 48 });
@@ -1952,7 +1952,7 @@ function comboFx(C) { const k = Object.keys(C.fx)[0], ic = { fireR: 'fx_i_fire',
 const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '이용약관'], ['privacy', 'ic_pass', '개인정보']];
 const QTABS = () => [{ x: PANEL.x + 40, y: PANEL.y + 74, w: 160, h: 46 }, { x: PANEL.x + PANEL.w - 200, y: PANEL.y + 74, w: 160, h: 46 }];
 const QIC = { battles: 'ic_battle', kills: 'ic_skull', pulls: 'ic_portal' }, QNM = { battles: '전투', kills: '처치', pulls: '소환' };
-const TITLE = { set: '설정', combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스' };
+const TITLE = { set: '설정', combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스', rb: '환생' };
 function rowBox(r, on) { img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h, on ? 1 : 0.95); }
 function pbtn(r, label, on) { const b = PBTN(r); img(on ? 'ui_tab_on' : 'ui_card', b.x, b.y, b.w, b.h, on ? 1 : 0.7); text(label, b.x + b.w / 2, b.y + b.h / 2 + 1, 15, on ? '#ffffff' : '#d9d2f5', '#14104a'); }
 function barArt(x, y, w, h, p, gold) { img('ui_prog', x, y, w, h); const T = IMG[gold ? 'bar_red' : 'bar_blue']; if (T && p > 0) { const pe = 0.08 + 0.84 * Math.min(1, p); ctx.drawImage(T, 0, 0, T.width * pe, T.height, x, y - 1, w * pe, h + 2); } }   // [12-19 팝업 새 틀] 진행 막대 = 그림
@@ -1961,7 +1961,7 @@ function rewIcon([k, n], x, y) { imgC(k === 'gem' ? 'ic_gem' : 'ui_coin', x, y, 
 function dimBack() { const B = IMG['lobby_' + LOB.tab + '_bg']; ctx.save(); ctx.globalAlpha = 0.78; ctx.filter = 'brightness(0.18) blur(3px)'; if (B) { const k = Math.max(W / B.width, HH / B.height), bw = B.width * k, bh = B.height * k; ctx.drawImage(B, (W - bw) / 2, HH - bh, bw, bh); } ctx.restore(); }   // 뒤를 어둡게 = 그림을 어둡게 한 장 더(코드 네모 칠 대신)
 function drawPanel() {
   if (LOB.panel === 'shop') { drawShop(); return; }
-  const k = LOB.panel, S = sideSave(), h = k === 'quest' && LOB.qtab !== 'ach' ? 190 + 3 * 84 : k === 'mail' ? 150 + 2 * 84 : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
+  const k = LOB.panel, S = sideSave(), h = k === 'quest' && LOB.qtab !== 'ach' ? 190 + 3 * 84 : k === 'mail' ? 150 + 2 * 84 : k === 'rb' ? 150 + 5 * 84 : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
   dimBack();
   img('ui_panel', PANEL.x, PANEL.y, PANEL.w, h); img('ui_ribbon', PANEL.x + 40, PANEL.y - 18, PANEL.w - 80, 96); text(TITLE[k], W / 2, PANEL.y - 18 + 96 * RIB_MID, 20, '#ffffff', '#2a0f4a');
   const c = PCLOSE(); img('s_ring', c.x, c.y, c.w, c.h); text('닫기', c.x + c.w / 2, c.y + c.h / 2, 15, '#ffffff', '#14104a');
@@ -2001,6 +2001,13 @@ function drawPanel() {
       imgC(QIC[q.k], r.x + 40, r.y + r.h / 2, 54, 54); text(QNM[q.k], r.x + 78, r.y + 24, 17, '#ffffff', '#14104a', 'left');
       barArt(r.x + 76, r.y + 42, 150, 24, v / q.need); text(fmt(v) + '/' + fmt(q.need), r.x + 151, r.y + 54, 13, '#ffffff', '#0d0a2a');
       const b = PBTN(r), bob = done && !got ? 1 + 0.06 * Math.sin(LOB.t * 6) : 1; rewIcon(q.rew, b.x + 22, b.y + b.h / 2); if (got) stamp(b.x + b.w - 20, b.y + b.h / 2, 40); else if (done) { ctx.save(); ctx.translate(b.x + b.w - 20, b.y + b.h / 2); ctx.scale(bob, bob); imgC('k_chest', 0, 0, 44, 44); ctx.restore(); } });
+  } else if (k === 'rb') {   // [12-19 로드맵 R86] 환생 창: 가장 큰 성장 줄인데 문 단추 두 번 + 알림 한 줄뿐이던 것 → 얻는 것 · 처음으로 돌아가는 것 · 남는 것을 그림으로(근거: 방치형 환생 화면 공통 = 얻는 수 · 배율 전후 · 초기화 목록 — 탭 타이탄 2 · 애드벤처 캐피털리스트, 옛 기록)
+    const g = rbGain(), now = rbMul(SAVE.rb || 0), aft = rbMul((SAVE.rb || 0) + g);
+    { const r = PROW(0); rowBox(r, g > 0); imgC('ic_portal', r.x + 40, r.y + r.h / 2, 56, 56); text('지금 스테이지 ' + (SAVE.stage || 1), r.x + 80, r.y + 26, 17, '#ffffff', '#14104a', 'left'); text(g > 0 ? '환생석 +' + fmt(g) : RB_MIN + '스테이지부터 환생', r.x + 80, r.y + 54, 17, g > 0 ? '#fff6a0' : '#c9f0ff', '#14104a', 'left'); }
+    { const r = PROW(1); rowBox(r, false); imgC('ic_power', r.x + 40, r.y + r.h / 2, 48, 48); text('공격 · 성벽', r.x + 80, r.y + 24, 16, '#c9f0ff', '#14104a', 'left'); text('×' + now.toFixed(1) + '  →  ×' + aft.toFixed(1), r.x + 80, r.y + 54, 19, g > 0 ? '#9dffb0' : '#ffffff', '#14104a', 'left'); }
+    { const r = PROW(2); rowBox(r, false); text('처음으로', r.x + 16, r.y + r.h / 2, 16, '#ffb3b3', '#14104a', 'left'); [['ic_battle', '스테이지'], ['ui_coin', '금화'], ['ic_anvil', '재능']].forEach(([ic, nm], i) => { const x = r.x + 130 + i * 86; imgC(ic, x, r.y + 28, 34, 34); text(nm, x, r.y + 58, 13, '#ffffff', '#14104a'); }); }
+    { const r = PROW(3); rowBox(r, false); text('그대로', r.x + 16, r.y + r.h / 2, 16, '#9dffb0', '#14104a', 'left'); [['ic_merc', '동료'], ['ic_chest', '장비'], ['ic_gem', '보석'], ['ic_portal', '환생석']].forEach(([ic, nm], i) => { const x = r.x + 120 + i * 70; imgC(ic, x, r.y + 28, 34, 34); text(nm, x, r.y + 58, 13, '#ffffff', '#14104a'); }); }
+    { const b = RBGO(), on = g > 0, z = on ? 1 + 0.04 * Math.sin(LOB.t * 5) : 1; ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(z, z); img(on ? 'btn_gold' : 'btn_navy', -b.w / 2, -b.h / 2, b.w, b.h, on ? 1 : 0.6); text(on ? '환생하기' : '아직 못 해요', 0, 1, 20, '#ffffff', on ? '#5a2a00' : '#0d0a2a'); ctx.restore(); }
   } else if (k === 'mail') {
     const r = PROW(0); rowBox(r, !S.mail.welcome); imgC(S.mail.welcome ? 'ic_mail' : 'k_mail', r.x + 40, r.y + r.h / 2, 54, 54); text('환영 선물', r.x + 78, r.y + 26, 17, '#ffffff', '#14104a', 'left'); rewIcon(['gem', 300], r.x + 92, r.y + 54);
     { const b = PBTN(r); if (S.mail.welcome) stamp(b.x + b.w / 2, b.y + b.h / 2, 44); else { const z = 1 + 0.06 * Math.sin(LOB.t * 6); ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(z, z); imgC('k_chest', 0, 0, 50, 50); ctx.restore(); } }
@@ -2040,6 +2047,7 @@ function tapPanel(x, y) {
   else if (k === 'quest') { const tb = QTABS(); if (inRect(x, y, tb[0])) { LOB.qtab = 'day'; return; } if (inRect(x, y, tb[1])) { LOB.qtab = 'ach'; return; }
     if (LOB.qtab === 'ach') { achRows().slice(0, 11).forEach((A, i) => { const r = { x: PANEL.x + 18, y: PANEL.y + 140 + i * 62, w: PANEL.w - 36, h: 56 }; if (A.ok && inRect(x, y, r)) { (SAVE.achGot || (SAVE.achGot = {}))[A.k] = A.tier + 1; SAVE.gem += A.gem; toast(A.nm + ' · 보석 +' + A.gem); playSfx('coin'); saveNow(); } }); return; }
     QUESTS.forEach((q, i) => { if (hit(i) && S.q[q.k] >= q.need && !S.q.got[q.k]) { S.q.got[q.k] = 1; toast(give(q.rew) + ' 받음'); playSfx('coin'); saveNow(); } }); }
+  else if (k === 'rb') { if (inRect(x, y, RBGO()) && rbGain() > 0) { const g = rebirth(); LOB.panel = null; toast('환생! 환생석 +' + fmt(g)); playSfx('chest'); buzz(60); } }
   else if (k === 'mail') { if (hit(0) && !S.mail.welcome) { S.mail.welcome = 1; toast(give(['gem', 300]) + ' 받음'); playSfx('chest'); saveNow(); } }
   else if (k === 'shop') {
     if (hit(0)) { if (S.ad.n < 5) { S.ad.n++; toast(give(['gem', 20]) + ' 받음'); playSfx('coin'); saveNow(); } else toast('오늘은 다 받았어요'); }
