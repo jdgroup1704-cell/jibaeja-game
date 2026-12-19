@@ -1104,6 +1104,13 @@ if (!FILTER_OK) {
     m.set(f, c); return c; };
   ctx.drawImage = function (im, ...a) { if (cur === 'none' || !im || !im.width || im === cv) return raw(im, ...a); return raw(filtered(im, cur), ...a); };
 }
+// [12-19 로드맵 R55 · 속도] 필터가 있는 그림을 화면마다 다시 거르면 느림(한 화면 필터 그림 29장 · 그리기 시간의 대부분) → 흐림이 없는 필터는 (그림 · 필터 글자)마다 한 번만 걸러 두고 다시 씀(그림마다 32가지까지 · 넘치면 그대로 그림)
+if (FILTER_OK) { const raw = ctx.drawImage.bind(ctx), FC2 = new WeakMap();
+  ctx.drawImage = function (im, ...a) { const f = ctx.filter; if (!f || f === 'none' || !im || !im.width || im === cv || f.includes('blur') || !(im instanceof HTMLImageElement || im instanceof HTMLCanvasElement)) { if (f && f !== 'none') ctx._nf = (ctx._nf || 0) + 1; return raw(im, ...a); }
+    let m = FC2.get(im); if (!m) FC2.set(im, m = new Map()); let c = m.get(f);
+    if (!c) { if (m.size >= 32) { ctx._nf = (ctx._nf || 0) + 1; return raw(im, ...a); } c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.filter = f; x.drawImage(im, 0, 0); c.__k = im.src ? im.src.split('/').pop().split('?')[0] : im.__k; c.src0 = im.src; m.set(f, c); }   // __k = 원래 그림 이름(관문이 어떤 그림을 그렸는지 셈)
+    ctx.filter = 'none'; try { raw(c, ...a); } finally { ctx.filter = f; } };
+}
 let SC = 1, OX = 0, OY = 0, HH = H, WS = 1; const DPR = Math.min(2, window.devicePixelRatio || 1);
 // 폰이 9:16 보다 길면(대부분 9:19.5) 화면 높이 HH 를 늘리고, 싸움터는 같은 비율로 키워 위아래 빈칸 없이 채움(양옆이 조금 잘림)
 const SAFE = { t: 0, b: 0 };   // [12-19 모바일 출시] 노치 · 홈 막대 자리(viewport-fit=cover 일 때 env(safe-area-inset-*)) — 그 안쪽에만 게임을 놓음 · 바깥은 흐린 배경
