@@ -956,7 +956,8 @@ function pullMerc(n) {
   if (typeof sideCount === 'function' && SAVE.gem >= (n === 10 ? COST.merc10 : COST.merc1 * n)) sideCount('pulls', 1);
   const cost = n === 10 ? COST.merc10 : COST.merc1 * n; if (SAVE.gem < cost) return null;
   SAVE.gem -= cost; const out = [];
-  for (let i = 0; i < n; i++) {
+  const NB = n + (n === 10 && (weekEv().sum || 0) ? 1 : 0);   // [R35] 소환 주간: 10번에 1번 더
+  for (let i = 0; i < NB; i++) {
     SAVE.pity++; let g = rollGrade(GRADES.map(x => x.p));
     if (SAVE.pity >= PITY) g = 3;
     if (g === 3) { SAVE.pity = 0; if (typeof offerAdd === 'function' && !SAVE.legOnce) { SAVE.legOnce = 1; offerAdd('leg'); } }
@@ -1047,7 +1048,7 @@ const QUICK_COST = [0, 50, 100];
 // [12-19 로드맵 R87] 월정액 혜택(시험판: 결제는 꺼 둠 · 혜택 계산만) — 30일 로봇에서 하루 보석 300 만으로는 무과금과 같은 스테이지(7일 43 대 43)
 //   근거: 궁수의 전설 2 월정액 = 즉시 500 + 하루 400 보석 · 평생 카드 = 빠른 사냥 여러 번 · AFK 저니 월정액 = 방치 보상 증가 → 금화 줄(지수로 크는 성장)에 닿아야 체감됨
 // [12-19 로드맵 R35] 주간 이벤트(월요일마다 바뀜 · 서버 없이 날짜로): 금화 주간 · 보석 주간 · 보스 주간 — 근거: 대부분 방치형의 주간 순환 이벤트(옛 기록) · 뽑기 확률을 바꾸는 이벤트는 확률 공개 표까지 고쳐야 해서 넣지 않음
-const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
+const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }, { n: '보스 러시 주간', d: '보스 러시 보석 2배', rush: 2, ic: 'ic_battle' }, { n: '소환 주간', d: '10번 소환에 1번 더', sum: 1, ic: 'ic_merc' }];   // [12-20 R35] 5주 돌림 · 소환 주간은 확률을 바꾸지 않고 한 번 더(확률 표 그대로)
 function weekEv(t) { if (!REALCLOCK()) return {};
   const tt = t || NOW(); if (LIVE.ev) { if (LIVE.ev.off) return {}; if (LIVE.ev.n && (!LIVE.ev.from || tt >= LIVE.ev.from) && (!LIVE.ev.to || tt < LIVE.ev.to)) return LIVE.ev; }   // 서버가 정한 이벤트가 먼저
   const wk = Math.floor((Math.floor((tt - new Date(tt).getTimezoneOffset() * 60000) / 86400000) + 3) / 7); /* 지역 월요일 0시에 바뀜 */ return WEEK_EV[wk % WEEK_EV.length]; }
@@ -1098,6 +1099,7 @@ function onBattleEnd(res) {
   }
   if (G.mode === 'rush') {   // 보스 러시: 잡은 보스마다 금화 · 새 기록이면 넘은 마리 × 보석 15
     const k = G.bk || 0; R.gold = Math.round(150 * Math.pow(k, 1.3) * Math.pow(1.3, Math.min(SAVE.stage, 10) - 1)); if (k > (SAVE.rushBest || 0)) { R.first = true; R.gem = 15 * (k - (SAVE.rushBest || 0)); SAVE.rushBest = k; }
+    R.gem = Math.round(R.gem * (weekEv().rush || 1));   // [R35] 보스 러시 주간
     if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }
     SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; META.mode = 'stage'; applyMeta(); saveNow(); return;
   }
@@ -1141,3 +1143,7 @@ const RAID_TRY = 3;
 function raidSave() { const wk = RAID_WK(); if (!SAVE.raid || SAVE.raid.wk !== wk) SAVE.raid = { wk, sum: 0, best: 0, n: 0, day: -1, dn: 0, topPh: 0 }; return SAVE.raid; }
 function raidLeft() { const R = raidSave(), d = Math.floor(NOW() / 86400000); return R.day === d ? Math.max(0, RAID_TRY - R.dn) : RAID_TRY; }
 function raidUse() { const R = raidSave(), d = Math.floor(NOW() / 86400000); if (R.day !== d) { R.day = d; R.dn = 0; } R.dn++; }
+
+// [12-20 R35] 이벤트 달력: 이번 주부터 4주(월요일 0시에 바뀜) · 서버가 정한 이벤트(LIVE.ev)가 있으면 그 주는 그것
+function evCalendar() { const t = NOW(), day = 86400000, L = []; const d0 = new Date(t); const dow = (d0.getDay() + 6) % 7; const mon = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - dow).getTime();
+  for (let w = 0; w < 4; w++) { const at = mon + w * 7 * day + day / 2; const E = weekEv(at); const dd = new Date(mon + w * 7 * day); L.push({ E, w, label: w === 0 ? '이번 주' : w === 1 ? '다음 주' : (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일부터' }); } return L; }

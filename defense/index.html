@@ -963,7 +963,8 @@ function pullMerc(n) {
   if (typeof sideCount === 'function' && SAVE.gem >= (n === 10 ? COST.merc10 : COST.merc1 * n)) sideCount('pulls', 1);
   const cost = n === 10 ? COST.merc10 : COST.merc1 * n; if (SAVE.gem < cost) return null;
   SAVE.gem -= cost; const out = [];
-  for (let i = 0; i < n; i++) {
+  const NB = n + (n === 10 && (weekEv().sum || 0) ? 1 : 0);   // [R35] 소환 주간: 10번에 1번 더
+  for (let i = 0; i < NB; i++) {
     SAVE.pity++; let g = rollGrade(GRADES.map(x => x.p));
     if (SAVE.pity >= PITY) g = 3;
     if (g === 3) { SAVE.pity = 0; if (typeof offerAdd === 'function' && !SAVE.legOnce) { SAVE.legOnce = 1; offerAdd('leg'); } }
@@ -1054,7 +1055,7 @@ const QUICK_COST = [0, 50, 100];
 // [12-19 로드맵 R87] 월정액 혜택(시험판: 결제는 꺼 둠 · 혜택 계산만) — 30일 로봇에서 하루 보석 300 만으로는 무과금과 같은 스테이지(7일 43 대 43)
 //   근거: 궁수의 전설 2 월정액 = 즉시 500 + 하루 400 보석 · 평생 카드 = 빠른 사냥 여러 번 · AFK 저니 월정액 = 방치 보상 증가 → 금화 줄(지수로 크는 성장)에 닿아야 체감됨
 // [12-19 로드맵 R35] 주간 이벤트(월요일마다 바뀜 · 서버 없이 날짜로): 금화 주간 · 보석 주간 · 보스 주간 — 근거: 대부분 방치형의 주간 순환 이벤트(옛 기록) · 뽑기 확률을 바꾸는 이벤트는 확률 공개 표까지 고쳐야 해서 넣지 않음
-const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
+const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }, { n: '보스 러시 주간', d: '보스 러시 보석 2배', rush: 2, ic: 'ic_battle' }, { n: '소환 주간', d: '10번 소환에 1번 더', sum: 1, ic: 'ic_merc' }];   // [12-20 R35] 5주 돌림 · 소환 주간은 확률을 바꾸지 않고 한 번 더(확률 표 그대로)
 function weekEv(t) { if (!REALCLOCK()) return {};
   const tt = t || NOW(); if (LIVE.ev) { if (LIVE.ev.off) return {}; if (LIVE.ev.n && (!LIVE.ev.from || tt >= LIVE.ev.from) && (!LIVE.ev.to || tt < LIVE.ev.to)) return LIVE.ev; }   // 서버가 정한 이벤트가 먼저
   const wk = Math.floor((Math.floor((tt - new Date(tt).getTimezoneOffset() * 60000) / 86400000) + 3) / 7); /* 지역 월요일 0시에 바뀜 */ return WEEK_EV[wk % WEEK_EV.length]; }
@@ -1105,6 +1106,7 @@ function onBattleEnd(res) {
   }
   if (G.mode === 'rush') {   // 보스 러시: 잡은 보스마다 금화 · 새 기록이면 넘은 마리 × 보석 15
     const k = G.bk || 0; R.gold = Math.round(150 * Math.pow(k, 1.3) * Math.pow(1.3, Math.min(SAVE.stage, 10) - 1)); if (k > (SAVE.rushBest || 0)) { R.first = true; R.gem = 15 * (k - (SAVE.rushBest || 0)); SAVE.rushBest = k; }
+    R.gem = Math.round(R.gem * (weekEv().rush || 1));   // [R35] 보스 러시 주간
     if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }
     SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; META.mode = 'stage'; applyMeta(); saveNow(); return;
   }
@@ -1148,6 +1150,10 @@ const RAID_TRY = 3;
 function raidSave() { const wk = RAID_WK(); if (!SAVE.raid || SAVE.raid.wk !== wk) SAVE.raid = { wk, sum: 0, best: 0, n: 0, day: -1, dn: 0, topPh: 0 }; return SAVE.raid; }
 function raidLeft() { const R = raidSave(), d = Math.floor(NOW() / 86400000); return R.day === d ? Math.max(0, RAID_TRY - R.dn) : RAID_TRY; }
 function raidUse() { const R = raidSave(), d = Math.floor(NOW() / 86400000); if (R.day !== d) { R.day = d; R.dn = 0; } R.dn++; }
+
+// [12-20 R35] 이벤트 달력: 이번 주부터 4주(월요일 0시에 바뀜) · 서버가 정한 이벤트(LIVE.ev)가 있으면 그 주는 그것
+function evCalendar() { const t = NOW(), day = 86400000, L = []; const d0 = new Date(t); const dow = (d0.getDay() + 6) % 7; const mon = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - dow).getTime();
+  for (let w = 0; w < 4; w++) { const at = mon + w * 7 * day + day / 2; const E = weekEv(at); const dd = new Date(mon + w * 7 * day); L.push({ E, w, label: w === 0 ? '이번 주' : w === 1 ? '다음 주' : (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일부터' }); } return L; }
 
 // ---------- 화면 (그림을 놓기만 함 · 상자 · 원 · 선을 코드로 그리지 않음) ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -1212,13 +1218,17 @@ function loadAll() {
   return Promise.all([font, ...ART.map(f => new Promise(r => { const i = new Image(); i.onload = () => { IMG[f.replace(/\.(webp|jpg|png)$/, '')] = i; r(); }; i.onerror = () => { console.warn('그림 없음', f); r(); }; i.src = 'art/' + f; }))]);
 }
 
-function fmt(v) { v = Math.round(v); const n = Math.abs(v); if (n >= 1e8) return +(v / 1e8).toFixed(n >= 1e9 ? 0 : 1) + '억'; if (n >= 1e4) return +(v / 1e4).toFixed(n >= 1e5 ? 0 : 1) + '만'; return v.toLocaleString('ko-KR'); }   // [12-19 13:32 대표님 「한글표기」] K · M 대신 만 · 억 · 쉼표
+function fmt(v) { v = Math.round(v); const n = Math.abs(v); if (typeof LANG !== 'undefined' && LANG !== 'ko') { if (n >= 1e9) return +(v / 1e9).toFixed(1) + 'B'; if (n >= 1e6) return +(v / 1e6).toFixed(1) + 'M'; if (n >= 1e4) return +(v / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K'; return v.toLocaleString('en-US'); }   // [R60] 다른 말은 K · M · B
+  if (n >= 1e8) return +(v / 1e8).toFixed(n >= 1e9 ? 0 : 1) + '억'; if (n >= 1e4) return +(v / 1e4).toFixed(n >= 1e5 ? 0 : 1) + '만'; return v.toLocaleString('ko-KR'); }   // [12-19 13:32 대표님 「한글표기」] K · M 대신 만 · 억 · 쉼표
 const COL = { pink: ['#ffffff', '#ff2fa8'], ice: ['#ffffff', '#1aa0ff'], gold: ['#fff7b0', '#7a3cff'], white: ['#ffffff', '#3a2a8a'], crit: ['#fff27a', '#c2240c'] };
 // [12-19 22시 R60 다국어 준비] 화면 글씨는 모두 text() · fitText() 를 지남 → tr() 하나로 바꿈(소스 글씨는 그대로 · 표 = site/i18n/<말>.json)
 //   ?lang=en 또는 저장된 말 · 한국어면 아무 일도 안 함 · 표에 없으면 숫자를 {n} 로 바꾼 꼴로 한 번 더 찾고 · 그래도 없으면 원문
 const LANG = (() => { try { return qget('lang') || localStorage.getItem('def_lang') || 'ko'; } catch (e) { return 'ko'; } })();
-let I18N = null; if (LANG !== 'ko') fetch('i18n/' + LANG + '.json').then(r => r.json()).then(d => { I18N = d; }).catch(() => {});
-function tr(s) { if (!I18N || typeof s !== 'string') return s; const d = I18N[s] || I18N[s.trim()]; if (d) return d; const nums = []; const k = s.replace(/[\d][\d,.]*/g, m => (nums.push(m), '{n}')); const t = nums.length && I18N[k]; return t ? t.replace(/\{n\}/g, () => nums.shift()) : s; }
+let I18N = null, TRC = new Map(); if (LANG !== 'ko') fetch('i18n/' + LANG + '.json').then(r => r.json()).then(d => { for (const [k, v] of Object.entries(d)) { if (!v) { delete d[k]; continue; } if (/\s$/.test(k) && !d[k + '{n}']) d[k + '{n}'] = v + (/\s$/.test(v) ? '' : ' ') + '{n}'; if (/^\s/.test(k) && !d['{n}' + k]) d['{n}' + k] = '{n}' + v; } I18N = d; TRC = new Map(); }).catch(() => {});   // [12-20 R60] 「글씨 + 숫자」 조각은 {n} 자리로도 찾음
+function tr1(s) { const d = I18N[s] || I18N[s.trim()]; if (d) return d; const nums = []; const k = s.replace(/[\d][\d,.]*[KMB]?/g, m => (nums.push(m), '{n}')); const t = nums.length && (I18N[k] || I18N[k.trim()]); return t ? t.replace(/\{n\}/g, () => nums.shift()) : null; }
+function tr(s) { if (!I18N || typeof s !== 'string' || !/[가-힣]/.test(s)) return s; const c = TRC.get(s); if (c !== undefined) return c; let r = tr1(s);
+  if (r == null && s.includes(' · ')) r = s.split(' · ').map(p => (/[가-힣]/.test(p) && tr1(p)) || p).join(' · ');   // [R60] 「가 · 나」 조각마다
+  if (r == null) r = s; if (TRC.size > 4000) TRC.clear(); TRC.set(s, r); return r; }
 function text(s, x, y, size, fill = '#fff', stroke = '#1a1446', align = 'center', sw) {
   s = tr(s);
   if (size * SC < 10.6) size = 10.6 / SC;   // [12-19 모바일 관문] 가장 작은 폰에서도 글씨 10.5px 이상
@@ -1516,7 +1526,7 @@ function drawPick() {
     ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.scale(pop, pop); ctx.translate(-r.w / 2, -r.h / 2);
     const hue = c.col === 'pink' ? 'hue-rotate(70deg) saturate(1.4)' : c.col === 'gold' ? 'hue-rotate(-140deg) saturate(1.3)' : c.col === 'evo' ? 'hue-rotate(-175deg) saturate(1.8) brightness(1.15)' : 'none';
     { const CK = { pink: 'card_red', blue: 'card_blue', evo: 'card_purple' }[c.col]; if (CK && IMG[CK]) img(CK, 0, 0, r.w, r.h); else { ctx.filter = hue; img('card', 0, 0, r.w, r.h); ctx.filter = 'none'; } }   // 색마다 시드림 카드 틀(색 돌리기 필터 대신)
-    text(c.name, r.w / 2, 34, 16, '#ffffff', '#1a1446');   // 12-19 새 카드 틀: 위 장식 아래로
+    fitText(c.name, r.w / 2, 34, 16, r.w - 28, '#ffffff', '#1a1446', 'center');   // [R60] 긴 이름(다른 말)은 줄여서   // 12-19 새 카드 틀: 위 장식 아래로
     img(c.ic, r.w / 2 - 42, 50, 84, 84);
     wrap(c.d, r.w / 2, 170, r.w - 24, 15, 18);
     { const W8 = { pink: ['shield', 'spider'], blue: ['orc', 'rider', 'imp'], gold: ['rock', 'bat', 'mage'] }[c.col] || [], live = G.mobs.filter(m => m.hp > 0 && m.kind).map(m => m.kind), k = W8.find(x => live.includes(x)); if (k && MOBK[k]) { img('ui_tab_on', 8, 131, r.w - 16, 28); imgC('ic_skull', 24, 145, 20, 20); fitText(MOBK[k].name, r.w / 2 + 8, 145, 13, r.w - 50, '#9dffb0', '#14104a', 'center'); } }   // [생각-298] 지금 오는 몹에 강한 카드 한 줄
@@ -1527,10 +1537,11 @@ function drawPick() {
   });
   // 처음 한 판 안내는 drawTips(화살표)로 옮김
 }
-function wrap(s, x, y, maxw, size, lh) {
+function wrap(s, x, y, maxw, size, lh) { s = tr(s);   // [R60] 줄을 나누기 전에 번역
   ctx.font = `${size}px "Jua","Malgun Gothic",sans-serif`;
   const words = s.split(' '); const lines = []; let cur = '';
-  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxw && cur) { lines.push(cur); cur = w; } else cur = t; }
+  for (const w0 of words) { const parts = ctx.measureText(w0).width > maxw ? [...w0] : [w0];   // [R60] 띄어쓰기 없는 말(일본어 · 중국어)은 글자 단위로 나눔
+    parts.forEach((w, j) => { const sep = j > 0 || !cur ? '' : ' '; const t = cur + sep + w; if (ctx.measureText(t).width > maxw && cur) { lines.push(cur); cur = w; } else cur = t; }); }
   if (cur) lines.push(cur);
   lines.slice(0, 3).forEach((l, i) => text(l, x, y + i * lh, size, '#ffffff', '#0e0b33', 'center', 3));
   if (window.__TXT) window.__TXT.push({ kind: 'wrap', s, lines: lines.length, maxw, widths: lines.map(l => ctx.measureText(l).width) });
@@ -2110,6 +2121,7 @@ function tapLobby(x, y) {
     if (inRect(x, y, SOCBTN())) { if (tabLocked('social')) toast('스테이지 ' + TAB_OPEN.social + '에서 열려요'); else LOB.tab = 'social'; return; }   // [12-19] 길드 단추 누르기(빠져 있던 것)
     if (inRect(x, y, { x: 0, y: 0, w: 190 * SX, h: 90 * SX })) { LOB.panel = 'set'; return; }   // 초상 · 이름 막대 = 설정
     if (tapSideBtn(x, y)) return;
+    { const gy = HH - 250 - 336 - 30; if (inRect(x, y, { x: W / 2 - 104, y: gy - 20, w: 208, h: 40 })) { LOB.panel = 'evcal'; playSfx('u_tab'); return; } }   // [12-20 R35] 황금 시간 · 이벤트 띠 → 이벤트 달력
     if (inRect(x, y, startBtn())) { startBattle(); return; }
     { const b = DEXBTN(); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.w + 20 })) { SAVE.dexSeen = 1; saveNow(); SHOW.on = true; SHOW.who = 'knightboss'; SHOW.an = {}; return; } }
     { const b = TOWERBTN(); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.w + 20 })) { if ((SAVE.best || 0) >= 2) LOB.chal = true; else toast('스테이지 2를 깨면 열려요'); return; } }
@@ -2253,12 +2265,13 @@ const CCARD = i => { const cw = (PANEL.w - 48) / 2, ch = Math.max(66, Math.min(9
 function comboFaces(C) { const fr = id => IMG['front_' + id] ? 'front_' + id : 'hi_' + id; if (C.need) return C.need.map(fr); if (C.el) return C.el.map(e => ({ fire: 'fx_i_fire', ice: 'fx_i_ice', bolt: 'fx_i_bolt', wind: 'fx_swind' })[e]); return C.grade.map(g => 'frame_' + g); }
 function comboFx(C) { const k = Object.keys(C.fx)[0], ic = { fireR: 'fx_i_fire', steam: 'fx_i_fire', iceSlow: 'fx_i_ice', icePierce: 'fx_i_ice', chain: 'fx_i_bolt', boltDmg: 'fx_i_bolt', arrowDmg: 'fx_sarrow', arrowN: 'fx_sarrow', cd: 'fx_swind', bell: 'k_bell', all: 'k_star', gold: 'fx_p_coin' }[k] || 'k_star', m = C.d.match(/[+-]?\d+%/) || C.d.match(/\d+/); return [ic, m ? (m[0][0] === '+' || m[0][0] === '-' || m[0].includes('%') ? m[0] : '+' + m[0]) : '']; }
 const SNDB = r => [['sfx', '효과'], ['voice', '목소리'], ['music', '음악']].map(([c, nm], i) => [c, nm, { x: r.x + r.w - 3 * 76 + i * 76, y: r.y + 16, w: 72, h: 44 }]);
-const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '이용약관'], ['privacy', 'ic_pass', '개인정보'], ['ask', 'ic_mail', '문의']];
+const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '약관'], ['ask', 'ic_mail', '문의'], ['lang', 'ic_daily', '언어']];
+const LANGS = [['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh-TW', '繁體中文']];   // [12-20 R60b] 번역이 90% 넘은 말만 · 누르면 다음 말로 바꾸고 다시 엶
 const QTABS = () => [0, 1, 2].map(i => ({ x: PANEL.x + 24 + i * ((PANEL.w - 48) / 3), y: PANEL.y + 74, w: (PANEL.w - 48) / 3 - 6, h: 46 }));
 const QROW = (i, top) => ({ x: PANEL.x + 18, y: PANEL.y + top + i * 66, w: PANEL.w - 36, h: 60 });
 const ACHEST = i => ({ x: PANEL.x + 40 + (PANEL.w - 110) * ACT_CHEST[i][0] / 100 - 26, y: PANEL.y + 122, w: 52, h: 52 });
 const QIC = { battles: 'ic_battle', kills: 'ic_skull', pulls: 'ic_portal', up: 'ic_anvil', idle: 'ic_chest', luck: 'ic_combo', boss: 'ic_crown', days: 'ic_daily' }, QNM = { battles: '전투', kills: '처치', pulls: '소환', up: '강화', idle: '방치 보상', luck: '운빨 한 방', boss: '보스', days: '출석' };
-const TITLE = { set: '설정', combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스', rb: '환생', relic: '유물', title: '칭호', nick: '이름 정하기', dex: '도감', notif: '알림 받기', vip: '혜택 · 결제 기록', rbtree: '환생 특성' };
+const TITLE = { evcal: '이벤트 달력', set: '설정', combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스', rb: '환생', relic: '유물', title: '칭호', nick: '이름 정하기', dex: '도감', notif: '알림 받기', vip: '혜택 · 결제 기록', rbtree: '환생 특성' };
 function rowBox(r, on) { img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h, on ? 1 : 0.95); }
 function pbtn(r, label, on) { const b = PBTN(r); img(on ? 'ui_tab_on' : 'ui_card', b.x, b.y, b.w, b.h, on ? 1 : 0.7); text(label, b.x + b.w / 2, b.y + b.h / 2 + 1, 15, on ? '#ffffff' : '#d9d2f5', '#14104a'); }
 function barArt(x, y, w, h, p, gold) { img('ui_prog', x, y, w, h); const T = IMG[gold ? 'bar_red' : 'bar_blue']; if (T && p > 0) { const pe = 0.08 + 0.84 * Math.min(1, p); ctx.drawImage(T, 0, 0, T.width * pe, T.height, x, y - 1, w * pe, h + 2); } }   // [12-19 팝업 새 틀] 진행 막대 = 그림
@@ -2267,11 +2280,11 @@ function rewIcon([k, n], x, y) { imgC(k === 'gem' ? 'ic_gem' : k === 'gbox' ? 'i
 function dimBack() { const B = IMG['lobby_' + LOB.tab + '_bg']; ctx.save(); ctx.globalAlpha = 0.78; ctx.filter = 'brightness(0.18) blur(3px)'; if (B) { const k = Math.max(W / B.width, HH / B.height), bw = B.width * k, bh = B.height * k; ctx.drawImage(B, (W - bw) / 2, HH - bh, bw, bh); } ctx.restore(); }   // 뒤를 어둡게 = 그림을 어둡게 한 장 더(코드 네모 칠 대신)
 function drawPanel() {
   if (LOB.panel === 'shop') { drawShop(); return; }
-  const k = LOB.panel, S = sideSave(), h = k === 'quest' && LOB.qtab !== 'ach' ? (LOB.qtab === 'week' ? 140 + 6 * 66 + 26 : 196 + 6 * 66 + 26) : k === 'mail' ? Math.min(PH(), 150 + (2 + (SAVE.mailq || []).length) * 84) : k === 'nick' || k === 'notif' ? 150 + 4 * 84 + (k === 'notif' ? 30 : 0) : k === 'title' || k === 'dex' || k === 'vip' ? PH() : k === 'rb' ? 150 + 6 * 84 : k === 'rbtree' ? 150 + 5 * 84 + 20 : k === 'relic' ? Math.min(PH(), 150 + 6 * 84) : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
+  const k = LOB.panel, S = sideSave(), h = k === 'quest' && LOB.qtab !== 'ach' ? (LOB.qtab === 'week' ? 140 + 6 * 66 + 26 : 196 + 6 * 66 + 26) : k === 'mail' ? Math.min(PH(), 150 + (2 + (SAVE.mailq || []).length) * 84) : k === 'nick' || k === 'notif' || k === 'evcal' ? 150 + 4 * 84 + (k === 'notif' ? 30 : 0) : k === 'title' || k === 'dex' || k === 'vip' ? PH() : k === 'rb' ? 150 + 6 * 84 : k === 'rbtree' ? 150 + 5 * 84 + 20 : k === 'relic' ? Math.min(PH(), 150 + 6 * 84) : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
   dimBack();
   img('ui_panel', PANEL.x, PANEL.y, PANEL.w, h); img('ui_ribbon', PANEL.x + 40, PANEL.y - 18, PANEL.w - 80, 96); text(TITLE[k], W / 2, PANEL.y - 18 + 96 * RIB_MID, 20, '#ffffff', '#2a0f4a');
   const c = PCLOSE(); img('s_ring', c.x, c.y, c.w, c.h); text('닫기', c.x + c.w / 2, c.y + c.h / 2, 15, '#ffffff', '#14104a');
-  if (k === 'title') { drawTitles(); SAVE.titleSeen = titleCount(); } else if (k === 'dex') drawDex(); else if (k === 'notif') drawNotif(); else if (k === 'vip') drawVip(); else if (k === 'nick') drawNick(); else if (k === 'set') {   // [12-19 로드맵 R54 · 근거: 출시 게임 공통 설정 = 소리 · 진동 · 계정 · 저장 · 약관 · 버전] 줄마다 그림 + 두세 글자 + 켜짐/꺼짐 그림
+  if (k === 'title') { drawTitles(); SAVE.titleSeen = titleCount(); } else if (k === 'dex') drawDex(); else if (k === 'notif') drawNotif(); else if (k === 'evcal') drawEvcal(); else if (k === 'vip') drawVip(); else if (k === 'nick') drawNick(); else if (k === 'set') {   // [12-19 로드맵 R54 · 근거: 출시 게임 공통 설정 = 소리 · 진동 · 계정 · 저장 · 약관 · 버전] 줄마다 그림 + 두세 글자 + 켜짐/꺼짐 그림
     const ac = SAVE.acct || {}, ago = SAVE.cloudAt ? Math.max(0, Math.round((Date.now() - SAVE.cloudAt) / 60000)) : -1;
     SETROWS().forEach(([key, ic, nm], i) => { const r = PROW(i), b = PBTN(r); rowBox(r, false); imgC(ic, r.x + 38, r.y + r.h / 2, 46, 46); text(nm, r.x + 74, r.y + r.h / 2, 18, '#ffffff', '#14104a', 'left');
       const on = key === 'snd' ? SND.on : key === 'vib' ? SAVE.vib !== 0 : null;
@@ -2279,7 +2292,8 @@ function drawPanel() {
       else if (on != null) { img(on ? 'btn_gold' : 'btn_navy', b.x, b.y, b.w, b.h); text(on ? '켬' : '끔', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', on ? '#5a2a00' : '#0d0a2a'); }
       else if (key === 'acct') { text(ac.type === 'google' ? '구글' : '손님', r.x + 160, r.y + r.h / 2, 15, '#c9f0ff', '#14104a', 'left'); if (ac.type !== 'google') { img('btn_gold', b.x, b.y, b.w, b.h); text('연결', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#5a2a00'); } }
       else if (key === 'save') { text(ago < 0 ? '아직' : ago === 0 ? '방금' : ago + '분 전', r.x + 160, r.y + r.h / 2, 15, '#c9f0ff', '#14104a', 'left'); img('btn_navy', b.x, b.y, b.w, b.h); text('저장', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); }
-      else if (key === 'terms' || key === 'privacy') { img('btn_navy', b.x, b.y, b.w, b.h); text('보기', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); }
+      else if (key === 'terms') { const b2 = { x: b.x - b.w - 8, y: b.y, w: b.w, h: b.h }; img('btn_navy', b2.x, b2.y, b2.w, b2.h); text('이용약관', b2.x + b2.w / 2, b2.y + b2.h / 2 + 1, 15, '#ffffff', '#0d0a2a'); img('btn_navy', b.x, b.y, b.w, b.h); text('개인정보', b.x + b.w / 2, b.y + b.h / 2 + 1, 15, '#ffffff', '#0d0a2a'); }   // [12-20] 약관 두 줄 → 한 줄 두 단추(언어 줄 자리)
+      else if (key === 'lang') { const L = LANGS.find(z => z[0] === LANG) || LANGS[0]; img('btn_navy', b.x, b.y, b.w, b.h); fitText(L[1], b.x + b.w / 2, b.y + b.h / 2 + 1, 15, b.w - 10, '#ffffff', '#0d0a2a', 'center'); }
       else if (key === 'ask') { text('하루 3번', r.x + 160, r.y + r.h / 2, 13, '#c9f0ff', '#14104a', 'left'); img('btn_gold', b.x, b.y, b.w, b.h); text('쓰기', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#5a2a00'); } });   // [R66] 고객 문의
     text('시험판 0.9', W / 2, PANEL.y + PH() - 30, 13, '#b9b3d9', '#14104a');
   } else if (k === 'combo') {   // [12-19 대표님께 약속한 조합 도감 · 근거: 러시 로얄 · 운빨존많겜 = 조합 판을 모아 보는 도감이 「다음에 뭘 뽑을까」를 만듦] 12칸: 가진 조합 = 얼굴 + 이름 + 효과 그림 · 아직 = 그림자 + 「?」 · 지금 팀에서 켜진 조합 = 빛
@@ -2375,11 +2389,13 @@ function tapPanel(x, y) {
       if (key === 'snd') { const hb = SNDB(r).find(z => inRect(x, y, z[2])); if (hb) { if (!SND.on) { soundToggle(); SND.mute[hb[0]] = true; } muteToggle(hb[0]); playSfx('u_tab'); } } else if (key === 'vib') { SAVE.vib = SAVE.vib === 0 ? 1 : 0; if (SAVE.vib) buzz(30); saveNow(); }
       else if (key === 'acct' && (SAVE.acct || {}).type !== 'google') { LOB.panel = null; MODE = 'title'; BOOT.t = 1; BOOT.login = { t: 0 }; }
       else if (key === 'save') { cloudPush(true).then(ok => toast(ok ? '저장했어요' : (window.claude ? '시험 링크는 이 기기에만 저장돼요' : '연결이 안 돼요'))); }
-      else if (key === 'terms' || key === 'privacy') { try { window.open(key + '.html', '_blank'); } catch (e) {} }
+      else if (key === 'terms') { const b = PBTN(r), pv = x >= b.x; try { window.open((pv ? 'privacy' : 'terms') + '.html', '_blank'); } catch (e) {} }
+      else if (key === 'lang') { const i = LANGS.findIndex(z => z[0] === LANG), nx = LANGS[(i + 1) % LANGS.length][0]; try { localStorage.setItem('def_lang', nx); } catch (e) {} saveNow(); playSfx('u_tab'); setTimeout(() => { try { const u = new URL(location.href); u.searchParams.delete('lang'); location.href = u.toString(); } catch (e) { location.reload(); } }, 150); }
       else if (key === 'ask') { const D = gDay('askDay'); if (D.n >= 3) { toast('오늘 문의는 다 보냈어요 · 내일 또'); return; } askText('문의 내용 (500자)').then(v => { const t = (v || '').trim(); if (t.length < 2) return; inquirySend(t).then(ok => { if (ok) { D.n++; saveNow(); } toast(ok ? '문의를 보냈어요 · 답은 우편으로 와요' : '보내지 못했어요 · 연결을 확인해 주세요'); }); }); } }); return; }
   if (k === 'title') { tapTitles(x, y); return; }
   if (k === 'dex') { tapDex(x, y); return; }
   if (k === 'notif') { tapNotif(x, y); return; }
+  if (k === 'evcal') return;
   if (k === 'vip') return;
   if (k === 'nick') { tapNick(x, y); return; }
   const hit = i => k === 'daily' ? inRect(x, y, DCARD(i)) : inRect(x, y, PROW(i));   // [12-19] 칸 전체를 누르면 받음(작은 단추 대신)
@@ -2585,6 +2601,10 @@ function tapDex(x, y) {
   const pg = Math.min(pages - 1, LOB.dpage || 0); E.slice(pg * per, pg * per + per).forEach((e, i) => { if (inRect(x, y, DCELL(i))) { if (!dexRegister(e)) toast(e[2] ? '이미 등록했어요' : tab === 'mob' ? '더 잡으면 열려요 · ' + (((SAVE.stat || {}).kk || {})[e[5]] || 0) + ' / ' + DEX_MOB_T[e[2]] : '아직 없어요'); } });
 }
 // ---------- [R27] 알림 받기 창(5판 뒤 한 번) — 무엇을 알려 주는지 그림 세 줄 + 받기 · 나중에 ----------
+function drawEvcal() {   // [12-20 R35] 4주 달력: 이번 주는 금빛 칸 · 남은 날
+  const L = evCalendar(), left = 7 - ((new Date(NOW()).getDay() + 6) % 7);
+  L.forEach(({ E, w, label }, i) => { const r = PROW(i); rowBox(r, w === 0); imgC(E.ic || 'ic_daily', r.x + 40, r.y + r.h / 2, 48, 48); text(label + (w === 0 ? ' · ' + left + '일 남음' : ''), r.x + 80, r.y + 24, 14, w === 0 ? '#fff6a0' : '#c9f0ff', '#14104a', 'left'); fitText((E.n || '쉬는 주') + ' · ' + (E.d || ''), r.x + 80, r.y + 54, 16, r.w - 100, '#ffffff', '#14104a', 'left'); });
+}
 function drawNotif() {
   [['ic_chest', '방치 보상 가득', '8시간 모이면 알려요'], ['ui_coin', '황금 시간', '12시 · 20시 금화 2배'], ['ic_daily', '출석 선물', '하루 한 번 잊지 않게']].forEach(([ic, a, b], i) => { const r = PROW(i); rowBox(r, false); imgC(ic, r.x + 40, r.y + r.h / 2, 48, 48); text(a, r.x + 80, r.y + 26, 17, '#ffffff', '#14104a', 'left'); fitText(b, r.x + 80, r.y + 54, 13, r.w - 100, '#c9f0ff', '#14104a', 'left'); });
   const y0 = PANEL.y + 112 + 3 * 84 + 8; img('btn_gold', W / 2 - 170, y0, 160, 58); text('알림 받기', W / 2 - 90, y0 + 30, 19, '#ffffff', '#5a2a00'); img('btn_navy', W / 2 + 10, y0, 160, 58); text('나중에', W / 2 + 90, y0 + 30, 19, '#ffffff', '#0d0a2a');
