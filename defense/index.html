@@ -1807,7 +1807,14 @@ function sideSave() {   // 옛 저장에도 칸을 만들어 둠
   if (!SAVE.side) SAVE.side = { dDay: 0, dLast: 0, q: { day: 0, battles: 0, kills: 0, pulls: 0, got: {} }, mail: { welcome: 0 }, pass: { xp: 0, got: {} }, ad: { day: 0, n: 0 } };
   const S = SAVE.side, t = today(); if (S.q.day !== t) S.q = { day: t, battles: 0, kills: 0, pulls: 0, got: {} }; if (S.ad.day !== t) S.ad = { day: t, n: 0 }; return S;
 }
-function give([k, n]) { SAVE[k] += n; return (k === 'gem' ? '보석 ' : '금화 ') + fmt(n); }
+function give([k, n]) {
+  if (k === 'hero') { const id = firstHero(); if (SAVE.mercs[id]) SAVE.mercs[id].sh += 3; else SAVE.mercs[id] = { lv: 1, sh: 0, isNew: 1 }; if (SAVE.team.length < 2 && !SAVE.team.includes(id)) SAVE.team.push(id); applyMeta(); return '영웅 ' + MERCS[id].name; }
+  if (k === 'gbox') { for (let i = 0; i < n; i++) addGear(makeGear(rollGrade(GRADES.map(x => x.p)))); applyMeta(); return '장비 ' + n + '개'; }
+  SAVE[k] += n; return (k === 'gem' ? '보석 ' : '금화 ') + fmt(n); }
+// [12-19 로드맵 R74 · 근거: 레전드 오브 머쉬룸 · AFK 저니 = 처음 며칠 보상이 특히 큼(첫 벽 스테이지 5~8에서 그만두지 않게)] 첫 7일만 1~3일째를 크게: 영웅 용병 · 장비 5 · 보석 500
+const firstHero = () => MERC_POOL(2).find(id => IMG['hi_' + id]) || MERC_POOL(2)[0];   // 보여 주는 영웅 = 주는 영웅(오해 없게)
+const DAILY_FIRST = [['hero', 1], ['gbox', 5], ['gem', 500]];
+function dailyRew(i) { const S = sideSave(); return !S.dCycle && i < 3 ? DAILY_FIRST[i] : DAILY_REW[i]; }
 function sideCount(k, n) { sideSave().q[k] += n; if (k === 'battles') { SAVE.side.pass.xp += n; SAVE.side.piggy = Math.min(PIGGY_MAX, (SAVE.side.piggy || 0) + 40 * n); } }   // 저금통: 전투 한 번 = 보석 40(시험값)   // 전투 · 처치 · 소환 때 부름
 function sideDot(k) {   // 받을 것이 있으면 빨간 점
   const S = sideSave();
@@ -1868,13 +1875,13 @@ function drawPanel() {
       if (have) fitText(C.n, r.x + 92, r.y + r.h * 0.34, 14, r.w - 98, on ? '#fff6a0' : '#ffffff', '#14104a', 'left'); else text('?', r.x + 110, r.y + r.h * 0.34, 18, '#8a85a9', '#14104a');
       const [ic, val] = comboFx(C); imgC(ic, r.x + 104, r.y + r.h * 0.7, 24, 24, have ? 1 : 0.35); text(val, r.x + 120, r.y + r.h * 0.7, 14, have ? '#9dffb0' : '#8a85a9', '#14104a', 'left'); });
   } else if (k === 'daily') {   // [12-19 13:3x 「팝업도 코드 같다」 · 근거: 궁수의 전설 · AFK 저니 출석 = 날짜 카드 판 · 오늘 칸만 빛남 · 받은 칸은 도장]
-    DAILY_REW.forEach((rw, i) => { const r = DCARD(i), got = i < S.dDay, now = i === S.dDay && S.dLast !== today(), z = now ? 1 + 0.04 * Math.sin(LOB.t * 5) : 1;
+    DAILY_REW.forEach((rw0, i) => { const rw = dailyRew(i), r = DCARD(i), got = i < S.dDay, now = i === S.dDay && S.dLast !== today(), z = now ? 1 + 0.04 * Math.sin(LOB.t * 5) : 1;
       ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.scale(z, z); ctx.translate(-(r.x + r.w / 2), -(r.y + r.h / 2));
       if (now) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + r.h / 2, r.w * 1.5, r.h * 1.3, 0.5); ctx.globalCompositeOperation = 'source-over'; }
       if (got) ctx.globalAlpha = 0.55; img(i === 6 ? 'card_purple' : now ? 'card_red' : 'card_blue', r.x, r.y, r.w, r.h);
       text(String(i + 1), r.x + r.w / 2, r.y + 26, 18, '#ffffff', '#14104a');
-      const big = i === 6 ? 74 : 52; if (rw[0] === 'gem') { if (i === 6) gemPile(r.x + r.w / 2, r.y + r.h * 0.52, 6, 36); else imgC('ic_gem', r.x + r.w / 2, r.y + r.h * 0.5, big, big); } else imgC('ui_coin', r.x + r.w / 2, r.y + r.h * 0.5, big, big);
-      text(fmt(rw[1]), r.x + r.w / 2, r.y + r.h - 30, i === 6 ? 22 : 17, '#fff6a0', '#14104a'); ctx.globalAlpha = 1;
+      const big = i === 6 ? 74 : 52; if (rw[0] === 'hero') { const fr = IMG['hi_' + firstHero()] || IMG['front_' + firstHero()]; if (fr) { const hh = r.h * 0.52, ww = fr.width * hh / fr.height; ctx.drawImage(fr, r.x + r.w / 2 - ww / 2, r.y + r.h * 0.22, ww, hh); } } else if (rw[0] === 'gbox') imgC('ic_chest', r.x + r.w / 2, r.y + r.h * 0.5, big, big); else if (rw[0] === 'gem') { if (i === 6) gemPile(r.x + r.w / 2, r.y + r.h * 0.52, 6, 36); else imgC('ic_gem', r.x + r.w / 2, r.y + r.h * 0.5, big, big); } else imgC('ui_coin', r.x + r.w / 2, r.y + r.h * 0.5, big, big);
+      text(rw[0] === 'hero' ? '영웅' : rw[0] === 'gbox' ? '5' : fmt(rw[1]), r.x + r.w / 2, r.y + r.h - 30, i === 6 ? 22 : 17, '#fff6a0', '#14104a'); ctx.globalAlpha = 1;
       if (got) stamp(r.x + r.w / 2, r.y + r.h * 0.5, 64); ctx.restore(); });
   } else if (k === 'quest') {
     QUESTS.forEach((q, i) => { const r = PROW(i); const v = Math.min(q.need, S.q[q.k]), done = v >= q.need, got = S.q.got[q.k]; rowBox(r, done && !got);
@@ -1916,7 +1923,7 @@ function tapPanel(x, y) {
       else if (key === 'save') { cloudPush(true).then(ok => toast(ok ? '저장했어요' : (window.claude ? '시험 링크는 이 기기에만 저장돼요' : '연결이 안 돼요'))); }
       else if (key === 'terms' || key === 'privacy') { try { window.open(key + '.html', '_blank'); } catch (e) {} } }); return; }
   const hit = i => k === 'daily' ? inRect(x, y, DCARD(i)) : inRect(x, y, PROW(i));   // [12-19] 칸 전체를 누르면 받음(작은 단추 대신)
-  if (k === 'daily') { DAILY_REW.forEach((rw, i) => { if (hit(i) && i === S.dDay && S.dLast !== today()) { S.dLast = today(); S.dDay = (S.dDay + 1) % 7; toast(give(rw) + ' 받음'); playSfx('coin'); saveNow(); } }); }
+  if (k === 'daily') { DAILY_REW.forEach((rw0, i) => { const rw = dailyRew(i); if (hit(i) && i === S.dDay && S.dLast !== today()) { S.dLast = today(); if (S.dDay === 6) S.dCycle = (S.dCycle || 0) + 1; S.dDay = (S.dDay + 1) % 7; toast(give(rw) + ' 받음'); playSfx('coin'); saveNow(); } }); }
   else if (k === 'quest') { QUESTS.forEach((q, i) => { if (hit(i) && S.q[q.k] >= q.need && !S.q.got[q.k]) { S.q.got[q.k] = 1; toast(give(q.rew) + ' 받음'); playSfx('coin'); saveNow(); } }); }
   else if (k === 'mail') { if (hit(0) && !S.mail.welcome) { S.mail.welcome = 1; toast(give(['gem', 300]) + ' 받음'); playSfx('chest'); saveNow(); } }
   else if (k === 'shop') {
