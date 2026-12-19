@@ -837,7 +837,9 @@ const GEAR_SET = [null, { n: '희귀 세트', atk: 0.05, wall: 0 }, { n: '영웅
 function gearSet() { const E = SAVE.equip || {}; const gs = GSL.map(k => E[k] ? E[k].g : -1); const g = Math.min(...gs); return g >= 1 && GEAR_SET[g] ? Object.assign({ g }, GEAR_SET[g]) : null; }
 // [12-19 근거: 궁수의 전설 · 레전드 오브 머쉬룸 = 정해진 시간대 보상 2배(점심 · 저녁 접속 습관)] 황금 시간: 하루 두 번 한 시간씩 금화 2배
 const GOLD_HOURS = [12, 20];
-function goldHour(t) { const h = new Date(t).getHours(); return GOLD_HOURS.includes(h); }
+// [12-19 20:0x] 로봇 관문이 시계에 따라 달라지던 것(저녁 8시 = 황금 시간 → 금화 2배 → 스릴 관문 막힘) → 로봇(HEADLESS)은 시간 흉내(__MOCKTIME)를 켠 경제 로봇만 시계를 따르고, 나머지 관문은 황금 시간 · 주간 이벤트 없이 잼
+const REALCLOCK = () => !HEADLESS || !!globalThis.__MOCKTIME;
+function goldHour(t) { if (!REALCLOCK()) return false; const h = new Date(t).getHours(); return GOLD_HOURS.includes(h); }
 function goldHourLeft(t) { const d = new Date(t); if (goldHour(t)) return (60 - d.getMinutes()) * 60 - d.getSeconds(); const h = d.getHours(), nx = GOLD_HOURS.find(x => x > h); const n = new Date(d); n.setHours(nx == null ? GOLD_HOURS[0] + 24 : nx, 0, 0, 0); return Math.round((n - d) / 1000); }
 function applyMeta() {
   talLv(0); const L = SAVE.tal.lv;
@@ -952,7 +954,8 @@ const QUICK_COST = [0, 50, 100];
 //   근거: 궁수의 전설 2 월정액 = 즉시 500 + 하루 400 보석 · 평생 카드 = 빠른 사냥 여러 번 · AFK 저니 월정액 = 방치 보상 증가 → 금화 줄(지수로 크는 성장)에 닿아야 체감됨
 // [12-19 로드맵 R35] 주간 이벤트(월요일마다 바뀜 · 서버 없이 날짜로): 금화 주간 · 보석 주간 · 보스 주간 — 근거: 대부분 방치형의 주간 순환 이벤트(옛 기록) · 뽑기 확률을 바꾸는 이벤트는 확률 공개 표까지 고쳐야 해서 넣지 않음
 const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
-function weekEv(t) { const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
+function weekEv(t) { if (!REALCLOCK()) return {};
+  const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
 function monthOn() { return (SAVE.monthUntil || 0) > Date.now(); }
 function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) - (SAVE.qhN || 0); }
 function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : QUICK_COST[SAVE.qhN || 0]; if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }

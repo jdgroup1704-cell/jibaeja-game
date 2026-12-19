@@ -844,7 +844,9 @@ const GEAR_SET = [null, { n: '희귀 세트', atk: 0.05, wall: 0 }, { n: '영웅
 function gearSet() { const E = SAVE.equip || {}; const gs = GSL.map(k => E[k] ? E[k].g : -1); const g = Math.min(...gs); return g >= 1 && GEAR_SET[g] ? Object.assign({ g }, GEAR_SET[g]) : null; }
 // [12-19 근거: 궁수의 전설 · 레전드 오브 머쉬룸 = 정해진 시간대 보상 2배(점심 · 저녁 접속 습관)] 황금 시간: 하루 두 번 한 시간씩 금화 2배
 const GOLD_HOURS = [12, 20];
-function goldHour(t) { const h = new Date(t).getHours(); return GOLD_HOURS.includes(h); }
+// [12-19 20:0x] 로봇 관문이 시계에 따라 달라지던 것(저녁 8시 = 황금 시간 → 금화 2배 → 스릴 관문 막힘) → 로봇(HEADLESS)은 시간 흉내(__MOCKTIME)를 켠 경제 로봇만 시계를 따르고, 나머지 관문은 황금 시간 · 주간 이벤트 없이 잼
+const REALCLOCK = () => !HEADLESS || !!globalThis.__MOCKTIME;
+function goldHour(t) { if (!REALCLOCK()) return false; const h = new Date(t).getHours(); return GOLD_HOURS.includes(h); }
 function goldHourLeft(t) { const d = new Date(t); if (goldHour(t)) return (60 - d.getMinutes()) * 60 - d.getSeconds(); const h = d.getHours(), nx = GOLD_HOURS.find(x => x > h); const n = new Date(d); n.setHours(nx == null ? GOLD_HOURS[0] + 24 : nx, 0, 0, 0); return Math.round((n - d) / 1000); }
 function applyMeta() {
   talLv(0); const L = SAVE.tal.lv;
@@ -959,7 +961,8 @@ const QUICK_COST = [0, 50, 100];
 //   근거: 궁수의 전설 2 월정액 = 즉시 500 + 하루 400 보석 · 평생 카드 = 빠른 사냥 여러 번 · AFK 저니 월정액 = 방치 보상 증가 → 금화 줄(지수로 크는 성장)에 닿아야 체감됨
 // [12-19 로드맵 R35] 주간 이벤트(월요일마다 바뀜 · 서버 없이 날짜로): 금화 주간 · 보석 주간 · 보스 주간 — 근거: 대부분 방치형의 주간 순환 이벤트(옛 기록) · 뽑기 확률을 바꾸는 이벤트는 확률 공개 표까지 고쳐야 해서 넣지 않음
 const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
-function weekEv(t) { const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
+function weekEv(t) { if (!REALCLOCK()) return {};
+  const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
 function monthOn() { return (SAVE.monthUntil || 0) > Date.now(); }
 function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) - (SAVE.qhN || 0); }
 function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : QUICK_COST[SAVE.qhN || 0]; if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
@@ -1619,6 +1622,7 @@ function renderLobby() {
   pill(0, 'ui_coin', SAVE.gold); pill(0, 'ic_gem', SAVE.gem);
   ({ home: lobHome, merc: lobMerc, gear: lobGear, up: lobUp, summon: lobSummon, social: lobSocial })[LOB.tab]();
   if (LOB.tab === 'merc' && !LOB.panel) { const b = COMBOBTN(), z = SAVE.comboSeen ? 1 : 1 + 0.05 * Math.sin(LOB.t * 5); ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(z, z); imgC('s_ring', 0, 0, b.w, b.h); imgC('k_star', 0, 0, b.w * 0.6, b.w * 0.6); ctx.restore(); if (!SAVE.comboSeen) redDot(b.x + b.w - 6, b.y + 6); }   // 조합 도감 단추(별)
+  if (LOB.tab === 'merc' && !LOB.panel && typeof dexDot === 'function' && dexDot()) { const b = COMBOBTN(); redDot(b.x + b.w - 8, b.y + 8); }   // [R23] 모음 보상 받을 것
   img('s_tabbar', 0, HH - TABH, W, TABH + 2);   // 시안 막대 한 장(투구 · 성 그림은 막대에 그려져 있음 · 나머지 칸은 비워 둠)
   TABS.forEach(([k, nm, ic], i) => { const r = TABR(i), on = LOB.tab === k, lock = tabLocked(k), cx = r.x + r.w / 2, cy = r.y + r.h * 0.58, up = on ? 4 + 2 * Math.sin(LOB.t * 5) : 0;
     if (on && ic) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', cx, cy, r.w * 1.2, r.h * 1.1, 0.3 + 0.08 * Math.sin(LOB.t * 4)); ctx.globalCompositeOperation = 'source-over'; }
@@ -2011,6 +2015,7 @@ function achVal(k) { const T = SAVE.stat || {}, S = sideSave(), ids = Object.key
   return k === 'stage' ? SAVE.best || 0 : k === 'mercs' ? ids.length : k === 'tower' ? SAVE.towerBest || 0 : k === 'night' ? SAVE.nightBest || 0 : k === 'rb' ? SAVE.rb || 0 : k === 'days' ? (S.dCycle || 0) * 7 + (S.dDay || 0)
     : k === 'legend' ? ids.filter(id => MERCS[id] && MERCS[id].grade >= 3).length : k === 'glegend' ? [...Object.values(SAVE.equip || {}), ...(SAVE.bag || [])].filter(it => it && it.g >= 3).length : k === 'combo' ? COMBOS.filter(C => comboOn(C, ids)).length : T[k] || 0; }
 function achRows() { const got = SAVE.achGot || {}; return ACH.map(([k, nm, ic, th]) => { const tier = got[k] || 0, need = th[tier], v = achVal(k); return { k, nm, ic, tier, need, v, max: tier >= th.length, ok: tier < th.length && v >= need, gem: Math.min(300, 20 + tier * 15) }; }).sort((a, b) => (b.ok - a.ok) || (a.max - b.max) || (b.v / (b.need || 1) - a.v / (a.need || 1))); }
+function dexDot() { const ids = Object.keys(SAVE.mercs || {}), n = COMBOS.filter(C => comboOn(C, ids)).length, ms = DEX_MS.find(m => !(SAVE.dexGot || {})[m]); return !!ms && n >= ms; }
 function achDot() { return achRows().some(r => r.ok); }
 function give([k, n]) {
   if (k === 'hero') { const id = firstHero(); if (SAVE.mercs[id]) SAVE.mercs[id].sh += 3; else SAVE.mercs[id] = { lv: 1, sh: 0, isNew: 1 }; if (SAVE.team.length < 2 && !SAVE.team.includes(id)) SAVE.team.push(id); applyMeta(); return '영웅 ' + MERCS[id].name; }
@@ -2046,8 +2051,11 @@ const RBGO = () => ({ x: W / 2 - 120, y: PANEL.y + 112 + 4 * 84 + 10, w: 240, h:
 const PROW = i => ({ x: PANEL.x + 18, y: PANEL.y + (LOB.panel === 'quest' ? 140 : 112) + i * 84, w: PANEL.w - 36, h: 76 });
 const DCARD = i => { const cw = (PANEL.w - 56) / 3, ch = Math.min(170, (PH() - 150) / 3 - 8); return i < 6 ? { x: PANEL.x + 20 + (i % 3) * (cw + 8), y: PANEL.y + 96 + Math.floor(i / 3) * (ch + 10), w: cw, h: ch } : { x: PANEL.x + 20, y: PANEL.y + 96 + 2 * (ch + 10), w: PANEL.w - 40, h: ch }; };
 const PBTN = r => ({ x: r.x + r.w - 118, y: r.y + 14, w: 108, h: 48 });
+// [12-19 로드맵 R23] 조합 모음 보상: 4 · 8 · 12 … 28개 모을 때마다 보석(모을수록 커짐) — 근거: 대부분 수집형 도감 보상(옛 기록)
+const DEX_MS = [4, 8, 12, 16, 20, 24, 28], DEX_REW = m => ['gem', 50 * m];
+const DEXCH = () => ({ x: PANEL.x + PANEL.w - 132, y: PANEL.y + 86, w: 48, h: 48 });
 const CPGL = () => ({ x: PANEL.x + 24, y: PANEL.y + 56, w: 48, h: 48 }), CPGR = () => ({ x: PANEL.x + PANEL.w - 72, y: PANEL.y + 56, w: 48, h: 48 });
-const CCARD = i => { const cw = (PANEL.w - 48) / 2, ch = Math.max(66, Math.min(96, (PH() - 120) / 6 - 6)); return { x: PANEL.x + 18 + (i % 2) * (cw + 12), y: PANEL.y + 96 + Math.floor(i / 2) * (ch + 6), w: cw, h: ch }; };
+const CCARD = i => { const cw = (PANEL.w - 48) / 2, ch = Math.max(66, Math.min(96, (PH() - 160) / 6 - 6)); return { x: PANEL.x + 18 + (i % 2) * (cw + 12), y: PANEL.y + 140 + Math.floor(i / 2) * (ch + 6), w: cw, h: ch }; };
 function comboFaces(C) { const fr = id => IMG['front_' + id] ? 'front_' + id : 'hi_' + id; if (C.need) return C.need.map(fr); if (C.el) return C.el.map(e => ({ fire: 'fx_i_fire', ice: 'fx_i_ice', bolt: 'fx_i_bolt', wind: 'fx_swind' })[e]); return C.grade.map(g => 'frame_' + g); }
 function comboFx(C) { const k = Object.keys(C.fx)[0], ic = { fireR: 'fx_i_fire', steam: 'fx_i_fire', iceSlow: 'fx_i_ice', icePierce: 'fx_i_ice', chain: 'fx_i_bolt', boltDmg: 'fx_i_bolt', arrowDmg: 'fx_sarrow', arrowN: 'fx_sarrow', cd: 'fx_swind', bell: 'k_bell', all: 'k_star', gold: 'fx_p_coin' }[k] || 'k_star', m = C.d.match(/[+-]?\d+%/) || C.d.match(/\d+/); return [ic, m ? (m[0][0] === '+' || m[0][0] === '-' || m[0].includes('%') ? m[0] : '+' + m[0]) : '']; }
 const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '이용약관'], ['privacy', 'ic_pass', '개인정보']];
@@ -2080,7 +2088,8 @@ function drawPanel() {
   } else if (k === 'combo') {   // [12-19 대표님께 약속한 조합 도감 · 근거: 러시 로얄 · 운빨존많겜 = 조합 판을 모아 보는 도감이 「다음에 뭘 뽑을까」를 만듦] 12칸: 가진 조합 = 얼굴 + 이름 + 효과 그림 · 아직 = 그림자 + 「?」 · 지금 팀에서 켜진 조합 = 빛
     const ids = Object.keys(SAVE.mercs || {}), team = (SAVE.team || []).concat(['hero']);
     const CPP = 12, pages = Math.ceil(COMBOS.length / CPP), pg = Math.min(pages - 1, LOB.cpage || 0);   // [R14] 28개 → 12개씩 쪽 넘김
-    { const nHave = COMBOS.filter(C => comboOn(C, ids)).length; text('모음 ' + nHave + ' / ' + COMBOS.length + '  ·  ' + (pg + 1) + '쪽 / ' + pages, W / 2, PANEL.y + 78, 14, '#c9f0ff', '#14104a');
+    { const nHave = COMBOS.filter(C => comboOn(C, ids)).length, ms = DEX_MS.find(m => !(SAVE.dexGot || {})[m]); text('모음 ' + nHave + ' / ' + COMBOS.length + '  ·  ' + (pg + 1) + '쪽 / ' + pages, W / 2, PANEL.y + 70, 14, '#c9f0ff', '#14104a');
+      if (ms) { const b = DEXCH(), ok = nHave >= ms, z = ok ? 1 + 0.08 * Math.sin(LOB.t * 6) : 1; ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(z, z); imgC('k_chest', 0, -4, 40, 40, ok ? 1 : 0.55); ctx.restore(); text(ms + '개', b.x + b.w / 2, b.y + b.h - 2, 12, ok ? '#fff6a0' : '#c9f0ff', '#14104a'); if (ok) redDot(b.x + b.w - 4, b.y + 4, 14); }   // [R23] 모음 보상
       const L = CPGL(), R = CPGR(); img('s_ring', L.x, L.y, L.w, L.h, pg > 0 ? 1 : 0.4); text('이전', L.x + L.w / 2, L.y + L.h / 2, 13, '#ffffff', '#14104a'); img('s_ring', R.x, R.y, R.w, R.h, pg < pages - 1 ? 1 : 0.4); text('다음', R.x + R.w / 2, R.y + R.h / 2, 13, '#ffffff', '#14104a'); }
     COMBOS.slice(pg * CPP, pg * CPP + CPP).forEach((C, i) => { const r = CCARD(i), have = comboOn(C, ids), on = comboOn(C, SAVE.team || []);
       if (on) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + r.h / 2, r.w * 1.2, r.h * 1.4, 0.3 + 0.1 * Math.sin(LOB.t * 4)); ctx.globalCompositeOperation = 'source-over'; }
@@ -2146,6 +2155,7 @@ function tapPanel(x, y) {
   if (LOB.panel === 'shop') { tapShop(x, y); return; }
   const k = LOB.panel, S = sideSave();
   if (inRect(x, y, PCLOSE())) { LOB.panel = null; return; }
+  if (k === 'combo' && inRect(x, y, DEXCH())) { const ids = Object.keys(SAVE.mercs || {}), n = COMBOS.filter(C => comboOn(C, ids)).length, ms = DEX_MS.find(m => !(SAVE.dexGot || {})[m]); if (ms && n >= ms) { (SAVE.dexGot = SAVE.dexGot || {})[ms] = 1; toast('조합 ' + ms + '개 모음 · ' + give(DEX_REW(ms)) + ' 받음'); playSfx('chest'); saveNow(); } else if (ms) toast('조합 ' + ms + '개를 모으면 보석 ' + DEX_REW(ms)[1]); return; }
   if (k === 'combo') { const pages = Math.ceil(COMBOS.length / 12); if (inRect(x, y, CPGL())) { LOB.cpage = Math.max(0, (LOB.cpage || 0) - 1); playSfx('tap'); return; } if (inRect(x, y, CPGR())) { LOB.cpage = Math.min(pages - 1, (LOB.cpage || 0) + 1); playSfx('tap'); return; } }
   if (k === 'set') { SETROWS().forEach(([key], i) => { const r = PROW(i); if (!inRect(x, y, r)) return;
       if (key === 'snd') soundToggle(); else if (key === 'vib') { SAVE.vib = SAVE.vib === 0 ? 1 : 0; if (SAVE.vib) buzz(30); saveNow(); }

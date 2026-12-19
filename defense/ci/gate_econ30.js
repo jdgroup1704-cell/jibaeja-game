@@ -8,7 +8,7 @@ const TYPES0 = { 무과금: { gemDay: 0, gem0: 0, sess: 15 }, 월정액: { gemDa
 const TYPES = process.env.ONLY ? { [process.env.ONLY]: TYPES0[process.env.ONLY] } : TYPES0;
 const DAILY_REW = [['gold', 300], ['gem', 50], ['gold', 600], ['gem', 80], ['gold', 1000], ['gem', 120], ['gem', 300]], DAILY_FIRST = [['gem', 0], ['gem', 0], ['gem', 500]];   // 첫 주 1~2일 = 영웅 · 장비 상자(뽑기로 셈)
 const seedRand = sd => { let t = sd * 7919 >>> 0; Math.random = () => { t = (t + 0x6D2B79F5) >>> 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x ^= x + Math.imul(x ^ (x >>> 7), 61 | x); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
-let T = Date.UTC(2027, 0, 4, 8, 0, 0); const realNow = Date.now; Date.now = () => T;
+let T = Date.UTC(2027, 0, 4, 8, 0, 0); const realNow = Date.now; Date.now = () => T; globalThis.__MOCKTIME = 1;   // 시간 흉내: 황금 시간 · 주간 이벤트가 흉내 낸 날짜를 따름
 function spend(M) { const S = M.SAVE;
   while (S.gem >= 900) M.pullMerc(10); while (S.gem >= 500 && M.pullGear) { if (!M.pullGear(10) && !M.pullGear(1)) break; } while (S.gem >= 100) M.pullMerc(1);
   for (const id of Object.keys(S.mercs)) { while (M.starMerc && M.starMerc(id)) {} }
