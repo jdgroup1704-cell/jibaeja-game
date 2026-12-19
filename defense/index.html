@@ -203,6 +203,23 @@ const COMBOS = [
   { n: '수행자의 길', need: ['monk', 'snow'], fx: { bell: 1.2 }, d: '새벽 종 충전 +20%' },
   { n: '전설의 만남', grade: [3, 2], fx: { all: 1.1 }, d: '용병 피해 +10%' },
   { n: '첫 동료', grade: [0, 2], fx: { gold: 1.1 }, d: '금화 +10%' },
+  // [12-19 로드맵 R14] 12 → 28: 짝 10 + 셋 조합 4(출전 3칸 · 4칸이 열리면 노릴 목표) + 원소 2 — 근거: 러시 로얄 · 운빨존많겜 = 모으는 조합이 「다음에 누구를 뽑고 키울까」를 만듦
+  { n: '불꽃 형제', need: ['axe', 'fire'], fx: { fireR: 1.15 }, d: '불 폭발 범위 +15%' },
+  { n: '눈사람 친구', need: ['snow', 'frost'], fx: { iceSlow: 0.08 }, d: '느려짐 더' },
+  { n: '고블린 수도원', need: ['goblin', 'monk'], fx: { chain: 1 }, d: '번개 1명 더 튐' },
+  { n: '바람 검무', need: ['blade', 'storm'], fx: { arrowDmg: 1.15 }, d: '화살 피해 +15%' },
+  { n: '불과 얼음의 노래', need: ['dragon', 'icequeen'], fx: { steam: 1.2 }, d: '느려진 몹에 불 피해 +20%' },
+  { n: '불사조 날개', need: ['phoenix', 'falcon'], fx: { arrowN: 1 }, d: '화살 1발 더' },
+  { n: '골렘 대장간', need: ['golem', 'dwarf'], fx: { boltDmg: 1.15 }, d: '번개 피해 +15%' },
+  { n: '창과 도끼', need: ['lancer', 'axe'], fx: { cd: 0.92 }, d: '용병 공격 속도 +8%' },
+  { n: '첫 사냥', need: ['archer', 'snow'], fx: { gold: 1.05 }, d: '금화 +5%' },
+  { n: '두 마녀', need: ['fire', 'frost'], fx: { steam: 1.2 }, d: '느려진 몹에 불 피해 +20%' },
+  { n: '불의 군단', need: ['axe', 'fire', 'dragon'], fx: { all: 1.12 }, d: '셋 · 용병 피해 +12%' },
+  { n: '겨울 왕국', need: ['snow', 'lancer', 'icequeen'], fx: { iceSlow: 0.15 }, d: '셋 · 느려짐 크게' },
+  { n: '폭풍 사냥단', need: ['archer', 'falcon', 'storm'], fx: { arrowN: 2 }, d: '셋 · 화살 2발 더' },
+  { n: '천둥 공장', need: ['goblin', 'golem', 'dwarf'], fx: { chain: 3 }, d: '셋 · 번개 3명 더 튐' },
+  { n: '불과 번개', el: ['fire', 'bolt'], fx: { boltDmg: 1.1 }, d: '번개 피해 +10%' },
+  { n: '네 원소', el: ['fire', 'ice', 'bolt', 'wind'], fx: { all: 1.15 }, d: '넷 · 용병 피해 +15%' },
 ];
 function comboOn(C, ids) {
   if (C.need) return C.need.every(k => ids.includes(k));
@@ -2029,6 +2046,7 @@ const RBGO = () => ({ x: W / 2 - 120, y: PANEL.y + 112 + 4 * 84 + 10, w: 240, h:
 const PROW = i => ({ x: PANEL.x + 18, y: PANEL.y + (LOB.panel === 'quest' ? 140 : 112) + i * 84, w: PANEL.w - 36, h: 76 });
 const DCARD = i => { const cw = (PANEL.w - 56) / 3, ch = Math.min(170, (PH() - 150) / 3 - 8); return i < 6 ? { x: PANEL.x + 20 + (i % 3) * (cw + 8), y: PANEL.y + 96 + Math.floor(i / 3) * (ch + 10), w: cw, h: ch } : { x: PANEL.x + 20, y: PANEL.y + 96 + 2 * (ch + 10), w: PANEL.w - 40, h: ch }; };
 const PBTN = r => ({ x: r.x + r.w - 118, y: r.y + 14, w: 108, h: 48 });
+const CPGL = () => ({ x: PANEL.x + 24, y: PANEL.y + 56, w: 48, h: 48 }), CPGR = () => ({ x: PANEL.x + PANEL.w - 72, y: PANEL.y + 56, w: 48, h: 48 });
 const CCARD = i => { const cw = (PANEL.w - 48) / 2, ch = Math.max(66, Math.min(96, (PH() - 120) / 6 - 6)); return { x: PANEL.x + 18 + (i % 2) * (cw + 12), y: PANEL.y + 96 + Math.floor(i / 2) * (ch + 6), w: cw, h: ch }; };
 function comboFaces(C) { const fr = id => IMG['front_' + id] ? 'front_' + id : 'hi_' + id; if (C.need) return C.need.map(fr); if (C.el) return C.el.map(e => ({ fire: 'fx_i_fire', ice: 'fx_i_ice', bolt: 'fx_i_bolt', wind: 'fx_swind' })[e]); return C.grade.map(g => 'frame_' + g); }
 function comboFx(C) { const k = Object.keys(C.fx)[0], ic = { fireR: 'fx_i_fire', steam: 'fx_i_fire', iceSlow: 'fx_i_ice', icePierce: 'fx_i_ice', chain: 'fx_i_bolt', boltDmg: 'fx_i_bolt', arrowDmg: 'fx_sarrow', arrowN: 'fx_sarrow', cd: 'fx_swind', bell: 'k_bell', all: 'k_star', gold: 'fx_p_coin' }[k] || 'k_star', m = C.d.match(/[+-]?\d+%/) || C.d.match(/\d+/); return [ic, m ? (m[0][0] === '+' || m[0][0] === '-' || m[0].includes('%') ? m[0] : '+' + m[0]) : '']; }
@@ -2061,12 +2079,15 @@ function drawPanel() {
     text('시험판 0.9', W / 2, PANEL.y + PH() - 30, 13, '#b9b3d9', '#14104a');
   } else if (k === 'combo') {   // [12-19 대표님께 약속한 조합 도감 · 근거: 러시 로얄 · 운빨존많겜 = 조합 판을 모아 보는 도감이 「다음에 뭘 뽑을까」를 만듦] 12칸: 가진 조합 = 얼굴 + 이름 + 효과 그림 · 아직 = 그림자 + 「?」 · 지금 팀에서 켜진 조합 = 빛
     const ids = Object.keys(SAVE.mercs || {}), team = (SAVE.team || []).concat(['hero']);
-    COMBOS.forEach((C, i) => { const r = CCARD(i), have = comboOn(C, ids), on = comboOn(C, SAVE.team || []);
+    const CPP = 12, pages = Math.ceil(COMBOS.length / CPP), pg = Math.min(pages - 1, LOB.cpage || 0);   // [R14] 28개 → 12개씩 쪽 넘김
+    { const nHave = COMBOS.filter(C => comboOn(C, ids)).length; text('모음 ' + nHave + ' / ' + COMBOS.length + '  ·  ' + (pg + 1) + '쪽 / ' + pages, W / 2, PANEL.y + 78, 14, '#c9f0ff', '#14104a');
+      const L = CPGL(), R = CPGR(); img('s_ring', L.x, L.y, L.w, L.h, pg > 0 ? 1 : 0.4); text('이전', L.x + L.w / 2, L.y + L.h / 2, 13, '#ffffff', '#14104a'); img('s_ring', R.x, R.y, R.w, R.h, pg < pages - 1 ? 1 : 0.4); text('다음', R.x + R.w / 2, R.y + R.h / 2, 13, '#ffffff', '#14104a'); }
+    COMBOS.slice(pg * CPP, pg * CPP + CPP).forEach((C, i) => { const r = CCARD(i), have = comboOn(C, ids), on = comboOn(C, SAVE.team || []);
       if (on) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + r.h / 2, r.w * 1.2, r.h * 1.4, 0.3 + 0.1 * Math.sin(LOB.t * 4)); ctx.globalCompositeOperation = 'source-over'; }
       img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h, have ? 1 : 0.7);
-      const fac = comboFaces(C); fac.forEach((f, j) => { const cx = r.x + 30 + j * 30, cy = r.y + r.h / 2; ctx.save(); if (!have) { if (f.startsWith('frame_')) ctx.globalAlpha = 0.35; else ctx.filter = 'brightness(0)'; } if (IMG[f]) { const im = IMG[f], s2 = Math.min(44 / im.width, 50 / im.height); ctx.drawImage(im, cx - im.width * s2 / 2, cy - im.height * s2 / 2, im.width * s2, im.height * s2); } ctx.restore(); });
-      if (have) fitText(C.n, r.x + 92, r.y + r.h * 0.34, 14, r.w - 98, on ? '#fff6a0' : '#ffffff', '#14104a', 'left'); else text('?', r.x + 110, r.y + r.h * 0.34, 18, '#8a85a9', '#14104a');
-      const [ic, val] = comboFx(C); imgC(ic, r.x + 104, r.y + r.h * 0.7, 24, 24, have ? 1 : 0.35); text(val, r.x + 120, r.y + r.h * 0.7, 14, have ? '#9dffb0' : '#8a85a9', '#14104a', 'left'); });
+      const fac = comboFaces(C), fsp = fac.length <= 2 ? 30 : fac.length === 3 ? 22 : 16, nx = r.x + 30 + (fac.length - 1) * fsp + 32; fac.forEach((f, j) => { const cx = r.x + 30 + j * fsp, cy = r.y + r.h / 2; ctx.save(); if (!have) { if (f.startsWith('frame_')) ctx.globalAlpha = 0.35; else ctx.filter = 'brightness(0)'; } if (IMG[f]) { const im = IMG[f], s2 = Math.min(44 / im.width, 50 / im.height); ctx.drawImage(im, cx - im.width * s2 / 2, cy - im.height * s2 / 2, im.width * s2, im.height * s2); } ctx.restore(); });
+      if (have) fitText(C.n, nx, r.y + r.h * 0.34, 14, r.x + r.w - nx - 6, on ? '#fff6a0' : '#ffffff', '#14104a', 'left'); else text('?', nx + 18, r.y + r.h * 0.34, 18, '#8a85a9', '#14104a');
+      const [ic, val] = comboFx(C); imgC(ic, nx + 12, r.y + r.h * 0.7, 24, 24, have ? 1 : 0.35); text(val, nx + 28, r.y + r.h * 0.7, 14, have ? '#9dffb0' : '#8a85a9', '#14104a', 'left'); });
   } else if (k === 'daily') {   // [12-19 13:3x 「팝업도 코드 같다」 · 근거: 궁수의 전설 · AFK 저니 출석 = 날짜 카드 판 · 오늘 칸만 빛남 · 받은 칸은 도장]
     DAILY_REW.forEach((rw0, i) => { const rw = dailyRew(i), r = DCARD(i), got = i < S.dDay, now = i === S.dDay && S.dLast !== today(), z = now ? 1 + 0.04 * Math.sin(LOB.t * 5) : 1;
       ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.scale(z, z); ctx.translate(-(r.x + r.w / 2), -(r.y + r.h / 2));
@@ -2125,6 +2146,7 @@ function tapPanel(x, y) {
   if (LOB.panel === 'shop') { tapShop(x, y); return; }
   const k = LOB.panel, S = sideSave();
   if (inRect(x, y, PCLOSE())) { LOB.panel = null; return; }
+  if (k === 'combo') { const pages = Math.ceil(COMBOS.length / 12); if (inRect(x, y, CPGL())) { LOB.cpage = Math.max(0, (LOB.cpage || 0) - 1); playSfx('tap'); return; } if (inRect(x, y, CPGR())) { LOB.cpage = Math.min(pages - 1, (LOB.cpage || 0) + 1); playSfx('tap'); return; } }
   if (k === 'set') { SETROWS().forEach(([key], i) => { const r = PROW(i); if (!inRect(x, y, r)) return;
       if (key === 'snd') soundToggle(); else if (key === 'vib') { SAVE.vib = SAVE.vib === 0 ? 1 : 0; if (SAVE.vib) buzz(30); saveNow(); }
       else if (key === 'acct' && (SAVE.acct || {}).type !== 'google') { LOB.panel = null; MODE = 'title'; BOOT.t = 1; BOOT.login = { t: 0 }; }

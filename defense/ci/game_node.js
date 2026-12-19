@@ -196,6 +196,23 @@ const COMBOS = [
   { n: '수행자의 길', need: ['monk', 'snow'], fx: { bell: 1.2 }, d: '새벽 종 충전 +20%' },
   { n: '전설의 만남', grade: [3, 2], fx: { all: 1.1 }, d: '용병 피해 +10%' },
   { n: '첫 동료', grade: [0, 2], fx: { gold: 1.1 }, d: '금화 +10%' },
+  // [12-19 로드맵 R14] 12 → 28: 짝 10 + 셋 조합 4(출전 3칸 · 4칸이 열리면 노릴 목표) + 원소 2 — 근거: 러시 로얄 · 운빨존많겜 = 모으는 조합이 「다음에 누구를 뽑고 키울까」를 만듦
+  { n: '불꽃 형제', need: ['axe', 'fire'], fx: { fireR: 1.15 }, d: '불 폭발 범위 +15%' },
+  { n: '눈사람 친구', need: ['snow', 'frost'], fx: { iceSlow: 0.08 }, d: '느려짐 더' },
+  { n: '고블린 수도원', need: ['goblin', 'monk'], fx: { chain: 1 }, d: '번개 1명 더 튐' },
+  { n: '바람 검무', need: ['blade', 'storm'], fx: { arrowDmg: 1.15 }, d: '화살 피해 +15%' },
+  { n: '불과 얼음의 노래', need: ['dragon', 'icequeen'], fx: { steam: 1.2 }, d: '느려진 몹에 불 피해 +20%' },
+  { n: '불사조 날개', need: ['phoenix', 'falcon'], fx: { arrowN: 1 }, d: '화살 1발 더' },
+  { n: '골렘 대장간', need: ['golem', 'dwarf'], fx: { boltDmg: 1.15 }, d: '번개 피해 +15%' },
+  { n: '창과 도끼', need: ['lancer', 'axe'], fx: { cd: 0.92 }, d: '용병 공격 속도 +8%' },
+  { n: '첫 사냥', need: ['archer', 'snow'], fx: { gold: 1.05 }, d: '금화 +5%' },
+  { n: '두 마녀', need: ['fire', 'frost'], fx: { steam: 1.2 }, d: '느려진 몹에 불 피해 +20%' },
+  { n: '불의 군단', need: ['axe', 'fire', 'dragon'], fx: { all: 1.12 }, d: '셋 · 용병 피해 +12%' },
+  { n: '겨울 왕국', need: ['snow', 'lancer', 'icequeen'], fx: { iceSlow: 0.15 }, d: '셋 · 느려짐 크게' },
+  { n: '폭풍 사냥단', need: ['archer', 'falcon', 'storm'], fx: { arrowN: 2 }, d: '셋 · 화살 2발 더' },
+  { n: '천둥 공장', need: ['goblin', 'golem', 'dwarf'], fx: { chain: 3 }, d: '셋 · 번개 3명 더 튐' },
+  { n: '불과 번개', el: ['fire', 'bolt'], fx: { boltDmg: 1.1 }, d: '번개 피해 +10%' },
+  { n: '네 원소', el: ['fire', 'ice', 'bolt', 'wind'], fx: { all: 1.15 }, d: '넷 · 용병 피해 +15%' },
 ];
 function comboOn(C, ids) {
   if (C.need) return C.need.every(k => ids.includes(k));
