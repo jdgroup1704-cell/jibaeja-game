@@ -37,6 +37,7 @@ const NUM = {
   reso: { 2: 0.2, 3: 0.5 }, // 속성 공명: 성벽에 같은 속성 2명 +20% · 3명 이상 +50%(그 속성 용병 + 영웅 스킬)   // 소환 값: 쓸 때마다 오름(시험용 · 허락 전) — 한 판에 2~3번 터지는 「한 방」으로
   luckP: [0.45, 0.40, 0.15],   // 운빨 한 방: 꽝 · 2성 · 3성(R33 확률 공개 — 여기만 고치면 창 · 누리집이 따라감)
   sumDmg: 1.8,                // 소환 빛줄기 한 줄 피해 = 공격력 × 이 값(시험용)
+  boltCap: 0.45,   // 영웅 번개 한 번에 몹 체력 최대 비율(R89)
   weakX: 1.6,   // 보스 약점 속성 배수(R85 · 시험값)
   critP: 0.15, critX: 2,   // 치명타(조사: 같은 종류 게임 대부분 10~20% · 2배)
   eliteHpMul: 25,           // 5파동 정예 = 그 파동 몹 25배(조사: 10파동 판에서 5파동 중간 보스)
@@ -684,7 +685,8 @@ function update(dtReal) {
     f.t += dt;
     if (f.k === 'orb' && !f.done) { if (f.m.hp > 0) { f.tx = f.m.x; f.ty = f.m.y - f.m.h * 0.4; } if (f.t >= f.life) { f.done = true; f.t = f.life; addFx('boom', f.tx, f.ty, f.r * 1.05 * f.big, 0.4); G.shake = Math.max(G.shake || 0, 0.06); if (f.heal && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * f.heal); if (f.sun) castLaser({ beams: 3, dmg: 1.2 }, f.sun); for (const o of G.mobs) if (o.hp > 0 && Math.hypot(o.x - f.tx, o.y - (f.ty + f.m.h * 0.4)) < f.r) hurt(o, f.dmg * (o.slowT > 0 ? f.steam : 1), f.met ? 'meteor' : 'merc', 'pink'); } }
     if (f.k === 'bolt' && !f.done && f.t >= 0.05) {
-      f.done = true; if (f.m.hp > 0) { f.x = f.m.x; f.y = f.m.y - f.m.h * 0.3; hurt(f.m, f.dmg, f.src || 'bolt', 'gold'); }
+      // [12-19 R89] 영웅 번개(16)가 작은 몹을 한 방에 죽여 고정 ②(한 방 15% 이하)에 걸리던 것 → 보스 · 정예가 아니면 한 번에 몹 체력 45% 까지만, 남는 힘은 가장 가까운 다른 몹으로 튐(넘침 번개)
+      f.done = true; if (f.m.hp > 0) { f.x = f.m.x; f.y = f.m.y - f.m.h * 0.3; let d = f.dmg; if (!f.src && !f.m.boss && !f.m.elite && f.m.max) { const cap = f.m.max * NUM.boltCap; if (d > cap && (f.over || 0) < 2) { const nb = G.mobs.filter(o => o.hp > 0 && o !== f.m && o.state !== 'die').sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0]; if (nb) G.fx.push({ k: 'bolt', x: nb.x, y: nb.y - nb.h * 0.3, s: 0.7, life: 0.26, t: -0.05, m: nb, dmg: d - cap, chain: 0, done: false, over: (f.over || 0) + 1, from: { x: f.x, y: f.y } }); } d = Math.min(d, cap); } hurt(f.m, d, f.src || 'bolt', 'gold'); }
       addFx('boom', f.x, f.y, 56, 0.25);
       if (f.chain) { const nb = G.mobs.filter(o => o.hp > 0 && o !== f.m).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y)).slice(0, f.chain); nb.forEach((o, i) => G.fx.push({ k: 'bolt', x: o.x, y: o.y - o.h * 0.3, s: 0.8, life: 0.28, t: -0.06 * (i + 1), m: o, dmg: f.dmg * 0.6, chain: 0, done: false, src: f.src, from: { x: f.x, y: f.y } })); }   // 연쇄 = 앞 몹에서 다음 몹으로 튐
     }
