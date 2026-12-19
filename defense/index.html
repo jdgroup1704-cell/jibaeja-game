@@ -55,7 +55,7 @@ const NUM = {
   towerUp: 1.6, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
   // [12-19 새 싸움 틀] 스테이지 = 한 전투 90~120초: 1막(1~5) → 정예 습격(6) → 2막(7~11 · 위기 사건 1개) → 보스(12 · 3단계 · 40초 넘으면 분노) · 성벽 20% 아래 = 결사의 종
   //   조사: 웨이브 생존은 「살아남을지 모르는 정점」을 쌓아야 짜릿(bugnet) · 큰 놈 예고가 「아차」 긴장(Siege of Centauri) · 5파동 보스 앞 2초 멈춤 + 경고(가챠 디펜스 개발기) · 럭키 디펜스 지옥 = 더 센 보스 무작위
-  stHpMul: 1.36, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.12,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
+  stHpMul: 1.36, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
     // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
   dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
@@ -233,11 +233,11 @@ const BOSSES = [
 function regionIdx() { if (!G) return 0; return G.mode === 'night' ? 2 : G.mode === 'rush' ? Math.max(0, (G.bn || 1) - 1) % 5 : G.mode === 'tower' ? Math.floor(((G.floor || 1) - 1) / 5) % 5 : G.mode === 'daily' ? Math.floor(Date.now() / 86400000) % 5 : ((G.st || 1) - 1) % 5; }
 // [12-19 로드맵 R84] 지역 규칙(스테이지 판 · 지역은 스테이지마다 돌아감): 판마다 무엇이 다른지 한 줄로 — 같은 판 되풀이 느낌을 줄임 · 근거: 궁수의 전설 챕터 특성 · 운빨존많겜 맵 규칙(옛 기록) · 값은 시험값(로봇 관문이 막으면 고침)
 const REGION_RULE = [
-  { n: '수정 빛', d: '치명타 확률 +10%', ic: 'k_star', crit: 0.10 },
+  { n: '수정 빛', d: '치명 +10% · 몹도 단단해요', ic: 'k_star', crit: 0.10, hp: 1.12 },
   { n: '돌격 길', d: '몹이 빨라요', ic: 'ic_skull', sp: 1.15 },
   { n: '망자의 밤', d: '몹 체력 +10% · 금화 +20%', ic: 'ic_crown', hp: 1.1, gold: 1.2 },
   { n: '얼음 길', d: '몹이 느리지만 단단해요', ic: 'fx_i_ice', sp: 0.9, hp: 1.25 },
-  { n: '불 바닥', d: '10초마다 용암이 몹을 태워요', ic: 'fx_i_fire', lava: 0.04 },
+  { n: '불 바닥', d: '10초마다 용암 · 몹도 성벽도 뜨거워요', ic: 'fx_i_fire', lava: 0.04, lavaWall: 0.02 },
 ];
 function regionRule() { return G && G.mode === 'stage' ? REGION_RULE[regionIdx()] : null; }
 function bossOf() { const B = BOSSES[regionIdx()]; return SHEET[B.k] ? B : BOSSES[0]; }
@@ -555,7 +555,7 @@ function update(dtReal) {
   // 파동
   G.waveT -= dt;
   { const RR = regionRule(); if (RR && !G.ruleShown && G.t > 0.6) { G.ruleShown = 1; pushBanner({ txt: '지역 · ' + RR.n, icon: RR.ic, t: 0, next: RR.d }); }
-    if (RR && RR.lava && G.state === 'play') { G.lavaT = (G.lavaT || 0) + dt; if (G.lavaT >= 10) { G.lavaT = 0; for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die' && !o.boss) hurt(o, o.max * RR.lava, 'lava', 'pink'); addFx('boom', W / 2, (TOP_Y + WALL_Y) / 2, 300, 0.4); G.shake = Math.max(G.shake || 0, 0.1); } } }
+    if (RR && RR.lava && G.state === 'play') { G.lavaT = (G.lavaT || 0) + dt; if (G.lavaT >= 10) { G.lavaT = 0; for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die' && !o.boss) hurt(o, o.max * RR.lava, 'lava', 'pink'); if (RR.lavaWall) G.wall = Math.max(1, G.wall - G.wallMax * RR.lavaWall); addFx('boom', W / 2, (TOP_Y + WALL_Y) / 2, 300, 0.4); G.shake = Math.max(G.shake || 0, 0.1); } } }
   if (G.mode === 'daily' && !G.ruleShown) { G.ruleShown = 1; pushBanner({ txt: '오늘 · ' + G.rule.n, icon: 'ic_daily', t: 0, next: G.rule.d }); }
   G.wallMin = Math.min(G.wallMin, G.wall / G.wallMax);
   if (G.mode === 'rush') {   // 보스 러시: 보스가 쉬지 않고 옴 · 잡으면 3.5초 쉼(성벽 25% 회복) → 더 센 보스 · 호위 몹이 파동마다 따라옴
