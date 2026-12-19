@@ -839,7 +839,7 @@ function mercNeed(lv) { return lv; }                 // 레벨업에 드는 조�
 function mercGold(lv) { return 100 * lv; }
 const mStar = m => (m && m.star) || 1, lvCap = m => 999;
 function starMerc(id) { const m = SAVE.mercs[id]; if (!m) return false; const s = mStar(m); if (s >= STAR_MAX || m.sh < STAR_NEED[s - 1]) return false; m.sh -= STAR_NEED[s - 1]; m.star = s + 1; applyMeta(); saveNow(); return true; }
-function idleRate() { return Math.round(15 * Math.pow(1.3, SAVE.stage - 1) * (1 + 0.1 * (SAVE.tal ? SAVE.tal.lv[7] : 0)) * (typeof monthOn === 'function' && monthOn() ? 1.2 : 1)); }  // 꺼 둔 동안 1분에 쌓이는 금화
+function idleRate() { return Math.round(15 * Math.pow(1.3, SAVE.stage - 1) * (1 + 0.1 * (SAVE.tal ? SAVE.tal.lv[7] : 0) + (typeof relicSum === 'function' ? relicSum('idle') : 0)) * (typeof monthOn === 'function' && monthOn() ? 1.2 : 1)); }  // 꺼 둔 동안 1분에 쌓이는 금화
 function idleGold(now) { const min = Math.min(IDLE_CAP_H * 60, (now - SAVE.idleT) / 60000); return Math.floor(min * idleRate()); }
 
 // ---------- 재능(강화 화면 · 12-18 아처로식 무작위 재능 뽑기) — 효과 숫자는 모두 시험값(대표님 허락 전) ----------
@@ -881,6 +881,7 @@ function applyMeta() {
   META.goldHour = goldHour(Date.now()) ? 2 : 1;
   META.aspdMul = 1 + 0.03 * L[3]; META.goldMul = 1 + 0.05 * L[4]; META.cdMulT = 1 - 0.02 * L[5]; META.mercMul = 1 + 0.05 * L[6];
   META.xpMul = 1 + 0.05 * L[8]; META.bellMul = 1 + 0.05 * L[9]; META.bossMul = (1 + 0.06 * L[10]) * (weekEv().boss || 1);
+  if (SAVE.relics) { META.atkMul *= 1 + relicSum('atk'); META.wallMul *= 1 + relicSum('wall'); META.critAdd += relicSum('crit'); META.rewardMul *= 1 + relicSum('gold'); META.bellMul *= 1 + relicSum('bell'); META.cdMulT *= 1 - relicSum('cd'); META.mercMul *= 1 + relicSum('merc'); META.bossMul *= 1 + relicSum('boss'); }   // 유물(R16)
   META.stage = SAVE.stage;
   META.mercs = SAVE.team.filter(id => SAVE.mercs[id]).map(id => ({ id, lv: SAVE.mercs[id].lv }));
   META.mstar = {}; for (const [id, m] of Object.entries(SAVE.mercs || {})) META.mstar[id] = mStar(m);
@@ -973,6 +974,7 @@ function probTable() {
   T.push({ k: 'luck', nm: '운빨 한 방', pay: '싸움 안 금화(용병값의 1.5배)', grades: [['꽝', NUM.luckP[0]], ['2성 용병', NUM.luckP[1]], ['3성 용병', NUM.luckP[2]]], items: [], notes: ['나오는 용병은 출전한 동료 중 같은 확률'] });
   { const open = TALENTS.map((t, i) => i).filter(i => talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]);
     T.push({ k: 'tal', nm: '재능 돌리기', pay: '금화', grades: [], items: open.map(i => [TALENTS[i][0], 1 / open.length]), notes: ['열린 재능 중 같은 확률(재능 수에 따라 바뀜)', '10번 돌리면 다음 한 번은 원하는 재능을 고름'] }); }
+  T.push({ k: 'relic', nm: '보스 유물', pay: '무료(5스테이지마다 처음 깰 때)', grades: [['일반', RELIC_P[0]], ['희귀', RELIC_P[1]], ['전설', RELIC_P[2]]], items: RELICS.map((r, i) => [r[0] + ' (' + ['일반', '희귀', '전설'][r[2]] + ')', RELIC_P[r[2]] / RELICS.filter(x => x[2] === r[2]).length]), notes: ['등급 안에서는 같은 확률 · 최대 레벨(5)이 된 유물은 빼고 뽑음'] });
   return T;
 }
 const QUICK_COST = [0, 50, 100];
@@ -982,6 +984,19 @@ const QUICK_COST = [0, 50, 100];
 const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
 function weekEv(t) { if (!REALCLOCK()) return {};
   const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
+// [12-19 로드맵 R16] 유물 30: 보스를 처음 깰 때(5스테이지마다) 하나 · 같은 유물은 레벨 업(최대 5) · 영구 능력 — 근거: 궁수의 전설 유물 · 버섯커 키우기 보물(옛 기록) · 값은 시험값(로봇 관문이 막으면 고침)
+//   [이름, 그림, 등급(0 일반 · 1 희귀 · 2 전설), 능력, 레벨마다 값]
+const RELICS = [
+  ['낡은 검자루', 'k_swords', 0, 'atk', 0.02], ['금이 간 방패', 'k_shield', 0, 'wall', 0.03], ['행운 동전', 'fx_p_coin', 0, 'gold', 0.03], ['작은 종', 'k_bell', 0, 'bell', 0.03], ['모래시계', 'k_ff', 0, 'cd', 0.015],
+  ['깃털 장식', 'fx_p_cloud', 0, 'merc', 0.03], ['별 조각', 'fx_p_star', 0, 'crit', 0.01], ['방치 주머니', 'k_chest', 0, 'idle', 0.05], ['부적 목걸이', 'k_neck', 0, 'boss', 0.03], ['불씨', 'fx_p_fire', 0, 'atk', 0.02],
+  ['서리 조각', 'fx_i_ice', 0, 'wall', 0.03], ['번개 조각', 'fx_i_bolt', 0, 'cd', 0.015], ['바람 조각', 'fx_i_tornado', 0, 'merc', 0.03], ['작은 보석', 'fx_p_gem', 0, 'gold', 0.03], ['오래된 반지', 'k_ring', 0, 'crit', 0.01],
+  ['용사의 투구', 'k_gear', 1, 'atk', 0.04], ['성벽의 돌', 'k_shield', 1, 'wall', 0.06], ['황금 저울', 'fx_p_coin', 1, 'gold', 0.06], ['새벽의 종', 'k_bell', 1, 'bell', 0.06], ['시간의 모래', 'k_ff', 1, 'cd', 0.03],
+  ['동료의 깃발', 'fx_p_up', 1, 'merc', 0.06], ['별빛 눈', 'fx_i_star', 1, 'crit', 0.02], ['사냥꾼 표식', 'k_skull', 1, 'boss', 0.06], ['요정 가루', 'fx_i_spark', 1, 'idle', 0.1],
+  ['불사조 깃털', 'fx_p_heart', 2, 'wall', 0.1], ['용의 심장', 'fx_p_fire', 2, 'atk', 0.07], ['폭풍의 눈', 'fx_i_tornado', 2, 'merc', 0.1], ['왕관 조각', 'ic_crown', 2, 'boss', 0.1], ['운명의 별', 'k_star', 2, 'crit', 0.03], ['새벽의 문', 'k_portal', 2, 'gold', 0.1]];
+const RELIC_P = [0.70, 0.25, 0.05], REL_MAX = 5, REL_NM = { atk: '공격', wall: '성벽', gold: '금화', bell: '종 충전', cd: '재사용 단축', merc: '용병 피해', crit: '치명', idle: '방치 보상', boss: '보스 피해' };
+function relicSum(k) { let v = 0; for (const [id, lv] of Object.entries(SAVE.relics || {})) { const R = RELICS[id]; if (R && R[3] === k) v += R[4] * lv; } return v; }
+function relicDrop() { const g = rollGrade(RELIC_P), L = RELICS.map((r, i) => i).filter(i => RELICS[i][2] === g && ((SAVE.relics || {})[i] || 0) < REL_MAX), P = L.length ? L : RELICS.map((r, i) => i).filter(i => ((SAVE.relics || {})[i] || 0) < REL_MAX); if (!P.length) return -1;
+  const id = P[Math.floor(Math.random() * P.length)]; SAVE.relics = SAVE.relics || {}; SAVE.relics[id] = (SAVE.relics[id] || 0) + 1; SAVE.newRelic = id; applyMeta(); return id; }
 function monthOn() { return (SAVE.monthUntil || 0) > Date.now(); }
 function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) - (SAVE.qhN || 0); }
 function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : QUICK_COST[SAVE.qhN || 0]; if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
@@ -1035,7 +1050,7 @@ function onBattleEnd(res) {
   const farm = st < SAVE.stage;
   if (res === 'win' && !farm) {
     R.gold = Math.round(200 * Math.pow(1.3, st - 1) * (((typeof regionRule === 'function' && regionRule()) || {}).gold || 1)); R.gem = 10; if (st > SAVE.best) { R.first = true; R.gem += 20;   // [12-19 R81 30일 로봇] 스테이지 첫 깸 보석 100 → 30: 무과금 보석의 대부분이 첫 깸이라 월정액(하루 100)이 1%도 차이를 못 냄 · 근거 궁수의 전설 2 월정액 500 + 하루 400 · 실버 앤 블러드 330 + 하루 180
-      SAVE.best = st; if (st % 5 === 0) R.fate = { opts: fateOpts(st), pick: -1, done: false }; }
+      SAVE.best = st; if (st % 5 === 0) R.relic = relicDrop(); if (st % 5 === 0) R.fate = { opts: fateOpts(st), pick: -1, done: false }; }
     R.gold = Math.round(R.gold * (META.rewardMul || 1)); R.item = makeGear(rollGrade(GEAR_GRADE_P)); addGear(R.item); SAVE.stage++; SAVE.farm = 0; SAVE.farmN = 0; SAVE.pouch = null;
   } else if (res === 'win') {   // 반복 사냥 승리: 금화 80% · 보석 5 · 장비 25%(시험값 · 허락 전)
     R.gold = Math.round(160 * Math.pow(1.3, st - 1) * (META.rewardMul || 1)); R.gem = 5; R.farm = true; SAVE.farmN = (SAVE.farmN || 0) + 1; { const P = SAVE.pouch = SAVE.pouch || { g: 0, gem: 0, n: 0 }; P.g += R.gold; P.gem += R.gem; P.n++; } if (rnd() < 0.25) { R.item = makeGear(rollGrade(GEAR_GRADE_P)); addGear(R.item); }   // [생각-303] 사냥 주머니: 반복 사냥으로 모은 양(보상은 그대로 바로 들어감 · 보여 주기만)
@@ -1046,4 +1061,4 @@ function onBattleEnd(res) {
   if (monthOn()) R.gold = Math.round(R.gold * 1.15);   // 월정액: 싸움 금화 +15%(R87 · 로봇 셋에서 월정액 앞섬이 +1~3 스테이지로 기준 경계라 체감 늘림)
   SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; R.auto = autoSpend(); applyMeta(); saveNow();
 }
-if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
+if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { RELICS, relicDrop, relicSum, probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }

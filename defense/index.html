@@ -846,7 +846,7 @@ function mercNeed(lv) { return lv; }                 // 레벨업에 드는 조�
 function mercGold(lv) { return 100 * lv; }
 const mStar = m => (m && m.star) || 1, lvCap = m => 999;
 function starMerc(id) { const m = SAVE.mercs[id]; if (!m) return false; const s = mStar(m); if (s >= STAR_MAX || m.sh < STAR_NEED[s - 1]) return false; m.sh -= STAR_NEED[s - 1]; m.star = s + 1; applyMeta(); saveNow(); return true; }
-function idleRate() { return Math.round(15 * Math.pow(1.3, SAVE.stage - 1) * (1 + 0.1 * (SAVE.tal ? SAVE.tal.lv[7] : 0)) * (typeof monthOn === 'function' && monthOn() ? 1.2 : 1)); }  // 꺼 둔 동안 1분에 쌓이는 금화
+function idleRate() { return Math.round(15 * Math.pow(1.3, SAVE.stage - 1) * (1 + 0.1 * (SAVE.tal ? SAVE.tal.lv[7] : 0) + (typeof relicSum === 'function' ? relicSum('idle') : 0)) * (typeof monthOn === 'function' && monthOn() ? 1.2 : 1)); }  // 꺼 둔 동안 1분에 쌓이는 금화
 function idleGold(now) { const min = Math.min(IDLE_CAP_H * 60, (now - SAVE.idleT) / 60000); return Math.floor(min * idleRate()); }
 
 // ---------- 재능(강화 화면 · 12-18 아처로식 무작위 재능 뽑기) — 효과 숫자는 모두 시험값(대표님 허락 전) ----------
@@ -888,6 +888,7 @@ function applyMeta() {
   META.goldHour = goldHour(Date.now()) ? 2 : 1;
   META.aspdMul = 1 + 0.03 * L[3]; META.goldMul = 1 + 0.05 * L[4]; META.cdMulT = 1 - 0.02 * L[5]; META.mercMul = 1 + 0.05 * L[6];
   META.xpMul = 1 + 0.05 * L[8]; META.bellMul = 1 + 0.05 * L[9]; META.bossMul = (1 + 0.06 * L[10]) * (weekEv().boss || 1);
+  if (SAVE.relics) { META.atkMul *= 1 + relicSum('atk'); META.wallMul *= 1 + relicSum('wall'); META.critAdd += relicSum('crit'); META.rewardMul *= 1 + relicSum('gold'); META.bellMul *= 1 + relicSum('bell'); META.cdMulT *= 1 - relicSum('cd'); META.mercMul *= 1 + relicSum('merc'); META.bossMul *= 1 + relicSum('boss'); }   // 유물(R16)
   META.stage = SAVE.stage;
   META.mercs = SAVE.team.filter(id => SAVE.mercs[id]).map(id => ({ id, lv: SAVE.mercs[id].lv }));
   META.mstar = {}; for (const [id, m] of Object.entries(SAVE.mercs || {})) META.mstar[id] = mStar(m);
@@ -980,6 +981,7 @@ function probTable() {
   T.push({ k: 'luck', nm: '운빨 한 방', pay: '싸움 안 금화(용병값의 1.5배)', grades: [['꽝', NUM.luckP[0]], ['2성 용병', NUM.luckP[1]], ['3성 용병', NUM.luckP[2]]], items: [], notes: ['나오는 용병은 출전한 동료 중 같은 확률'] });
   { const open = TALENTS.map((t, i) => i).filter(i => talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]);
     T.push({ k: 'tal', nm: '재능 돌리기', pay: '금화', grades: [], items: open.map(i => [TALENTS[i][0], 1 / open.length]), notes: ['열린 재능 중 같은 확률(재능 수에 따라 바뀜)', '10번 돌리면 다음 한 번은 원하는 재능을 고름'] }); }
+  T.push({ k: 'relic', nm: '보스 유물', pay: '무료(5스테이지마다 처음 깰 때)', grades: [['일반', RELIC_P[0]], ['희귀', RELIC_P[1]], ['전설', RELIC_P[2]]], items: RELICS.map((r, i) => [r[0] + ' (' + ['일반', '희귀', '전설'][r[2]] + ')', RELIC_P[r[2]] / RELICS.filter(x => x[2] === r[2]).length]), notes: ['등급 안에서는 같은 확률 · 최대 레벨(5)이 된 유물은 빼고 뽑음'] });
   return T;
 }
 const QUICK_COST = [0, 50, 100];
@@ -989,6 +991,19 @@ const QUICK_COST = [0, 50, 100];
 const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
 function weekEv(t) { if (!REALCLOCK()) return {};
   const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
+// [12-19 로드맵 R16] 유물 30: 보스를 처음 깰 때(5스테이지마다) 하나 · 같은 유물은 레벨 업(최대 5) · 영구 능력 — 근거: 궁수의 전설 유물 · 버섯커 키우기 보물(옛 기록) · 값은 시험값(로봇 관문이 막으면 고침)
+//   [이름, 그림, 등급(0 일반 · 1 희귀 · 2 전설), 능력, 레벨마다 값]
+const RELICS = [
+  ['낡은 검자루', 'k_swords', 0, 'atk', 0.02], ['금이 간 방패', 'k_shield', 0, 'wall', 0.03], ['행운 동전', 'fx_p_coin', 0, 'gold', 0.03], ['작은 종', 'k_bell', 0, 'bell', 0.03], ['모래시계', 'k_ff', 0, 'cd', 0.015],
+  ['깃털 장식', 'fx_p_cloud', 0, 'merc', 0.03], ['별 조각', 'fx_p_star', 0, 'crit', 0.01], ['방치 주머니', 'k_chest', 0, 'idle', 0.05], ['부적 목걸이', 'k_neck', 0, 'boss', 0.03], ['불씨', 'fx_p_fire', 0, 'atk', 0.02],
+  ['서리 조각', 'fx_i_ice', 0, 'wall', 0.03], ['번개 조각', 'fx_i_bolt', 0, 'cd', 0.015], ['바람 조각', 'fx_i_tornado', 0, 'merc', 0.03], ['작은 보석', 'fx_p_gem', 0, 'gold', 0.03], ['오래된 반지', 'k_ring', 0, 'crit', 0.01],
+  ['용사의 투구', 'k_gear', 1, 'atk', 0.04], ['성벽의 돌', 'k_shield', 1, 'wall', 0.06], ['황금 저울', 'fx_p_coin', 1, 'gold', 0.06], ['새벽의 종', 'k_bell', 1, 'bell', 0.06], ['시간의 모래', 'k_ff', 1, 'cd', 0.03],
+  ['동료의 깃발', 'fx_p_up', 1, 'merc', 0.06], ['별빛 눈', 'fx_i_star', 1, 'crit', 0.02], ['사냥꾼 표식', 'k_skull', 1, 'boss', 0.06], ['요정 가루', 'fx_i_spark', 1, 'idle', 0.1],
+  ['불사조 깃털', 'fx_p_heart', 2, 'wall', 0.1], ['용의 심장', 'fx_p_fire', 2, 'atk', 0.07], ['폭풍의 눈', 'fx_i_tornado', 2, 'merc', 0.1], ['왕관 조각', 'ic_crown', 2, 'boss', 0.1], ['운명의 별', 'k_star', 2, 'crit', 0.03], ['새벽의 문', 'k_portal', 2, 'gold', 0.1]];
+const RELIC_P = [0.70, 0.25, 0.05], REL_MAX = 5, REL_NM = { atk: '공격', wall: '성벽', gold: '금화', bell: '종 충전', cd: '재사용 단축', merc: '용병 피해', crit: '치명', idle: '방치 보상', boss: '보스 피해' };
+function relicSum(k) { let v = 0; for (const [id, lv] of Object.entries(SAVE.relics || {})) { const R = RELICS[id]; if (R && R[3] === k) v += R[4] * lv; } return v; }
+function relicDrop() { const g = rollGrade(RELIC_P), L = RELICS.map((r, i) => i).filter(i => RELICS[i][2] === g && ((SAVE.relics || {})[i] || 0) < REL_MAX), P = L.length ? L : RELICS.map((r, i) => i).filter(i => ((SAVE.relics || {})[i] || 0) < REL_MAX); if (!P.length) return -1;
+  const id = P[Math.floor(Math.random() * P.length)]; SAVE.relics = SAVE.relics || {}; SAVE.relics[id] = (SAVE.relics[id] || 0) + 1; SAVE.newRelic = id; applyMeta(); return id; }
 function monthOn() { return (SAVE.monthUntil || 0) > Date.now(); }
 function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) - (SAVE.qhN || 0); }
 function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : QUICK_COST[SAVE.qhN || 0]; if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
@@ -1042,7 +1057,7 @@ function onBattleEnd(res) {
   const farm = st < SAVE.stage;
   if (res === 'win' && !farm) {
     R.gold = Math.round(200 * Math.pow(1.3, st - 1) * (((typeof regionRule === 'function' && regionRule()) || {}).gold || 1)); R.gem = 10; if (st > SAVE.best) { R.first = true; R.gem += 20;   // [12-19 R81 30일 로봇] 스테이지 첫 깸 보석 100 → 30: 무과금 보석의 대부분이 첫 깸이라 월정액(하루 100)이 1%도 차이를 못 냄 · 근거 궁수의 전설 2 월정액 500 + 하루 400 · 실버 앤 블러드 330 + 하루 180
-      SAVE.best = st; if (st % 5 === 0) R.fate = { opts: fateOpts(st), pick: -1, done: false }; }
+      SAVE.best = st; if (st % 5 === 0) R.relic = relicDrop(); if (st % 5 === 0) R.fate = { opts: fateOpts(st), pick: -1, done: false }; }
     R.gold = Math.round(R.gold * (META.rewardMul || 1)); R.item = makeGear(rollGrade(GEAR_GRADE_P)); addGear(R.item); SAVE.stage++; SAVE.farm = 0; SAVE.farmN = 0; SAVE.pouch = null;
   } else if (res === 'win') {   // 반복 사냥 승리: 금화 80% · 보석 5 · 장비 25%(시험값 · 허락 전)
     R.gold = Math.round(160 * Math.pow(1.3, st - 1) * (META.rewardMul || 1)); R.gem = 5; R.farm = true; SAVE.farmN = (SAVE.farmN || 0) + 1; { const P = SAVE.pouch = SAVE.pouch || { g: 0, gem: 0, n: 0 }; P.g += R.gold; P.gem += R.gem; P.n++; } if (rnd() < 0.25) { R.item = makeGear(rollGrade(GEAR_GRADE_P)); addGear(R.item); }   // [생각-303] 사냥 주머니: 반복 사냥으로 모은 양(보상은 그대로 바로 들어감 · 보여 주기만)
@@ -1053,7 +1068,7 @@ function onBattleEnd(res) {
   if (monthOn()) R.gold = Math.round(R.gold * 1.15);   // 월정액: 싸움 금화 +15%(R87 · 로봇 셋에서 월정액 앞섬이 +1~3 스테이지로 기준 경계라 체감 늘림)
   SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; R.auto = autoSpend(); applyMeta(); saveNow();
 }
-if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
+if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { RELICS, relicDrop, relicSum, probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
 
 // ---------- 화면 (그림을 놓기만 함 · 상자 · 원 · 선을 코드로 그리지 않음) ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -1822,11 +1837,13 @@ function equipBest() { let n = 0; for (const sl of GSL) { const best = SAVE.bag.
 const TG = i => { const top = HH - 548, cw = 100, gx = (W - 4 * cw) / 2; return { x: gx + (i % 4) * cw + 4, y: top + Math.floor(i / 4) * 104, w: cw - 8, h: 96 }; };
 const TBTN = () => ({ x: W / 2 - 130, y: HH - 204, w: 260, h: 86 });
 const RBBTN = { x: W - 78, y: 66, w: 64, h: 64 };
+const RELBTN = { x: W - 78, y: 168, w: 64, h: 64 };   // [R16] 유물 창 단추(환생 문 아래)
 function talShown(i) { const sp = LOB.spin; return talLv(i) - (sp && sp.res === i && sp.t < sp.dur ? 1 : 0); }
 function lobUp() {
   if (!LOB.hero) { LOB.hero = new Anim('hero'); LOB.hero.play(lobbyM('hero')); }
   talLv(0); SAVE.seen = SAVE.seen || {}; const sp = LOB.spin, sel = LOB.tsel != null ? LOB.tsel : 0, T = TALENTS[sel];
   img('ui_ribbon', 36, 62, 324, 96); imgC('ic_anvil', 198, 62 + 96 * RIB_MID, 40, 40);   // [12-19] 제목 = 모루 그림
+  { const r = RELBTN; img('ui_round', r.x, r.y, r.w, r.h); imgC('fx_p_star', r.x + r.w / 2, r.y + r.h / 2 - 2, 40, 40); text('유물', r.x + r.w / 2, r.y + r.h + 8, 13, '#c9f0ff', '#14104a'); if (SAVE.newRelic != null) redDot(r.x + r.w - 8, r.y + 8, 18); }
   { const r = RBBTN; img('ui_round', r.x, r.y, r.w, r.h); imgC('ic_portal', r.x + r.w / 2, r.y + r.h / 2 - 2, 44, 44); if (rbGain() >= 30 && (SAVE.stage || 1) >= (SAVE.best || 0) - 1) redDot(r.x + r.w - 8, r.y + 8, 20); }   // 환생할 만할 때(돌 30개 이상 · 최고 기록 근처에서 막힘) 빨간 점
   // 영웅(화로 앞) + 고른 재능 카드
   const midY = HH - 560; if (IMG.shadow) img('shadow', 70, midY - 10, 110, 24, 0.6);
@@ -1886,7 +1903,7 @@ function lobSummon() {
   if (LOB.prob) drawProb();
 }
 // [12-19 R33 · R76] 확률 창: 뽑을 수 있는 것 다섯 갈래(용병 · 장비 상자 · 첫 승리 장비 · 운빨 한 방 · 재능)를 칸마다 — 표는 probTable() 하나(누리집 prob.html 과 같은 값)
-const PTAB = i => ({ x: 22 + i * ((W - 44) / 5), y: 128, w: (W - 44) / 5 - 4, h: 48 });
+const PTAB = i => { const n = probTable().length; return { x: 22 + i * ((W - 44) / n), y: 128, w: (W - 44) / n - 4, h: 48 }; };
 const PCL = () => ({ x: W - 80, y: 64, w: 60, h: 60 }), PWEB = () => ({ x: 20, y: 64, w: 60, h: 60 });
 const PFMT = p => (p * 100).toFixed(p < 0.01 ? 3 : p < 0.1 ? 2 : 1) + '%';   // 누리집(make_prob)과 같은 자릿수 규칙은 아니어도 반올림 없이 보이게(0.375%)
 function drawProb() {
@@ -1898,7 +1915,7 @@ function drawProb() {
   dimBack(); img('ui_panel', 12, 96, W - 24, PHh); img('ui_ribbon', 52, 52, W - 104, 90); text('확률 정보', W / 2, 52 + 90 * RIB_MID, 20, '#ffffff', '#2a0f4a');
   { const c = PCL(); img('s_ring', c.x, c.y, c.w, c.h); text('닫기', c.x + c.w / 2, c.y + c.h / 2, 14, '#ffffff', '#14104a'); }
   { const c = PWEB(); img('s_ring', c.x, c.y, c.w, c.h); text('누리집', c.x + c.w / 2, c.y + c.h / 2, 13, '#ffffff', '#14104a'); }   // 법: 게임 밖(누리집)에도 같은 확률
-  T.forEach((t, i) => { const b = PTAB(i); img(i === k ? 'ui_tab_on' : 'ui_tab', b.x, b.y, b.w, b.h, i === k ? 1 : 0.8); fitText(t.nm.replace('스테이지 첫 승리 ', '첫 승리 '), b.x + b.w / 2, b.y + b.h / 2 + 1, 13, b.w - 8, '#ffffff', '#14104a', 'center'); });
+  T.forEach((t, i) => { const b = PTAB(i); img(i === k ? 'ui_tab_on' : 'ui_tab', b.x, b.y, b.w, b.h, i === k ? 1 : 0.8); fitText(t.nm.replace('스테이지 첫 승리 ', '첫 승리 ').replace('보스 ', ''), b.x + b.w / 2, b.y + b.h / 2 + 1, 13, b.w - 8, '#ffffff', '#14104a', 'center'); });
   let y = 196; fitText('값: ' + R.pay, W / 2, y, 15, W - 70, '#fff6a0', '#14104a', 'center'); y += 30;
   if (R.grades.length) { const n = R.grades.length, cw = (W - 64) / Math.min(4, n); R.grades.forEach(([nm, p], i) => { const x = 32 + (i % 4) * cw, yy = y + Math.floor(i / 4) * 52; img('ui_card', x + 2, yy, cw - 4, 46, 0.9); text(nm, x + cw / 2, yy + 14, 13, (GRADES[i] && R.k !== 'luck') ? GRADES[i].col : '#ffffff', '#14104a'); text(PFMT(p), x + cw / 2, yy + 33, 15, '#ffffff', '#14104a'); }); y += gH; }
   const fs = Math.min(14, lh - 2);
@@ -1941,7 +1958,7 @@ function tapLobby(x, y) {
   if (LOB.result) { const R = LOB.result; if (R.t < R.items.length * 0.12 + 0.4) { R.t = R.items.length * 0.12 + 0.4; return; } const b = RBTN();
     if (R.again && inRect(x, y, b.re)) { const r = R.again.f(R.again.n); if (r) { LOB.result = { title: R.title, items: r, t: 0, again: R.again }; playSfx(r.some(it => (it.g || 0) >= 3) ? 'legend' : 'summon'); } else toast('보석이 모자람'); return; }
     if (inRect(x, y, b.ok) || !R.again) LOB.result = null; return; }
-  if (LOB.prob) { for (let i = 0; i < 5; i++) if (inRect(x, y, PTAB(i))) { LOB.ptab = i; playSfx('tap'); return; } if (inRect(x, y, PWEB())) { try { window.open('prob.html', '_blank'); } catch (e) {} return; } if (inRect(x, y, PCL()) || y > HH - 110 || y < 40) LOB.prob = false; return; }
+  if (LOB.prob) { for (let i = 0; i < probTable().length; i++) if (inRect(x, y, PTAB(i))) { LOB.ptab = i; playSfx('tap'); return; } if (inRect(x, y, PWEB())) { try { window.open('prob.html', '_blank'); } catch (e) {} return; } if (inRect(x, y, PCL()) || y > HH - 110 || y < 40) LOB.prob = false; return; }
   if (LOB.chal) { for (let i = 0; i < CHAL.length; i++) if (inRect(x, y, CHALGO(i)) || inRect(x, y, CHALCARD(i))) { if ((SAVE.best || 0) >= CHAL[i][3]) { LOB.chal = false; startBattle(CHAL[i][0]); } else toast('스테이지 ' + CHAL[i][3] + '을 깨면 열려요'); return; } LOB.chal = false; return; }
   if (LOB.ret) { tapReturn(x, y); return; }
   if (LOB.offer) { tapOffer(x, y); return; }
@@ -1968,6 +1985,7 @@ function tapLobby(x, y) {
     if (!SAVE.bag.length && inRect(x, y, GBOX())) { LOB.tab = 'summon'; LOB.sumTab = 'gear'; }
   } else if (LOB.tab === 'up') {
     if (LOB.spin) return;   // 도는 동안 다른 단추 막음
+    if (inRect(x, y, RELBTN)) { LOB.panel = 'relic'; SAVE.newRelic = null; saveNow(); playSfx('tap'); return; }
     if (inRect(x, y, RBBTN)) {   // 환생: 되돌리기 어려운 일이라 두 번 눌러야 함
       LOB.panel = 'rb'; playSfx('tap'); return; }   // [R86] 두 번 누르기 대신 환생 창(얻는 것 · 잃는 것을 보고 고름)
     for (let i = 0; i < TALENTS.length; i++) if (inRect(x, y, TG(i))) {
@@ -2090,7 +2108,7 @@ const QTABS = () => [0, 1, 2].map(i => ({ x: PANEL.x + 24 + i * ((PANEL.w - 48) 
 const QROW = (i, top) => ({ x: PANEL.x + 18, y: PANEL.y + top + i * 66, w: PANEL.w - 36, h: 60 });
 const ACHEST = i => ({ x: PANEL.x + 40 + (PANEL.w - 110) * ACT_CHEST[i][0] / 100 - 26, y: PANEL.y + 122, w: 52, h: 52 });
 const QIC = { battles: 'ic_battle', kills: 'ic_skull', pulls: 'ic_portal', up: 'ic_anvil', idle: 'ic_chest', luck: 'ic_combo', boss: 'ic_crown', days: 'ic_daily' }, QNM = { battles: '전투', kills: '처치', pulls: '소환', up: '강화', idle: '방치 보상', luck: '운빨 한 방', boss: '보스', days: '출석' };
-const TITLE = { set: '설정', combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스', rb: '환생' };
+const TITLE = { set: '설정', combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스', rb: '환생', relic: '유물' };
 function rowBox(r, on) { img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h, on ? 1 : 0.95); }
 function pbtn(r, label, on) { const b = PBTN(r); img(on ? 'ui_tab_on' : 'ui_card', b.x, b.y, b.w, b.h, on ? 1 : 0.7); text(label, b.x + b.w / 2, b.y + b.h / 2 + 1, 15, on ? '#ffffff' : '#d9d2f5', '#14104a'); }
 function barArt(x, y, w, h, p, gold) { img('ui_prog', x, y, w, h); const T = IMG[gold ? 'bar_red' : 'bar_blue']; if (T && p > 0) { const pe = 0.08 + 0.84 * Math.min(1, p); ctx.drawImage(T, 0, 0, T.width * pe, T.height, x, y - 1, w * pe, h + 2); } }   // [12-19 팝업 새 틀] 진행 막대 = 그림
@@ -2099,7 +2117,7 @@ function rewIcon([k, n], x, y) { imgC(k === 'gem' ? 'ic_gem' : k === 'gbox' ? 'i
 function dimBack() { const B = IMG['lobby_' + LOB.tab + '_bg']; ctx.save(); ctx.globalAlpha = 0.78; ctx.filter = 'brightness(0.18) blur(3px)'; if (B) { const k = Math.max(W / B.width, HH / B.height), bw = B.width * k, bh = B.height * k; ctx.drawImage(B, (W - bw) / 2, HH - bh, bw, bh); } ctx.restore(); }   // 뒤를 어둡게 = 그림을 어둡게 한 장 더(코드 네모 칠 대신)
 function drawPanel() {
   if (LOB.panel === 'shop') { drawShop(); return; }
-  const k = LOB.panel, S = sideSave(), h = k === 'quest' && LOB.qtab !== 'ach' ? (LOB.qtab === 'week' ? 140 + 6 * 66 + 26 : 196 + 6 * 66 + 26) : k === 'mail' ? 150 + 2 * 84 : k === 'rb' ? 150 + 5 * 84 : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
+  const k = LOB.panel, S = sideSave(), h = k === 'quest' && LOB.qtab !== 'ach' ? (LOB.qtab === 'week' ? 140 + 6 * 66 + 26 : 196 + 6 * 66 + 26) : k === 'mail' ? 150 + 2 * 84 : k === 'rb' ? 150 + 5 * 84 : k === 'relic' ? Math.min(PH(), 150 + 6 * 84) : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
   dimBack();
   img('ui_panel', PANEL.x, PANEL.y, PANEL.w, h); img('ui_ribbon', PANEL.x + 40, PANEL.y - 18, PANEL.w - 80, 96); text(TITLE[k], W / 2, PANEL.y - 18 + 96 * RIB_MID, 20, '#ffffff', '#2a0f4a');
   const c = PCLOSE(); img('s_ring', c.x, c.y, c.w, c.h); text('닫기', c.x + c.w / 2, c.y + c.h / 2, 15, '#ffffff', '#14104a');
@@ -2146,6 +2164,13 @@ function drawPanel() {
         imgC(QIC[q.k], r.x + 32, r.y + r.h / 2, 44, 44); fitText(q.nm, r.x + 62, r.y + 18, 15, 170, '#ffffff', '#14104a', 'left');
         barArt(r.x + 60, r.y + 32, 150, 20, v / q.need); text(fmt(v) + '/' + fmt(q.need), r.x + 135, r.y + 42, 12, '#ffffff', '#0d0a2a');
         const bx = r.x + r.w - 112, by = r.y + r.h / 2; rewIcon(q.rew, bx, by); if (got) stamp(r.x + r.w - 26, by, 36); else if (done) { const bob = 1 + 0.06 * Math.sin(LOB.t * 6); ctx.save(); ctx.translate(r.x + r.w - 26, by); ctx.scale(bob, bob); imgC('k_chest', 0, 0, 40, 40); ctx.restore(); } }); }
+  } else if (k === 'relic') {   // [R16] 유물 30칸: 가진 것 = 그림 + 레벨 · 없는 것 = 그림자 · 위에 모은 능력 합
+    const have = Object.keys(SAVE.relics || {}).length, cw = (PANEL.w - 40) / 5, ch = Math.min(84, (h - 190) / 6);
+    text('모음 ' + have + ' / ' + RELICS.length, W / 2, PANEL.y + 80, 15, '#c9f0ff', '#14104a');
+    { const S = ['atk', 'wall', 'gold', 'merc', 'crit', 'boss'].map(k2 => REL_NM[k2] + ' +' + Math.round(relicSum(k2) * 100) + '%').join(' · '); fitText(S, W / 2, PANEL.y + 104, 13, PANEL.w - 40, '#9dffb0', '#14104a', 'center'); }
+    RELICS.forEach((R, i) => { const lv = (SAVE.relics || {})[i] || 0, x = PANEL.x + 20 + (i % 5) * cw, y = PANEL.y + 124 + Math.floor(i / 5) * ch;
+      img(lv ? 'ui_card' : 'ui_tab', x + 2, y + 2, cw - 4, ch - 4, lv ? 1 : 0.6); ctx.save(); if (!lv) ctx.filter = 'brightness(0) opacity(0.5)'; imgC(R[1], x + cw / 2, y + ch / 2 - 8, ch * 0.5, ch * 0.5); ctx.restore();
+      if (lv) { text('레벨 ' + lv, x + cw / 2, y + ch - 14, 12, ['#ffffff', '#8fd0ff', '#ffd860'][R[2]], '#14104a'); } else text('?', x + cw / 2, y + ch - 14, 13, '#8a85a9', '#14104a'); });
   } else if (k === 'rb') {   // [12-19 로드맵 R86] 환생 창: 가장 큰 성장 줄인데 문 단추 두 번 + 알림 한 줄뿐이던 것 → 얻는 것 · 처음으로 돌아가는 것 · 남는 것을 그림으로(근거: 방치형 환생 화면 공통 = 얻는 수 · 배율 전후 · 초기화 목록 — 탭 타이탄 2 · 애드벤처 캐피털리스트, 옛 기록)
     const g = rbGain(), now = rbMul(SAVE.rb || 0), aft = rbMul((SAVE.rb || 0) + g);
     { const r = PROW(0); rowBox(r, g > 0); imgC('ic_portal', r.x + 40, r.y + r.h / 2, 56, 56); text('지금 스테이지 ' + (SAVE.stage || 1), r.x + 80, r.y + 26, 17, '#ffffff', '#14104a', 'left'); text(g > 0 ? '환생석 +' + fmt(g) : RB_MIN + '스테이지부터 환생', r.x + 80, r.y + 54, 17, g > 0 ? '#fff6a0' : '#c9f0ff', '#14104a', 'left'); }
