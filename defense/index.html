@@ -225,7 +225,7 @@ function doMerc() {
 // [12-19 근거: 운빨존많겜 「운빨로 큰 거 한 방」 룰렛 · 기댓값이 그냥 소환보다 조금 낮고(0.93) 한 번에 크게] 운빨 한 방: 소환 값의 1.5배 · 꽝 45% · 2성 40% · 3성 15%
 function luckCost() { return Math.round(NUM.mercCost(G.mercN || 0) * 1.5); }
 function doLuck() {
-  if (G.state !== 'play') return false; const i = G.slots.indexOf(null), c = luckCost(); if (i < 0 || G.gold < c) return false; G.gold -= c; G.log.luck = (G.log.luck || 0) + 1;
+  if (G.state !== 'play') return false; const i = G.slots.indexOf(null), c = luckCost(); if (typeof tipDone === 'function' && i >= 0 && G.gold >= c) tipDone('luck'); if (i < 0 || G.gold < c) return false; G.gold -= c; G.log.luck = (G.log.luck || 0) + 1;
   const r = Math.random(), st = r < 0.45 ? 0 : r < 0.85 ? 2 : 3; const x = 92 + i * 0, fx = MERC_X[i];
   if (!st) { pushBanner({ txt: '꽝!', icon: 'ic_skull', t: 0 }); addFx('msplash', fx, 640, 90, 0.45); sfx('luck_fail'); return true; }
   const D = deck(), id = D[Math.floor(Math.random() * D.length)], m = makeMerc(id, i, st, mercLvOf(id)); m.pop = 0.8; G.mercN = (G.mercN || 0) + 1; G.slots[i] = m; syncMercs();
@@ -234,7 +234,7 @@ function doLuck() {
 // [12-19 근거: 그로우 캐슬 · 영웅 전쟁 = 기운이 차면 영웅을 눌러 기술 · 나머지는 저절로] 용병 기운: 쏠 때마다 차고 가득 차면 빛남 → 누르면(자동이면 저절로) 속성 큰 기술
 const MSK = { fire: ['fx_i_fire', 1.0], ice: ['fx_i_ice', 0.9], bolt: ['fx_i_bolt', 1.0], wind: ['fx_i_tornado', 0.9] };
 function mercSkill(m) {
-  if (!m || (m.en || 0) < 100 || G.state !== 'play') return false; m.en = 0; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > 120); if (!live.length) { m.en = 100; return false; }
+  if (!m || (m.en || 0) < 100 || G.state !== 'play') return false; if (typeof tipDone === 'function' && !G.auto) tipDone('msk'); m.en = 0; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > 120); if (!live.length) { m.en = 100; return false; }
   const t = live.reduce((a, b) => (b.y > a.y ? b : a)), e = ELEM[m.id] || 'wind', R = 120, dmg = (m.pot || 50) * 3.2 * MSK[e][1];
   for (const o of live) if (Math.hypot(o.x - t.x, o.y - t.y) < R) { hurt(o, dmg, 'merc', e === 'ice' ? 'ice' : 'white'); if (e === 'ice') o.slowT = 2.5; }
   addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (BARKS[e] || BARKS.wind)[0], true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); return true;
@@ -242,7 +242,7 @@ function mercSkill(m) {
 // 판 안 합성: a 를 b 위로(같은 용병 · 같은 별) → b 별 +1 · a 칸 비움
 function canMerge(a, b) { return a && b && a !== b && a.id === b.id && a.star === b.star && b.star < 5; }
 function mergeMerc(a, b) {
-  if (!canMerge(a, b)) return false; G.slots[a.slot] = null; b.star++; b.pop = 0.7; b.cd = Math.min(b.cd, 0.3); syncMercs();
+  if (!canMerge(a, b)) return false; if (typeof tipDone === 'function') tipDone('merge'); G.slots[a.slot] = null; b.star++; b.pop = 0.7; b.cd = Math.min(b.cd, 0.3); syncMercs();
   addFx('boom', b.x, b.y - 40, 170, 0.55); addFx('spark', b.x, b.y - 70, 90, 0.7); G.shake = Math.max(G.shake, 0.15); G.log.merges = (G.log.merges || 0) + 1; sfx('merge'); return true;
 }
 // [12-19 대표님 「1성 · 2성 있으면 자리가 없어서 합성도 못 하고」] 칸이 막혔을 때 빠져나갈 길: 팔기(돌려받기 50%) · 약한 용병 바꾸기 · 자동이면 저절로 합치기
@@ -256,7 +256,7 @@ function autoMerge() { for (const b of G.slots) for (const a of G.slots) if (can
 // 새벽 종: 가득 차면 화면 덮는 한 방
 function doSum() {
   if (G.state !== 'play' || G.bell < NUM.bellNeed || G.skillQ.includes('sum')) return false;
-  G.bell = 0; G.sumN = (G.sumN || 0) + 1; G.skillQ.unshift('sum'); sfx('bell'); return true;   // 한 방은 줄 맨 앞에(지금 동작이 끝나면 바로)
+  if (typeof tipDone === 'function') tipDone('bell'); G.bell = 0; G.sumN = (G.sumN || 0) + 1; G.skillQ.unshift('sum'); sfx('bell'); return true;   // 한 방은 줄 맨 앞에(지금 동작이 끝나면 바로)
 }
 // 로봇 손: 종이 차면 한 방 · 합칠 수 있으면 합침 · 빈 칸이면 용병 소환 · 아니면 강화(사람이 하는 순서를 흉내)
 function botStep() { doSum(); autoMerge(); if (G.slots.includes(null) ? !doMerc() : true) { if (!(G.slots.includes(null) && G.gold < NUM.mercCost(G.mercN || 0))) doUp(); } }
@@ -424,7 +424,7 @@ function openPick() {
   }
   G.pick = { opts, rec: recommend(opts), t: 0 }; G.state = 'pick';
 }
-function choose(i) {
+function choose(i) { if (typeof tipDone === 'function') tipDone('pick');
   const c = G.pick.opts[i]; G.cards[c.id] = (G.cards[c.id] || 0) + 1; G.log.picks.push(c.id); G.log.cards++;
   if (c.id === 'laser' || c.id === 'ice' || c.id === 'bolt') G.cd[c.id] = Math.min(G.cd[c.id], 0.3);
   G.pick = null; G.state = 'play';
@@ -787,10 +787,12 @@ function pullMerc(n) {
     SAVE.pity++; let g = rollGrade(GRADES.map(x => x.p));
     if (SAVE.pity >= PITY) g = 3;
     if (g === 3) SAVE.pity = 0;
+    if (n === 10 && i === n - 1 && !SAVE.first10 && !out.some(x => x.g >= 2)) g = Math.max(g, 2);   // [12-19 로드맵 R2 · 근거: AFK 저니 · 대부분 뽑기 게임 = 첫 10연 영웅 이상 확정] 처음 10연은 마지막 칸이 영웅 이상
     const P = MERC_POOL(g); const id = P[Math.floor(Math.random() * P.length)] || MERC_POOL(0)[0]; const had = !!SAVE.mercs[id];
     if (had) SAVE.mercs[id].sh++; else SAVE.mercs[id] = { lv: 1, sh: 0, isNew: 1 };
     out.push({ kind: 'merc', id, g, isNew: !had });
   }
+  if (n === 10) SAVE.first10 = 1;
   if (SAVE.team.length < 2) for (const id of MERC_ALL().reverse()) if (SAVE.mercs[id] && !SAVE.team.includes(id) && SAVE.team.length < 2) SAVE.team.push(id);
   applyMeta(); saveNow(); return out;
 }
@@ -945,7 +947,7 @@ addEventListener('resize', fit);
 
 const IMG = {};
 const UI1219 = ['k_pause','k_ff','k_auto','k_bell','k_anvil','k_portal','k_chest','k_mail','k_gear','k_swords','k_shield','k_ring','k_neck','k_star','k_lock','k_skull','card_blue','card_red','card_purple','ban_red','ban_boss','ban_win','ban_lose','ban_blue','btn_gold','btn_red','btn_navy','btn_wing','btn_gray','bar_coin','bar_gem','bar_blue','bar_red','pnl_tall','tab_on','tab_off','slot_blue','slot_purple','slot_orange','slot_gold','frame_navy','frame_stone'].map(k => k + '.webp');   // [12-19 12:2x] 시드림 5.0 프로 UI 6판(72크레딧 · 대표님 「응」) — design/ui_kit/prompts_1219.json
-const ART = [...UI1219, ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
+const ART = [...UI1219, ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
   .concat([0, 1, 2, 3].map(i => 'frame_' + i + '.webp')).concat([...Array(12).keys()].map(i => 'eq_' + i + '.webp')).concat(['archer', 'fire', 'frost', 'dwarf'].map(n => 'merc_' + n + '.webp'))
   .concat(CARDS.map(c => c.ic + '.webp'));
 for (const k of Object.keys(FXA)) ART.push('fxa_' + k + '.webp');
@@ -1143,6 +1145,7 @@ function render() {
   if (G.state === 'pick') drawPick();
   if (G.state === 'win' || G.state === 'lose') { drawEnd(); drawFate(); }
   ctx.restore();
+  drawTips();
   if (G.paused && G.state === 'play') { img('ui_banner', 45, 318, 360, 100); imgC('ic_pause', W / 2 - 46, 362, 40, 40); text('멈춤', W / 2 + 14, 362, 28); img('ui_btn_purple', PAUSE_SHOW.x, PAUSE_SHOW.y, PAUSE_SHOW.w, PAUSE_SHOW.h); imgC('ic_stats', W / 2 - 54, PAUSE_SHOW.y + 34, 34, 34); text('동작', W / 2 + 10, PAUSE_SHOW.y + 34, 20); if (MODE_LOBBY_OK()) { img('ui_btn_blue', PAUSE_LOBBY.x, PAUSE_LOBBY.y, PAUSE_LOBBY.w, PAUSE_LOBBY.h); imgC('ic_portal', W / 2 - 54, PAUSE_LOBBY.y + 36, 34, 34); text('로비', W / 2 + 10, PAUSE_LOBBY.y + 36, 20); } }
   if (G.paused && G.state === 'play') { img('ui_btn_blue', PAUSE_SND.x, PAUSE_SND.y, PAUSE_SND.w, PAUSE_SND.h); imgC('ic_bell', W / 2 - 54, PAUSE_SND.y + 35, 34, 34, SND.on ? 1 : 0.4); text(SND.on ? '소리 켬' : '소리 끔', W / 2 + 10, PAUSE_SND.y + 35, 20); }
   if (G.paused && G.state === 'play' && MODE_LOBBY_OK()) { const b = PAUSE_AUTO, on = !!SAVE.autoUp; img(on ? 'ui_btn_purple' : 'ui_btn_blue', b.x, b.y, b.w, b.h); imgC('ic_anvil', W / 2 - 64, b.y + b.h / 2, 38, 38, on ? 1 : 0.5); fitText('자동 강화', W / 2 + 12, b.y + b.h / 2, 20, b.w - 90, on ? '#fff6a0' : '#ffffff', '#14104a', 'center'); if (on) imgC('ic_star', b.x + b.w - 26, b.y + 16, 22, 22); }
@@ -1214,6 +1217,25 @@ function tapShow(x, y) {
 const PAUSE_SHOW = { x: 125, y: 430, w: 200, h: 70 }, PAUSE_LOBBY = { x: 125, y: 508, w: 200, h: 70 }, PAUSE_SND = { x: 125, y: 586, w: 200, h: 70 }, PAUSE_AUTO = { x: 105, y: 664, w: 240, h: 70 };
 
 const PICKR = i => ({ x: 9 + i * 146, y: 258, w: 140, h: 226 });
+// [12-19 로드맵 R1 · 근거: 궁수의 전설 · 서바이버.io · 운빨존많겜 = 새 기능은 처음 한 번 화살표로 짚어 줌 · 한 번에 하나] 처음 한 번 안내: 카드 · 합치기 · 운빨 · 기운 기술 · 종
+function tipSeen(k) { return !MODE_LOBBY_OK() || (SAVE.tips && SAVE.tips[k]); }
+function tipDone(k) { if (typeof SAVE !== 'undefined' && SAVE) { (SAVE.tips || (SAVE.tips = {}))[k] = 1; } }
+function curTip() {
+  if (G.state === 'pick' && !tipSeen('pick')) { const r = PICKR(1); return { k: 'pick', x: r.x + r.w / 2, y: r.y + r.h + (HH - H) / 2 + 8, up: true, t: '하나를 골라요' }; }
+  if (G.state !== 'play' || G.paused) return null;
+  const sc = m => ({ x: (m.x - W / 2) * WS + W / 2, y: m.y * WS });
+  if (!tipSeen('merge') && canAnyMerge()) { const ms = G.mercs || []; for (const a of ms) for (const b of ms) if (canMerge(a, b)) { const p = sc(a), q = sc(b); return { k: 'merge', x: p.x, y: p.y - 90, x2: q.x, t: '같은 용병끼리 끌어서 합치기' }; } }
+  if (!tipSeen('msk') && !G.auto) { const m = (G.mercs || []).find(o => (o.en || 0) >= 100); if (m) { const p = sc(m); return { k: 'msk', x: p.x, y: p.y - 100, t: '빛나는 용병을 눌러 기술!' }; } }
+  if (!tipSeen('bell') && (G.bell || 0) >= NUM.bellNeed) { const B = BTN.bell; return { k: 'bell', x: B.x + B.w / 2, y: B.y - 6, t: '종을 울려 한 방!' }; }
+  if (!tipSeen('luck') && G.gold >= luckCost() && G.slots.includes(null) && (G.mercN || 0) >= 2) { const L = BTN.luck; return { k: 'luck', x: L.x + L.w / 2, y: L.y - 6, t: '운빨 한 방에 도전!' }; }
+  return null;
+}
+function drawTips() {
+  const T = curTip(); if (!T) return; const b = 8 * Math.sin(G.t * 7), tx = T.x2 != null ? T.x + (T.x2 - T.x) * ((G.t * 0.7) % 1) : T.x;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', tx, T.y + (T.up ? -8 : 8), 70, 70, 0.4); ctx.restore();
+  ctx.save(); ctx.translate(tx, T.up ? T.y + 12 + b : T.y - 10 - b); if (!T.up) ctx.rotate(Math.PI); imgC('fx_p_up', 0, 0, 46, 46); ctx.restore();   // 금빛 화살표가 콩콩 짚음
+  const ly = T.up ? T.y + 64 : T.y - 74, lx = Math.max(110, Math.min(W - 110, T.x)); img('s_parch', lx - 104, ly - 22, 208, 44); fitText(T.t, lx, ly - 2, 15, 180, '#1c1850', '#f4e6c8', 'center');
+}
 function drawPick() {
   ctx.globalAlpha = 0.55; ctx.filter = 'brightness(0)'; img(regionBg(), 0, -(HH - H) / 2, W, HH); ctx.filter = 'none'; ctx.globalAlpha = 1;   // 뒤 화면 어둡게(배경 그림을 검게 덮음)
   img('ui_banner', 55, 176, 340, 96); imgC('ic_combo', W / 2, 220, 56, 56);   // [12-19 12:0x HTML 고정] 제목 글씨 대신 그림
@@ -1231,7 +1253,7 @@ function drawPick() {
     if (c.col === 'evo') { ctx.globalCompositeOperation = 'lighter'; img('fx_boom', r.w / 2 - 70, 18, 140, 140, 0.35 + 0.2 * Math.sin(G.pick.t * 8)); ctx.globalCompositeOperation = 'source-over'; }
     ctx.restore();
   });
-  if (!G.auto && (SAVE.stage || 1) === 1 && G.lv <= 1) text('카드를 눌러 고르세요', W / 2, 530, 15, '#e9e4ff');   // 처음 한 판만 안내
+  // 처음 한 판 안내는 drawTips(화살표)로 옮김
 }
 function wrap(s, x, y, maxw, size, lh) {
   ctx.font = `${size}px "Jua","Malgun Gothic",sans-serif`;
