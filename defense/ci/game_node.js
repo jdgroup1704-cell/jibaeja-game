@@ -288,11 +288,32 @@ function doLuck() {
 }
 // [12-19 근거: 그로우 캐슬 · 영웅 전쟁 = 기운이 차면 영웅을 눌러 기술 · 나머지는 저절로] 용병 기운: 쏠 때마다 차고 가득 차면 빛남 → 누르면(자동이면 저절로) 속성 큰 기술
 const MSK = { fire: ['fx_i_fire', 1.0], ice: ['fx_i_ice', 0.9], bolt: ['fx_i_bolt', 1.0], wind: ['fx_i_tornado', 0.9] };
+// [12-19 로드맵 R12] 용병 16명 고유 기술 — 같은 속성이라도 쓰는 맛이 다르게(근거: 운빨존많겜 · 러시 로얄 = 유닛마다 다른 궁극기 · 다음에 누구를 키울지 고르는 이유) · 값은 바탕 기술 근처(시험값)
+const near = (live, x, y, r) => live.filter(o => o.hp > 0 && o.state !== 'die' && Math.hypot(o.x - x, o.y - y) < r);
+const MSKU = {
+  archer: { n: '화살비', f: (m, t, L, d) => { for (let i = 0; i < 5; i++) { const o = L[Math.floor(rnd() * L.length)]; if (o && o.hp > 0) hurt(o, d * 0.45, 'merc', 'white'); } } },
+  falcon: { n: '급강하', f: (m, t, L, d) => { const o = L.reduce((a, b) => (b.hp > a.hp ? b : a)); hurt(o, d * 1.6, 'merc', 'white'); addFx('boom', o.x, o.y - o.h * 0.4, 90, 0.3); } },
+  blade: { n: '칼바람', f: (m, t, L) => near(L, t.x, t.y, 140).forEach(o => { if (!o.boss) o.y = Math.max(TOP_Y, o.y - 28); }) },
+  storm: { n: '폭풍', x: 0.8, f: (m, t, L) => L.forEach(o => { if (!o.boss) o.y = Math.max(TOP_Y, o.y - 18); }) },
+  axe: { n: '도끼 회전', R: 1.45 },
+  fire: { n: '불기둥', R: 1.25 },
+  dragon: { n: '용의 숨결', x: 1.45 },
+  phoenix: { n: '불사조 깃', f: () => { G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.03); } },
+  snow: { n: '눈보라', x: 0.8, f: (m, t, L) => L.forEach(o => { o.slowT = Math.max(o.slowT || 0, 1.5); }) },
+  lancer: { n: '얼음창', f: (m, t, L, d) => L.filter(o => Math.abs(o.x - t.x) < 40 && o !== t).forEach(o => hurt(o, d * 0.7, 'merc', 'ice')) },
+  frost: { n: '서리 폭풍', R: 1.5, f: (m, t, L) => near(L, t.x, t.y, 180).forEach(o => { o.slowT = Math.max(o.slowT || 0, 3.5); }) },
+  icequeen: { n: '절대 영도', f: (m, t, L) => L.forEach(o => { o.slowT = Math.max(o.slowT || 0, 2.2); }) },
+  goblin: { n: '폭탄 셋', f: (m, t, L, d) => { for (let i = 0; i < 2; i++) { const c = L[Math.floor(rnd() * L.length)]; if (!c) continue; near(L, c.x, c.y, 90).forEach(o => hurt(o, d * 0.5, 'merc', 'white')); addFx('boom', c.x, c.y - 20, 120, 0.3); } } },
+  monk: { n: '연쇄 번개', f: (m, t, L, d) => castBolt({ hits: 4, chain: 2, dmg: 0.4 }, d, 'merc', { x: m.x, y: m.y - 60 }) },
+  golem: { n: '번개 방벽', f: () => { G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.02); } },
+  dwarf: { n: '천둥 망치', x: 1.2, f: (m, t, L) => near(L, t.x, t.y, 130).forEach(o => { o.slowT = Math.max(o.slowT || 0, 1.8); }) },
+};
 function mercSkill(m) {
   if (!m || (m.en || 0) < 100 || G.state !== 'play') return false; if (typeof tipDone === 'function' && !G.auto) tipDone('msk'); m.en = 0; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > 120); if (!live.length) { m.en = 100; return false; }
-  const t = live.reduce((a, b) => (b.y > a.y ? b : a)), e = ELEM[m.id] || 'wind', R = 120, dmg = (m.pot || 50) * 3.2 * MSK[e][1];
-  for (const o of live) if (Math.hypot(o.x - t.x, o.y - t.y) < R) { hurt(o, dmg, 'merc', e === 'ice' ? 'ice' : 'white'); if (e === 'ice') o.slowT = 2.5; }
-  addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (BARKS[e] || BARKS.wind)[0], true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); if (typeof buzz === 'function') buzz(40); return true;
+  const t = live.reduce((a, b) => (b.y > a.y ? b : a)), e = ELEM[m.id] || 'wind', U = MSKU[m.id] || {}, R = 120 * (U.R || 1), dmg = (m.pot || 50) * 3.2 * MSK[e][1] * (U.x || 1);
+  for (const o of live) if (Math.hypot(o.x - t.x, o.y - t.y) < R) { hurt(o, dmg, 'merc', e === 'ice' ? 'ice' : 'white'); if (e === 'ice') o.slowT = Math.max(o.slowT || 0, 2.5); }
+  if (U.f) U.f(m, t, live, dmg);   // [R12] 용병마다 고유 기술(바탕 범위 공격 + 그 용병만의 덤)
+  addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (MSKU[m.id] && MSKU[m.id].n ? MSKU[m.id].n + '!' : (BARKS[e] || BARKS.wind)[0]), true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); if (typeof buzz === 'function') buzz(40); return true;
 }
 function castMeteor(S, atk) { if (!S) return; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > TOP_Y); if (!live.length) return; sfx('laser');
   for (let j = 0; j < Math.round(S.n); j++) { const t = live[Math.floor(rnd() * live.length)]; G.fx.push({ k: 'orb', x0: t.x + (rnd() - 0.5) * 120, y0: -40, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.09, life: 0.5, r: S.r, big: 1.3, dmg: S.dmg * atk, steam: S.steam, done: false, met: 1, heal: S.heal, sun: (S.sun && j === 0) ? atk : 0 }); } }
