@@ -154,7 +154,9 @@ function newGame() {
   G.hero.a.play('idle');
   // 용병(바깥 화면에서 팀에 넣은 것): 성벽 위 양옆 자리에 서서 같이 싸움
   G.slots = [null, null, null, null]; G.reso = {}; G.bell = 0; G.mercN = 0;   // 팀 용병(최대 2명)은 1성으로 바깥쪽 칸에 서서 시작
-  (META.mercs || []).slice(0, 2).forEach((mc, i) => { const k = i === 0 ? 0 : 3; G.slots[k] = makeMerc(mc.id, k, 1, mc.lv); }); syncMercs();
+  (META.mercs || []).slice(0, 2).forEach((mc, i) => { const k = i === 0 ? 0 : 3; G.slots[k] = makeMerc(mc.id, k, 1, mc.lv); });
+  if (META.helper && MERCS[META.helper.id] && (!META.mode || META.mode === 'stage')) { const k = G.slots.indexOf(null); if (k >= 0) { G.slots[k] = makeMerc(META.helper.id, k, 1, META.helper.lv || 1); G.slots[k].helper = 1; G.helpName = META.helper.name; } META.helper = null; }   // [R79] 친구 도움 용병(다음 스테이지 한 판)
+  syncMercs();
   G.reward = null;
 }
 // ---------- 용병 4명 (시험용 숫자 · 허락 전) ----------
@@ -263,7 +265,7 @@ function syncCombos() {
   const ids = [...new Set(G.mercs.map(m => m.id))], on = COMBOS.filter(C => comboOn(C, ids)), S = {};
   for (const C of on) for (const [k, v] of Object.entries(C.fx)) S[k] = (k === 'chain' || k === 'arrowN' || k === 'iceSlow' || k === 'icePierce') ? (S[k] || 0) + v : (S[k] || 1) * v;
   const before = new Set(G.combos || []); G.combos = on.map(C => C.n); G.syn = S;
-  const fresh = on.filter(C => !before.has(C.n)); if (fresh.length && G.t > 0) { pushBanner({ txt: '조합 · ' + fresh[0].n, icon: 'ic_combo', t: 0 }); G.log.combos = (G.log.combos || 0) + 1; }
+  const fresh = on.filter(C => !before.has(C.n)); if (fresh.length && G.t > 0) { pushBanner({ txt: '조합 · ' + fresh[0].n, icon: 'ic_combo', t: 0 }); sfx('u_combo'); G.log.combos = (G.log.combos || 0) + 1; }
 }
 function syncMercs() { G.mercs = G.slots.filter(Boolean); const c = {}; for (const m of G.mercs) { const e = ELEM[m.id]; c[e] = (c[e] || 0) + 1; } const r = {}; for (const [e, n] of Object.entries(c)) r[e] = n >= 3 ? NUM.reso[3] : n >= 2 ? NUM.reso[2] : 0;
   for (const e of Object.keys(r)) if (r[e] > (G.reso[e] || 0) && e !== 'wind' && G.t > 0) { pushBanner({ txt: ELEM_NAME[e] + (r[e] >= NUM.reso[3] ? ' 대공명!' : ' 공명!'), icon: 'ic_combo', t: 0 }); G.log.reso = (G.log.reso || 0) + 1; }
@@ -275,7 +277,7 @@ function doMerc() {
   if (G.state !== 'play') return false; const c = NUM.mercCost(G.mercN || 0); const i = G.slots.indexOf(null);
   if (G.gold < c || i < 0) return false; G.gold -= c; G.mercN = (G.mercN || 0) + 1;
   const D = deck(); const id = D[Math.floor(rnd() * D.length)]; const m = makeMerc(id, i, 1, mercLvOf(id)); m.pop = 0.5; G.slots[i] = m; syncMercs();
-  addFx('spark', m.x, m.y - 40, 120, 0.5); G.log.summons = (G.log.summons || 0) + 1; sfx('summon'); return true;
+  addFx('spark', m.x, m.y - 40, 120, 0.5); G.log.summons = (G.log.summons || 0) + 1; sfx('summon'); sfx('vo_' + id + '_in'); return true;
 }
 // [12-19 근거: 운빨존많겜 「운빨로 큰 거 한 방」 룰렛 · 기댓값이 그냥 소환보다 조금 낮고(0.93) 한 번에 크게] 운빨 한 방: 소환 값의 1.5배 · 꽝 45% · 2성 40% · 3성 15%
 function luckCost() { return Math.round(NUM.mercCost(G.mercN || 0) * 1.5); }
@@ -283,7 +285,7 @@ function doLuck() {
   if (G.state !== 'play') return false; const i = G.slots.indexOf(null), c = luckCost(); if (typeof tipDone === 'function' && i >= 0 && G.gold >= c) tipDone('luck'); if (i < 0 || G.gold < c) return false; G.gold -= c; G.log.luck = (G.log.luck || 0) + 1;
   const r = Math.random(), LP = NUM.luckP, st = r < LP[0] ? 0 : r < LP[0] + LP[1] ? 2 : 3;   // 확률은 NUM.luckP 한 곳(확률 창 · 확률 누리집이 같은 값을 읽음) const x = 92 + i * 0, fx = MERC_X[i];
   if (!st) { pushBanner({ txt: '꽝!', icon: 'ic_skull', t: 0 }); addFx('msplash', fx, 640, 90, 0.45); sfx('luck_fail'); return true; }
-  const D = deck(), id = D[Math.floor(Math.random() * D.length)], m = makeMerc(id, i, st, mercLvOf(id)); m.pop = 0.8; G.mercN = (G.mercN || 0) + 1; G.slots[i] = m; syncMercs();
+  const D = deck(), id = D[Math.floor(Math.random() * D.length)], m = makeMerc(id, i, st, mercLvOf(id)); sfx('vo_' + id + '_in'); m.pop = 0.8; G.mercN = (G.mercN || 0) + 1; G.slots[i] = m; syncMercs();
   addFx('luck', m.x, m.y - 50, st === 3 ? 260 : 190, 0.8); G.shake = Math.max(G.shake || 0, st === 3 ? 0.3 : 0.15); pushBanner({ txt: st === 3 ? '대박! 3성' : '2성 당첨', icon: 'ic_combo', t: 0 }); if (st === 3) G.log.luck3 = (G.log.luck3 || 0) + 1; bark(m, st === 3 ? '운명이다!' : '왔다!', true); sfx('luck_win'); return true;
 }
 // [12-19 근거: 그로우 캐슬 · 영웅 전쟁 = 기운이 차면 영웅을 눌러 기술 · 나머지는 저절로] 용병 기운: 쏠 때마다 차고 가득 차면 빛남 → 누르면(자동이면 저절로) 속성 큰 기술
@@ -313,7 +315,7 @@ function mercSkill(m) {
   const t = live.reduce((a, b) => (b.y > a.y ? b : a)), e = ELEM[m.id] || 'wind', U = MSKU[m.id] || {}, R = 120 * (U.R || 1), dmg = (m.pot || 50) * 3.2 * MSK[e][1] * (U.x || 1);
   for (const o of live) if (Math.hypot(o.x - t.x, o.y - t.y) < R) { hurt(o, dmg, 'merc', e === 'ice' ? 'ice' : 'white'); if (e === 'ice') o.slowT = Math.max(o.slowT || 0, 2.5); }
   if (U.f) U.f(m, t, live, dmg);   // [R12] 용병마다 고유 기술(바탕 범위 공격 + 그 용병만의 덤)
-  addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (MSKU[m.id] && MSKU[m.id].n ? MSKU[m.id].n + '!' : (BARKS[e] || BARKS.wind)[0]), true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); if (typeof buzz === 'function') buzz(40); return true;
+  addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (MSKU[m.id] && MSKU[m.id].n ? MSKU[m.id].n + '!' : (BARKS[e] || BARKS.wind)[0]), true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); sfx('vo_' + m.id + '_sk'); if (typeof buzz === 'function') buzz(40); return true;
 }
 function castMeteor(S, atk) { if (!S) return; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > TOP_Y); if (!live.length) return; sfx('laser');
   for (let j = 0; j < Math.round(S.n); j++) { const t = live[Math.floor(rnd() * live.length)]; G.fx.push({ k: 'orb', x0: t.x + (rnd() - 0.5) * 120, y0: -40, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.09, life: 0.5, r: S.r, big: 1.3, dmg: S.dmg * atk, steam: S.steam, done: false, met: 1, heal: S.heal, sun: (S.sun && j === 0) ? atk : 0 }); } }
@@ -441,7 +443,7 @@ function spawnMob(boss, kind) {
   if (G.mode === 'rush' && boss) { m.speed *= NUM.rushSpd; m.baseRate *= NUM.rushSpd; }   // 보스 러시: 보스가 빨리 내려옴
   if (G.mode === 'night') { const ph = Math.floor(G.t / 15); m.speed *= 1 + NUM.nightSpd * ph; m.baseRate *= 1 + NUM.nightSpd * ph; }   // 밤이 짙어질수록 빨라짐
   m.a.play('run'); m.a.t = rnd() * m.cycle; if (K.fly) m.a.noShadow = true; else if (!boss) onRoad(m);
-  G.mobs.push(m); if (boss) { G.boss = m; const B = BOSSES.find(b => b.k === kind) || BOSSES[0]; G.bossIntro = { t: 0, k: kind, n: B.n }; sfx('boss_roar'); if (typeof buzz === 'function') buzz([60, 40, 120]); barkAny(['큰 놈이다!', '모두 집중!', '저게 대장이야!']); G.slow = Math.max(G.slow || 0, 1.1); G.shake = 0.4; }   // 보스 등장 연출 1.6초(12-18 23:5x)
+  G.mobs.push(m); if (boss) { G.boss = m; const B = BOSSES.find(b => b.k === kind) || BOSSES[0]; G.bossIntro = { t: 0, k: kind, n: B.n }; sfx('b_' + kind + '_in'); if (typeof buzz === 'function') buzz([60, 40, 120]); barkAny(['큰 놈이다!', '모두 집중!', '저게 대장이야!']); G.slow = Math.max(G.slow || 0, 1.1); G.shake = 0.4; }   // 보스 등장 연출 1.6초(12-18 23:5x)
   return m;
 }
 
@@ -472,10 +474,10 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
 }
 
 function kill(m) {
-  m.hp = 0; m.state = 'die'; m.a.play('die', false, true); G.kills++;
+  m.hp = 0; m.state = 'die'; m.a.play('die', false, true); G.kills++; if (!m.boss) { const KK = G.log.kk || (G.log.kk = {}); KK[m.kind] = (KK[m.kind] || 0) + 1; }
   if (m.K && m.K.split && !m.small && G.state === 'play') for (let j = 0; j < m.K.split; j++) (G.spawnQ = G.spawnQ || []).push({ kind: m.kind, x: m.x + (j ? 18 : -18), y: m.y, hp: m.max * 0.22 });   // 독거미: 새끼 2마리
-  if (m.boss) { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.d); } if (m.elite && G.mode === 'tower') bossSay('탑 지기', '더 높이… 올 수 있겠나?');
-  sfx('die'); if (!m.boss && !m.elite) { (G.log.ttk = G.log.ttk || []).push([m.hits || 1, +(G.t - (m.fh == null ? G.t : m.fh)).toFixed(2)]); } G.gold += Math.round((META.goldHour || 1) * (m.boss ? 300 : m.elite ? 80 : NUM.mobGold) * (META.goldMul || 1) * (G.mode === 'daily' ? G.rule.gold : 1) * ((G.syn || {}).gold || 1));   // 재능 「금화 주머니」
+  if (m.boss) { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.d); sfx('vo_' + m.kind + '_d'); } if (m.elite && G.mode === 'tower') bossSay('탑 지기', '더 높이… 올 수 있겠나?');
+  sfx(m.boss ? 'b_' + m.kind + '_die' : 'md_' + m.kind); if (!m.boss && !m.elite) { (G.log.ttk = G.log.ttk || []).push([m.hits || 1, +(G.t - (m.fh == null ? G.t : m.fh)).toFixed(2)]); } G.gold += Math.round((META.goldHour || 1) * (m.boss ? 300 : m.elite ? 80 : NUM.mobGold) * (META.goldMul || 1) * (G.mode === 'daily' ? G.rule.gold : 1) * ((G.syn || {}).gold || 1));   // 재능 「금화 주머니」
   G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.2; G.log.combo = Math.max(G.log.combo || 0, G.combo);
   if (!m.boss) addFx('coin', m.x, m.y - m.h * 0.6, 22, 0.6);
   if (!m.boss) { G.xp += (META.xpMul || 1) * (G.mode === 'stage' ? NUM.stXp / NUM.stCrowd : 1); G.bell = Math.min(NUM.bellNeed, G.bell + (m.elite ? 8 : 1) * (META.bellMul || 1) * ((G.syn || {}).bell || 1)); }   // 카드는 update 에서 간격을 보고 띄움 · 새벽 종 충전
@@ -610,7 +612,7 @@ function update(dtReal) {
   } else if (G.mode === 'stage') {   // [12-19 새 틀] 스테이지 한 전투
     if (G.wave < NUM.stWaves && G.waveT > 1.2 && G.spawnLeft <= 0 && !G.mobs.some(m => m.hp > 0 && m.state !== 'die')) G.waveT = 1.2;   // 다 잡으면 다음 파동을 앞당김(빈 시간 없음)
     if (G.wave < NUM.stWaves && G.waveT <= 0) {
-      G.wave++; G.waveT = NUM.stWaveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(10, G.wave)) * NUM.stCrowd)); G.spawnT = 0;
+      G.wave++; G.waveT = NUM.stWaveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(10, G.wave)) * NUM.stCrowd)); G.spawnT = 0; if (G.wave !== NUM.stEliteW) sfx('u_wave');
       if (G.wave === NUM.stEliteW) { G.slow = Math.max(G.slow || 0, 0.6); pushBanner({ txt: '정예 습격!', icon: 'ic_skull', t: 0 }); sfx('elite'); for (let j = 0; j < 2; j++) { const e = spawnMob(false, SHEET.orc ? 'orc' : 'mob'); e.elite = true; e.h = 66; e.max = e.hp = Math.max(mobHp(6) * NUM.eliteHpMul * 0.6, dirHp(NUM.dirElite)); e.speed *= 0.9; e.x = W / 2 + (j ? 40 : -40); e.u = j ? 0.4 : -0.4; } }
       if (!G.crisisW) G.crisisW = NUM.stCrisisW[0] + Math.floor(rnd() * (NUM.stCrisisW[1] - NUM.stCrisisW[0] + 1));
       if (G.wave === G.crisisW) startCrisis();
@@ -638,7 +640,7 @@ function update(dtReal) {
     const sp = m.speed * (m.berserk ? 1.35 : 1) * (m.slowT > 0 && !m.elite ? 0.6 : 1);   // 정예는 느려지지 않음(12-19 · 얼음에 묶여 성벽까지 못 오던 것)
     const K = m.K || {};
     if (m.boss && m.hp > 0 && m.state !== 'die') { const B = BOSSES.find(b => b.k === m.kind); if (B && B.sk) { m.bskT = (m.bskT == null ? B.sk[1] * 0.35 : m.bskT) - dt; if (m.guardT > 0) m.guardT -= dt;
-      if (m.bskT <= 0) { m.bskT = B.sk[1]; const t = B.sk[0]; G.log.bsk = (G.log.bsk || 0) + 1; (G.log.bskK = G.log.bskK || {})[t] = ((G.log.bskK || {})[t] || 0) + 1; pushBanner({ txt: B.n + ' · ' + B.sk[2], icon: 'ic_skull', t: 0 }); addFx('spark', m.x, m.y - m.h * 0.5, 120, 0.5);
+      if (m.bskT <= 0) { m.bskT = B.sk[1]; const t = B.sk[0]; G.log.bsk = (G.log.bsk || 0) + 1; (G.log.bskK = G.log.bskK || {})[t] = ((G.log.bskK || {})[t] || 0) + 1; pushBanner({ txt: B.n + ' · ' + B.sk[2], icon: 'ic_skull', t: 0 }); sfx('b_' + m.kind + '_sk'); addFx('spark', m.x, m.y - m.h * 0.5, 120, 0.5);
         if (t === 'guard') m.guardT = 3;
         else if (t === 'raise') for (let j = 0; j < 2; j++) { const c = spawnMob(false, 'mob'); c.x = Math.max(70, Math.min(W - 70, m.x + (j ? 40 : -40))); c.y = m.y + 10; c.u = null; }
         else if (t === 'freeze') { const L = G.mercs.filter(x => !(x.frozenT > 0)); if (L.length) { const x = L[Math.floor(rnd() * L.length)]; x.frozenT = 1.5; addFx('spark', x.x, x.y - 30, 80, 0.5); } }
@@ -656,11 +658,11 @@ function update(dtReal) {
     } else if (m.state === 'hit') { if (m.a.done) { m.state = 'walk'; m.a.play('run'); } }
     else if (m.state === 'roar') { if (m.a.done) { m.state = m.y >= WALL_Y - 10 ? 'atk' : 'walk'; m.a.play(m.state === 'atk' ? 'attack' : 'run', m.state !== 'atk', true, m.state === 'atk' ? fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk) : m.baseRate); } }
     else if (m.state === 'atk') {
-      if (K.range) { if (m.a.p > 0.55 && !m.dealt) { m.dealt = true; G.mshots.push({ x: m.x, y: m.y - m.h * 0.7, x0: m.x, y0: m.y - m.h * 0.7, ty: WALL_Y + 4, t: 0 }); addFx('spark', m.x, m.y - m.h * 0.7, 46, 0.2); } if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', NUM.T.mobAtk)); } continue; }
-      if (m.a.p > 0.55 && !m.dealt) { m.dealt = true; G.wall -= (m.boss ? NUM.bossDmg * (G.mode === 'rush' ? NUM.rushDmg * (1 + 0.2 * (G.bn - 1)) : 1) * (m.dmgMul || 1) : NUM.mobDmg * (m.elite ? NUM.eliteDmg : 1)) * wallMul(); if (m.boss) { G.shake = 0.25; addFx('boom', m.x, WALL_Y + 10, 120, 0.4); } heroHit(); }
+      if (K.range) { if (m.a.p > 0.55 && !m.dealt) { m.dealt = true; G.mshots.push({ x: m.x, y: m.y - m.h * 0.7, x0: m.x, y0: m.y - m.h * 0.7, ty: WALL_Y + 4, t: 0 }); sfx('m_' + m.kind); addFx('spark', m.x, m.y - m.h * 0.7, 46, 0.2); } if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', NUM.T.mobAtk)); } continue; }
+      if (m.a.p > 0.55 && !m.dealt) { if (!m.boss) sfx('m_' + m.kind); m.dealt = true; G.wall -= (m.boss ? NUM.bossDmg * (G.mode === 'rush' ? NUM.rushDmg * (1 + 0.2 * (G.bn - 1)) : 1) * (m.dmgMul || 1) : NUM.mobDmg * (m.elite ? NUM.eliteDmg : 1)) * wallMul(); if (m.boss) { G.shake = 0.25; addFx('boom', m.x, WALL_Y + 10, 120, 0.4); } heroHit(); }
       if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk)); }
     }
-    if (m.boss && !m.roared && m.hp < m.max * 0.5 && m.state !== 'die') { { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.h); } m.roared = true; m.state = 'roar'; m.a.play('skill', false, true, fitRate(m.who, 'skill', NUM.T.bossRoar)); for (let i = 0; i < 6; i++) spawnMob(false).y = m.y - 20 - rnd() * 40; }
+    if (m.boss && !m.roared && m.hp < m.max * 0.5 && m.state !== 'die') { { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.h); sfx('vo_' + m.kind + '_h'); } m.roared = true; m.state = 'roar'; m.a.play('skill', false, true, fitRate(m.who, 'skill', NUM.T.bossRoar)); for (let i = 0; i < 6; i++) spawnMob(false).y = m.y - 20 - rnd() * 40; }
   }
   for (const q of G.mshots) { q.t += dt; q.y += 260 * dt; if (q.y >= q.ty && !q.done) { q.done = true; G.wall -= NUM.mobDmg * wallMul(); addFx('spark', q.x, q.ty, 50, 0.35); addFx('msplash', q.x, q.ty - 10, 70, 0.4); heroHit(); } }   // 주술사 해골불: 성벽에 맞으면 보통 몹 한 번 치기만큼
   G.mshots = G.mshots.filter(q => !q.done);
@@ -702,7 +704,7 @@ function update(dtReal) {
     else if (h.cast === 'whirl') castWhirl(st.whirl, st.atk);
     else if (h.cast === 'basic' && near) { sfx('swing'); const ang = Math.atan2(near.y - near.h * 0.5 - (h.y - 60), near.x - h.x); G.shots.push({ k: 'basic', x: h.x, y: h.y - 60, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, dmg: st.atk, t: 0 }); }
   }
-  if (G.wall <= 0 && G.state === 'play') { G.wall = 0; G.state = 'lose'; sfx('lose'); h.a.play('die', false, true); if (META.onEnd) META.onEnd('lose'); }
+  if (G.wall <= 0 && G.state === 'play') { G.wall = 0; G.state = 'lose'; sfx('lose'); if (!HEADLESS && G.mercs && G.mercs.length) { const vm = G.mercs[Math.floor(Math.random() * G.mercs.length)]; setTimeout(() => sfx('vo_' + vm.id + '_lose'), 900); } h.a.play('die', false, true); if (META.onEnd) META.onEnd('lose'); }
 
   // 탄
   for (const w of G.whirls || []) { w.t += dt; w.y += w.vy * dt; if (w.y < TOP_Y && w.vy < 0) { if (--w.back > 0) w.vy = -w.vy; else w.dead = true; } if (w.y > WALL_Y && w.vy > 0) w.vy = -w.vy; const R = 46 * w.big;
@@ -752,7 +754,7 @@ function update(dtReal) {
   for (const n of G.nums) n.t += dtReal; G.nums = G.nums.filter(n => n.t < 0.9);
   if (G.barkCd > 0) G.barkCd -= dtReal; if (G.bark) { G.bark.t += dtReal; if (G.bark.t > 1.6 || (G.bark.m !== G.hero && !(G.mercs || []).includes(G.bark.m))) G.bark = null; }
   if (G.say && !G.bossIntro) { G.say.t += dtReal; if (G.say.t > 2.6) G.say = null; }
-  if (G.bossIntro) { G.bossIntro.t += dtReal; if (G.bossIntro.t > 1.6) G.bossIntro = null; }
+  if (G.bossIntro) { G.bossIntro.t += dtReal; if (G.bossIntro.t > 1.6) { const B = BOSSES.find(b => b.k === G.bossIntro.k); G.bossIntro = null; if (B && B.a) { bossSay(B.n, B.a); sfx('vo_' + B.k + '_a'); } } }   // [12-19 22시] 등장 대사(있던 글인데 쓰이지 않던 것) + 목소리
   if (G.banner) { G.banner.t += dtReal * ((G.bq && G.bq.length) ? 1.4 : 1); if (G.banner.t > 2.2) G.banner = G.banner.next ? { txt: G.banner.next, icon: G.banner.nextIc || 'ic_combo', t: 0 } : ((G.bq && G.bq.shift()) || null); }
   G.comboT -= dt; if (G.comboT <= 0) G.combo = 0;
 
@@ -840,7 +842,8 @@ function mercGold(lv) { return 100 * lv; }
 const mStar = m => (m && m.star) || 1, lvCap = m => 999;
 function starMerc(id) { const m = SAVE.mercs[id]; if (!m) return false; const s = mStar(m); if (s >= STAR_MAX || m.sh < STAR_NEED[s - 1]) return false; m.sh -= STAR_NEED[s - 1]; m.star = s + 1; applyMeta(); saveNow(); return true; }
 function idleRate() { return Math.round(15 * Math.pow(1.3, SAVE.stage - 1) * (1 + 0.1 * (SAVE.tal ? SAVE.tal.lv[7] : 0) + (typeof relicSum === 'function' ? relicSum('idle') : 0)) * (typeof monthOn === 'function' && monthOn() ? 1.2 : 1)); }  // 꺼 둔 동안 1분에 쌓이는 금화
-function idleGold(now) { const min = Math.min((IDLE_CAP_H + (typeof rbt === 'function' ? rbt('cap') : 0)) * 60, (now - SAVE.idleT) / 60000); return Math.floor(min * idleRate()); }
+function idleGold(now) { if (SAVE.idleT > (now || 0) + 600000) SAVE.idleT = now;   // [R58] 시계를 뒤로 돌려 생긴 미래 기록은 지금으로(앞으로 돌려 받은 만큼은 이미 상한 안)
+  const min = Math.min((IDLE_CAP_H + (typeof rbt === 'function' ? rbt('cap') : 0)) * 60, (now - SAVE.idleT) / 60000); return Math.floor(min * idleRate()); }
 
 // ---------- 재능(강화 화면 · 12-18 아처로식 무작위 재능 뽑기) — 효과 숫자는 모두 시험값(대표님 허락 전) ----------
 //   [이름, 아이콘 번호, 레벨당 효과 글, 최대, 풀리는 뽑기 수]
@@ -863,10 +866,16 @@ const GEAR_SET = [null, { n: '희귀 세트', atk: 0.05, wall: 0 }, { n: '영웅
 function gearSet() { const E = SAVE.equip || {}; const gs = GSL.map(k => E[k] ? E[k].g : -1); const g = Math.min(...gs); return g >= 1 && GEAR_SET[g] ? Object.assign({ g }, GEAR_SET[g]) : null; }
 // [12-19 근거: 궁수의 전설 · 레전드 오브 머쉬룸 = 정해진 시간대 보상 2배(점심 · 저녁 접속 습관)] 황금 시간: 하루 두 번 한 시간씩 금화 2배
 const GOLD_HOURS = [12, 20];
+// [12-19 22시 R37 · R82 · R58] 서버 설정(LIVE) + 시계 지킴(CLK) — 앱을 다시 내지 않고 이벤트 · 황금 시간 · 시즌 시작 · 알림 글을 켜고 끔(파이어베이스 config/live 문서)
+//   근거: 라이브 게임 공통 「원격 설정」(파이어베이스 Remote Config 류) · 시간 조작 막기 = 서버가 준 시각과 폰 시각 차이를 빼서 씀(하루 보상 · 방치 보상 · 주간 판)
+const LIVE = { ev: null, gold: null, season0: null, notice: null, at: 0 };
+const CLK = { off: 0, srv: false };
+function NOW() { return Date.now() + CLK.off; }
+function liveApply(c) { if (!c || typeof c !== 'object') return; LIVE.ev = c.ev || null; LIVE.gold = Array.isArray(c.gold) ? c.gold : null; LIVE.season0 = c.season0 != null ? +c.season0 : null; LIVE.notice = c.notice || null; LIVE.at = Date.now(); }
 // [12-19 20:0x] 로봇 관문이 시계에 따라 달라지던 것(저녁 8시 = 황금 시간 → 금화 2배 → 스릴 관문 막힘) → 로봇(HEADLESS)은 시간 흉내(__MOCKTIME)를 켠 경제 로봇만 시계를 따르고, 나머지 관문은 황금 시간 · 주간 이벤트 없이 잼
 const REALCLOCK = () => !HEADLESS || !!globalThis.__MOCKTIME;
-function goldHour(t) { if (!REALCLOCK()) return false; const h = new Date(t).getHours(); return GOLD_HOURS.includes(h); }
-function goldHourLeft(t) { const d = new Date(t); if (goldHour(t)) return (60 - d.getMinutes()) * 60 - d.getSeconds(); const h = d.getHours(), nx = GOLD_HOURS.find(x => x > h); const n = new Date(d); n.setHours(nx == null ? GOLD_HOURS[0] + 24 : nx, 0, 0, 0); return Math.round((n - d) / 1000); }
+function goldHour(t) { if (!REALCLOCK()) return false; const h = new Date(t).getHours(); return (LIVE.gold || GOLD_HOURS).includes(h); }
+function goldHourLeft(t) { const d = new Date(t); if (goldHour(t)) return (60 - d.getMinutes()) * 60 - d.getSeconds(); const h = d.getHours(), nx = (LIVE.gold || GOLD_HOURS).find(x => x > h); const n = new Date(d); n.setHours(nx == null ? GOLD_HOURS[0] + 24 : nx, 0, 0, 0); return Math.round((n - d) / 1000); }
 function applyMeta() {
   talLv(0); const L = SAVE.tal.lv;
   const E = SAVE.equip;
@@ -881,6 +890,9 @@ function applyMeta() {
   META.goldHour = goldHour(Date.now()) ? 2 : 1;
   META.aspdMul = 1 + 0.03 * L[3]; META.goldMul = 1 + 0.05 * L[4]; META.cdMulT = 1 - 0.02 * L[5]; META.mercMul = 1 + 0.05 * L[6];
   META.xpMul = 1 + 0.05 * L[8]; META.bellMul = 1 + 0.05 * L[9]; META.bossMul = (1 + 0.06 * L[10]) * (weekEv().boss || 1);
+  try { if (typeof titleCount === 'function') META.atkMul *= 1 + titleCount() * TITLE_ATK; } catch (e) {}   // 처음 불릴 때는 칭호 표가 아직 없음(그때는 0)
+  if (typeof gResBonus === 'function') { META.atkMul *= 1 + gResBonus('atk'); META.wallMul *= 1 + gResBonus('wall'); META.rewardMul = (META.rewardMul || 1) * (1 + gResBonus('gold')); }   // [R77] 길드 연구
+  if (typeof dexBonus === 'function') { const DB = dexBonus(); META.atkMul *= 1 + DB.atk; META.wallMul *= 1 + DB.wall; META.rewardMul = (META.rewardMul || 1) * (1 + DB.gold); }   // [R23] 도감 등록 영구 능력   // [R78] 칭호 보유 효과(하나에 +0.5%)
   if (SAVE.relics) { META.atkMul *= 1 + relicSum('atk'); META.wallMul *= 1 + relicSum('wall'); META.critAdd += relicSum('crit'); META.rewardMul *= 1 + relicSum('gold'); META.bellMul *= 1 + relicSum('bell'); META.cdMulT *= 1 - relicSum('cd'); META.mercMul *= 1 + relicSum('merc'); META.bossMul *= 1 + relicSum('boss'); }   // 유물(R16)
   META.stage = SAVE.stage;
   META.mercs = SAVE.team.filter(id => SAVE.mercs[id]).map(id => ({ id, lv: SAVE.mercs[id].lv }));
@@ -922,6 +934,7 @@ function pullGear(n) {
 }
 // 새 장비: 그 칸이 비었거나 더 좋으면 바로 낌(옛것은 가방으로)
 function addGear(it) {
+  if (it && it.slot && it.el != null) (SAVE.gearDex || (SAVE.gearDex = {}))[it.slot + '_' + it.el + '_' + it.g] = 1;   // [R23] 장비 도감(얻은 칸)
   const cur = SAVE.equip[it.slot];
   if (!cur || gearVal(it) > gearVal(cur)) { if (cur) SAVE.bag.push(cur); SAVE.equip[it.slot] = it; it.auto = true; }
   else if (SAVE.autoDis && it.g === 0) { const v = 40 + 20 * (SAVE.best || 1); SAVE.gold += v; SAVE.disGold = (SAVE.disGold || 0) + v; }   // [12-19 근거: 궁수의 전설 · 서바이버.io 자동 분해 — 가방이 차서 멈추지 않게] 일반 등급만 금화로
@@ -988,7 +1001,8 @@ const QUICK_COST = [0, 50, 100];
 // [12-19 로드맵 R35] 주간 이벤트(월요일마다 바뀜 · 서버 없이 날짜로): 금화 주간 · 보석 주간 · 보스 주간 — 근거: 대부분 방치형의 주간 순환 이벤트(옛 기록) · 뽑기 확률을 바꾸는 이벤트는 확률 공개 표까지 고쳐야 해서 넣지 않음
 const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
 function weekEv(t) { if (!REALCLOCK()) return {};
-  const tt = t || Date.now(), wk = Math.floor((Math.floor((tt - new Date(tt).getTimezoneOffset() * 60000) / 86400000) + 3) / 7); /* 지역 월요일 0시에 바뀜 */ return WEEK_EV[wk % WEEK_EV.length]; }
+  const tt = t || NOW(); if (LIVE.ev) { if (LIVE.ev.off) return {}; if (LIVE.ev.n && (!LIVE.ev.from || tt >= LIVE.ev.from) && (!LIVE.ev.to || tt < LIVE.ev.to)) return LIVE.ev; }   // 서버가 정한 이벤트가 먼저
+  const wk = Math.floor((Math.floor((tt - new Date(tt).getTimezoneOffset() * 60000) / 86400000) + 3) / 7); /* 지역 월요일 0시에 바뀜 */ return WEEK_EV[wk % WEEK_EV.length]; }
 // [12-19 로드맵 R16] 유물 30: 보스를 처음 깰 때(5스테이지마다) 하나 · 같은 유물은 레벨 업(최대 5) · 영구 능력 — 근거: 궁수의 전설 유물 · 버섯커 키우기 보물(옛 기록) · 값은 시험값(로봇 관문이 막으면 고침)
 //   [이름, 그림, 등급(0 일반 · 1 희귀 · 2 전설), 능력, 레벨마다 값]
 const RELICS = [
@@ -1005,7 +1019,7 @@ function relicDrop() { const g = rollGrade(RELIC_P), L = RELICS.map((r, i) => i)
 function monthOn() { return (SAVE.monthUntil || 0) > Date.now(); }
 function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) + rbt('qh') - (SAVE.qhN || 0); }
 function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : (QUICK_COST[SAVE.qhN || 0] != null ? QUICK_COST[SAVE.qhN || 0] : 150); if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
-function collectIdle() { const g = idleGold(Date.now()); if (g <= 0) return 0; SAVE.gold += g; SAVE.idleT = Date.now(); saveNow(); return g; }
+function collectIdle() { const g = idleGold(NOW()); if (g <= 0) return 0; SAVE.gold += g; SAVE.idleT = NOW(); saveNow(); return g; }
 
 // ---------- [12-19] 운명의 상자 3개: 지역 보스 스테이지(5 · 10 · 15 …)를 처음 깨면 엎어 둔 상자 3개 중 하나를 고름 · 고른 뒤 나머지도 열어 보여 줌(아쉬움 → 다음 보스)
 //   근거(오늘 조사 · 옛 기록): 궁수의 전설 「행운의 룰렛 · 천사 상자」 · 탕탕특공대 보스 상자 · 기획서 「운명의 상자 3개」 · 시험값(허락 12-19 「밸런스도 해라」)
@@ -1040,13 +1054,13 @@ function onBattleEnd(res) {
     SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; META.mode = 'stage'; applyMeta(); saveNow(); return;
   }
   if (G.mode === 'night') {   // 밤의 추격: 버틴 초만큼 금화 · 끝까지 버티면 보석 · 최고 기록
-    const sec = Math.floor(Math.min(G.t, NUM.nightLen)); R.gold = Math.round(8 * sec * Math.pow(1.3, Math.min(SAVE.stage, 10) - 1)); if (res === 'win') R.gem = 40; if (sec > (SAVE.nightBest || 0)) { R.first = true; SAVE.nightBest = sec; if (typeof rankSubmit === 'function') setTimeout(() => rankSubmit('night', sec), 50); }
+    const sec = Math.floor(Math.min(G.t, NUM.nightLen)); if (typeof wkSubmit === 'function') setTimeout(() => wkSubmit('wnight', sec), 60); R.gold = Math.round(8 * sec * Math.pow(1.3, Math.min(SAVE.stage, 10) - 1)); if (res === 'win') R.gem = 40; if (sec > (SAVE.nightBest || 0)) { R.first = true; SAVE.nightBest = sec; if (typeof rankSubmit === 'function') setTimeout(() => rankSubmit('night', sec), 50); }
     if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }
     SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; META.mode = 'stage'; applyMeta(); saveNow(); return;
   }
   if (G.mode === 'tower') {   // 무한 탑: 오른 층만큼 금화 · 최고 기록 넘으면 보석 · 순위 「tower」
     const f = G.floor; R.gold = Math.round(60 * Math.pow(f, 1.4)); if (f > (SAVE.towerBest || 0)) { R.first = true; R.gem = 10 * (f - (SAVE.towerBest || 0)); SAVE.towerBest = f; }
-    if (typeof rankSubmit === 'function') setTimeout(() => rankSubmit('tower', f), 50);
+    if (typeof rankSubmit === 'function') setTimeout(() => { rankSubmit('tower', f); wkSubmit('wtower', f); }, 50);
     if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }
     SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; META.mode = 'stage'; applyMeta(); saveNow(); return;
   }
