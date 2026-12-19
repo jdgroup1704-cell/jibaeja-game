@@ -31,7 +31,7 @@ for (const [tn, ty] of Object.entries(TYPES)) { res[tn] = { day: {}, lines: [], 
         while (T < end) { globalThis.__Q.seed = String(sd * 100000 + bn++); M.newGame(); const farm = !!M.G.farm;
           for (let i = 0; i < 30 * 300; i++) { M.update(1 / 30); if (M.G.state === 'win' || M.G.state === 'lose') break; if (i % 15 === 0) M.botStep(); }
           T += Math.max(30, M.G.t + 8) * 1000; const win = M.G.state === 'win'; res[tn].battles++; if (win) res[tn].wins++;
-          if (!farm) { loseRun = win ? 0 : loseRun + 1; if (loseRun >= 4 && M.rbGain() >= 12) { M.rebirth(); loseRun = 0; } }
+          if (!farm) { loseRun = win ? 0 : loseRun + 1; if (loseRun >= 4 && M.rbGain() >= 12) { M.rebirth(); loseRun = 0; if (M.rbtBuy) for (let q = 0; q < 6; q++) for (const k of ['skip', 'rbx', 'gold0', 'cap', 'qh']) M.rbtBuy(k); } /* 환생 특성(R21) */ }
           spend(M); S.idleT = T; }
         if (hr === 21) { S.gem += 50 + 80; S.gold += 800; } }   // 오늘 퀘스트 셋(전투 3 · 처치 300 · 소환 5)
       if (process.env.V && d === DAYS) console.log(tn, JSON.stringify(snap(S)), 'team', S.team.map(id => id + ':' + S.mercs[id].lv + '★' + (S.mercs[id].star || 0)).join(','), 'gold', Math.round(S.gold), 'gem', S.gem, 'mercs', Object.keys(S.mercs).length, 'rb', S.rb);

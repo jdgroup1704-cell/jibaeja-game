@@ -840,7 +840,7 @@ function mercGold(lv) { return 100 * lv; }
 const mStar = m => (m && m.star) || 1, lvCap = m => 999;
 function starMerc(id) { const m = SAVE.mercs[id]; if (!m) return false; const s = mStar(m); if (s >= STAR_MAX || m.sh < STAR_NEED[s - 1]) return false; m.sh -= STAR_NEED[s - 1]; m.star = s + 1; applyMeta(); saveNow(); return true; }
 function idleRate() { return Math.round(15 * Math.pow(1.3, SAVE.stage - 1) * (1 + 0.1 * (SAVE.tal ? SAVE.tal.lv[7] : 0) + (typeof relicSum === 'function' ? relicSum('idle') : 0)) * (typeof monthOn === 'function' && monthOn() ? 1.2 : 1)); }  // 꺼 둔 동안 1분에 쌓이는 금화
-function idleGold(now) { const min = Math.min(IDLE_CAP_H * 60, (now - SAVE.idleT) / 60000); return Math.floor(min * idleRate()); }
+function idleGold(now) { const min = Math.min((IDLE_CAP_H + (typeof rbt === 'function' ? rbt('cap') : 0)) * 60, (now - SAVE.idleT) / 60000); return Math.floor(min * idleRate()); }
 
 // ---------- 재능(강화 화면 · 12-18 아처로식 무작위 재능 뽑기) — 효과 숫자는 모두 시험값(대표님 허락 전) ----------
 //   [이름, 아이콘 번호, 레벨당 효과 글, 최대, 풀리는 뽑기 수]
@@ -958,8 +958,13 @@ function toggleTeam(id) {
 // ---------- 환생(12-18 · 시험용 숫자 · 허락 전): 스테이지 · 금화 · 영웅 강화는 처음으로, 용병 · 장비 · 보석은 그대로 → 환생석으로 영구 배율
 //   근거(오늘 조사): 방치형 「환생 = 처음으로 되돌리고 영구 배율」(Cookie Clicker · AdVenture Capitalist) · 첫 환생은 빨리(15~20분 · Doomscroll 2077 개발 글) → 9스테이지부터
 function rbMul(rb) { return 1 + RB_PER * (1 + 0.2 * (SAVE.tal ? SAVE.tal.lv[11] : 0)) * rb; }   // 환생석 rb 개일 때 공격 · 성벽 배율(환생 창이 전후를 보여 줌)
-function rbGain() { return Math.max(0, (SAVE.stage - (RB_MIN - 1)) * RB_K); }   // (지금 스테이지 - 8) × 6개 · 근거: 첫 환생은 8~10단계에서 큰 배율(스팀 방치형 이용자 셈 183%) · 로봇 40판: 환생 안 함 최고 12.3 → 환생 14.3
-function rebirth() { const g = rbGain(); if (g <= 0) return 0; SAVE.rb = (SAVE.rb || 0) + g; SAVE.rbN = (SAVE.rbN || 0) + 1; SAVE.stage = 1; SAVE.gold = 500; SAVE.atkLv = 0; SAVE.wallLv = 0; SAVE.tal = null; SAVE.idleT = Date.now(); applyMeta(); saveNow(); return g; }
+// [12-19 로드맵 R21] 환생 특성: 환생할 때마다 「환생 별」 1개(+ 20스테이지마다 1개 더) → 5갈래 특성에 씀 — 환생이 「처음부터 다시」가 아니라 「더 빠른 새 출발」이 되게(근거: 탭 타이탄 2 · 애드벤처 캐피털리스트 환생 업그레이드, 옛 기록)
+//   [이름, 키, 레벨마다 값(3단계), 그림]  · 단계 값 = 1 · 2 · 3 별
+const RBTREE = [['빠른 출발', 'skip', [3, 6, 10], 'k_ff'], ['시작 금화', 'gold0', [3000, 15000, 80000], 'fx_p_coin'], ['방치 상한', 'cap', [2, 4, 8], 'k_chest'], ['환생석 더', 'rbx', [0.1, 0.2, 0.35], 'k_portal'], ['빠른 사냥', 'qh', [1, 2, 3], 'k_auto']];
+function rbt(k) { const i = RBTREE.findIndex(r => r[1] === k), lv = ((SAVE.rbt || {})[k] || 0); return lv ? RBTREE[i][2][lv - 1] : 0; }
+function rbtBuy(k) { SAVE.rbt = SAVE.rbt || {}; const lv = SAVE.rbt[k] || 0, cost = lv + 1; if (lv >= 3 || (SAVE.rbStar || 0) < cost) return false; SAVE.rbStar -= cost; SAVE.rbt[k] = lv + 1; applyMeta(); saveNow(); return true; }
+function rbGain() { return Math.max(0, Math.round((SAVE.stage - (RB_MIN - 1)) * RB_K * (1 + rbt('rbx')))); }   // (지금 스테이지 - 8) × 6개 · 근거: 첫 환생은 8~10단계에서 큰 배율(스팀 방치형 이용자 셈 183%) · 로봇 40판: 환생 안 함 최고 12.3 → 환생 14.3
+function rebirth() { const g = rbGain(); if (g <= 0) return 0; SAVE.rbStar = (SAVE.rbStar || 0) + 1 + Math.floor(SAVE.stage / 20); SAVE.rb = (SAVE.rb || 0) + g; SAVE.rbN = (SAVE.rbN || 0) + 1; SAVE.stage = 1 + rbt('skip'); SAVE.gold = 500 + rbt('gold0'); SAVE.atkLv = 0; SAVE.wallLv = 0; SAVE.tal = null; SAVE.idleT = Date.now(); applyMeta(); saveNow(); return g; }
 // [12-19 로드맵 R25 · 근거: AFK 아레나 · AFK 저니 「빠른 사냥」 = 하루 몇 번 2시간치 방치 보상을 바로] 빠른 사냥: 하루 3번(1번째 무료 · 2 · 3번째 보석 50 · 100)
 function mercProb(id) { const g = MERCS[id].grade, P = MERC_POOL(g); return P.includes(id) ? GRADES[g].p / P.length : 0; }
 // [12-19 로드맵 R33 · R76] 확률 공개 표 한 곳 — 법(게임산업법 · 2024-03-22 시행): 직 · 간접으로 유료 구매할 수 있는 확률형 아이템은 확률을 백분율로 게임 · 누리집에 표시.
@@ -998,8 +1003,8 @@ function relicSum(k) { let v = 0; for (const [id, lv] of Object.entries(SAVE.rel
 function relicDrop() { const g = rollGrade(RELIC_P), L = RELICS.map((r, i) => i).filter(i => RELICS[i][2] === g && ((SAVE.relics || {})[i] || 0) < REL_MAX), P = L.length ? L : RELICS.map((r, i) => i).filter(i => ((SAVE.relics || {})[i] || 0) < REL_MAX); if (!P.length) return -1;
   const id = P[Math.floor(Math.random() * P.length)]; SAVE.relics = SAVE.relics || {}; SAVE.relics[id] = (SAVE.relics[id] || 0) + 1; SAVE.newRelic = id; applyMeta(); return id; }
 function monthOn() { return (SAVE.monthUntil || 0) > Date.now(); }
-function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) - (SAVE.qhN || 0); }
-function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : QUICK_COST[SAVE.qhN || 0]; if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
+function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) + rbt('qh') - (SAVE.qhN || 0); }
+function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : (QUICK_COST[SAVE.qhN || 0] != null ? QUICK_COST[SAVE.qhN || 0] : 150); if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
 function collectIdle() { const g = idleGold(Date.now()); if (g <= 0) return 0; SAVE.gold += g; SAVE.idleT = Date.now(); saveNow(); return g; }
 
 // ---------- [12-19] 운명의 상자 3개: 지역 보스 스테이지(5 · 10 · 15 …)를 처음 깨면 엎어 둔 상자 3개 중 하나를 고름 · 고른 뒤 나머지도 열어 보여 줌(아쉬움 → 다음 보스)
@@ -1061,4 +1066,4 @@ function onBattleEnd(res) {
   if (monthOn()) R.gold = Math.round(R.gold * 1.15);   // 월정액: 싸움 금화 +15%(R87 · 로봇 셋에서 월정액 앞섬이 +1~3 스테이지로 기준 경계라 체감 늘림)
   SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; R.auto = autoSpend(); applyMeta(); saveNow();
 }
-if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { RELICS, relicDrop, relicSum, probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
+if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { rbt, rbtBuy, RBTREE, RELICS, relicDrop, relicSum, probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
