@@ -100,6 +100,21 @@ const CARDS = [
   { id: 'evoA', name: '성역', ic: 'fx_p_shield', col: 'evo', d: '진화 · 회복할 때 모든 몹에게 빛 피해', req: n => n('aegis') >= 2 && n('aegis2') >= 1, max: 1 },
   { id: 'fuseS', name: '증기 폭발', ic: 'fx_i_ice', col: 'evo', d: '합체 · 느려진 몹에 유성 피해 2배', req: n => n('meteor') >= 2 && n('ice') >= 2, max: 1 },
   { id: 'fuseT', name: '번개 폭풍', ic: 'fx_i_bolt', col: 'evo', d: '합체 · 회오리가 번개를 뿌린다', req: n => n('whirl') >= 2 && n('bolt') >= 2, max: 1 },
+  // [12-19 R72 2차] 무기 + 짝 패시브 진화 6 · 두 줄기 합체 8 → 진화 · 합체 모두 20쌍
+  { id: 'evoLP', name: '분광 레이저', ic: 'ic_02', col: 'evo', d: '진화 · 레이저 피해 +60%', req: n => n('laser') >= 2 && n('pow') >= 2, max: 1 },
+  { id: 'evoIG', name: '시간 정지', ic: 'ic_08', col: 'evo', d: '진화 · 얼음 맞은 몹이 거의 멈춤', req: n => n('ice') >= 2 && n('glass') >= 1, max: 1 },
+  { id: 'evoBF', name: '번개 손', ic: 'ic_12', col: 'evo', d: '진화 · 번개 대기 -40%', req: n => n('bolt') >= 2 && n('fast') >= 2, max: 1 },
+  { id: 'evoMP', name: '혜성', ic: 'fx_sfire', col: 'evo', d: '진화 · 유성 범위 +50%', req: n => n('meteor') >= 2 && n('pow') >= 2, max: 1 },
+  { id: 'evoWG', name: '태풍의 눈', ic: 'fx_swind', col: 'evo', d: '진화 · 회오리가 한 번 더 왕복', req: n => n('whirl') >= 2 && n('glass') >= 1, max: 1 },
+  { id: 'evoAF', name: '불굴', ic: 'fx_p_shield', col: 'evo', d: '진화 · 성벽 수호 대기 -40%', req: n => n('aegis') >= 2 && n('fast') >= 1, max: 1 },
+  { id: 'fuseLI', name: '서리 레이저', ic: 'ic_05', col: 'evo', d: '합체 · 레이저에 맞으면 느려짐', req: n => n('laser') >= 2 && n('ice') >= 2, max: 1 },
+  { id: 'fuseLB', name: '번개 레이저', ic: 'ic_10', col: 'evo', d: '합체 · 레이저가 맞힐 때 15% 번개', req: n => n('laser') >= 2 && n('bolt') >= 2, max: 1 },
+  { id: 'fuseMW', name: '화염 회오리', ic: 'fx_p_fire', col: 'evo', d: '합체 · 회오리 피해 +80%', req: n => n('meteor') >= 2 && n('whirl') >= 2, max: 1 },
+  { id: 'fuseBA', name: '정전기 방벽', ic: 'fx_i_bolt', col: 'evo', d: '합체 · 회복할 때 번개 6번', req: n => n('bolt') >= 2 && n('aegis') >= 2, max: 1 },
+  { id: 'fuseIA', name: '서리 방벽', ic: 'fx_i_ice', col: 'evo', d: '합체 · 회복할 때 모든 몹 느려짐', req: n => n('ice') >= 2 && n('aegis') >= 2, max: 1 },
+  { id: 'fuseMA', name: '불사조 깃', ic: 'fx_p_heart', col: 'evo', d: '합체 · 유성 하나마다 성벽 0.3% 회복', req: n => n('meteor') >= 2 && n('aegis') >= 2, max: 1 },
+  { id: 'fuseIW', name: '눈폭풍', ic: 'fx_p_cloud', col: 'evo', d: '합체 · 회오리에 맞으면 느려짐', req: n => n('ice') >= 2 && n('whirl') >= 2, max: 1 },
+  { id: 'fuseLM', name: '태양 불꽃', ic: 'fx_i_star', col: 'evo', d: '합체 · 유성이 떨어진 자리에 레이저 3줄', req: n => n('laser') >= 2 && n('meteor') >= 2, max: 1 },
   { id: 'fuseP', name: '빛의 방벽', ic: 'fx_p_star', col: 'evo', d: '합체 · 레이저가 맞힐 때마다 성벽 회복', req: n => n('laser') >= 2 && n('aegis') >= 2, max: 1 },
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -255,10 +270,12 @@ function mercSkill(m) {
   addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (BARKS[e] || BARKS.wind)[0], true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); if (typeof buzz === 'function') buzz(40); return true;
 }
 function castMeteor(S, atk) { if (!S) return; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > TOP_Y); if (!live.length) return; sfx('laser');
-  for (let j = 0; j < Math.round(S.n); j++) { const t = live[Math.floor(rnd() * live.length)]; G.fx.push({ k: 'orb', x0: t.x + (rnd() - 0.5) * 120, y0: -40, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.09, life: 0.5, r: S.r, big: 1.3, dmg: S.dmg * atk, steam: S.steam, done: false, met: 1 }); } }
+  for (let j = 0; j < Math.round(S.n); j++) { const t = live[Math.floor(rnd() * live.length)]; G.fx.push({ k: 'orb', x0: t.x + (rnd() - 0.5) * 120, y0: -40, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.09, life: 0.5, r: S.r, big: 1.3, dmg: S.dmg * atk, steam: S.steam, done: false, met: 1, heal: S.heal, sun: (S.sun && j === 0) ? atk : 0 }); } }
 function castWhirl(S, atk) { if (!S) return; sfx('swing'); for (let j = 0; j < Math.round(S.n); j++) G.whirls.push({ x: W / 2 + (j - (Math.round(S.n) - 1) / 2) * 90 + (rnd() - 0.5) * 30, y: WALL_Y - 20, vy: -260, t: 0, dmg: S.dmg * atk, push: S.push, big: S.big, back: S.back, zap: S.zap, hit: new Map() }); }
 function castAegis(S, atk) { if (!S || G.state !== 'play') return; const h = G.wallMax * S.heal; G.wall = Math.min(G.wallMax, G.wall + h); if (S.gold) G.gold += S.gold; addFx('msk', G.hero.x, G.hero.y - 40, 160, 0.6); G.fx[G.fx.length - 1].ic = 'fx_p_shield'; addNum(G.hero.x, G.hero.y - 110, Math.round(h), 'white', false);
-  if (S.holy) for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die') hurt(o, S.holy * atk, 'judg', 'gold'); }
+  if (S.holy) for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die') hurt(o, S.holy * atk, 'judg', 'gold');
+  if (S.zap) castBolt({ hits: 6, chain: 1, dmg: 3 }, atk, null, { x: G.hero.x, y: G.hero.y - 60 });
+  if (S.frost) for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die') o.slowT = Math.max(o.slowT || 0, 1.5); }
 // 판 안 합성: a 를 b 위로(같은 용병 · 같은 별) → b 별 +1 · a 칸 비움
 function canMerge(a, b) { return a && b && a !== b && a.id === b.id && a.star === b.star && b.star < 5; }
 function mergeMerc(a, b) {
@@ -313,13 +330,13 @@ function stats() {
     atk: NUM.heroAtk * META.atkMul * (1 + 0.3 * n('pow')) * (1 + NUM.upMul * G.upLv),
     aspd: NUM.heroAspd * (1 + 0.35 * n('fast')) * (META.aspdMul || 1),
     cdMul: Math.pow(0.75, n('glass')) * (META.cdMulT || 1),
-    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2.4 * (1 + 0.6 * n('laser3')), cd: 2.4 } : null,
-    ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 2.8 * (1 + 0.3 * n('ice3')), slow: (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
-    bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 2 * n('bolt2'), dmg: 6.0, cd: 2.2 } : null,
+    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2.4 * (1 + 0.6 * n('laser3')) * (n('evoLP') ? 1.6 : 1), cd: 2.4 } : null,
+    ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 2.8 * (1 + 0.3 * n('ice3')), slow: n('evoIG') ? 0.85 : (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
+    bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 2 * n('bolt2'), dmg: 6.0, cd: 2.2 * (n('evoBF') ? 0.6 : 1) } : null,
     judg: n('evoL') ? { cd: 5 } : null,
-    meteor: n('meteor') ? { n: (2 + 2 * n('meteor2') + (n('meteor') - 1)) * (n('evoM') ? 2.5 : 1), dmg: 2.6 * (1 + 0.5 * n('meteor3')), r: 66 * (1 + 0.2 * n('meteor3')), cd: 3.0, steam: n('fuseS') ? 2 : 1 } : null,
-    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 0.6 * (1 + 0.3 * n('whirl3')), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: n('evoW') ? 2 : 1, cd: 4.0, zap: n('fuseT') ? 1 : 0 } : null,
-    aegis: n('aegis') ? { heal: 0.015 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 } : null,
+    meteor: n('meteor') ? { n: (2 + 2 * n('meteor2') + (n('meteor') - 1)) * (n('evoM') ? 2.5 : 1), dmg: 2.6 * (1 + 0.5 * n('meteor3')), r: 66 * (1 + 0.2 * n('meteor3')) * (n('evoMP') ? 1.5 : 1), cd: 3.0, steam: n('fuseS') ? 2 : 1, heal: n('fuseMA') ? 0.003 : 0, sun: n('fuseLM') ? 1 : 0 } : null,
+    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 0.6 * (1 + 0.3 * n('whirl3')) * (n('fuseMW') ? 1.8 : 1), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: (n('evoW') ? 2 : 1) + (n('evoWG') ? 1 : 0), cd: 4.0, zap: n('fuseT') ? 1 : 0, slow: n('fuseIW') ? 1 : 0 } : null,
+    aegis: n('aegis') ? { heal: 0.015 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 * (n('evoAF') ? 0.6 : 1), zap: n('fuseBA') ? 1 : 0, frost: n('fuseIA') ? 1 : 0 } : null,
     healHit: n('fuseP') ? 0.0015 : 0,
   };
   for (const k of ['laser', 'ice', 'bolt', 'meteor', 'whirl']) if (S[k]) S[k].dmg *= 1 + ((G.reso || {})[SKILL_ELEM[k]] || 0);   // 속성 공명이 영웅 스킬에도
@@ -628,7 +645,7 @@ function update(dtReal) {
 
   // 탄
   for (const w of G.whirls || []) { w.t += dt; w.y += w.vy * dt; if (w.y < TOP_Y && w.vy < 0) { if (--w.back > 0) w.vy = -w.vy; else w.dead = true; } if (w.y > WALL_Y && w.vy > 0) w.vy = -w.vy; const R = 46 * w.big;
-    for (const o of G.mobs) { if (o.hp <= 0 || o.state === 'die') continue; if (Math.abs(o.x - w.x) < R && Math.abs((o.y - o.h * 0.4) - w.y) < R) { const last = w.hit.get(o) || -9; if (w.t - last > 0.5) { w.hit.set(o, w.t); hurt(o, w.dmg, 'ice', 'white'); if (w.push && !o.boss) o.y = Math.max(TOP_Y, o.y - w.push); if (w.zap && rnd() < 0.25) castBolt({ hits: 1, chain: 2, dmg: 2 }, w.dmg / 1.1, null, { x: w.x, y: w.y }); } } } }
+    for (const o of G.mobs) { if (o.hp <= 0 || o.state === 'die') continue; if (Math.abs(o.x - w.x) < R && Math.abs((o.y - o.h * 0.4) - w.y) < R) { const last = w.hit.get(o) || -9; if (w.t - last > 0.5) { w.hit.set(o, w.t); hurt(o, w.dmg, 'ice', 'white'); if (w.slow) o.slowT = Math.max(o.slowT || 0, 1.2); if (w.push && !o.boss) o.y = Math.max(TOP_Y, o.y - w.push); if (w.zap && rnd() < 0.25) castBolt({ hits: 1, chain: 2, dmg: 2 }, w.dmg / 1.1, null, { x: w.x, y: w.y }); } } } }
   G.whirls = (G.whirls || []).filter(w => !w.dead);
   for (const s of G.shots) {
     s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt;
@@ -651,7 +668,7 @@ function update(dtReal) {
       for (const m of G.mobs) {
         if (m.hp <= 0 || b.hit.has(m)) continue;
         const px = m.x - b.x, py = (m.y - m.h * 0.5) - b.y; const along = px * cx + py * cy; const across = Math.abs(-px * cy + py * cx);
-        if (along > 0 && across < b.w * 0.5 + m.h * 0.3) { b.hit.add(m); hurt(m, b.dmg, b.kind, 'pink'); if (G.cards.fuseP && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.0015); }   // 합체 「빛의 방벽」
+        if (along > 0 && across < b.w * 0.5 + m.h * 0.3) { b.hit.add(m); hurt(m, b.dmg, b.kind, 'pink'); if (G.cards.fuseP && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.0015); if (G.cards.fuseLI) m.slowT = Math.max(m.slowT || 0, 1.0); if (G.cards.fuseLB && rnd() < 0.15) castBolt({ hits: 1, chain: 1, dmg: 2 }, b.dmg / 2.4, null, { x: m.x, y: m.y - m.h }); }   // 합체 「빛의 방벽」
       }
     }
   }
@@ -661,7 +678,7 @@ function update(dtReal) {
   // 효과(번개는 내려친 순간 피해)
   for (const f of G.fx) {
     f.t += dt;
-    if (f.k === 'orb' && !f.done) { if (f.m.hp > 0) { f.tx = f.m.x; f.ty = f.m.y - f.m.h * 0.4; } if (f.t >= f.life) { f.done = true; f.t = f.life; addFx('boom', f.tx, f.ty, f.r * 1.05 * f.big, 0.4); G.shake = Math.max(G.shake || 0, 0.06); for (const o of G.mobs) if (o.hp > 0 && Math.hypot(o.x - f.tx, o.y - (f.ty + f.m.h * 0.4)) < f.r) hurt(o, f.dmg * (o.slowT > 0 ? f.steam : 1), 'merc', 'pink'); } }
+    if (f.k === 'orb' && !f.done) { if (f.m.hp > 0) { f.tx = f.m.x; f.ty = f.m.y - f.m.h * 0.4; } if (f.t >= f.life) { f.done = true; f.t = f.life; addFx('boom', f.tx, f.ty, f.r * 1.05 * f.big, 0.4); G.shake = Math.max(G.shake || 0, 0.06); if (f.heal && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * f.heal); if (f.sun) castLaser({ beams: 3, dmg: 1.2 }, f.sun); for (const o of G.mobs) if (o.hp > 0 && Math.hypot(o.x - f.tx, o.y - (f.ty + f.m.h * 0.4)) < f.r) hurt(o, f.dmg * (o.slowT > 0 ? f.steam : 1), 'merc', 'pink'); } }
     if (f.k === 'bolt' && !f.done && f.t >= 0.05) {
       f.done = true; if (f.m.hp > 0) { f.x = f.m.x; f.y = f.m.y - f.m.h * 0.3; hurt(f.m, f.dmg, f.src || 'bolt', 'gold'); }
       addFx('boom', f.x, f.y, 56, 0.25);
