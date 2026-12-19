@@ -14,32 +14,55 @@ function spend(M) { const S = M.SAVE;
   for (const id of Object.keys(S.mercs)) { while (M.starMerc && M.starMerc(id)) {} }
   for (let k = 0; k < 400; k++) { const hc = Math.min(M.heroUpCost(S.atkLv), M.heroUpCost(S.wallLv));
     const c = [['h', 'atkLv', M.heroUpCost(S.atkLv)], ['h', 'wallLv', M.heroUpCost(S.wallLv)], ...['weapon', 'armor', 'ring', 'neck'].filter(s => S.equip[s]).map(s => ['g', s, M.gearUpCost(S.equip[s].lv || 1)]), ['t', 0, M.talCost ? M.talCost() * 1.3 : 1e18], ...Object.entries(S.mercs).filter(([id, m]) => M.mercGold && m.lv < M.lvCap(m) && m.sh >= M.mercNeed(m.lv)).map(([id, m]) => ['m', id, M.mercGold(m.lv) * (S.team.includes(id) ? 0.7 : 1.5)])].sort((a, b) => a[2] - b[2])[0];
-    if (S.gold < c[2]) break; if (c[0] === 'h') M.upHero(c[1]); else if (c[0] === 'g') { if (!M.upGear(c[1])) break; } else if (c[0] === 'm') { if (!M.upMerc(c[1])) break; } else if (M.talRoll() < 0) break; }
+    if (S.gold < c[2]) { if (FL) FL.wait = { k: c[0], cost: c[2] }; break; } if (c[0] === 'h') M.upHero(c[1]); else if (c[0] === 'g') { if (!M.upGear(c[1])) break; } else if (c[0] === 'm') { if (!M.upMerc(c[1])) break; } else if (M.talRoll() < 0) break; }
   for (const id of Object.keys(S.mercs)) { let g = 0; while (g++ < 20 && M.upMerc(id)) {} }
 }
 const snap = S => ({ st: S.best || 0, h: (S.atkLv || 0) + (S.wallLv || 0), g: ['weapon', 'armor', 'ring', 'neck'].reduce((a, s) => a + (S.equip[s] ? (S.equip[s].lv || 1) + 100 * (S.equip[s].g || 0) : 0), 0), m: Object.values(S.mercs).reduce((a, x) => a + (x.lv || 0), 0), s: Object.values(S.mercs).reduce((a, x) => a + (x.sh || 0) + 10 * (x.star || 0), 0) + Object.keys(S.mercs).length * 100, t: S.tal ? S.tal.n : 0, r: S.rb || 0 });
+// [R67 · 12-20] 금화 · 보석 흐름표: SAVE.gold · SAVE.gem 에 지킴이를 달아 바뀔 때마다 「누가 바꿨나」(부른 함수 · 로봇 꼬리표)를 적음
+//   들어옴 · 나감을 날마다 갈래별로 모으고, 「막힘」 = 한 접속을 마칠 때 가장 싼 금화 강화를 사려면 몇 분을 더 놀아야 하나(그 접속에서 번 금화 속도로)
+const FN = { collectIdle: '방치 금화', quickHunt: '빠른 사냥', fateOpen: '운명의 상자', addGear: '장비 자동 분해', pullMerc: '용병 소환', pullGear: '장비 상자', upGear: '장비 강화', upHero: '영웅 강화', upMerc: '동료 레벨', talRoll: '재능 돌리기', starMerc: '동료 별', autoSpend: '자동 강화', rebirth: '환생', rbtBuy: '환생 특성' };
+let TAG = null, FL = null, CUR = null;
+function flowHook(S, M) { const v = { gold: S.gold, gem: S.gem };
+  for (const k of ['gold', 'gem']) Object.defineProperty(S, k, { enumerable: true, configurable: true, get: () => v[k], set: x => { const d = x - v[k]; v[k] = x; if (d && FL) flowRec(k, d, M); } }); }
+function flowRec(k, d, M) { let lab = TAG;
+  if (!lab) { const st = (new Error().stack || '').split('\n').slice(2).map(l => (l.match(/at (?:Object\.)?([A-Za-z_$][\w$]*) /) || [])[1]).filter(Boolean);
+    const f = st.find(n => FN[n] || n === 'onBattleEnd'); if (f === 'onBattleEnd') { const G = M.G; lab = G.mode !== 'stage' && G.mode ? '싸움 · ' + G.mode : CUR === 'farm' ? (G.state === 'win' ? '반복 사냥 승리' : '반복 사냥 짐') : (G.state === 'win' ? '도전 승리' : '도전 짐'); }
+    else lab = f ? FN[f] : '기타 · ' + (st[0] || '?'); }
+  const b = FL[k + (d > 0 ? '+' : '-')]; b[lab] = (b[lab] || 0) + Math.abs(d); }
 const NAMES = { h: '영웅', g: '장비', m: '동료 레벨', s: '동료 별 · 새 동료', t: '재능', r: '환생' };
 const res = {};
 for (const [tn, ty] of Object.entries(TYPES)) { res[tn] = { day: {}, lines: [], stuck: 0, battles: 0, wins: 0 };
   for (const sd of SEEDS) { seedRand(sd); T = Date.UTC(2027, 0, 4, 8, 0, 0); globalThis.__Q = { seed: String(sd), auto: '1' }; delete require.cache[require.resolve(path)]; const M = require(path); M.loadSave(); M.setSave(M.freshSave());
-    const S = M.SAVE; S.idleT = T; S.gem += ty.gem0; if (ty.gemDay > 0) S.monthUntil = T + 31 * 86400000; /* 월정액 · 고래 = 월정액 혜택(방치 +20% · 빠른 사냥 5번 무료) */ let loseRun = 0, bn = 0;
-    for (let d = 1; d <= DAYS; d++) { const a = snap(S);
-      const dr = d <= 7 ? (d <= 3 ? DAILY_FIRST[d - 1] : DAILY_REW[d - 1]) : DAILY_REW[(d - 1) % 7]; if (d === 1) M.pullMerc && (S.gem += 100, M.pullMerc(1)); if (d === 2 && M.pullGear) { S.gem += 5 * 100; }
-      if (dr[0] === 'gem') S.gem += dr[1]; else S.gold += dr[1]; S.gem += ty.gemDay;
+    const S = M.SAVE; flowHook(S, M); S.idleT = T; S.gem += ty.gem0; if (ty.gemDay > 0) S.monthUntil = T + 31 * 86400000; /* 월정액 · 고래 = 월정액 혜택(방치 +20% · 빠른 사냥 5번 무료) */ let loseRun = 0, bn = 0;
+    for (let d = 1; d <= DAYS; d++) { const a = snap(S); FL = { 'gold+': {}, 'gold-': {}, 'gem+': {}, 'gem-': {}, waits: [] }; TAG = '하루 보상';
+      const dr = d <= 7 ? (d <= 3 ? DAILY_FIRST[d - 1] : DAILY_REW[d - 1]) : DAILY_REW[(d - 1) % 7]; if (d === 1) M.pullMerc && (S.gem += 100, TAG = null, M.pullMerc(1), TAG = '하루 보상'); if (d === 2 && M.pullGear) { S.gem += 5 * 100; }
+      if (dr[0] === 'gem') S.gem += dr[1]; else S.gold += dr[1]; TAG = '결제(보석 구매)'; S.gem += ty.gemDay; TAG = null;
       for (const hr of [9, 13, 21]) { T = Date.UTC(2027, 0, 3 + d, hr, 0, 0); M.collectIdle(); { let q = 0; while (q++ < 5 && M.quickHunt && (ty.gemDay > 0 || (S.qhN || 0) === 0)) if (M.quickHunt() < 0) break; }
-        const end = T + ty.sess * 60000; spend(M);
-        while (T < end) { globalThis.__Q.seed = String(sd * 100000 + bn++); M.newGame(); const farm = !!M.G.farm;
+        const end = T + ty.sess * 60000, g0 = S.gold, gin0 = Object.values(FL['gold+']).reduce((x, y) => x + y, 0), t0 = T; spend(M);
+        while (T < end) { globalThis.__Q.seed = String(sd * 100000 + bn++); M.newGame(); const farm = !!M.G.farm; CUR = farm ? 'farm' : 'push';
           for (let i = 0; i < 30 * 300; i++) { M.update(1 / 30); if (M.G.state === 'win' || M.G.state === 'lose') break; if (i % 15 === 0) M.botStep(); }
           T += Math.max(30, M.G.t + 8) * 1000; const win = M.G.state === 'win'; res[tn].battles++; if (win) res[tn].wins++;
           if (!farm) { loseRun = win ? 0 : loseRun + 1; if (loseRun >= 4 && M.rbGain() >= 12) { M.rebirth(); loseRun = 0; if (M.rbtBuy) for (let q = 0; q < 6; q++) for (const k of ['skip', 'rbx', 'gold0', 'cap', 'qh']) M.rbtBuy(k); } /* 환생 특성(R21) */ }
           spend(M); S.idleT = T; }
-        if (hr === 21) { S.gem += 50 + 80; S.gold += 800; } }   // 오늘 퀘스트 셋(전투 3 · 처치 300 · 소환 5)
+        { const gin = Object.values(FL['gold+']).reduce((x, y) => x + y, 0) - gin0, mins = Math.max(1, (T - t0) / 60000), W = FL.wait; FL.waits.push(W ? Math.max(0, (W.cost - S.gold) / Math.max(1, gin / mins)) : 0); FL.waitK = W ? W.k : ''; FL.wait = null; }
+        if (hr === 21) { TAG = '오늘 퀘스트'; S.gem += 50 + 80; S.gold += 800; TAG = null; } }   // 오늘 퀘스트 셋(전투 3 · 처치 300 · 소환 5)
       if (process.env.V && d === DAYS) console.log(tn, JSON.stringify(snap(S)), 'team', S.team.map(id => id + ':' + S.mercs[id].lv + '★' + (S.mercs[id].star || 0)).join(','), 'gold', Math.round(S.gold), 'gem', S.gem, 'mercs', Object.keys(S.mercs).length, 'rb', S.rb);
       const b = snap(S), up = Object.keys(NAMES).filter(k => b[k] > a[k]); res[tn].lines.push(up.length); if (b.st === a.st && !up.length) res[tn].stuck++;
+      { const F = res[tn].flow = res[tn].flow || {}; const D = F[d] = F[d] || { 'gold+': {}, 'gold-': {}, 'gem+': {}, 'gem-': {}, waits: [], n: 0, goldEnd: 0, gemEnd: 0 }; D.n++;
+        for (const k of ['gold+', 'gold-', 'gem+', 'gem-']) for (const [l, x] of Object.entries(FL[k])) D[k][l] = (D[k][l] || 0) + x; D.waits.push(...FL.waits); D.goldEnd += S.gold; D.gemEnd += S.gem; } FL = null;
       res[tn].rbN = S.rbN || 0; if ([1, 3, 7, 14, 30].includes(d)) (res[tn].day[d] = res[tn].day[d] || []).push(b.st); } } }
 const med = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; }, avg = a => a.reduce((x, y) => x + y, 0) / a.length;
 const bad = [];
 for (const [tn, r] of Object.entries(res)) console.log(tn + ' · 스테이지 ' + Object.entries(r.day).map(([d, v]) => d + '일 ' + Math.round(avg(v))).join(' · ') + ' · 하루 올린 줄 가운데값 ' + med(r.lines) + ' · 막힌 날 ' + r.stuck + ' · 환생 ' + (r.rbN || 0) + ' · 판 ' + r.battles + ' 이김 ' + Math.round(r.wins / r.battles * 100) + '%');
+if (process.env.FLOW_OUT) { const L = ['# 금화 · 보석 흐름표(30일 로봇 · 씨앗 ' + SEEDS.join(',') + ') — 하루 평균', ''];
+  const fmt = x => x >= 1e8 ? (x / 1e8).toFixed(1) + '억' : x >= 1e4 ? (x / 1e4).toFixed(1) + '만' : String(Math.round(x));
+  const top = (o, n) => { const t = Object.values(o).reduce((a, b) => a + b, 0) || 1; return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([l, x]) => l + ' ' + Math.round(x / t * 100) + '%').join(' · '); };
+  for (const [tn, r] of Object.entries(res)) { L.push('## ' + tn, '', '| 날 | 금화 들어옴 | 금화 나감 | 남은 금화 | 금화 들어온 곳 | 금화 쓴 곳 | 보석 들어옴 | 보석 나감 | 보석 들어온 곳 | 보석 쓴 곳 | 다음 강화까지(분 · 가운데값) |', '|---|---|---|---|---|---|---|---|---|---|---|');
+    for (const d of [1, 2, 3, 5, 7, 10, 14, 21, 30].filter(x => r.flow && r.flow[x])) { const D = r.flow[d], sum = o => Object.values(o).reduce((a, b) => a + b, 0) / D.n;
+      L.push('| ' + d + '일 | ' + fmt(sum(D['gold+'])) + ' | ' + fmt(sum(D['gold-'])) + ' | ' + fmt(D.goldEnd / D.n) + ' | ' + top(D['gold+'], 3) + ' | ' + top(D['gold-'], 3) + ' | ' + fmt(sum(D['gem+'])) + ' | ' + fmt(sum(D['gem-'])) + ' | ' + top(D['gem+'], 3) + ' | ' + top(D['gem-'], 3) + ' | ' + Math.round(med(D.waits)) + ' |'); }
+    const all = [].concat(...Object.values(r.flow || {}).map(D => D.waits)); r.waitBig = all.filter(w => w > 60).length / Math.max(1, all.length);
+    L.push('', '- 접속 끝에 가장 싼 강화까지 60분 넘게 더 놀아야 하는 접속: ' + Math.round(r.waitBig * 100) + '% (' + all.length + '번 중)', ''); }
+  require('fs').writeFileSync(process.env.FLOW_OUT, L.join('\n') + '\n'); console.log('흐름표 →', process.env.FLOW_OUT); }
 if (process.env.ONLY) process.exit(0);
 const f30 = avg(res.무과금.day[DAYS] || [0]), m30 = avg(res.월정액.day[DAYS] || [0]), w30 = avg(res.고래.day[DAYS] || [0]), f7 = avg(res.무과금.day[7] || [0]);
 if (DAYS >= 30 && f30 < 40) bad.push('① 무과금 30일 스테이지 ' + Math.round(f30) + ' — 40 이상');

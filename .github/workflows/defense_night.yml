@@ -20,8 +20,8 @@ jobs:
           cd defense/ci; N=$PWD/game_node.js; O=${{ matrix.off }}
           SEEDOFF=$O node gate_solid.js $N > solid.txt || true
           SEEDS=$((O+1)),$((O+2)),$((O+3)),$((O+4)),$((O+5)),$((O+6)),$((O+7)),$((O+8)),$((O+9)),$((O+10)) node gate_thrill.js $N > thrill.txt || true
-          SEEDS=$((O+1)) DAYS=30 node gate_econ30.js $N > econ.txt || true
-          mkdir -p out; cat solid.txt thrill.txt econ.txt > out/g$O.txt
+          SEEDS=$((O+1)) DAYS=30 FLOW_OUT=$PWD/flow.md node gate_econ30.js $N > econ.txt || true
+          mkdir -p out; cat solid.txt thrill.txt econ.txt > out/g$O.txt; cp flow.md out/flow$O.md 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with: { name: 'g${{ matrix.off }}', path: defense/ci/out/ }
   sum:
@@ -36,6 +36,7 @@ jobs:
           python3 - <<'P'
           import glob, re, datetime
           G = [open(f, encoding='utf-8').read() for f in sorted(glob.glob('got/*/*.txt'))]
+          FLW = [open(f, encoding='utf-8').read() for f in sorted(glob.glob('got/*/flow*.md'))]   # [R67 · 12-20] 금화 · 보석 흐름표(씨앗 묶음마다)
           fails = [set(re.sub(r'\d+', '#', l.strip()) for l in g.splitlines() if l.strip().startswith('✗')) for g in G]
           both = set.intersection(*fails) if len(fails) == 3 else set()
           some = (set.union(*fails) - both) if fails else set()
@@ -45,6 +46,7 @@ jobs:
           out += ['', '## 한두 묶음에서만 막힌 것(흔들림 · 올리지 않음) — ' + str(len(some)) + '개'] + ['- ' + b for b in sorted(some)] + ['']
           for i, g in enumerate(G): out += ['### 묶음 ' + str(i + 1), '```', g.strip()[-3000:], '```']
           open('defense/ci/결과.md', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+          open('defense/ci/흐름표.md', 'w', encoding='utf-8').write('# 흐름표 ' + now + '\n\n' + '\n\n'.join(FLW) + '\n')
           P
           git config user.name Claude; git config user.email noreply@anthropic.com
-          git add defense/ci/결과.md; git commit -qm "최후의 성벽 밤 루프 결과" || true; git pull -q --rebase origin main || true; git push -q || true
+          git add defense/ci/결과.md defense/ci/흐름표.md; git commit -qm "최후의 성벽 밤 루프 결과" || true; git pull -q --rebase origin main || true; git push -q || true
