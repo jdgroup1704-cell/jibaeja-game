@@ -42,13 +42,13 @@ const NUM = {
   ostarMul: 1.3,            // [12-19] 바깥 별 승급(로비 · 조각): 별마다 용병 힘 ×1.3(시험값)
   starMul: 1.8,             // 판 안 합성: 같은 용병 같은 별 2명 → 별 +1 · 힘 ×1.8(둘 합 2배보다 조금 적게 · 러쉬 로얄과 같은 「칸을 얻고 힘을 조금 잃음」)
   reso: { 2: 0.2, 3: 0.5 }, // 속성 공명: 성벽에 같은 속성 2명 +20% · 3명 이상 +50%(그 속성 용병 + 영웅 스킬)   // 소환 값: 쓸 때마다 오름(시험용 · 허락 전) — 한 판에 2~3번 터지는 「한 방」으로
-  sumDmg: 2.5,                // 소환 빛줄기 한 줄 피해 = 공격력 × 이 값(시험용)
+  sumDmg: 1.8,                // 소환 빛줄기 한 줄 피해 = 공격력 × 이 값(시험용)
   critP: 0.15, critX: 2,   // 치명타(조사: 같은 종류 게임 대부분 10~20% · 2배)
   eliteHpMul: 25,           // 5파동 정예 = 그 파동 몹 25배(조사: 10파동 판에서 5파동 중간 보스)
   mobGold: 15,   // 몹이 줄어든 만큼 한 마리 금화를 올려 강화 · 소환 횟수를 그대로(10→15)
   dailyHp: 1.2,   // [12-19] 몹이 돌길에 모여 범위 공격이 잘 맞게 된 만큼 올림(관문 ⑱ · 1.0 → 규칙 3개 성벽 86~89%)   // 오늘의 한 판(12-18 · 시험값 · 허락 전): 규칙 체력 배율에 곱하는 공통 값 · 목표(로봇 궁수 1명 · 규칙 5개 × 4판): 규칙마다 이긴 판 2판 이상 · 규칙마다 성벽 최저 평균 85% 이하(규칙이 실제로 위협) · 규칙 장치가 실제로 일어남
   rushBoss: 30, rushUp: 2.2, rushSpd: 2.5, rushDmg: 3.5,   // 보스 러시(12-18 · 시험값 · 허락 전): 첫 보스 체력 = 몹 기본 × 30 · 다음 보스마다 ×2.2 · 보스 2.5배 빠르게 · 성벽 피해 ×3.5(보스마다 +20%) · 목표(로봇 궁수 1명) 평균 3~7마리 · 0마리 판 0 · 12 넘는 판 0 · 잰 값: 1.5배 → 16마리 319초(너무 쉬움) · 지금 값 → 6마리 약 2분
-  nightUp: 1.7, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
+  nightUp: 1.8, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19 R75 기술 맞춤 뒤 끝까지 100% → 1.85 = 19% → 1.8] [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
   towerUp: 1.6, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
   // [12-19 새 싸움 틀] 스테이지 = 한 전투 90~120초: 1막(1~5) → 정예 습격(6) → 2막(7~11 · 위기 사건 1개) → 보스(12 · 3단계 · 40초 넘으면 분노) · 성벽 20% 아래 = 결사의 종
   //   조사: 웨이브 생존은 「살아남을지 모르는 정점」을 쌓아야 짜릿(bugnet) · 큰 놈 예고가 「아차」 긴장(Siege of Centauri) · 5파동 보스 앞 2초 멈춤 + 경고(가챠 디펜스 개발기) · 럭키 디펜스 지옥 = 더 센 보스 무작위
@@ -72,15 +72,15 @@ const fitRate = (who, m, sec) => { const s = SHEET[who][m]; return s ? (s.n / s.
 const CARDS = [
   { id: 'laser', name: '레이저 폭발', ic: 'ic_01', col: 'pink', d: '레이저 3줄이 적을 꿰뚫는다', max: 3 },
   { id: 'laser2', name: '레이저 갈래', ic: 'ic_02', col: 'pink', d: '레이저 줄 +3', need: 'laser', max: 3 },
-  { id: 'laser3', name: '레이저 증폭', ic: 'ic_03', col: 'pink', d: '레이저 피해 +60%', need: 'laser', max: 3 },
+  { id: 'laser3', name: '레이저 증폭', ic: 'ic_03', col: 'pink', d: '레이저 피해 +50%', need: 'laser', max: 3 },
   { id: 'pow', name: '힘 모으기', ic: 'ic_04', col: 'pink', d: '공격력 +30%', max: 5 },
   { id: 'ice', name: '얼음 화살', ic: 'ic_05', col: 'blue', d: '얼음 화살 6발 발사', max: 3 },
   { id: 'ice2', name: '화살비', ic: 'ic_06', col: 'blue', d: '얼음 화살 +4발', need: 'ice', max: 3 },
-  { id: 'ice3', name: '꽁꽁 얼음', ic: 'ic_07', col: 'blue', d: '맞은 적 느려짐 · 피해 +30%', need: 'ice', max: 2 },
+  { id: 'ice3', name: '꽁꽁 얼음', ic: 'ic_07', col: 'blue', d: '맞은 적 느려짐 · 피해 +45%', need: 'ice', max: 2 },
   { id: 'glass', name: '모래시계', ic: 'ic_08', col: 'blue', d: '모든 스킬 대기 -25%', max: 3 },
   { id: 'bolt', name: '번개', ic: 'ic_09', col: 'gold', d: '번개 3번 내리침', max: 3 },
   { id: 'bolt2', name: '연쇄 번개', ic: 'ic_10', col: 'gold', d: '번개가 2명에게 튐', need: 'bolt', max: 2 },
-  { id: 'bolt3', name: '뇌우', ic: 'ic_11', col: 'gold', d: '번개 +3번', need: 'bolt', max: 3 },
+  { id: 'bolt3', name: '뇌우', ic: 'ic_11', col: 'gold', d: '번개 +3번 · 피해 +25%', need: 'bolt', max: 3 },
   { id: 'fast', name: '빠른 손', ic: 'ic_12', col: 'gold', d: '공격 속도 +35%', max: 4 },
   // 진화 카드(조사: 서바이버류 「진화」 · 카드 합치기) — 기본 스킬 2단계 + 짝 카드 1장이면 나옴
   { id: 'evoL', name: '빛의 심판', ic: 'ic_03', col: 'evo', d: '진화 · 5초마다 빛줄기 24줄이 화면을 덮는다', req: n => n('laser') >= 2 && n('laser2') >= 1, max: 1 },
@@ -209,7 +209,7 @@ function comboOn(C, ids) {
 // 잰 값(12-18 21:0x · 로봇 궁수 1명 4판): 거인 2.4 → 1/4 이김(보스도 단단해져서) · 1.7 → 2/4 · 성벽 최저 42% → 1.6 · 빠른 밤 1.2/1.6 → 성벽 96%(안 무서움) → 1.4/1.8 = 71% · 방패 1.5 → 92% → 1.9 = 67% · 금화 1.8 → 93% → 2.1 = 75%
 const DAILY = [
   { id: 'giant', n: '거인의 날', d: '몹이 두 배 단단해요 · 수는 반', hp: 1.6, cnt: 0.5, sp: 0.85, gold: 1.6 },
-  { id: 'bats', n: '박쥐 떼', d: '박쥐가 하늘을 덮어요 · 빠르고 많아요', hp: 1.2, cnt: 1.7, sp: 1.2, gold: 1, kind: 'bat' },
+  { id: 'bats', n: '박쥐 떼', d: '박쥐가 하늘을 덮어요 · 빠르고 많아요', hp: 1.6, cnt: 1.8, sp: 1.2, gold: 1, kind: 'bat' },
   { id: 'rush', n: '빠른 밤', d: '모두 1.8배 빨라요', hp: 1.4, cnt: 1, sp: 1.8, gold: 1.2 },
   { id: 'shield', n: '방패의 벽', d: '방패 해골이 줄지어 와요 · 레이저 · 번개가 답', hp: 1.9, cnt: 1, sp: 1, gold: 1.3, kind: 'shield' },
   { id: 'gold', n: '금화 비', d: '처치 금화 두 배 · 몹도 단단해요', hp: 2.4, cnt: 1, sp: 1, gold: 2 },
@@ -330,12 +330,15 @@ function stats() {
     atk: NUM.heroAtk * META.atkMul * (1 + 0.3 * n('pow')) * (1 + NUM.upMul * G.upLv),
     aspd: NUM.heroAspd * (1 + 0.35 * n('fast')) * (META.aspdMul || 1),
     cdMul: Math.pow(0.75, n('glass')) * (META.cdMulT || 1),
-    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2.4 * (1 + 0.6 * n('laser3')) * (n('evoLP') ? 1.6 : 1), cd: 2.4 } : null,
-    ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 2.8 * (1 + 0.3 * n('ice3')), slow: n('evoIG') ? 0.85 : (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
-    bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 2 * n('bolt2'), dmg: 6.0, cd: 2.2 * (n('evoBF') ? 0.6 : 1) } : null,
+    // [12-19 R75 G-c 관문이 찾음] 같은 저장 비교: 레이저 100% · 유성 95% · 번개 52% · 얼음 67% · 회오리 73% → 레이저 증폭 60→50% · 얼음 2.8→3.2 · 꽁꽁 30→45% · 번개 대기 2.2→1.9 · 뇌우 피해 +25% · 회오리 0.6→0.75
+    //   2차(피해 나눠 재기): 새벽 종이 어느 길이든 피해의 40~48% · 유성 5% · 회오리 1% = 카드가 거의 상관없음 → 종 2.5→1.8 · 얼음 4.4 · 번개 9 · 유성 2.6→6.5 · 회오리 →2.2
+    //   3차(한 판 속 보기): 레이저 한 줄이 몹 여럿을 꿰뚫어 번개 피해의 6배 → 번개 16 · 기본 1번 튐 · 얼음 6 · 유성 9 · 회오리 4
+    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2.4 * (1 + 0.5 * n('laser3')) * (n('evoLP') ? 1.6 : 1), cd: 2.4 } : null,
+    ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 6.0 * (1 + 0.45 * n('ice3')), slow: n('evoIG') ? 0.85 : (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
+    bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 1 + 2 * n('bolt2'), dmg: 16 * (1 + 0.25 * n('bolt3')), cd: 1.9 * (n('evoBF') ? 0.6 : 1) } : null,
     judg: n('evoL') ? { cd: 5 } : null,
-    meteor: n('meteor') ? { n: (2 + 2 * n('meteor2') + (n('meteor') - 1)) * (n('evoM') ? 2.5 : 1), dmg: 2.6 * (1 + 0.5 * n('meteor3')), r: 66 * (1 + 0.2 * n('meteor3')) * (n('evoMP') ? 1.5 : 1), cd: 3.0, steam: n('fuseS') ? 2 : 1, heal: n('fuseMA') ? 0.003 : 0, sun: n('fuseLM') ? 1 : 0 } : null,
-    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 0.6 * (1 + 0.3 * n('whirl3')) * (n('fuseMW') ? 1.8 : 1), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: (n('evoW') ? 2 : 1) + (n('evoWG') ? 1 : 0), cd: 4.0, zap: n('fuseT') ? 1 : 0, slow: n('fuseIW') ? 1 : 0 } : null,
+    meteor: n('meteor') ? { n: (2 + 2 * n('meteor2') + (n('meteor') - 1)) * (n('evoM') ? 2.5 : 1), dmg: 9 * (1 + 0.5 * n('meteor3')), r: 66 * (1 + 0.2 * n('meteor3')) * (n('evoMP') ? 1.5 : 1), cd: 3.0, steam: n('fuseS') ? 2 : 1, heal: n('fuseMA') ? 0.003 : 0, sun: n('fuseLM') ? 1 : 0 } : null,
+    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 4 * (1 + 0.3 * n('whirl3')) * (n('fuseMW') ? 1.8 : 1), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: (n('evoW') ? 2 : 1) + (n('evoWG') ? 1 : 0), cd: 4.0, zap: n('fuseT') ? 1 : 0, slow: n('fuseIW') ? 1 : 0 } : null,
     aegis: n('aegis') ? { heal: 0.015 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 * (n('evoAF') ? 0.6 : 1), zap: n('fuseBA') ? 1 : 0, frost: n('fuseIA') ? 1 : 0 } : null,
     healHit: n('fuseP') ? 0.0015 : 0,
   };
@@ -402,7 +405,7 @@ function startCrisis() { sfx('warn_crisis'); barkAny(['조심해!', '뭔가 온�
 //   정예 · 위기 · 보스만 「우리 편 초당 피해 × 초」 아래로는 안 내려가게 → 센 팀도 마지막엔 버텨야 함. 보상 · 보통 몹은 그대로(강화한 보람은 남음)
 const dirHp = sec => G.mode === 'stage' ? Math.max(G.dpk || 0, G.mercs.reduce((a, m) => a + (m.pot || 0), 0)) * sec : 0;
 const wallMul = () => (G.crisis && G.crisis.k === 'crack' ? 2 : 1);
-function hurt(m, dmg, kind, col) {
+function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.__DMG[kind] = (globalThis.__DMG[kind] || 0) + Math.min(dmg, Math.max(0, m.hp));   // 로봇 측정용(어느 기술이 얼마나 때렸나)
   if (m.guardT > 0) dmg *= 0.5;   // 성문 기사 방패 태세
   if (m.K && m.K.armor) dmg *= /bolt|thunder/.test(kind || '') ? 1.4 : m.K.armor;   // 바위 거인: 번개에 약함
   if (m.K && m.K.guard && (kind === 'merc' || kind === 'basic') && m.state === 'walk') dmg *= m.K.guard;   // 방패 해골: 앞에서 오는 화살 · 칼은 반만(번개 · 얼음 · 레이저는 그대로 → 스킬 고르는 이유)
@@ -475,7 +478,8 @@ function choose(i) { if (typeof tipDone === 'function') tipDone('pick');
 const reachY = () => G.mode === 'stage' ? NUM.reachY : TOP_Y - 40;
 function targets(n, nearFirst) {
   const live = G.mobs.filter(m => m.hp > 0 && m.y > reachY());
-  if (nearFirst) live.sort((a, b) => b.y - a.y);
+  if (nearFirst === 'big') live.sort((a, b) => b.hp - a.hp);   // 번개 = 큰 놈 사냥(정예 · 보스 · 체력 많은 몹) — 레이저 = 떼, 얼음 = 묶기와 역할이 겹치지 않게
+  else if (nearFirst) live.sort((a, b) => b.y - a.y);
   else live.sort(() => rnd() - 0.5);
   return live.slice(0, n);
 }
@@ -645,7 +649,7 @@ function update(dtReal) {
 
   // 탄
   for (const w of G.whirls || []) { w.t += dt; w.y += w.vy * dt; if (w.y < TOP_Y && w.vy < 0) { if (--w.back > 0) w.vy = -w.vy; else w.dead = true; } if (w.y > WALL_Y && w.vy > 0) w.vy = -w.vy; const R = 46 * w.big;
-    for (const o of G.mobs) { if (o.hp <= 0 || o.state === 'die') continue; if (Math.abs(o.x - w.x) < R && Math.abs((o.y - o.h * 0.4) - w.y) < R) { const last = w.hit.get(o) || -9; if (w.t - last > 0.5) { w.hit.set(o, w.t); hurt(o, w.dmg, 'ice', 'white'); if (w.slow) o.slowT = Math.max(o.slowT || 0, 1.2); if (w.push && !o.boss) o.y = Math.max(TOP_Y, o.y - w.push); if (w.zap && rnd() < 0.25) castBolt({ hits: 1, chain: 2, dmg: 2 }, w.dmg / 1.1, null, { x: w.x, y: w.y }); } } } }
+    for (const o of G.mobs) { if (o.hp <= 0 || o.state === 'die') continue; if (Math.abs(o.x - w.x) < R && Math.abs((o.y - o.h * 0.4) - w.y) < R) { const last = w.hit.get(o) || -9; if (w.t - last > 0.5) { w.hit.set(o, w.t); hurt(o, w.dmg, 'whirl', 'white'); if (w.slow) o.slowT = Math.max(o.slowT || 0, 1.2); if (w.push && !o.boss) o.y = Math.max(TOP_Y, o.y - w.push); if (w.zap && rnd() < 0.25) castBolt({ hits: 1, chain: 2, dmg: 2 }, w.dmg / 1.1, null, { x: w.x, y: w.y }); } } } }
   G.whirls = (G.whirls || []).filter(w => !w.dead);
   for (const s of G.shots) {
     s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt;
@@ -678,7 +682,7 @@ function update(dtReal) {
   // 효과(번개는 내려친 순간 피해)
   for (const f of G.fx) {
     f.t += dt;
-    if (f.k === 'orb' && !f.done) { if (f.m.hp > 0) { f.tx = f.m.x; f.ty = f.m.y - f.m.h * 0.4; } if (f.t >= f.life) { f.done = true; f.t = f.life; addFx('boom', f.tx, f.ty, f.r * 1.05 * f.big, 0.4); G.shake = Math.max(G.shake || 0, 0.06); if (f.heal && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * f.heal); if (f.sun) castLaser({ beams: 3, dmg: 1.2 }, f.sun); for (const o of G.mobs) if (o.hp > 0 && Math.hypot(o.x - f.tx, o.y - (f.ty + f.m.h * 0.4)) < f.r) hurt(o, f.dmg * (o.slowT > 0 ? f.steam : 1), 'merc', 'pink'); } }
+    if (f.k === 'orb' && !f.done) { if (f.m.hp > 0) { f.tx = f.m.x; f.ty = f.m.y - f.m.h * 0.4; } if (f.t >= f.life) { f.done = true; f.t = f.life; addFx('boom', f.tx, f.ty, f.r * 1.05 * f.big, 0.4); G.shake = Math.max(G.shake || 0, 0.06); if (f.heal && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * f.heal); if (f.sun) castLaser({ beams: 3, dmg: 1.2 }, f.sun); for (const o of G.mobs) if (o.hp > 0 && Math.hypot(o.x - f.tx, o.y - (f.ty + f.m.h * 0.4)) < f.r) hurt(o, f.dmg * (o.slowT > 0 ? f.steam : 1), f.met ? 'meteor' : 'merc', 'pink'); } }
     if (f.k === 'bolt' && !f.done && f.t >= 0.05) {
       f.done = true; if (f.m.hp > 0) { f.x = f.m.x; f.y = f.m.y - f.m.h * 0.3; hurt(f.m, f.dmg, f.src || 'bolt', 'gold'); }
       addFx('boom', f.x, f.y, 56, 0.25);
