@@ -1,0 +1,51 @@
+# 최후의 성벽 — 밤 루프(12-19 17:47 대표님 「결과만 본다 · 필요한 거 접목 · 고정」 · 17:57 「어」 허락)
+# 근거: 앤트로픽 클로드 코드 팀은 클라우드에서 밤새 돌리고(루프), 검토는 셋 다 동의한 것만 사람에게 올림
+# 매일 새벽 3시(서울)에 세 씨앗 묶음으로 탄탄함 · 스릴 · 30일 경제 로봇을 따로 돌려, 세 묶음 모두에서 막힌 것만 결과 파일 맨 위에 적음
+name: defense_night
+on:
+  schedule: [{ cron: '0 18 * * *' }]
+  workflow_dispatch: {}
+permissions: { contents: write }
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: { fail-fast: false, matrix: { off: [0, 100, 200] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: defense/ci }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 로봇 셋
+        run: |
+          cd defense/ci; N=$PWD/game_node.js; O=${{ matrix.off }}
+          SEEDOFF=$O node gate_solid.js $N > solid.txt || true
+          SEEDS=$((O+1)),$((O+2)),$((O+3)),$((O+4)),$((O+5)),$((O+6)),$((O+7)),$((O+8)),$((O+9)),$((O+10)) node gate_thrill.js $N > thrill.txt || true
+          SEEDS=$((O+1)) DAYS=30 node gate_econ30.js $N > econ.txt || true
+          mkdir -p out; cat solid.txt thrill.txt econ.txt > out/g$O.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: 'g${{ matrix.off }}', path: defense/ci/out/ }
+  sum:
+    needs: bot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: got }
+      - name: 셋 다 동의한 것만
+        run: |
+          python3 - <<'P'
+          import glob, re, datetime
+          G = [open(f, encoding='utf-8').read() for f in sorted(glob.glob('got/*/*.txt'))]
+          fails = [set(re.sub(r'\d+', '#', l.strip()) for l in g.splitlines() if l.strip().startswith('✗')) for g in G]
+          both = set.intersection(*fails) if len(fails) == 3 else set()
+          some = (set.union(*fails) - both) if fails else set()
+          now = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime('%m-%d %H:%M')
+          out = ['# 밤 루프 결과 ' + now, '', '## 세 묶음 모두에서 막힌 것(대표님께 올릴 것) — ' + str(len(both)) + '개']
+          out += ['- ' + b for b in sorted(both)] or ['- 없음']
+          out += ['', '## 한두 묶음에서만 막힌 것(흔들림 · 올리지 않음) — ' + str(len(some)) + '개'] + ['- ' + b for b in sorted(some)] + ['']
+          for i, g in enumerate(G): out += ['### 묶음 ' + str(i + 1), '```', g.strip()[-3000:], '```']
+          open('defense/ci/결과.md', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+          P
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git add defense/ci/결과.md; git commit -qm "최후의 성벽 밤 루프 결과" || true; git pull -q --rebase origin main || true; git push -q || true
