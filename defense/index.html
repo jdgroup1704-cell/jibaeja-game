@@ -229,7 +229,7 @@ function doLuck() {
   const r = Math.random(), st = r < 0.45 ? 0 : r < 0.85 ? 2 : 3; const x = 92 + i * 0, fx = MERC_X[i];
   if (!st) { pushBanner({ txt: '꽝!', icon: 'ic_skull', t: 0 }); addFx('msplash', fx, 640, 90, 0.45); sfx('luck_fail'); return true; }
   const D = deck(), id = D[Math.floor(Math.random() * D.length)], m = makeMerc(id, i, st, mercLvOf(id)); m.pop = 0.8; G.mercN = (G.mercN || 0) + 1; G.slots[i] = m; syncMercs();
-  addFx('luck', m.x, m.y - 50, st === 3 ? 260 : 190, 0.8); G.shake = Math.max(G.shake || 0, st === 3 ? 0.3 : 0.15); pushBanner({ txt: st === 3 ? '대박! 3성' : '2성 당첨', icon: 'ic_combo', t: 0 }); bark(m, st === 3 ? '운명이다!' : '왔다!', true); sfx('luck_win'); return true;
+  addFx('luck', m.x, m.y - 50, st === 3 ? 260 : 190, 0.8); G.shake = Math.max(G.shake || 0, st === 3 ? 0.3 : 0.15); pushBanner({ txt: st === 3 ? '대박! 3성' : '2성 당첨', icon: 'ic_combo', t: 0 }); if (st === 3) G.log.luck3 = (G.log.luck3 || 0) + 1; bark(m, st === 3 ? '운명이다!' : '왔다!', true); sfx('luck_win'); return true;
 }
 // [12-19 근거: 그로우 캐슬 · 영웅 전쟁 = 기운이 차면 영웅을 눌러 기술 · 나머지는 저절로] 용병 기운: 쏠 때마다 차고 가득 차면 빛남 → 누르면(자동이면 저절로) 속성 큰 기술
 const MSK = { fire: ['fx_i_fire', 1.0], ice: ['fx_i_ice', 0.9], bolt: ['fx_i_bolt', 1.0], wind: ['fx_i_tornado', 0.9] };
@@ -1838,6 +1838,17 @@ function sideSave() {   // 옛 저장에도 칸을 만들어 둠
   if (!SAVE.side) SAVE.side = { dDay: 0, dLast: 0, q: { day: 0, battles: 0, kills: 0, pulls: 0, got: {} }, mail: { welcome: 0 }, pass: { xp: 0, got: {} }, ad: { day: 0, n: 0 } };
   const S = SAVE.side, t = today(); if (S.q.day !== t) S.q = { day: t, battles: 0, kills: 0, pulls: 0, got: {} }; if (S.ad.day !== t) S.ad = { day: t, n: 0 }; return S;
 }
+// [12-19 로드맵 R22 · 근거: 궁수의 전설 · AFK 저니 · 운빨존많겜 = 업적이 「다음 목표」를 늘 보여 줌 · 단계마다 보석] 업적 100개 = 분야 17 × 단계 · 한 분야에 한 줄(지금 단계만) 보임
+const ACH = [['stage', '스테이지', 'ic_battle', [2, 3, 5, 8, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100]], ['kills', '몬스터 처치', 'ic_skull', [100, 500, 1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6]], ['battles', '전투', 'k_swords', [5, 10, 25, 50, 100, 250, 500, 1000]],
+  ['merges', '용병 합치기', 'ic_combo', [5, 25, 100, 300, 1000, 3000]], ['pulls', '용병 뽑기', 'ic_portal', [10, 50, 100, 300, 1000]], ['bosses', '보스 처치', 'ban_boss', [1, 5, 10, 25, 50, 100, 250]], ['mercs', '용병 모으기', 'ic_merc', [3, 5, 8, 12, 16]],
+  ['msk', '용병 기술', 'fx_p_star', [1, 10, 50, 200, 1000]], ['luck3', '운빨 3성', 'fx_sr_5', [1, 5, 20, 50]], ['luckN', '운빨 도전', 'fx_sr_5', [10, 50, 100, 500, 1000]], ['tower', '무한 탑', 'ic_crown', [3, 5, 10, 20, 30, 50]], ['night', '밤의 추격', 'k_bell', [30, 60, 90]],
+  ['rb', '환생', 'k_star', [1, 3, 5, 10]], ['days', '출석', 'ic_daily', [3, 7, 14, 30, 60, 100]], ['legend', '전설 용병', 'ic_crown', [1, 3, 5, 8]], ['glegend', '전설 장비', 'eq_4', [1, 5, 10, 20]], ['combo', '조합 찾기', 'k_star', [1, 3, 6, 9, 12]]];
+function statAdd(k, n) { const T = SAVE.stat || (SAVE.stat = {}); T[k] = (T[k] || 0) + n; if (k === 'battles' && typeof G !== 'undefined' && G && G.log) { T.merges = (T.merges || 0) + (G.log.merges || 0); T.msk = (T.msk || 0) + (G.log.msk || 0); T.luckN = (T.luckN || 0) + (G.log.luck || 0); T.luck3 = (T.luck3 || 0) + (G.log.luck3 || 0); T.bosses = (T.bosses || 0) + (G.bk || 0); } }
+function achVal(k) { const T = SAVE.stat || {}, S = sideSave(), ids = Object.keys(SAVE.mercs || {});
+  return k === 'stage' ? SAVE.best || 0 : k === 'mercs' ? ids.length : k === 'tower' ? SAVE.towerBest || 0 : k === 'night' ? SAVE.nightBest || 0 : k === 'rb' ? SAVE.rb || 0 : k === 'days' ? (S.dCycle || 0) * 7 + (S.dDay || 0)
+    : k === 'legend' ? ids.filter(id => MERCS[id] && MERCS[id].grade >= 3).length : k === 'glegend' ? [...Object.values(SAVE.equip || {}), ...(SAVE.bag || [])].filter(it => it && it.g >= 3).length : k === 'combo' ? COMBOS.filter(C => comboOn(C, ids)).length : T[k] || 0; }
+function achRows() { const got = SAVE.achGot || {}; return ACH.map(([k, nm, ic, th]) => { const tier = got[k] || 0, need = th[tier], v = achVal(k); return { k, nm, ic, tier, need, v, max: tier >= th.length, ok: tier < th.length && v >= need, gem: Math.min(300, 20 + tier * 15) }; }).sort((a, b) => (b.ok - a.ok) || (a.max - b.max) || (b.v / (b.need || 1) - a.v / (a.need || 1))); }
+function achDot() { return achRows().some(r => r.ok); }
 function give([k, n]) {
   if (k === 'hero') { const id = firstHero(); if (SAVE.mercs[id]) SAVE.mercs[id].sh += 3; else SAVE.mercs[id] = { lv: 1, sh: 0, isNew: 1 }; if (SAVE.team.length < 2 && !SAVE.team.includes(id)) SAVE.team.push(id); applyMeta(); return '영웅 ' + MERCS[id].name; }
   if (k === 'gbox') { for (let i = 0; i < n; i++) addGear(makeGear(rollGrade(GRADES.map(x => x.p)))); applyMeta(); return '장비 ' + n + '개'; }
@@ -1846,10 +1857,11 @@ function give([k, n]) {
 const firstHero = () => MERC_POOL(2).find(id => IMG['hi_' + id]) || MERC_POOL(2)[0];   // 보여 주는 영웅 = 주는 영웅(오해 없게)
 const DAILY_FIRST = [['hero', 1], ['gbox', 5], ['gem', 500]];
 function dailyRew(i) { const S = sideSave(); return !S.dCycle && i < 3 ? DAILY_FIRST[i] : DAILY_REW[i]; }
-function sideCount(k, n) { sideSave().q[k] += n; if (k === 'battles') { SAVE.side.pass.xp += n; SAVE.side.piggy = Math.min(PIGGY_MAX, (SAVE.side.piggy || 0) + 40 * n); } }   // 저금통: 전투 한 번 = 보석 40(시험값)   // 전투 · 처치 · 소환 때 부름
+function sideCount(k, n) { statAdd(k, n); sideSave().q[k] += n; if (k === 'battles') { SAVE.side.pass.xp += n; SAVE.side.piggy = Math.min(PIGGY_MAX, (SAVE.side.piggy || 0) + 40 * n); } }   // 저금통: 전투 한 번 = 보석 40(시험값)   // 전투 · 처치 · 소환 때 부름
 function sideDot(k) {   // 받을 것이 있으면 빨간 점
   const S = sideSave();
   if (k === 'daily') return S.dLast !== today();
+  if (k === 'quest' && achDot()) return true;
   if (k === 'quest') return QUESTS.some(q => S.q[q.k] >= q.need && !S.q.got[q.k]);
   if (k === 'mail') return !S.mail.welcome;
   if (k === 'pass') { for (let i = 0; i < Math.min(PASS_N, S.pass.xp); i++) if (!S.pass.got[i]) return true; return false; }
@@ -1867,13 +1879,14 @@ function drawSideBtns() {
 const PANEL = { x: 16, y: 96, w: 418 };
 const PH = () => HH - 96 - 120;
 const PCLOSE = () => ({ x: PANEL.x + PANEL.w - 74, y: PANEL.y + 6, w: 64, h: 64 });
-const PROW = i => ({ x: PANEL.x + 18, y: PANEL.y + 112 + i * 84, w: PANEL.w - 36, h: 76 });
+const PROW = i => ({ x: PANEL.x + 18, y: PANEL.y + (LOB.panel === 'quest' ? 140 : 112) + i * 84, w: PANEL.w - 36, h: 76 });
 const DCARD = i => { const cw = (PANEL.w - 56) / 3, ch = Math.min(170, (PH() - 150) / 3 - 8); return i < 6 ? { x: PANEL.x + 20 + (i % 3) * (cw + 8), y: PANEL.y + 96 + Math.floor(i / 3) * (ch + 10), w: cw, h: ch } : { x: PANEL.x + 20, y: PANEL.y + 96 + 2 * (ch + 10), w: PANEL.w - 40, h: ch }; };
 const PBTN = r => ({ x: r.x + r.w - 118, y: r.y + 14, w: 108, h: 48 });
 const CCARD = i => { const cw = (PANEL.w - 48) / 2, ch = Math.max(66, Math.min(96, (PH() - 120) / 6 - 6)); return { x: PANEL.x + 18 + (i % 2) * (cw + 12), y: PANEL.y + 96 + Math.floor(i / 2) * (ch + 6), w: cw, h: ch }; };
 function comboFaces(C) { const fr = id => IMG['front_' + id] ? 'front_' + id : 'hi_' + id; if (C.need) return C.need.map(fr); if (C.el) return C.el.map(e => ({ fire: 'fx_i_fire', ice: 'fx_i_ice', bolt: 'fx_i_bolt', wind: 'fx_swind' })[e]); return C.grade.map(g => 'frame_' + g); }
 function comboFx(C) { const k = Object.keys(C.fx)[0], ic = { fireR: 'fx_i_fire', steam: 'fx_i_fire', iceSlow: 'fx_i_ice', icePierce: 'fx_i_ice', chain: 'fx_i_bolt', boltDmg: 'fx_i_bolt', arrowDmg: 'fx_sarrow', arrowN: 'fx_sarrow', cd: 'fx_swind', bell: 'k_bell', all: 'k_star', gold: 'fx_p_coin' }[k] || 'k_star', m = C.d.match(/[+-]?\d+%/) || C.d.match(/\d+/); return [ic, m ? (m[0][0] === '+' || m[0][0] === '-' || m[0].includes('%') ? m[0] : '+' + m[0]) : '']; }
 const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '이용약관'], ['privacy', 'ic_pass', '개인정보']];
+const QTABS = () => [{ x: PANEL.x + 40, y: PANEL.y + 74, w: 160, h: 46 }, { x: PANEL.x + PANEL.w - 200, y: PANEL.y + 74, w: 160, h: 46 }];
 const QIC = { battles: 'ic_battle', kills: 'ic_skull', pulls: 'ic_portal' }, QNM = { battles: '전투', kills: '처치', pulls: '소환' };
 const TITLE = { set: '설정', combo: '조합 도감', daily: '출석 보상', quest: '오늘의 임무', mail: '우편함', shop: '상점', pass: '성벽 패스' };
 function rowBox(r, on) { img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h, on ? 1 : 0.95); }
@@ -1884,7 +1897,7 @@ function rewIcon([k, n], x, y) { imgC(k === 'gem' ? 'ic_gem' : 'ui_coin', x, y, 
 function dimBack() { const B = IMG['lobby_' + LOB.tab + '_bg']; ctx.save(); ctx.globalAlpha = 0.78; ctx.filter = 'brightness(0.18) blur(3px)'; if (B) { const k = Math.max(W / B.width, HH / B.height), bw = B.width * k, bh = B.height * k; ctx.drawImage(B, (W - bw) / 2, HH - bh, bw, bh); } ctx.restore(); }   // 뒤를 어둡게 = 그림을 어둡게 한 장 더(코드 네모 칠 대신)
 function drawPanel() {
   if (LOB.panel === 'shop') { drawShop(); return; }
-  const k = LOB.panel, S = sideSave(), h = k === 'quest' ? 150 + 3 * 84 : k === 'mail' ? 150 + 2 * 84 : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
+  const k = LOB.panel, S = sideSave(), h = k === 'quest' && LOB.qtab !== 'ach' ? 190 + 3 * 84 : k === 'mail' ? 150 + 2 * 84 : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
   dimBack();
   img('ui_panel', PANEL.x, PANEL.y, PANEL.w, h); img('ui_ribbon', PANEL.x + 40, PANEL.y - 18, PANEL.w - 80, 96); text(TITLE[k], W / 2, PANEL.y - 18 + 96 * RIB_MID, 20, '#ffffff', '#2a0f4a');
   const c = PCLOSE(); img('s_ring', c.x, c.y, c.w, c.h); text('닫기', c.x + c.w / 2, c.y + c.h / 2, 15, '#ffffff', '#14104a');
@@ -1915,6 +1928,11 @@ function drawPanel() {
       text(rw[0] === 'hero' ? '영웅' : rw[0] === 'gbox' ? '5' : fmt(rw[1]), r.x + r.w / 2, r.y + r.h - 30, i === 6 ? 22 : 17, '#fff6a0', '#14104a'); ctx.globalAlpha = 1;
       if (got) stamp(r.x + r.w / 2, r.y + r.h * 0.5, 64); ctx.restore(); });
   } else if (k === 'quest') {
+    { const tb = QTABS(); [['day', '오늘'], ['ach', '업적']].forEach(([q, nm], i) => { const r = tb[i], on = (LOB.qtab || 'day') === q; img(on ? 'tab_on' : 'tab_off', r.x, r.y, r.w, r.h); text(nm, r.x + r.w / 2, r.y + r.h / 2 + 1, 16, on ? '#fff6a0' : '#ffffff', '#14104a'); if (q === 'ach' && !on && achDot()) redDot(r.x + r.w - 8, r.y + 8); }); }
+    if (LOB.qtab === 'ach') { achRows().slice(0, Math.floor((h - 150) / 62)).forEach((A, i) => { const r = { x: PANEL.x + 18, y: PANEL.y + 140 + i * 62, w: PANEL.w - 36, h: 56 }; rowBox(r, A.ok); imgC(A.ic, r.x + 30, r.y + r.h / 2, 40, 40);
+        fitText(A.nm + ' ' + (A.max ? '완료' : fmt(A.need)), r.x + 60, r.y + 18, 15, 170, '#ffffff', '#14104a', 'left'); if (!A.max) { barArt(r.x + 58, r.y + 30, 170, 20, Math.min(1, A.v / A.need)); text(fmt(Math.min(A.v, A.need)) + '/' + fmt(A.need), r.x + 143, r.y + 40, 12, '#ffffff', '#0d0a2a'); }
+        const bx = r.x + r.w - 60, by = r.y + r.h / 2; if (A.max) stamp(bx + 20, by, 36); else { imgC('ic_gem', bx, by, 24, 24); text(String(A.gem), bx + 26, by, 15, A.ok ? '#ffe680' : '#c9c3e9', '#14104a'); if (A.ok) { const z = 1 + 0.08 * Math.sin(LOB.t * 6); ctx.save(); ctx.translate(bx + 10, by); ctx.scale(z, z); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', 0, 0, 80, 60, 0.35); ctx.restore(); } } }); }
+    else
     QUESTS.forEach((q, i) => { const r = PROW(i); const v = Math.min(q.need, S.q[q.k]), done = v >= q.need, got = S.q.got[q.k]; rowBox(r, done && !got);
       imgC(QIC[q.k], r.x + 40, r.y + r.h / 2, 54, 54); text(QNM[q.k], r.x + 78, r.y + 24, 17, '#ffffff', '#14104a', 'left');
       barArt(r.x + 76, r.y + 42, 150, 24, v / q.need); text(fmt(v) + '/' + fmt(q.need), r.x + 151, r.y + 54, 13, '#ffffff', '#0d0a2a');
@@ -1955,7 +1973,9 @@ function tapPanel(x, y) {
       else if (key === 'terms' || key === 'privacy') { try { window.open(key + '.html', '_blank'); } catch (e) {} } }); return; }
   const hit = i => k === 'daily' ? inRect(x, y, DCARD(i)) : inRect(x, y, PROW(i));   // [12-19] 칸 전체를 누르면 받음(작은 단추 대신)
   if (k === 'daily') { DAILY_REW.forEach((rw0, i) => { const rw = dailyRew(i); if (hit(i) && i === S.dDay && S.dLast !== today()) { S.dLast = today(); if (S.dDay === 6) S.dCycle = (S.dCycle || 0) + 1; S.dDay = (S.dDay + 1) % 7; toast(give(rw) + ' 받음'); playSfx('coin'); saveNow(); } }); }
-  else if (k === 'quest') { QUESTS.forEach((q, i) => { if (hit(i) && S.q[q.k] >= q.need && !S.q.got[q.k]) { S.q.got[q.k] = 1; toast(give(q.rew) + ' 받음'); playSfx('coin'); saveNow(); } }); }
+  else if (k === 'quest') { const tb = QTABS(); if (inRect(x, y, tb[0])) { LOB.qtab = 'day'; return; } if (inRect(x, y, tb[1])) { LOB.qtab = 'ach'; return; }
+    if (LOB.qtab === 'ach') { achRows().slice(0, 11).forEach((A, i) => { const r = { x: PANEL.x + 18, y: PANEL.y + 140 + i * 62, w: PANEL.w - 36, h: 56 }; if (A.ok && inRect(x, y, r)) { (SAVE.achGot || (SAVE.achGot = {}))[A.k] = A.tier + 1; SAVE.gem += A.gem; toast(A.nm + ' · 보석 +' + A.gem); playSfx('coin'); saveNow(); } }); return; }
+    QUESTS.forEach((q, i) => { if (hit(i) && S.q[q.k] >= q.need && !S.q.got[q.k]) { S.q.got[q.k] = 1; toast(give(q.rew) + ' 받음'); playSfx('coin'); saveNow(); } }); }
   else if (k === 'mail') { if (hit(0) && !S.mail.welcome) { S.mail.welcome = 1; toast(give(['gem', 300]) + ' 받음'); playSfx('chest'); saveNow(); } }
   else if (k === 'shop') {
     if (hit(0)) { if (S.ad.n < 5) { S.ad.n++; toast(give(['gem', 20]) + ' 받음'); playSfx('coin'); saveNow(); } else toast('오늘은 다 받았어요'); }
