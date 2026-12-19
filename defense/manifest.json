@@ -1,0 +1,23 @@
+{
+ "name": "최후의 성벽",
+ "short_name": "최후의 성벽",
+ "start_url": "./index.html",
+ "display": "fullscreen",
+ "orientation": "portrait",
+ "background_color": "#0b1030",
+ "theme_color": "#0b1030",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "art/icon_192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "art/icon_512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
