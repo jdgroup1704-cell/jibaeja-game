@@ -995,7 +995,7 @@ const QUICK_COST = [0, 50, 100];
 // [12-19 로드맵 R35] 주간 이벤트(월요일마다 바뀜 · 서버 없이 날짜로): 금화 주간 · 보석 주간 · 보스 주간 — 근거: 대부분 방치형의 주간 순환 이벤트(옛 기록) · 뽑기 확률을 바꾸는 이벤트는 확률 공개 표까지 고쳐야 해서 넣지 않음
 const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
 function weekEv(t) { if (!REALCLOCK()) return {};
-  const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
+  const tt = t || Date.now(), wk = Math.floor((Math.floor((tt - new Date(tt).getTimezoneOffset() * 60000) / 86400000) + 3) / 7); /* 지역 월요일 0시에 바뀜 */ return WEEK_EV[wk % WEEK_EV.length]; }
 // [12-19 로드맵 R16] 유물 30: 보스를 처음 깰 때(5스테이지마다) 하나 · 같은 유물은 레벨 업(최대 5) · 영구 능력 — 근거: 궁수의 전설 유물 · 버섯커 키우기 보물(옛 기록) · 값은 시험값(로봇 관문이 막으면 고침)
 //   [이름, 그림, 등급(0 일반 · 1 희귀 · 2 전설), 능력, 레벨마다 값]
 const RELICS = [
@@ -2040,7 +2040,7 @@ function useCoupon(code) { const c = String(code || '').trim().toUpperCase().rep
   if (new Date().toISOString().slice(0, 10) > C.until) return '기간이 끝난 쿠폰이에요'; SAVE.cpn = SAVE.cpn || {}; if (SAVE.cpn[CPN_HASH(c)]) return '이미 받은 쿠폰이에요';
   SAVE.cpn[CPN_HASH(c)] = Date.now(); const got = C.rew.map(r => give(r)).join(' · '); saveNow(); playSfx('chest'); return got + ' 받음'; }
 const ACT_CHEST = [[40, ['gem', 50]], [70, ['gbox', 1]], [100, ['gem', 150]]];
-const weekNo = () => Math.floor((today() + 3) / 7);
+const weekNo = () => Math.floor((dayNo() + 3) / 7);
 function actPts(S) { return QUESTS.reduce((a, q) => a + (S.q.got[q.k] ? q.act : 0), 0); }
 const SHOP = [   // [이름, 값, 설명] — 기획서 유료 상품 사다리
   ['첫 결제 팩', '₩1,200', '보석 300 · 희귀 용병 · 장비 상자 10'],
@@ -2056,9 +2056,13 @@ function fitText(str, x, y, size, maxw, fill, stroke, align = 'left') {
   text(t, x, y, z, fill, stroke, align);
 }
 const PASS_N = 30;
+// [12-19 로드맵 R29] 시즌 패스: 4주(28일)마다 새 시즌 · 시즌이 바뀌면 패스 진행이 처음으로 · 남은 날 표시 — 근거: 대부분 모바일 게임 시즌 패스 4주(옛 기록)
+const seasonNo = () => Math.floor((dayNo() + 3) / 28), seasonLeft = () => 28 - ((dayNo() + 3) % 28), SEASON0 = Math.floor((Date.UTC(2026, 11, 14) / 86400000 + 3) / 28);   // 시즌 1 = 2026-12 출시 무렵
+function dayNo() { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }   // 지역 날짜의 날 번호(주 · 시즌 계산용 · today() 는 20261219 같은 숫자라 달이 바뀌면 7일 묶음이 어긋남)
 function today() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 function sideSave() {   // 옛 저장에도 칸을 만들어 둠
   if (!SAVE.side) SAVE.side = { dDay: 0, dLast: 0, q: { day: 0, battles: 0, kills: 0, pulls: 0, got: {} }, mail: { welcome: 0 }, pass: { xp: 0, got: {} }, ad: { day: 0, n: 0 } };
+  if (SAVE.side && SAVE.side.pass && SAVE.side.pass.sn !== seasonNo()) { SAVE.side.pass = { xp: 0, got: {}, sn: seasonNo() }; }   // 새 시즌이면 패스 처음으로
   const S = SAVE.side, t = today(); if (S.q.day !== t) S.q = { day: t, battles: 0, kills: 0, pulls: 0, up: 0, idle: 0, luck: 0, got: {}, act: {} }; if (!S.q.act) S.q.act = {}; for (const q of QUESTS) if (S.q[q.k] == null) S.q[q.k] = 0;
   if (!S.w || S.w.wk !== weekNo()) S.w = { wk: weekNo(), battles: 0, kills: 0, pulls: 0, boss: 0, days: 0, up: 0, got: {} }; if (S.ad.day !== t) S.ad = { day: t, n: 0 }; return S;
 }
@@ -2209,6 +2213,7 @@ function drawPanel() {
   } else if (k === 'pass') {   // 12-18 21:3x 두 줄(무료 · 골드)로 새로 — 잠긴 골드 줄 보상이 보여야 사고 싶어짐 · 골드 줄 숫자는 시험값
     const lv = Math.min(PASS_N, S.pass.xp), L = passRows(); 
     imgC('ic_battle', PANEL.x + 52, PANEL.y + 85, 38, 38); barArt(PANEL.x + 76, PANEL.y + 72, PANEL.w - 120, 26, lv / PASS_N); text(lv + ' / ' + PASS_N, W / 2 + 16, PANEL.y + 85, 15, '#ffffff', '#0d0a2a');
+    text('시즌 ' + Math.max(1, seasonNo() - SEASON0 + 1) + ' · ' + seasonLeft() + '일 남음', W / 2, PANEL.y + 50, 13, '#ffd0a0', '#14104a');
     text('무료', PL_FREE().x + PL_FREE().w / 2, PANEL.y + 120, 16, '#c9f0ff', '#14104a'); text('골드', PL_GOLD().x + PL_GOLD().w / 2, PANEL.y + 120, 16, '#ffe680', '#14104a');
     L.forEach(({ i, y }) => { const open = i < lv, got = S.pass.got[i], f = PL_FREE(y), g = PL_GOLD(y);
       img(open && !got ? 'ui_tab_on' : 'ui_tab', f.x, f.y, f.w, f.h, open ? 1 : 0.7); rewIcon(passRew(i), f.x + 30, f.y + f.h / 2); if (got) stamp(f.x + f.w - 28, f.y + f.h / 2, 36); else if (open) { const z = 1 + 0.07 * Math.sin(LOB.t * 6); ctx.save(); ctx.translate(f.x + f.w - 28, f.y + f.h / 2); ctx.scale(z, z); imgC('k_chest', 0, 0, 38, 38); ctx.restore(); }
