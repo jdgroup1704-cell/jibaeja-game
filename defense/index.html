@@ -231,6 +231,15 @@ const BOSSES = [
   { k: 'lavaboss', weak: 'ice', sk: ['lava', 8, '용암 분출'], n: '용암 골렘', a: '모두 불타 버려라!', h: '불길이 솟는다!', d: '불이… 꺼진다…' },
 ];
 function regionIdx() { if (!G) return 0; return G.mode === 'night' ? 2 : G.mode === 'rush' ? Math.max(0, (G.bn || 1) - 1) % 5 : G.mode === 'tower' ? Math.floor(((G.floor || 1) - 1) / 5) % 5 : G.mode === 'daily' ? Math.floor(Date.now() / 86400000) % 5 : ((G.st || 1) - 1) % 5; }
+// [12-19 로드맵 R84] 지역 규칙(스테이지 판 · 지역은 스테이지마다 돌아감): 판마다 무엇이 다른지 한 줄로 — 같은 판 되풀이 느낌을 줄임 · 근거: 궁수의 전설 챕터 특성 · 운빨존많겜 맵 규칙(옛 기록) · 값은 시험값(로봇 관문이 막으면 고침)
+const REGION_RULE = [
+  { n: '수정 빛', d: '치명타 확률 +10%', ic: 'k_star', crit: 0.10 },
+  { n: '돌격 길', d: '몹이 빨라요', ic: 'ic_skull', sp: 1.15 },
+  { n: '망자의 밤', d: '몹 체력 +10% · 금화 +20%', ic: 'ic_crown', hp: 1.1, gold: 1.2 },
+  { n: '얼음 길', d: '몹이 느리지만 단단해요', ic: 'fx_i_ice', sp: 0.9, hp: 1.25 },
+  { n: '불 바닥', d: '10초마다 용암이 몹을 태워요', ic: 'fx_i_fire', lava: 0.04 },
+];
+function regionRule() { return G && G.mode === 'stage' ? REGION_RULE[regionIdx()] : null; }
 function bossOf() { const B = BOSSES[regionIdx()]; return SHEET[B.k] ? B : BOSSES[0]; }
 const RUSH_SAY = ['하나쯤 쓰러뜨렸다고 끝일 것 같으냐!', '내 형제들이 줄을 서 있다!', '성벽이 떨고 있구나…', '어둠은 끝이 없다!', '이번엔 진짜다!'];   // 보스 러시 등장 대사(design/시나리오.md)
 // [12-19 14:43 대표님 「용병 대사 말풍선 · 12자 틀 없애」 · 근거: AFK 아레나 · 서머너즈 워 = 궁극기 쓸 때 짧은 외침 · 클래시 로얄 = 감정 말풍선 1.5초 · 한 번에 하나] 용병 말풍선: 한 번에 하나 · 1.6초 · 7초에 한 번
@@ -393,9 +402,11 @@ function spawnMob(boss, kind) {
     h: boss ? 112 : K.h, hp: 0, max: 0, state: 'walk', atkT: 0, hitCd: 0, flash: 0, slowT: 0, dieT: 0, roared: false, berserk: false,
   };
   m.max = m.hp = boss ? (G.mode === 'rush' ? NUM.mobHp0 * NUM.rushBoss * Math.pow(NUM.rushUp, G.bn - 1) : mobHp(10) * NUM.bossHpMul) : mobHp(G.wave) * K.hp;
+  { const RR = regionRule(); if (RR && !boss && RR.hp) m.max = m.hp = m.hp * RR.hp; }
   // 걷는 박자 = 내려온 거리: 한 주기(두 발)에 키의 stride 배만큼 나아감
   const run = sh.run; m.cycle = run.n / run.fps; m.speed = boss ? NUM.T.bossSpeed : NUM.T.mobSpeed * K.sp; m.baseRate = m.speed * m.cycle / (sh.stride * m.h);   // 걷는 박자 = 내려온 거리(발 빠르기를 속도에 맞춤)
-  if (G.mode === 'daily' && !boss) { m.speed *= G.rule.sp; m.baseRate *= G.rule.sp; }   // 오늘의 한 판: 규칙 빠르기
+  if (G.mode === 'daily' && !boss) { m.speed *= G.rule.sp; m.baseRate *= G.rule.sp; }
+  { const RR = regionRule(); if (RR && !boss && RR.sp) { m.speed *= RR.sp; m.baseRate *= RR.sp; } }   // 지역 규칙 빠르기   // 오늘의 한 판: 규칙 빠르기
   if (G.mode === 'rush' && boss) { m.speed *= NUM.rushSpd; m.baseRate *= NUM.rushSpd; }   // 보스 러시: 보스가 빨리 내려옴
   if (G.mode === 'night') { const ph = Math.floor(G.t / 15); m.speed *= 1 + NUM.nightSpd * ph; m.baseRate *= 1 + NUM.nightSpd * ph; }   // 밤이 짙어질수록 빨라짐
   m.a.play('run'); m.a.t = rnd() * m.cycle; if (K.fly) m.a.noShadow = true; else if (!boss) onRoad(m);
@@ -420,7 +431,7 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
   if (m.boss || m.elite) dmg *= META.bossMul || 1;   // 재능 「보스 사냥꾼」
   if (m.boss && HIT_EL[kind] && HIT_EL[kind] === bossOf().weak) { dmg *= NUM.weakX; col = 'crit'; if (G.log) G.log.weakHit = (G.log.weakHit || 0) + 1; }   // 약점
   if (m.hp <= 0) return;
-  const crit = rnd() < NUM.critP + (META.critAdd || 0); const d = Math.round(dmg * (0.9 + rnd() * 0.2) * (crit ? NUM.critX + (META.critDmg || 0) : 1)); if (crit) col = 'crit';
+  const crit = rnd() < NUM.critP + (META.critAdd || 0) + ((regionRule() || {}).crit || 0); const d = Math.round(dmg * (0.9 + rnd() * 0.2) * (crit ? NUM.critX + (META.critDmg || 0) : 1)); if (crit) col = 'crit';
   m.hp -= d; m.flash = 0.08; m.sq = 0.16; if (!m.boss && !m.elite && m.state === 'walk' && m.y > TOP_Y) m.y -= 1.2; G.log.dmg[kind] = (G.log.dmg[kind] || 0) + d; G.dacc = (G.dacc || 0) + d;   // [12-19 살아 있게] 맞으면 찌그러짐 + 살짝 밀림
   m.hits = (m.hits || 0) + 1; if (kind !== 'sum' && kind !== 'judg') sfx('hit'); if (m.fh == null) m.fh = G.t;   // 몇 대 · 몇 초 버텼나(12-18 「몹이 너무 빨리 죽음」 재는 값)
   const showN = m.boss || crit || (kind !== 'sum' && kind !== 'judg') || rnd() < 0.3;   // 한 방 때는 숫자를 30%만(화면이 숫자로 덮이지 않게 · 치명타 · 보스는 늘 보임)
@@ -543,6 +554,8 @@ function update(dtReal) {
   if (G.state === 'play' && ((G.lv === 0 && G.t >= 1.0) || (G.lv > 0 && G.xp >= NUM.xpNeed(G.lv) && G.t - G.pickAt >= NUM.cardGap))) openPick();   // 첫 카드는 싸움 시작 1초에 바로(시작 스킬 고르기) · 그다음은 처치 + 5초 간격
   // 파동
   G.waveT -= dt;
+  { const RR = regionRule(); if (RR && !G.ruleShown && G.t > 0.6) { G.ruleShown = 1; pushBanner({ txt: '지역 · ' + RR.n, icon: RR.ic, t: 0, next: RR.d }); }
+    if (RR && RR.lava && G.state === 'play') { G.lavaT = (G.lavaT || 0) + dt; if (G.lavaT >= 10) { G.lavaT = 0; for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die' && !o.boss) hurt(o, o.max * RR.lava, 'lava', 'pink'); addFx('boom', W / 2, (TOP_Y + WALL_Y) / 2, 300, 0.4); G.shake = Math.max(G.shake || 0, 0.1); } } }
   if (G.mode === 'daily' && !G.ruleShown) { G.ruleShown = 1; pushBanner({ txt: '오늘 · ' + G.rule.n, icon: 'ic_daily', t: 0, next: G.rule.d }); }
   G.wallMin = Math.min(G.wallMin, G.wall / G.wallMax);
   if (G.mode === 'rush') {   // 보스 러시: 보스가 쉬지 않고 옴 · 잡으면 3.5초 쉼(성벽 25% 회복) → 더 센 보스 · 호위 몹이 파동마다 따라옴
@@ -976,7 +989,7 @@ function onBattleEnd(res) {
   //   근거(오늘 조사): Idle Kingdom Defense 「자동 진행 + 반복 전투」 · Blade Idle 「반복 모드(쉬운 스테이지를 계속 돌며 모음)」 · 이용자 글 「보스에 지면 몇 파동 뒤로 가서 다시」
   const farm = st < SAVE.stage;
   if (res === 'win' && !farm) {
-    R.gold = Math.round(200 * Math.pow(1.3, st - 1)); R.gem = 10; if (st > SAVE.best) { R.first = true; R.gem += 20;   // [12-19 R81 30일 로봇] 스테이지 첫 깸 보석 100 → 30: 무과금 보석의 대부분이 첫 깸이라 월정액(하루 100)이 1%도 차이를 못 냄 · 근거 궁수의 전설 2 월정액 500 + 하루 400 · 실버 앤 블러드 330 + 하루 180
+    R.gold = Math.round(200 * Math.pow(1.3, st - 1) * (((typeof regionRule === 'function' && regionRule()) || {}).gold || 1)); R.gem = 10; if (st > SAVE.best) { R.first = true; R.gem += 20;   // [12-19 R81 30일 로봇] 스테이지 첫 깸 보석 100 → 30: 무과금 보석의 대부분이 첫 깸이라 월정액(하루 100)이 1%도 차이를 못 냄 · 근거 궁수의 전설 2 월정액 500 + 하루 400 · 실버 앤 블러드 330 + 하루 180
       SAVE.best = st; if (st % 5 === 0) R.fate = { opts: fateOpts(st), pick: -1, done: false }; }
     R.gold = Math.round(R.gold * (META.rewardMul || 1)); R.item = makeGear(rollGrade(GEAR_GRADE_P)); addGear(R.item); SAVE.stage++; SAVE.farm = 0; SAVE.farmN = 0; SAVE.pouch = null;
   } else if (res === 'win') {   // 반복 사냥 승리: 금화 80% · 보석 5 · 장비 25%(시험값 · 허락 전)
