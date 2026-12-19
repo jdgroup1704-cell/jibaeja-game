@@ -48,11 +48,11 @@ const NUM = {
   mobGold: 15,   // 몹이 줄어든 만큼 한 마리 금화를 올려 강화 · 소환 횟수를 그대로(10→15)
   dailyHp: 1.2,   // [12-19] 몹이 돌길에 모여 범위 공격이 잘 맞게 된 만큼 올림(관문 ⑱ · 1.0 → 규칙 3개 성벽 86~89%)   // 오늘의 한 판(12-18 · 시험값 · 허락 전): 규칙 체력 배율에 곱하는 공통 값 · 목표(로봇 궁수 1명 · 규칙 5개 × 4판): 규칙마다 이긴 판 2판 이상 · 규칙마다 성벽 최저 평균 85% 이하(규칙이 실제로 위협) · 규칙 장치가 실제로 일어남
   rushBoss: 30, rushUp: 2.2, rushSpd: 2.5, rushDmg: 3.5,   // 보스 러시(12-18 · 시험값 · 허락 전): 첫 보스 체력 = 몹 기본 × 30 · 다음 보스마다 ×2.2 · 보스 2.5배 빠르게 · 성벽 피해 ×3.5(보스마다 +20%) · 목표(로봇 궁수 1명) 평균 3~7마리 · 0마리 판 0 · 12 넘는 판 0 · 잰 값: 1.5배 → 16마리 319초(너무 쉬움) · 지금 값 → 6마리 약 2분
-  nightUp: 1.67, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
+  nightUp: 1.7, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
   towerUp: 1.6, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
   // [12-19 새 싸움 틀] 스테이지 = 한 전투 90~120초: 1막(1~5) → 정예 습격(6) → 2막(7~11 · 위기 사건 1개) → 보스(12 · 3단계 · 40초 넘으면 분노) · 성벽 20% 아래 = 결사의 종
   //   조사: 웨이브 생존은 「살아남을지 모르는 정점」을 쌓아야 짜릿(bugnet) · 큰 놈 예고가 「아차」 긴장(Siege of Centauri) · 5파동 보스 앞 2초 멈춤 + 경고(가챠 디펜스 개발기) · 럭키 디펜스 지옥 = 더 센 보스 무작위
-  stHpMul: 1.3, stHpEarly: 1.0, stEarlyTo: 7,   // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
+  stHpMul: 1.36, stHpEarly: 1.0, stEarlyTo: 7,   // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
   dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
   eliteDmg: 5,   // 정예가 성벽을 한 번 칠 때 보통 몹의 몇 배
@@ -86,6 +86,21 @@ const CARDS = [
   { id: 'evoL', name: '빛의 심판', ic: 'ic_03', col: 'evo', d: '진화 · 5초마다 빛줄기 24줄이 화면을 덮는다', req: n => n('laser') >= 2 && n('laser2') >= 1, max: 1 },
   { id: 'evoI', name: '눈보라', ic: 'ic_06', col: 'evo', d: '진화 · 얼음 화살 2배 · 맞으면 모두 느려짐', req: n => n('ice') >= 2 && n('ice2') >= 1, max: 1 },
   { id: 'evoB', name: '천벌', ic: 'ic_11', col: 'evo', d: '진화 · 번개가 옆 적 6명에게 튄다', req: n => n('bolt') >= 2 && n('bolt3') >= 1, max: 1 },
+  // [12-19 로드맵 R72 · 근거: 서바이버.io 진화(EVO) = 무기 + 짝 패시브가 모이면 진화형 · 판마다 길이 갈림] 새 줄기 3개(유성 · 회오리 · 성벽 수호) + 진화 3 + 두 줄기 합체 3
+  { id: 'meteor', name: '유성', ic: 'fx_sfire', col: 'pink', d: '유성 2개가 떨어져 둘레를 태운다', max: 3 },
+  { id: 'meteor2', name: '유성우', ic: 'fx_i_fire', col: 'pink', d: '유성 +2개', need: 'meteor', max: 3 },
+  { id: 'meteor3', name: '불바다', ic: 'fx_p_fire', col: 'pink', d: '유성 피해 +50% · 범위 +20%', need: 'meteor', max: 2 },
+  { id: 'whirl', name: '회오리', ic: 'fx_i_tornado', col: 'blue', d: '회오리가 길을 거슬러 올라가며 친다', max: 3 },
+  { id: 'whirl2', name: '쌍회오리', ic: 'fx_swind', col: 'blue', d: '회오리 +1개', need: 'whirl', max: 2 },
+  { id: 'whirl3', name: '밀어내기', ic: 'fx_p_cloud', col: 'blue', d: '맞은 몹을 뒤로 밀어냄 · 피해 +30%', need: 'whirl', max: 2 },
+  { id: 'aegis', name: '성벽 수호', ic: 'fx_p_shield', col: 'gold', d: '8초마다 성벽 1.5% 회복', max: 3 },
+  { id: 'aegis2', name: '축복', ic: 'fx_p_heart', col: 'gold', d: '회복 +1% · 회복할 때 금화', need: 'aegis', max: 2 },
+  { id: 'evoM', name: '종말의 비', ic: 'fx_i_fire', col: 'evo', d: '진화 · 유성 10개가 화면을 덮는다', req: n => n('meteor') >= 2 && n('meteor2') >= 1, max: 1 },
+  { id: 'evoW', name: '대폭풍', ic: 'fx_i_tornado', col: 'evo', d: '진화 · 회오리 2배 크기 · 2번 왕복', req: n => n('whirl') >= 2 && n('whirl3') >= 1, max: 1 },
+  { id: 'evoA', name: '성역', ic: 'fx_p_shield', col: 'evo', d: '진화 · 회복할 때 모든 몹에게 빛 피해', req: n => n('aegis') >= 2 && n('aegis2') >= 1, max: 1 },
+  { id: 'fuseS', name: '증기 폭발', ic: 'fx_i_ice', col: 'evo', d: '합체 · 느려진 몹에 유성 피해 2배', req: n => n('meteor') >= 2 && n('ice') >= 2, max: 1 },
+  { id: 'fuseT', name: '번개 폭풍', ic: 'fx_i_bolt', col: 'evo', d: '합체 · 회오리가 번개를 뿌린다', req: n => n('whirl') >= 2 && n('bolt') >= 2, max: 1 },
+  { id: 'fuseP', name: '빛의 방벽', ic: 'fx_p_star', col: 'evo', d: '합체 · 레이저가 맞힐 때마다 성벽 회복', req: n => n('laser') >= 2 && n('aegis') >= 2, max: 1 },
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
 
@@ -119,7 +134,7 @@ function newGame() {
     t: 0, real: 0, wave: 0, waveT: 0, spawnLeft: 0, spawnT: 0, speed: META.spd || 1, paused: false,
     auto: qget('auto') === '1', gold: 0, upLv: 0, wall: NUM.wallHp * META.wallMul, wallMax: NUM.wallHp * META.wallMul,   // 스킬은 직접 고르기가 기본(12-18 15:57 말씀)
     xp: 0, lv: 0, cards: {}, cd: { laser: 1.2, ice: 0.6, bolt: 0.9, judg: 1 }, skillQ: [],
-    mobs: [], shots: [], mshots: [], seen: {}, fx: [], nums: [], beams: [], pick: null, pickT: 0, state: 'play',
+    mobs: [], shots: [], mshots: [], whirls: [], seen: {}, fx: [], nums: [], beams: [], pick: null, pickT: 0, state: 'play',
     berserk: false, banner: null, kills: 0, combo: 0, comboT: 0, boss: null, endT: 0, slow: 0, shake: 0,
     hero: { x: W / 2, y: 668, a: new Anim('hero'), face: 1, atkT: 0.4, tx: W / 2, hitCd: 0, fired: false, cast: null },
     log: { picks: [], pickT: [], maxBeams: 0, maxOnScreen: 0, wallMin: 1, clearT: 0, cards: 0, fxPeak: 0, dmg: { basic: 0, laser: 0, ice: 0, bolt: 0, sum: 0, judg: 0, merc: 0 }, combo: 0 },
@@ -153,7 +168,7 @@ const MERCS = {   // 속성 4 × 등급 4 = 16명(12-18 · 새 12명 수치는 �
 const MERC_X = [74, 142, 308, 376];   // 성벽 칸 4개(양쪽 2칸씩 · 가운데는 영웅) — 싸움터가 1.25배까지 커져도 안 잘리는 자리
 const ELEM = { archer: 'wind', falcon: 'wind', blade: 'wind', storm: 'wind', axe: 'fire', fire: 'fire', dragon: 'fire', phoenix: 'fire', snow: 'ice', lancer: 'ice', frost: 'ice', icequeen: 'ice', goblin: 'bolt', monk: 'bolt', golem: 'bolt', dwarf: 'bolt' };   // 용병 속성 · 영웅 스킬 속성: 레이저 = 불 · 얼음 화살 = 얼음 · 번개 = 번개
 const ELEM_NAME = { fire: '불', ice: '얼음', bolt: '번개', wind: '바람' };
-const SKILL_ELEM = { laser: 'fire', ice: 'ice', bolt: 'bolt', judg: 'fire', sum: null };
+const SKILL_ELEM = { laser: 'fire', ice: 'ice', bolt: 'bolt', judg: 'fire', sum: null, meteor: 'fire', whirl: 'wind' };
 function makeMerc(id, slot, star = 1, lv = 1) { const m = { id, lv, star, ost: (META.mstar || {})[id] || 1, slot, x: MERC_X[slot], y: 652, a: new Anim(id), cd: 0.5 + rnd() * 0.6, fireT: -1, pop: 0 }; m.a.play('idle'); m.a.t = rnd() * 2; return m; }
 // 이름 붙은 조합 12개(12-18 19:19 대표님 「응」 · 수치는 시험값) — 성벽에 둘이 같이 서면 띠 + 효과
 const COMBOS = [
@@ -182,7 +197,7 @@ const DAILY = [
   { id: 'bats', n: '박쥐 떼', d: '박쥐가 하늘을 덮어요 · 빠르고 많아요', hp: 1.2, cnt: 1.7, sp: 1.2, gold: 1, kind: 'bat' },
   { id: 'rush', n: '빠른 밤', d: '모두 1.8배 빨라요', hp: 1.4, cnt: 1, sp: 1.8, gold: 1.2 },
   { id: 'shield', n: '방패의 벽', d: '방패 해골이 줄지어 와요 · 레이저 · 번개가 답', hp: 1.9, cnt: 1, sp: 1, gold: 1.3, kind: 'shield' },
-  { id: 'gold', n: '금화 비', d: '처치 금화 두 배 · 몹도 단단해요', hp: 2.1, cnt: 1, sp: 1, gold: 2 },
+  { id: 'gold', n: '금화 비', d: '처치 금화 두 배 · 몹도 단단해요', hp: 2.4, cnt: 1, sp: 1, gold: 2 },
 ];
 const dailyRule = () => DAILY[(META.drule != null ? META.drule : Math.floor(Date.now() / 86400000)) % DAILY.length];
 // 지역 보스(12-18 22:4x): 지역 5곳마다 다른 보스 · 그림이 없으면 수정 골렘 왕 · 보스 러시는 차례로 돌아가며 나옴
@@ -239,6 +254,11 @@ function mercSkill(m) {
   for (const o of live) if (Math.hypot(o.x - t.x, o.y - t.y) < R) { hurt(o, dmg, 'merc', e === 'ice' ? 'ice' : 'white'); if (e === 'ice') o.slowT = 2.5; }
   addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (BARKS[e] || BARKS.wind)[0], true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); if (typeof buzz === 'function') buzz(40); return true;
 }
+function castMeteor(S, atk) { if (!S) return; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > TOP_Y); if (!live.length) return; sfx('laser');
+  for (let j = 0; j < Math.round(S.n); j++) { const t = live[Math.floor(rnd() * live.length)]; G.fx.push({ k: 'orb', x0: t.x + (rnd() - 0.5) * 120, y0: -40, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.09, life: 0.5, r: S.r, big: 1.3, dmg: S.dmg * atk, steam: S.steam, done: false, met: 1 }); } }
+function castWhirl(S, atk) { if (!S) return; sfx('swing'); for (let j = 0; j < Math.round(S.n); j++) G.whirls.push({ x: W / 2 + (j - (Math.round(S.n) - 1) / 2) * 90 + (rnd() - 0.5) * 30, y: WALL_Y - 20, vy: -260, t: 0, dmg: S.dmg * atk, push: S.push, big: S.big, back: S.back, zap: S.zap, hit: new Map() }); }
+function castAegis(S, atk) { if (!S || G.state !== 'play') return; const h = G.wallMax * S.heal; G.wall = Math.min(G.wallMax, G.wall + h); if (S.gold) G.gold += S.gold; addFx('msk', G.hero.x, G.hero.y - 40, 160, 0.6); G.fx[G.fx.length - 1].ic = 'fx_p_shield'; addNum(G.hero.x, G.hero.y - 110, Math.round(h), 'white', false);
+  if (S.holy) for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die') hurt(o, S.holy * atk, 'judg', 'gold'); }
 // 판 안 합성: a 를 b 위로(같은 용병 · 같은 별) → b 별 +1 · a 칸 비움
 function canMerge(a, b) { return a && b && a !== b && a.id === b.id && a.star === b.star && b.star < 5; }
 function mergeMerc(a, b) {
@@ -297,8 +317,12 @@ function stats() {
     ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 2.8 * (1 + 0.3 * n('ice3')), slow: (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
     bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 2 * n('bolt2'), dmg: 6.0, cd: 2.2 } : null,
     judg: n('evoL') ? { cd: 5 } : null,
+    meteor: n('meteor') ? { n: (2 + 2 * n('meteor2') + (n('meteor') - 1)) * (n('evoM') ? 2.5 : 1), dmg: 2.6 * (1 + 0.5 * n('meteor3')), r: 66 * (1 + 0.2 * n('meteor3')), cd: 3.0, steam: n('fuseS') ? 2 : 1 } : null,
+    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 0.6 * (1 + 0.3 * n('whirl3')), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: n('evoW') ? 2 : 1, cd: 4.0, zap: n('fuseT') ? 1 : 0 } : null,
+    aegis: n('aegis') ? { heal: 0.015 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 } : null,
+    healHit: n('fuseP') ? 0.0015 : 0,
   };
-  for (const k of ['laser', 'ice', 'bolt']) if (S[k]) S[k].dmg *= 1 + ((G.reso || {})[SKILL_ELEM[k]] || 0);   // 속성 공명이 영웅 스킬에도
+  for (const k of ['laser', 'ice', 'bolt', 'meteor', 'whirl']) if (S[k]) S[k].dmg *= 1 + ((G.reso || {})[SKILL_ELEM[k]] || 0);   // 속성 공명이 영웅 스킬에도
   return S;
 }
 
@@ -399,7 +423,7 @@ function addFx(k, x, y, s, life, rot = 0) { G.fx.push({ k, x, y, s, life, t: 0, 
 // ---------- 카드 고르기 ----------
 function cardPool() {
   const n = k => G.cards[k] || 0;
-  return CARDS.filter(c => n(c.id) < c.max && (!c.need || G.cards[c.need]) && (!c.req || c.req(n)));
+  return CARDS.filter(c => n(c.id) < c.max && (!c.need || G.cards[c.need]) && (!c.req || c.req(n)) && !(NUM.noCards || []).includes(c.id));
 }
 function recommend(opts) {   // [생각-293] 추천 표시: 새 스킬 > 가진 스킬 키우기 > 공격력
   const sc = c => {
@@ -581,7 +605,8 @@ function update(dtReal) {
     h.x += dir * Math.min(Math.abs(h.tx - h.x), spd * dt); h.a.play('run', true, false, spd * cyc / (SHEET.hero.stride * 80));
   } else h.a.play('idle');
   // 스킬 대기
-  for (const k of ['laser', 'ice', 'bolt', 'judg']) { if (st[k]) { G.cd[k] -= dt; if (G.cd[k] <= 0 && !G.skillQ.includes(k)) G.skillQ.push(k); } }
+  for (const k of ['laser', 'ice', 'bolt', 'judg', 'meteor', 'whirl']) { if (st[k]) { G.cd[k] = (G.cd[k] == null ? 0.5 : G.cd[k]) - dt; if (G.cd[k] <= 0 && !G.skillQ.includes(k)) G.skillQ.push(k); } }
+  if (st.aegis) { G.cd.aegis = (G.cd.aegis == null ? st.aegis.cd : G.cd.aegis) - dt; if (G.cd.aegis <= 0) { G.cd.aegis = st.aegis.cd * st.cdMul; castAegis(st.aegis, st.atk); } }
   const free = !(h.a.m === 'skill' && !h.a.done) && h.a.m !== 'die';
   if (free && G.skillQ.length && live.length) { const k = G.skillQ.shift(); heroCast(k); if (k === 'sum') { G.shake = 0.35; G.slow = Math.max(G.slow, 0.15); } else G.cd[k] = st[k].cd * st.cdMul; }
   else if (free && live.length && !(h.a.m === 'attack' && !h.a.done)) {
@@ -595,11 +620,16 @@ function update(dtReal) {
     else if (h.cast === 'bolt') castBolt(st.bolt, st.atk);
     else if (h.cast === 'sum') { castLaser(st.laser || { beams: 0, dmg: 0 }, st.atk, true, 40, NUM.sumDmg); addFx('ult', h.x, h.y - 60, 420, 1.1); }   // 새벽 종 한 방: 금빛 충격파(드리미나 효과 영상)
     else if (h.cast === 'judg') castLaser(st.laser, st.atk, true, 24, 3);
+    else if (h.cast === 'meteor') castMeteor(st.meteor, st.atk);
+    else if (h.cast === 'whirl') castWhirl(st.whirl, st.atk);
     else if (h.cast === 'basic' && near) { sfx('swing'); const ang = Math.atan2(near.y - near.h * 0.5 - (h.y - 60), near.x - h.x); G.shots.push({ k: 'basic', x: h.x, y: h.y - 60, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, dmg: st.atk, t: 0 }); }
   }
   if (G.wall <= 0 && G.state === 'play') { G.wall = 0; G.state = 'lose'; sfx('lose'); h.a.play('die', false, true); if (META.onEnd) META.onEnd('lose'); }
 
   // 탄
+  for (const w of G.whirls || []) { w.t += dt; w.y += w.vy * dt; if (w.y < TOP_Y && w.vy < 0) { if (--w.back > 0) w.vy = -w.vy; else w.dead = true; } if (w.y > WALL_Y && w.vy > 0) w.vy = -w.vy; const R = 46 * w.big;
+    for (const o of G.mobs) { if (o.hp <= 0 || o.state === 'die') continue; if (Math.abs(o.x - w.x) < R && Math.abs((o.y - o.h * 0.4) - w.y) < R) { const last = w.hit.get(o) || -9; if (w.t - last > 0.5) { w.hit.set(o, w.t); hurt(o, w.dmg, 'ice', 'white'); if (w.push && !o.boss) o.y = Math.max(TOP_Y, o.y - w.push); if (w.zap && rnd() < 0.25) castBolt({ hits: 1, chain: 2, dmg: 2 }, w.dmg / 1.1, null, { x: w.x, y: w.y }); } } } }
+  G.whirls = (G.whirls || []).filter(w => !w.dead);
   for (const s of G.shots) {
     s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt;
     for (const m of G.mobs) {
@@ -621,7 +651,7 @@ function update(dtReal) {
       for (const m of G.mobs) {
         if (m.hp <= 0 || b.hit.has(m)) continue;
         const px = m.x - b.x, py = (m.y - m.h * 0.5) - b.y; const along = px * cx + py * cy; const across = Math.abs(-px * cy + py * cx);
-        if (along > 0 && across < b.w * 0.5 + m.h * 0.3) { b.hit.add(m); hurt(m, b.dmg, b.kind, 'pink'); }
+        if (along > 0 && across < b.w * 0.5 + m.h * 0.3) { b.hit.add(m); hurt(m, b.dmg, b.kind, 'pink'); if (G.cards.fuseP && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.0015); }   // 합체 「빛의 방벽」
       }
     }
   }
@@ -951,7 +981,7 @@ addEventListener('resize', fit);
 
 const IMG = {};
 const UI1219 = ['k_pause','k_ff','k_auto','k_bell','k_anvil','k_portal','k_chest','k_mail','k_gear','k_swords','k_shield','k_ring','k_neck','k_star','k_lock','k_skull','card_blue','card_red','card_purple','ban_red','ban_boss','ban_win','ban_lose','ban_blue','btn_gold','btn_red','btn_navy','btn_wing','btn_gray','bar_coin','bar_gem','bar_blue','bar_red','pnl_tall','tab_on','tab_off','slot_blue','slot_purple','slot_orange','slot_gold','frame_navy','frame_stone'].map(k => k + '.webp');   // [12-19 12:2x] 시드림 5.0 프로 UI 6판(72크레딧 · 대표님 「응」) — design/ui_kit/prompts_1219.json
-const ART = [...UI1219, ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
+const ART = [...UI1219, ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
   .concat([0, 1, 2, 3].map(i => 'frame_' + i + '.webp')).concat([...Array(12).keys()].map(i => 'eq_' + i + '.webp')).concat(['archer', 'fire', 'frost', 'dwarf'].map(n => 'merc_' + n + '.webp'))
   .concat(CARDS.map(c => c.ic + '.webp'));
 for (const k of Object.keys(FXA)) ART.push('fxa_' + k + '.webp');
@@ -1030,6 +1060,7 @@ function render() {
     ctx.save(); ctx.translate(bx, by); ctx.scale(z, z); img('s_parch', -70, -26, 140, 46); text(b.txt, 0, -4, 15, '#1c1850', '#f4e6c8'); ctx.restore(); }
   // 효과(더하기 섞기: 검은 바탕 그림이 빛만 남음)
   ctx.globalCompositeOperation = 'lighter';
+  for (const w of G.whirls || []) { const s = 70 * w.big; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(w.x + 6 * Math.sin(w.t * 9), w.y); ctx.scale(1 + 0.08 * Math.sin(w.t * 14), 1); imgC('fx_i_tornado', 0, 0, s, s * 1.15, 0.9); ctx.restore(); }   // [12-19] 회오리(길을 거슬러 올라감)
   for (const q of G.mshots || []) {   // [12-19 몹 탄 그림판(시드림 FX 판)] 주술사 = 보라 해골불: 쏜 손 → 성벽으로 날아오며 꼬리 · 내려오는 쪽으로 머리가 향함
     if (q.y0 != null) for (let k = 1; k <= 4; k++) { const f = Math.max(0, 1 - k * 0.09); ctx.globalAlpha = 0.28 * (5 - k) / 4; imgC('fx_morb', q.x0 + (q.x - q.x0) * f, q.y0 + (q.y - q.y0) * f, 26 - k * 4, 26 - k * 4); } ctx.globalAlpha = 1;
     ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.PI + 0.12 * Math.sin(q.t * 18)); const s = 1 + 0.08 * Math.sin(q.t * 30); ctx.scale(s, s); if (IMG.fx_mskull) imgC('fx_mskull', 0, 0, 40, 40); else imgC('fx_boom', 0, 0, 30, 30); ctx.restore(); }
