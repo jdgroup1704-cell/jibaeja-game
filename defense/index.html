@@ -1240,6 +1240,16 @@ function drawTips() {
   ctx.save(); ctx.translate(tx, T.up ? T.y + 12 + b : T.y - 10 - b); if (!T.up) ctx.rotate(Math.PI); imgC('fx_p_up', 0, 0, 46, 46); ctx.restore();   // 금빛 화살표가 콩콩 짚음
   const ly = T.up ? T.y + 64 : T.y - 74, lx = Math.max(110, Math.min(W - 110, T.x)); img('s_parch', lx - 104, ly - 22, 208, 44); fitText(T.t, lx, ly - 2, 15, 180, '#1c1850', '#f4e6c8', 'center');
 }
+// [12-19 로드맵 R73 · 근거: 궁수의 전설 · AFK 저니 = 지면 「어디를 올리면 되는지」 한 곳을 짚어 줌(막힌 채 그만두지 않게)] 진 판 도움: 지금 바로 올릴 수 있는 곳 하나
+function helpTip() {
+  if (typeof SAVE === 'undefined' || !SAVE) return null;
+  const canMerc = Object.keys(SAVE.mercs || {}).some(id => { const m = SAVE.mercs[id]; return m.lv < lvCap(m) && m.sh >= mercNeed(m.lv) && SAVE.gold >= mercGold(m.lv); });
+  if (canMerc) return { tab: 'merc', ic: 'ic_merc', t: '용병 레벨 올리기' };
+  if (SAVE.gold >= talCost()) return { tab: 'up', ic: 'k_anvil', t: '영웅 강화' };
+  if (typeof gearBetter === 'function' && gearBetter() > 0) return { tab: 'gear', ic: 'eq_4', t: '더 좋은 장비 끼기' };
+  if (SAVE.gem >= COST.merc10) return { tab: 'summon', ic: 'ic_portal', t: '용병 10명 뽑기' };
+  return { tab: 'home', ic: 'ic_ff', t: '빠른 사냥으로 금화', ret: true };
+}
 function drawPick() {
   ctx.globalAlpha = 0.55; ctx.filter = 'brightness(0)'; img(regionBg(), 0, -(HH - H) / 2, W, HH); ctx.filter = 'none'; ctx.globalAlpha = 1;   // 뒤 화면 어둡게(배경 그림을 검게 덮음)
   img('ui_banner', 55, 176, 340, 96); imgC('ic_combo', W / 2, 220, 56, 56);   // [12-19 12:0x HTML 고정] 제목 글씨 대신 그림
@@ -1294,7 +1304,9 @@ function drawEnd() {
   if (G.mode === 'stage') {   // [12-19] 스테이지: 큰 단추 = 다음 스테이지(이김) · 다시 도전(짐) — 몇 초 뒤 저절로 · 작은 단추 = 로비
     const FF = G.reward && G.reward.fate, left = Math.max(0, Math.ceil((G.state === 'win' ? NUM.nextWin : NUM.nextLose) + (FF && FF.done ? FF.t + 2 : 0) - G.endT));
     img('ui_btn_blue', END_NEXT.x, END_NEXT.y, END_NEXT.w, END_NEXT.h); fitText((G.state === 'win' ? (G.reward && G.reward.farm ? ((SAVE.farmN || 0) >= FARM_WINS ? '다시 도전' : '반복 사냥') : '다음 스테이지') : (G.reward && G.reward.toFarm ? '사냥' : '다시 도전')) + (META.autoNext ? ' ' + left : ''), END_NEXT.x + END_NEXT.w / 2, END_NEXT.y + 40, 19, END_NEXT.w - 30, '#ffffff', '#14104a', 'center');
-    img('ui_btn_purple', END_LOBBY.x, END_LOBBY.y, END_LOBBY.w, END_LOBBY.h); imgC('k_anvil', END_LOBBY.x + 34, END_LOBBY.y + 40, 34, 34); fitText(G.state === 'win' ? '로비' : '강화', END_LOBBY.x + END_LOBBY.w / 2, END_LOBBY.y + 40, 16, END_LOBBY.w - 26, '#ffffff', '#14104a', 'center');
+    const HT = G.state === 'lose' && MODE_LOBBY_OK() ? helpTip() : null;
+    img('ui_btn_purple', END_LOBBY.x, END_LOBBY.y, END_LOBBY.w, END_LOBBY.h); imgC(HT ? HT.ic : 'k_anvil', END_LOBBY.x + 34, END_LOBBY.y + 40, 34, 34); fitText(G.state === 'win' ? '로비' : HT ? HT.t : '강화', END_LOBBY.x + END_LOBBY.w / 2 + 12, END_LOBBY.y + 40, 15, END_LOBBY.w - 56, '#ffffff', '#14104a', 'center');
+    if (HT && G.endT > 1.2) { const b = 6 * Math.sin(G.t * 7); ctx.save(); ctx.translate(END_LOBBY.x + END_LOBBY.w / 2, END_LOBBY.y - 18 - b); ctx.rotate(Math.PI); imgC('fx_p_up', 0, 0, 36, 36); ctx.restore(); }   // 진 판: 올릴 곳을 금빛 화살표로
   } else { img('ui_btn_blue', 135, 612, 180, 84); text(MODE_LOBBY_OK() ? '로비로' : '다시 하기', W / 2, 652, 20); }
 }
 const END_NEXT = { x: 34, y: 612, w: 214, h: 84 }, END_LOBBY = { x: 256, y: 612, w: 160, h: 84 };
@@ -1345,7 +1357,7 @@ function tap(px, py) {
   if (G.paused && G.state === 'play' && MODE_LOBBY_OK() && inR(PAUSE_LOBBY)) { G.paused = false; MODE = 'lobby'; LOB.tab = 'home'; return; }
   if (G.state === 'pick') { for (let i = 0; i < G.pick.opts.length; i++) if (inC(PICKR(i))) { choose(i); return; } if (inR(BTN.auto)) G.auto = !G.auto; return; }
   if (G.state === 'win' && G.reward && G.reward.fate && !G.reward.fate.done) { if (G.endT > 0.6) for (let i = 0; i < 3; i++) if (inC(FATE_R(i))) { fateOpen(i); playSfx('chest'); } return; }
-  if (G.state === 'win' || G.state === 'lose') { if (G.endT > 0.6) { if (G.mode === 'stage') { if (inC(END_NEXT)) nextStageNow(G.reward && !G.reward.farm && !G.reward.toFarm && G.state === 'lose'); else if (inC(END_LOBBY) && MODE_LOBBY_OK()) { MODE = 'lobby'; LOB.tab = 'home'; } } else if (inC({ x: 135, y: 612, w: 180, h: 84 })) { if (MODE_LOBBY_OK()) { MODE = 'lobby'; LOB.tab = 'home'; } else newGame(); } } return; }
+  if (G.state === 'win' || G.state === 'lose') { if (G.endT > 0.6) { if (G.mode === 'stage') { if (inC(END_NEXT)) nextStageNow(G.reward && !G.reward.farm && !G.reward.toFarm && G.state === 'lose'); else if (inC(END_LOBBY) && MODE_LOBBY_OK()) { const HT = G.state === 'lose' ? helpTip() : null; MODE = 'lobby'; LOB.tab = HT && !tabLocked(HT.tab) ? HT.tab : 'home'; if (HT && HT.ret && typeof openReturn === 'function') openReturn(false); } } else if (inC({ x: 135, y: 612, w: 180, h: 84 })) { if (MODE_LOBBY_OK()) { MODE = 'lobby'; LOB.tab = 'home'; } else newGame(); } } return; }
   if (isFarm() && inR(BTN_CH)) { nextStageNow(true); return; }
   if (inR(BTN.pause)) G.paused = !G.paused; else if (inR(BTN.speed)) { G.speed = G.speed >= 3 ? 1 : G.speed + 1; META.spd = G.speed; try { localStorage.setItem('def_spd', String(G.speed)); } catch (e) {} }   // [12-19 「배속 더 빠르게」] 1배 → 2배 → 3배(조사: 영웅 전쟁 1 · 1.5 · 5배 · Grow Castle 3배) else if (inR(BTN.auto)) G.auto = !G.auto;
   else if (inR(BTN.luck)) { if (!doLuck()) pushBanner({ txt: G.slots.includes(null) ? '금화가 모자라요' : '빈 칸이 없어요', icon: 'ic_skull', t: 0 }); } else if (inR(BTN.up)) doUp(); else if (inR(BTN.sum)) { if (G.slots.includes(null)) doMerc(); else if (canAnyMerge()) autoMerge(); else if (!replaceWeak()) pushBanner({ txt: '금화가 모자라요', icon: 'ic_skull', t: 0 }); } else if (inR(BTN.bell)) doSum();
