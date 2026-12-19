@@ -1385,7 +1385,8 @@ function drawChal() {
 }
 
 function lobbyStep(dt) {
-  LOB.t += dt; if (!LOB.hero) { LOB.hero = new Anim('hero'); LOB.hero.play(lobbyM('hero')); }
+  // 대기실에 있는 동안 1분마다 서버에 저장(클라우드 저장)
+  LOB.t += dt; if (typeof cloudPush === 'function' && !FIXED) cloudPush(); if (!LOB.hero) { LOB.hero = new Anim('hero'); LOB.hero.play(lobbyM('hero')); }
   LOB.hero.step(dt);
   for (const id of SAVE.team) { if (!LOB.mercA[id]) { LOB.mercA[id] = new Anim(id); LOB.mercA[id].play(lobbyM(id)); LOB.mercA[id].t = Math.random(); } LOB.mercA[id].step(dt); }
   if (LOB.toast) { LOB.toast.t += dt; if (LOB.toast.t > 1.8) LOB.toast = null; }
@@ -2137,6 +2138,28 @@ function askText(title, init) {
     row.append(no, ok); card.append(h, inp, row); box.append(card); document.body.append(box); setTimeout(() => inp.focus(), 30);
   });
 }
+// ---------- [12-19 15:25 대표님 「할 일 어마어마」 → 1번] 클라우드 저장: 폰을 바꿔도 기록이 남게 ----------
+//   근거: 모바일 방치형 대부분(궁수의 전설 · AFK 저니 · 레전드 오브 머쉬룸) = 구글 · 손님 계정에 기록을 서버로 · 기기를 바꾸면 더 앞선 기록을 고름
+//   서버 규칙(12-18 이미 있음): players/{uid} = { save(6만 자 아래 글) · name · at } · 본인만 읽고 씀
+const CS = { t: 0, busy: false, pulled: '' };
+function saveScore(s) { const lv = Object.values((s && s.mercs) || {}).reduce((a, m) => a + (m.lv || 1), 0); return [(s && s.rb) || 0, (s && s.best) || 0, lv, (s && s.last) || 0]; }
+function scoreGt(a, b) { for (let i = 0; i < a.length; i++) { if (a[i] > b[i]) return true; if (a[i] < b[i]) return false; } return false; }
+async function cloudPush(force) {
+  if (!SAVE || !SAVE.acct || CS.busy || NET.mode === 'cdb' || (window.claude && window.claude.use)) return false;
+  if (!force && Date.now() - CS.t < 60000) return false; CS.busy = true; CS.t = Date.now();
+  try { const s = JSON.stringify(SAVE); if (s.length >= 60000) return false; if (!(await netAuth())) return false;
+    const r = await fsReq('/players/' + NET.uid + '?updateMask.fieldPaths=save&updateMask.fieldPaths=name&updateMask.fieldPaths=at', { method: 'PATCH', body: JSON.stringify({ fields: { save: fsv(s), name: fsv(myName()), at: fsv(Date.now()) } }) }); SAVE.cloudAt = r ? Date.now() : SAVE.cloudAt; return !!r;
+  } catch (e) { return false; } finally { CS.busy = false; }
+}
+async function cloudPull() {
+  if (NET.mode === 'cdb' || (window.claude && window.claude.use)) return false;
+  try { if (!(await netAuth())) return false; if (CS.pulled === NET.uid) return true; CS.pulled = NET.uid;
+    const j = await fsReq('/players/' + NET.uid); const raw = j && j.fields && fsget(j.fields.save); let R = null; try { R = raw ? JSON.parse(raw) : null; } catch (e) { R = null; }
+    if (R && R.v === 1 && scoreGt(saveScore(R), saveScore(SAVE))) { const acct = SAVE.acct; try { STORE.setItem('def_meta_v1', JSON.stringify(Object.assign(R, { acct: acct || R.acct }))); } catch (e) {} loadSave(); if (typeof toast === 'function') toast('저장된 기록을 불러왔어요 · 스테이지 ' + (SAVE.best || 1)); return true; }
+    await cloudPush(true); return true;
+  } catch (e) { return false; }
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) cloudPush(true); });   // 앱을 내리거나 끌 때 한 번 더
 
 // ---------- 처음 켤 때: 불러오기 화면 → 표지(로그인) → 대기실 (12-19 13:27 대표님 「로그인 화면 · 다운받을 때 지루한 것 대비 · 구글 로그인 창 · 진짜 유료처럼 깔끔하게 · 코드처럼 하지 마」) ----------
 // 근거(오늘 조사 · design/화면/표지_로그인.md): 궁수의 전설 · AFK 저니 · 레전드 오브 머쉬룸 = 큰 표지 그림 + 로고 + 「화면을 눌러 시작」 + 받는 동안 팁 · 그림 넘김 · 진행 막대
@@ -2217,10 +2240,10 @@ function drawLogin() {
   img('tab_off', B.close.x, B.close.y, B.close.w, B.close.h); text('닫기', B.close.x + B.close.w / 2, B.close.y + B.close.h / 2 + 1, 16);
   ctx.restore(); window.__LOGIN = B;
 }
-function enterGame() { MODE = 'lobby'; BOOT.login = null; LOB.t = 0; (typeof playSfx === 'function' && playSfx('tap')); }
+function enterGame() { if (SAVE.acct && typeof cloudPull === 'function') setTimeout(cloudPull, 800); MODE = 'lobby'; BOOT.login = null; LOB.t = 0; (typeof playSfx === 'function' && playSfx('tap')); }
 function acctSet(type, extra) { SAVE.acct = Object.assign({ type, t: Date.now() }, extra || {}); saveNow(); }
 function fbLoad() { if (window.firebase && firebase.auth) return Promise.resolve(); const one = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); const V = 'https://www.gstatic.com/firebasejs/10.12.2/'; return one(V + 'firebase-app-compat.js').then(() => one(V + 'firebase-auth-compat.js')); }
-function googleDone(u) { if (!u) return; try { netStore('auth', { refresh: u.refreshToken }); NET.tok = null; NET.exp = 0; NET.uid = u.uid; } catch (e) {} acctSet('google', { name: (u.displayName || '').slice(0, 12) }); enterGame(); }
+function googleDone(u) { if (!u) return; try { netStore('auth', { refresh: u.refreshToken }); NET.tok = null; NET.exp = 0; NET.uid = u.uid; } catch (e) {} acctSet('google', { name: (u.displayName || '').slice(0, 12) }); enterGame(); cloudPull(); }
 function googleLogin() {
   if (/claude|anthropic/.test(location.host) || location.protocol !== 'https:') { BOOT.login.msg = '시험 링크는 손님으로 저장돼요 · 구글은 출시 판에서 열려요'; return; }
   BOOT.login.msg = '구글 창을 여는 중'; 
