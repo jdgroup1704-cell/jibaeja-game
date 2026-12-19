@@ -842,7 +842,7 @@ function applyMeta() {
   META.critDmg = Math.min(1.5, 0.02 * Object.values(SAVE.mercs || {}).reduce((a, x) => a + Math.max(0, (x.lv || 1) - 1), 0));   // [12-19 근거: 러시 로얄 — 카드 레벨이 오를 때마다 계정 치명 피해가 쌓임(일반 카드 최대 +45%)] 용병 레벨 1 오를 때마다 치명 피해 +2%(최대 +150%)
   META.goldHour = goldHour(Date.now()) ? 2 : 1;
   META.aspdMul = 1 + 0.03 * L[3]; META.goldMul = 1 + 0.05 * L[4]; META.cdMulT = 1 - 0.02 * L[5]; META.mercMul = 1 + 0.05 * L[6];
-  META.xpMul = 1 + 0.05 * L[8]; META.bellMul = 1 + 0.05 * L[9]; META.bossMul = 1 + 0.06 * L[10];
+  META.xpMul = 1 + 0.05 * L[8]; META.bellMul = 1 + 0.05 * L[9]; META.bossMul = (1 + 0.06 * L[10]) * (weekEv().boss || 1);
   META.stage = SAVE.stage;
   META.mercs = SAVE.team.filter(id => SAVE.mercs[id]).map(id => ({ id, lv: SAVE.mercs[id].lv }));
   META.mstar = {}; for (const [id, m] of Object.entries(SAVE.mercs || {})) META.mstar[id] = mStar(m);
@@ -940,6 +940,9 @@ function probTable() {
 const QUICK_COST = [0, 50, 100];
 // [12-19 로드맵 R87] 월정액 혜택(시험판: 결제는 꺼 둠 · 혜택 계산만) — 30일 로봇에서 하루 보석 300 만으로는 무과금과 같은 스테이지(7일 43 대 43)
 //   근거: 궁수의 전설 2 월정액 = 즉시 500 + 하루 400 보석 · 평생 카드 = 빠른 사냥 여러 번 · AFK 저니 월정액 = 방치 보상 증가 → 금화 줄(지수로 크는 성장)에 닿아야 체감됨
+// [12-19 로드맵 R35] 주간 이벤트(월요일마다 바뀜 · 서버 없이 날짜로): 금화 주간 · 보석 주간 · 보스 주간 — 근거: 대부분 방치형의 주간 순환 이벤트(옛 기록) · 뽑기 확률을 바꾸는 이벤트는 확률 공개 표까지 고쳐야 해서 넣지 않음
+const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
+function weekEv(t) { const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
 function monthOn() { return (SAVE.monthUntil || 0) > Date.now(); }
 function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) - (SAVE.qhN || 0); }
 function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : QUICK_COST[SAVE.qhN || 0]; if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
@@ -1000,6 +1003,7 @@ function onBattleEnd(res) {
   } else { R.gold = Math.round(80 * Math.pow(1.3, st - 1) * Math.max(0.2, G.wave / 10)); if (st > 1) { SAVE.farm = 1; SAVE.farmN = 0; R.toFarm = true; if (!SAVE.pouch || !SAVE.farm) SAVE.pouch = { g: 0, gem: 0, n: 0 }; } }
   if (typeof onBattleRank === 'function') setTimeout(onBattleRank, 50);   // 순위 서버(이긴 뒤 최고 스테이지 · 전투력)
   if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }   // 임무 · 패스(로비 양옆 화면)
+  if (G && G.mode === 'stage' && res === 'win') { const E = weekEv(); R.gold = Math.round(R.gold * (E.gold || 1)); R.gem = Math.round(R.gem * (E.gem || 1)); }   // 주간 이벤트(R35)
   SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; R.auto = autoSpend(); applyMeta(); saveNow();
 }
 if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
@@ -1628,7 +1632,8 @@ function lobHome() {
   const by = HH - 250, py = by - 336;
   { const on = goldHour(Date.now()), left = goldHourLeft(Date.now()), mm = Math.floor(left / 60), hh = Math.floor(mm / 60); const gx = W / 2, gy = py - 30;   // [12-19] 황금 시간(점심 · 저녁 한 시간 금화 2배): 켜지면 금빛 · 아니면 다음까지 남은 시간
     if (on) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', gx, gy, 220, 70, 0.3 + 0.12 * Math.sin(LOB.t * 4)); ctx.globalCompositeOperation = 'source-over'; }
-    img(on ? 'btn_gold' : 'btn_navy', gx - 104, gy - 20, 208, 40, on ? 1 : 0.85); imgC('fx_p_coin', gx - 78, gy, 26, 26); fitText(on ? '황금 시간 ' + mm + '분' : '황금 시간까지 ' + (hh ? hh + '시간 ' : '') + (mm % 60) + '분', gx + 12, gy + 1, 15, 160, on ? '#ffffff' : '#ffe680', on ? '#5a2a00' : '#0d0a2a', 'center'); }
+    if (!on && Math.floor(LOB.t / 4) % 2 === 1) { const E = weekEv(); img('btn_navy', gx - 104, gy - 20, 208, 40, 0.92); imgC(E.ic, gx - 78, gy, 26, 26); fitText(E.n + ' · ' + E.d, gx + 12, gy + 1, 14, 160, '#fff6a0', '#0d0a2a', 'center'); } else {   // 황금 시간과 주간 이벤트를 4초씩 번갈아(R35)
+    img(on ? 'btn_gold' : 'btn_navy', gx - 104, gy - 20, 208, 40, on ? 1 : 0.85); imgC('fx_p_coin', gx - 78, gy, 26, 26); fitText(on ? '황금 시간 ' + mm + '분' : '황금 시간까지 ' + (hh ? hh + '시간 ' : '') + (mm % 60) + '분', gx + 12, gy + 1, 15, 160, on ? '#ffffff' : '#ffe680', on ? '#5a2a00' : '#0d0a2a', 'center'); } }
   img('s_parch', 100 * SX, py, 205 * SX, 65 * SX); text(String(SAVE.stage), 172 * SX, py + 33 * SX, 26, '#ffffff', '#3a1650'); fitText(STAGE_NAMES[(SAVE.stage - 1) % STAGE_NAMES.length], 228 * SX, py + 33 * SX, 17, 84 * SX, '#1c1850', '#f4e6c8', 'center');
   // 팀: 시안처럼 크게 · 서로 가까이(캐릭터 = 화면 높이 4분의 1)
   // 3 · 4번째 출전 칸(스테이지 10 · 25에서 열림): 뒤쪽 양옆에 조금 작게 · 잠긴 칸은 자물쇠 + 스테이지

@@ -835,7 +835,7 @@ function applyMeta() {
   META.critDmg = Math.min(1.5, 0.02 * Object.values(SAVE.mercs || {}).reduce((a, x) => a + Math.max(0, (x.lv || 1) - 1), 0));   // [12-19 근거: 러시 로얄 — 카드 레벨이 오를 때마다 계정 치명 피해가 쌓임(일반 카드 최대 +45%)] 용병 레벨 1 오를 때마다 치명 피해 +2%(최대 +150%)
   META.goldHour = goldHour(Date.now()) ? 2 : 1;
   META.aspdMul = 1 + 0.03 * L[3]; META.goldMul = 1 + 0.05 * L[4]; META.cdMulT = 1 - 0.02 * L[5]; META.mercMul = 1 + 0.05 * L[6];
-  META.xpMul = 1 + 0.05 * L[8]; META.bellMul = 1 + 0.05 * L[9]; META.bossMul = 1 + 0.06 * L[10];
+  META.xpMul = 1 + 0.05 * L[8]; META.bellMul = 1 + 0.05 * L[9]; META.bossMul = (1 + 0.06 * L[10]) * (weekEv().boss || 1);
   META.stage = SAVE.stage;
   META.mercs = SAVE.team.filter(id => SAVE.mercs[id]).map(id => ({ id, lv: SAVE.mercs[id].lv }));
   META.mstar = {}; for (const [id, m] of Object.entries(SAVE.mercs || {})) META.mstar[id] = mStar(m);
@@ -933,6 +933,9 @@ function probTable() {
 const QUICK_COST = [0, 50, 100];
 // [12-19 로드맵 R87] 월정액 혜택(시험판: 결제는 꺼 둠 · 혜택 계산만) — 30일 로봇에서 하루 보석 300 만으로는 무과금과 같은 스테이지(7일 43 대 43)
 //   근거: 궁수의 전설 2 월정액 = 즉시 500 + 하루 400 보석 · 평생 카드 = 빠른 사냥 여러 번 · AFK 저니 월정액 = 방치 보상 증가 → 금화 줄(지수로 크는 성장)에 닿아야 체감됨
+// [12-19 로드맵 R35] 주간 이벤트(월요일마다 바뀜 · 서버 없이 날짜로): 금화 주간 · 보석 주간 · 보스 주간 — 근거: 대부분 방치형의 주간 순환 이벤트(옛 기록) · 뽑기 확률을 바꾸는 이벤트는 확률 공개 표까지 고쳐야 해서 넣지 않음
+const WEEK_EV = [{ n: '금화 주간', d: '스테이지 금화 +30%', gold: 1.3, ic: 'fx_p_coin' }, { n: '보석 주간', d: '스테이지 보석 2배', gem: 2, ic: 'ic_gem' }, { n: '보스 주간', d: '보스 피해 +20%', boss: 1.2, ic: 'ic_crown' }];
+function weekEv(t) { const wk = Math.floor((Math.floor((t || Date.now()) / 86400000) + 3) / 7); return WEEK_EV[wk % WEEK_EV.length]; }
 function monthOn() { return (SAVE.monthUntil || 0) > Date.now(); }
 function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return (monthOn() ? 5 : 3) - (SAVE.qhN || 0); }
 function quickHunt() { if (quickLeft() <= 0) return -1; const c = monthOn() ? 0 : QUICK_COST[SAVE.qhN || 0]; if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
@@ -993,6 +996,7 @@ function onBattleEnd(res) {
   } else { R.gold = Math.round(80 * Math.pow(1.3, st - 1) * Math.max(0.2, G.wave / 10)); if (st > 1) { SAVE.farm = 1; SAVE.farmN = 0; R.toFarm = true; if (!SAVE.pouch || !SAVE.farm) SAVE.pouch = { g: 0, gem: 0, n: 0 }; } }
   if (typeof onBattleRank === 'function') setTimeout(onBattleRank, 50);   // 순위 서버(이긴 뒤 최고 스테이지 · 전투력)
   if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }   // 임무 · 패스(로비 양옆 화면)
+  if (G && G.mode === 'stage' && res === 'win') { const E = weekEv(); R.gold = Math.round(R.gold * (E.gold || 1)); R.gem = Math.round(R.gem * (E.gem || 1)); }   // 주간 이벤트(R35)
   SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; R.auto = autoSpend(); applyMeta(); saveNow();
 }
 if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
