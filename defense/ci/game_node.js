@@ -853,7 +853,7 @@ function pullMerc(n) {
   for (let i = 0; i < n; i++) {
     SAVE.pity++; let g = rollGrade(GRADES.map(x => x.p));
     if (SAVE.pity >= PITY) g = 3;
-    if (g === 3) SAVE.pity = 0;
+    if (g === 3) { SAVE.pity = 0; if (typeof offerAdd === 'function' && !SAVE.legOnce) { SAVE.legOnce = 1; offerAdd('leg'); } }
     if (n === 10 && i === n - 1 && !SAVE.first10 && !out.some(x => x.g >= 2)) g = Math.max(g, 2);   // [12-19 로드맵 R2 · 근거: AFK 저니 · 대부분 뽑기 게임 = 첫 10연 영웅 이상 확정] 처음 10연은 마지막 칸이 영웅 이상
     const P = MERC_POOL(g); const id = P[Math.floor(Math.random() * P.length)] || MERC_POOL(0)[0]; const had = !!SAVE.mercs[id];
     if (had) SAVE.mercs[id].sh++; else SAVE.mercs[id] = { lv: 1, sh: 0, isNew: 1 };
@@ -955,6 +955,8 @@ function autoSpend() { if (!SAVE.autoUp) return 0; let n = 0;
   return n; }
 // ---------- 싸움이 끝나면 보상 ----------
 function onBattleEnd(res) {
+  { if (res === 'lose') SAVE.loseRun = (SAVE.loseRun || 0) + 1; else if (res === 'win') SAVE.loseRun = 0; const st0 = (G && G.mode === 'stage' && G.st) || 0;   // R30 한정 상품 조건
+    if (typeof offerAdd === 'function') { if (SAVE.loseRun >= 3) offerAdd('lose3'); if (res === 'win' && st0 && st0 % 10 === 0 && st0 > (SAVE.best || 0)) offerAdd('st10'); } }
   if (res === 'lose' && typeof metNote === 'function') { const M = metNote(), st = (G && G.mode === 'stage' && G.st) || SAVE.stage; if (M) M.lose[st] = (M.lose[st] || 0) + 1; }   // R59 막히는 스테이지
   const st = (G && G.mode === 'stage' && G.st) || SAVE.stage; const R = { res, gold: 0, gem: 0, item: null, first: false, stage: st };
   if (G.mode === 'daily') {   // 오늘의 한 판: 이기면 하루 한 번 보석 30 · 금화는 스테이지 보상의 1.5배 · 지면 처치만큼 금화

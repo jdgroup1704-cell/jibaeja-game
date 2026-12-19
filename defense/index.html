@@ -860,7 +860,7 @@ function pullMerc(n) {
   for (let i = 0; i < n; i++) {
     SAVE.pity++; let g = rollGrade(GRADES.map(x => x.p));
     if (SAVE.pity >= PITY) g = 3;
-    if (g === 3) SAVE.pity = 0;
+    if (g === 3) { SAVE.pity = 0; if (typeof offerAdd === 'function' && !SAVE.legOnce) { SAVE.legOnce = 1; offerAdd('leg'); } }
     if (n === 10 && i === n - 1 && !SAVE.first10 && !out.some(x => x.g >= 2)) g = Math.max(g, 2);   // [12-19 로드맵 R2 · 근거: AFK 저니 · 대부분 뽑기 게임 = 첫 10연 영웅 이상 확정] 처음 10연은 마지막 칸이 영웅 이상
     const P = MERC_POOL(g); const id = P[Math.floor(Math.random() * P.length)] || MERC_POOL(0)[0]; const had = !!SAVE.mercs[id];
     if (had) SAVE.mercs[id].sh++; else SAVE.mercs[id] = { lv: 1, sh: 0, isNew: 1 };
@@ -962,6 +962,8 @@ function autoSpend() { if (!SAVE.autoUp) return 0; let n = 0;
   return n; }
 // ---------- 싸움이 끝나면 보상 ----------
 function onBattleEnd(res) {
+  { if (res === 'lose') SAVE.loseRun = (SAVE.loseRun || 0) + 1; else if (res === 'win') SAVE.loseRun = 0; const st0 = (G && G.mode === 'stage' && G.st) || 0;   // R30 한정 상품 조건
+    if (typeof offerAdd === 'function') { if (SAVE.loseRun >= 3) offerAdd('lose3'); if (res === 'win' && st0 && st0 % 10 === 0 && st0 > (SAVE.best || 0)) offerAdd('st10'); } }
   if (res === 'lose' && typeof metNote === 'function') { const M = metNote(), st = (G && G.mode === 'stage' && G.st) || SAVE.stage; if (M) M.lose[st] = (M.lose[st] || 0) + 1; }   // R59 막히는 스테이지
   const st = (G && G.mode === 'stage' && G.st) || SAVE.stage; const R = { res, gold: 0, gem: 0, item: null, first: false, stage: st };
   if (G.mode === 'daily') {   // 오늘의 한 판: 이기면 하루 한 번 보석 30 · 금화는 스테이지 보상의 1.5배 · 지면 처치만큼 금화
@@ -1510,6 +1512,19 @@ function drawReturn() { const R = LOB.ret, p = RET_W(), z = Math.min(1, R.t / 0.
   const o = RET_OK(); img('btn_gold', o.x, o.y, o.w, o.h); text(R.g > 0 || R.come ? '받기' : '닫기', o.x + o.w / 2, o.y + o.h / 2 + 1, 20, '#ffffff', '#5a2a00');
   const q = RET_Q(), left = quickLeft(), qmax = monthOn() ? 5 : 3, c = monthOn() ? 0 : (QUICK_COST[3 - left] || 0); img('btn_navy', q.x, q.y, q.w, q.h, left > 0 ? 1 : 0.55); imgC('ic_ff', q.x + 36, q.y + q.h / 2, 32, 32); text('빠른 사냥 ' + left + '/' + qmax, q.x + q.w / 2 - 6, q.y + q.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); if (left > 0) { if (c) { imgC('ic_gem', q.x + q.w - 58, q.y + q.h / 2, 22, 22); text(String(c), q.x + q.w - 32, q.y + q.h / 2 + 1, 15, '#e9c8ff', '#0d0a2a'); } else text('무료', q.x + q.w - 40, q.y + q.h / 2 + 1, 15, '#9dffb0', '#0d0a2a'); }
   ctx.restore(); }
+// [12-19 로드맵 R30] 한정 팝업 상품: 3연패 · 10스테이지마다 첫 돌파 · 첫 전설 직후 한 번씩 · 24시간 — 근거: 궁수의 전설 · AFK 아레나 「지금만」 상품(옛 기록 · 효과 크기는 추정) · 시험판이라 결제는 꺼 둠(살펴보기 = 상점)
+const OFFERS = { lose3: { n: '성벽 보강 팩', p: '₩3,900', d: '보석 500 · 금화 2만 · 장비 상자 3', ic: 'k_shield' }, st10: { n: '돌파 축하 팩', p: '₩6,500', d: '보석 1,200 · 영웅 소환권 5', ic: 'ic_crown' }, leg: { n: '전설 강화 팩', p: '₩9,900', d: '보석 2,000 · 전설 조각 20', ic: 'k_star' } };
+function offerAdd(k) { SAVE.offer = SAVE.offer || {}; if (SAVE.offer[k] && SAVE.offer[k].seen && Date.now() - SAVE.offer[k].at < 7 * 86400e3) return; SAVE.offer[k] = { at: Date.now(), until: Date.now() + 86400e3, seen: 0 }; }
+function offerNext() { const O = SAVE.offer || {}; return Object.keys(O).find(k => OFFERS[k] && !O[k].seen && O[k].until > Date.now()); }
+const OF_W = () => ({ x: 40, y: HH / 2 - 210, w: W - 80, h: 390 }), OF_GO = () => { const p = OF_W(); return { x: p.x + 30, y: p.y + 250, w: p.w - 60, h: 60 }; }, OF_NO = () => { const p = OF_W(); return { x: p.x + 30, y: p.y + 318, w: p.w - 60, h: 52 }; };
+function drawOffer() { const k = LOB.offer, O = OFFERS[k], v = (SAVE.offer || {})[k], p = OF_W(); if (!O || !v) { LOB.offer = null; return; } dimBack();
+  img('pnl_tall', p.x, p.y, p.w, p.h); img('ui_ribbon', p.x + 10, p.y - 24, p.w - 20, 86); text('지금만!', W / 2, p.y + 14, 22, '#fff6a0', '#2a0f4a');
+  const z = 1 + 0.05 * Math.sin(LOB.t * 4); ctx.save(); ctx.translate(W / 2, p.y + 120); ctx.scale(z, z); imgC(O.ic, 0, 0, 96, 96); ctx.restore();
+  text(O.n, W / 2, p.y + 186, 21, '#ffffff', '#14104a'); fitText(O.d, W / 2, p.y + 214, 15, p.w - 50, '#c9f0ff', '#14104a', 'center');
+  const left = Math.max(0, v.until - Date.now()), hh = Math.floor(left / 3600e3), mm = Math.floor(left / 60000) % 60; text('남은 시간 ' + hh + '시간 ' + mm + '분', W / 2, p.y + 238, 13, '#ffb3b3', '#14104a');
+  const g = OF_GO(); img('btn_gold', g.x, g.y, g.w, g.h); text(O.p + ' · 살펴보기', g.x + g.w / 2, g.y + g.h / 2 + 1, 19, '#ffffff', '#5a2a00');
+  const n = OF_NO(); img('btn_navy', n.x, n.y, n.w, n.h); text('다음에', n.x + n.w / 2, n.y + n.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); }
+function tapOffer(x, y) { const k = LOB.offer; if (inRect(x, y, OF_GO())) { SAVE.offer[k].seen = 1; LOB.offer = null; LOB.panel = 'shop'; toast('시험판 · 결제는 꺼져 있어요'); saveNow(); return; } if (inRect(x, y, OF_NO())) { SAVE.offer[k].seen = 1; LOB.offer = null; saveNow(); } }
 function tapReturn(x, y) { if (inRect(x, y, RET_OK())) { const R = LOB.ret, g = collectIdle(); if (R && R.come && typeof give === 'function') { SAVE.comeAt = Date.now(); COME_REW.forEach(rw => give(rw)); saveNow(); toast('돌아온 용사 선물 받음'); playSfx('chest'); } else if (g > 0) { playSfx('chest'); toast('금화 +' + fmt(g)); } LOB.ret = null; return; }
   if (inRect(x, y, RET_Q())) { const g = quickHunt(); if (g > 0) { playSfx('coin'); toast('빠른 사냥 · 금화 +' + fmt(g)); } else toast(g === -1 ? '오늘은 다 썼어요' : '보석이 모자라요'); return; } }
 function toast(txt) { LOB.toast = { txt, t: 0 }; }
@@ -1594,6 +1609,8 @@ function renderLobby() {
   if (LOB.panel) drawPanel();
   if (LOB.chal) drawChal();
   if (LOB.ret) { LOB.ret.t += 0.016; drawReturn(); }
+  else if (LOB.offer) drawOffer();
+  else if (!LOB.panel && !LOB.prob && LOB.tab === 'home' && (LOB.t || 0) > 1.2 && typeof offerNext === 'function') { const k = offerNext(); if (k) LOB.offer = k; }
   if (LOB.result) drawResult();
   if (LOB.pro) drawPrologue();
   if (LOB.toast) { const a = Math.min(1, (1.8 - LOB.toast.t) / 0.4); ctx.globalAlpha = a; img('ui_banner', 45, 290, 360, 90); text(LOB.toast.txt, W / 2, 332, 19, '#fff6a0'); ctx.globalAlpha = 1; }
@@ -1874,6 +1891,7 @@ function tapLobby(x, y) {
   if (LOB.prob) { for (let i = 0; i < 5; i++) if (inRect(x, y, PTAB(i))) { LOB.ptab = i; playSfx('tap'); return; } if (inRect(x, y, PWEB())) { try { window.open('prob.html', '_blank'); } catch (e) {} return; } if (inRect(x, y, PCL()) || y > HH - 110 || y < 40) LOB.prob = false; return; }
   if (LOB.chal) { for (let i = 0; i < CHAL.length; i++) if (inRect(x, y, CHALGO(i)) || inRect(x, y, CHALCARD(i))) { if ((SAVE.best || 0) >= CHAL[i][3]) { LOB.chal = false; startBattle(CHAL[i][0]); } else toast('스테이지 ' + CHAL[i][3] + '을 깨면 열려요'); return; } LOB.chal = false; return; }
   if (LOB.ret) { tapReturn(x, y); return; }
+  if (LOB.offer) { tapOffer(x, y); return; }
   if (LOB.panel) { tapPanel(x, y); return; }
   for (let i = 0; i < TABS.length; i++) if (inRect(x, y, TABR(i))) { const k = TABS[i][0]; if (tabLocked(k)) { toast('스테이지 ' + TAB_OPEN[k] + '에서 열려요'); return; } LOB.tab = k; if (SAVE.seen) SAVE.seen['tab_' + k] = 1; return; }
   if (LOB.tab === 'home') {
