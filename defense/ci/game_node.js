@@ -452,7 +452,6 @@ function recommend(opts) {   // [생각-293] 추천 표시: 새 스킬 > 가진 
     else if (['laser', 'ice', 'bolt'].includes(c.id)) s = n ? 6 : 10;
     else if (c.need) s = 8 - n; else s = 5 - n;
     if (c.id === 'glass' && Object.keys(G.cards).filter(k => ['laser', 'ice', 'bolt'].includes(k)).length >= 2) s += 3;
-    { const st = c.id.replace(/[0-9]+$/, ''); if (HIT_EL[st] && HIT_EL[st] === bossOf().weak) s += 2; }   // 추천: 이 지역 보스 약점 속성 카드에 조금 더(R85)
     return s;
   };
   let b = 0; opts.forEach((c, i) => { if (sc(c) > sc(opts[b])) b = i; });

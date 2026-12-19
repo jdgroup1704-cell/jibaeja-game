@@ -44,6 +44,7 @@ const NUM = {
   reso: { 2: 0.2, 3: 0.5 }, // 속성 공명: 성벽에 같은 속성 2명 +20% · 3명 이상 +50%(그 속성 용병 + 영웅 스킬)   // 소환 값: 쓸 때마다 오름(시험용 · 허락 전) — 한 판에 2~3번 터지는 「한 방」으로
   luckP: [0.45, 0.40, 0.15],   // 운빨 한 방: 꽝 · 2성 · 3성(R33 확률 공개 — 여기만 고치면 창 · 누리집이 따라감)
   sumDmg: 1.8,                // 소환 빛줄기 한 줄 피해 = 공격력 × 이 값(시험용)
+  weakX: 1.6,   // 보스 약점 속성 배수(R85 · 시험값)
   critP: 0.15, critX: 2,   // 치명타(조사: 같은 종류 게임 대부분 10~20% · 2배)
   eliteHpMul: 25,           // 5파동 정예 = 그 파동 몹 25배(조사: 10파동 판에서 5파동 중간 보스)
   mobGold: 15,   // 몹이 줄어든 만큼 한 마리 금화를 올려 강화 · 소환 횟수를 그대로(10→15)
@@ -219,12 +220,14 @@ const DAILY = [
 const dailyRule = () => DAILY[(META.drule != null ? META.drule : Math.floor(Date.now() / 86400000)) % DAILY.length];
 // 지역 보스(12-18 22:4x): 지역 5곳마다 다른 보스 · 그림이 없으면 수정 골렘 왕 · 보스 러시는 차례로 돌아가며 나옴
 // 보스 기술(12-18 24:0x · 시험값 · 허락 전): sk = [종류, 몇 초마다, 이름] — guard 3초 동안 받는 피해 절반 · raise 해골 2마리 소환 · freeze 10초마다 용병 1명 1.5초 얼림 · lava 성벽 2% 피해(처음 값 2초 · 3% → 스테이지 4 로봇 2판 더 짐 → 낮춤)
+// [12-19 로드맵 R85] 보스마다 약점 속성: 영웅 기술 중 그 속성(얼음 화살 · 번개 · 유성=불 · 회오리=바람)이 보스에게 ×1.6 — 카드 길을 보스에 맞춰 고르는 이유(G-c 여섯 갈래가 모두 쓰이게) · 근거: 궁수의 전설 · 운빨존많겜 보스 약점(옛 기록)
+const HIT_EL = { ice: 'ice', bolt: 'bolt', meteor: 'fire', whirl: 'wind' }, EL_NM = { fire: '불', ice: '얼음', bolt: '번개', wind: '바람' }, WEAK_IC = { fire: 'fx_i_fire', ice: 'fx_i_ice', bolt: 'fx_i_bolt', wind: 'fx_i_tornado' };
 const BOSSES = [
-  { k: 'boss', n: '수정 골렘 왕', a: '새벽은… 오지 않는다!', h: '종을 부숴라!', d: '빛이… 돌아오는가…' },
-  { k: 'knightboss', sk: ['guard', 8, '방패 태세'], n: '타락한 성문 기사', a: '이 문은 아무도 지나가지 못한다!', h: '성문이… 흔들린다!', d: '문을… 지키지 못했군…' },
-  { k: 'lichboss', sk: ['raise', 7, '망자 소환'], n: '리치 왕', a: '망자들이여, 일어나라!', h: '내 영혼은 죽지 않는다!', d: '잠들… 수 없다니…' },
-  { k: 'frostboss', sk: ['freeze', 10, '얼음 숨결'], n: '서리 거인', a: '모두 얼어붙어라!', h: '추위가… 더 깊어진다!', d: '녹는다… 내 겨울이…' },
-  { k: 'lavaboss', sk: ['lava', 8, '용암 분출'], n: '용암 골렘', a: '모두 불타 버려라!', h: '불길이 솟는다!', d: '불이… 꺼진다…' },
+  { k: 'boss', weak: 'bolt', n: '수정 골렘 왕', a: '새벽은… 오지 않는다!', h: '종을 부숴라!', d: '빛이… 돌아오는가…' },
+  { k: 'knightboss', weak: 'wind', sk: ['guard', 8, '방패 태세'], n: '타락한 성문 기사', a: '이 문은 아무도 지나가지 못한다!', h: '성문이… 흔들린다!', d: '문을… 지키지 못했군…' },
+  { k: 'lichboss', weak: 'fire', sk: ['raise', 7, '망자 소환'], n: '리치 왕', a: '망자들이여, 일어나라!', h: '내 영혼은 죽지 않는다!', d: '잠들… 수 없다니…' },
+  { k: 'frostboss', weak: 'fire', sk: ['freeze', 10, '얼음 숨결'], n: '서리 거인', a: '모두 얼어붙어라!', h: '추위가… 더 깊어진다!', d: '녹는다… 내 겨울이…' },
+  { k: 'lavaboss', weak: 'ice', sk: ['lava', 8, '용암 분출'], n: '용암 골렘', a: '모두 불타 버려라!', h: '불길이 솟는다!', d: '불이… 꺼진다…' },
 ];
 function regionIdx() { if (!G) return 0; return G.mode === 'night' ? 2 : G.mode === 'rush' ? Math.max(0, (G.bn || 1) - 1) % 5 : G.mode === 'tower' ? Math.floor(((G.floor || 1) - 1) / 5) % 5 : G.mode === 'daily' ? Math.floor(Date.now() / 86400000) % 5 : ((G.st || 1) - 1) % 5; }
 function bossOf() { const B = BOSSES[regionIdx()]; return SHEET[B.k] ? B : BOSSES[0]; }
@@ -414,6 +417,7 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
   if (m.K && m.K.guard && (kind === 'merc' || kind === 'basic') && m.state === 'walk') dmg *= m.K.guard;   // 방패 해골: 앞에서 오는 화살 · 칼은 반만(번개 · 얼음 · 레이저는 그대로 → 스킬 고르는 이유)
   if (m.phased) dmg *= 0.3;   // 망령이 흐려진 동안
   if (m.boss || m.elite) dmg *= META.bossMul || 1;   // 재능 「보스 사냥꾼」
+  if (m.boss && HIT_EL[kind] && HIT_EL[kind] === bossOf().weak) { dmg *= NUM.weakX; col = 'crit'; if (G.log) G.log.weakHit = (G.log.weakHit || 0) + 1; }   // 약점
   if (m.hp <= 0) return;
   const crit = rnd() < NUM.critP + (META.critAdd || 0); const d = Math.round(dmg * (0.9 + rnd() * 0.2) * (crit ? NUM.critX + (META.critDmg || 0) : 1)); if (crit) col = 'crit';
   m.hp -= d; m.flash = 0.08; m.sq = 0.16; if (!m.boss && !m.elite && m.state === 'walk' && m.y > TOP_Y) m.y -= 1.2; G.log.dmg[kind] = (G.log.dmg[kind] || 0) + d; G.dacc = (G.dacc || 0) + d;   // [12-19 살아 있게] 맞으면 찌그러짐 + 살짝 밀림
@@ -560,12 +564,12 @@ function update(dtReal) {
       if (G.wave === NUM.stEliteW) { G.slow = Math.max(G.slow || 0, 0.6); pushBanner({ txt: '정예 습격!', icon: 'ic_skull', t: 0 }); sfx('elite'); for (let j = 0; j < 2; j++) { const e = spawnMob(false, SHEET.orc ? 'orc' : 'mob'); e.elite = true; e.h = 66; e.max = e.hp = Math.max(mobHp(6) * NUM.eliteHpMul * 0.6, dirHp(NUM.dirElite)); e.speed *= 0.9; e.x = W / 2 + (j ? 40 : -40); e.u = j ? 0.4 : -0.4; } }
       if (!G.crisisW) G.crisisW = NUM.stCrisisW[0] + Math.floor(rnd() * (NUM.stCrisisW[1] - NUM.stCrisisW[0] + 1));
       if (G.wave === G.crisisW) startCrisis();
-      if (G.wave === NUM.stWaves) { spawnMob(true); G.bossT = 0; if (G.boss) G.boss.max = G.boss.hp = Math.max(G.boss.max, dirHp(NUM.dirBoss)); pushBanner({ txt: '보스 등장!', icon: 'ic_skull', t: 0, next: '몬스터 광폭화!' }); G.berserk = true; bossSay(bossOf().n, bossOf().a); }
+      if (G.wave === NUM.stWaves) { spawnMob(true); G.bossT = 0; if (G.boss) G.boss.max = G.boss.hp = Math.max(G.boss.max, dirHp(NUM.dirBoss)); pushBanner({ txt: '보스 등장!', icon: 'ic_skull', t: 0, next: bossOf().weak ? '약점: ' + EL_NM[bossOf().weak] : '몬스터 광폭화!', nextIc: bossOf().weak ? WEAK_IC[bossOf().weak] : null }); G.berserk = true; bossSay(bossOf().n, bossOf().a); }
     }
   } else if (G.wave < 10 && G.waveT <= 0) {
     G.wave++; G.waveT = NUM.waveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(G.wave) * (G.mode === 'daily' ? G.rule.cnt : 1))); G.spawnT = 0;
     if (G.wave === 5) { const e = spawnMob(false, SHEET.orc ? 'orc' : 'mob'); e.elite = true; e.h = 70; e.max = e.hp = mobHp(5) * NUM.eliteHpMul; e.speed *= 70 / 38 * 0.7; e.x = W / 2; e.u = 0; pushBanner({ txt: '정예 몬스터!', icon: 'ic_skull', t: 0 }); }
-    if (G.wave === 10) { spawnMob(true); pushBanner({ txt: '보스 등장!', icon: 'ic_skull', t: 0, next: '몬스터 광폭화!' }); G.berserk = true; bossSay(bossOf().n, bossOf().a); }
+    if (G.wave === 10) { spawnMob(true); pushBanner({ txt: '보스 등장!', icon: 'ic_skull', t: 0, next: bossOf().weak ? '약점: ' + EL_NM[bossOf().weak] : '몬스터 광폭화!', nextIc: bossOf().weak ? WEAK_IC[bossOf().weak] : null }); G.berserk = true; bossSay(bossOf().n, bossOf().a); }
   }
   G.dwT = (G.dwT || 0) + dt; if (G.dwT >= 2) { G.dpk = Math.max(G.dpk || 0, (G.dacc || 0) / G.dwT); G.dacc = 0; G.dwT = 0; }   // 감독: 우리 편이 2초 동안 낸 가장 큰 초당 피해
   if (G.crisis) { G.crisis.t -= dt; if (G.crisis.t <= 0) G.crisis = null; }
@@ -698,7 +702,7 @@ function update(dtReal) {
   if (G.barkCd > 0) G.barkCd -= dtReal; if (G.bark) { G.bark.t += dtReal; if (G.bark.t > 1.6 || (G.bark.m !== G.hero && !(G.mercs || []).includes(G.bark.m))) G.bark = null; }
   if (G.say && !G.bossIntro) { G.say.t += dtReal; if (G.say.t > 2.6) G.say = null; }
   if (G.bossIntro) { G.bossIntro.t += dtReal; if (G.bossIntro.t > 1.6) G.bossIntro = null; }
-  if (G.banner) { G.banner.t += dtReal * ((G.bq && G.bq.length) ? 1.4 : 1); if (G.banner.t > 2.2) G.banner = G.banner.next ? { txt: G.banner.next, icon: 'ic_combo', t: 0 } : ((G.bq && G.bq.shift()) || null); }
+  if (G.banner) { G.banner.t += dtReal * ((G.bq && G.bq.length) ? 1.4 : 1); if (G.banner.t > 2.2) G.banner = G.banner.next ? { txt: G.banner.next, icon: G.banner.nextIc || 'ic_combo', t: 0 } : ((G.bq && G.bq.shift()) || null); }
   G.comboT -= dt; if (G.comboT <= 0) G.combo = 0;
 
   stepAnims(dt, false);
@@ -1188,7 +1192,7 @@ function render() {
     imgC(ic, cx - 62, 36, 30, 30);
     fitText(G.mode === 'night' ? String(Math.max(0, Math.ceil(NUM.nightLen - G.t))) : G.mode === 'rush' ? Math.max(1, G.bn) + ' · ' + G.bk : G.mode === 'tower' ? G.floor + ' · ' + Math.max(1, G.fw) + '/' + NUM.towerWaves : st + ' - ' + Math.max(1, G.wave) + '/' + (G.mode === 'stage' ? NUM.stWaves : 10), cx + 12, 36, 22, 120, '#fff6d0', '#3a1650', 'center'); }
   // 보스 체력(리본 아래 · 이름은 보스 등장 때 크게 보였으니 숫자만)
-  if (G.boss && G.boss.hp > 0) { const bx = 80, by = 78, bw = 290, bh = 34, r = Math.max(0, G.boss.hp / G.boss.max); img('ui_prog', bx, by, bw, bh); barFill(bx, by - 2, bw, bh + 4, r, 'hue-rotate(-60deg)'); imgC('ic_skull', bx + 2, by + bh / 2, 30, 30); fitText(fmt(G.boss.hp), W / 2 + 10, by + bh / 2, 14, 160, '#ffffff', '#14104a', 'center'); }
+  if (G.boss && G.boss.hp > 0) { const bx = 80, by = 78, bw = 290, bh = 34, r = Math.max(0, G.boss.hp / G.boss.max); { const wk = typeof bossOf === 'function' && bossOf().weak; if (wk && G.boss.boss) imgC(WEAK_IC[wk], bx + bw + 22, by + bh / 2, 34, 34); } /* 보스 약점 속성 그림(R85) */ img('ui_prog', bx, by, bw, bh); barFill(bx, by - 2, bw, bh + 4, r, 'hue-rotate(-60deg)'); imgC('ic_skull', bx + 2, by + bh / 2, 30, 30); fitText(fmt(G.boss.hp), W / 2 + 10, by + bh / 2, 14, 160, '#ffffff', '#14104a', 'center'); }
   roundBtn(BTN.pause, 'ic_pause', !G.paused);
   { const g = BTN.gold; imgC('ui_coin', g.x + 12, g.y + 13, 24, 24); fitText(fmt(G.gold), g.x + 28, g.y + 13, 15, 60, '#ffe680', '#14104a', 'left'); }
   roundBtn(BTN.speed, 'ic_ff', G.speed > 1, G.speed > 1 ? String(G.speed) : null);
