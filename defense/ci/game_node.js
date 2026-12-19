@@ -35,6 +35,7 @@ const NUM = {
   ostarMul: 1.5,            // [12-19] 바깥 별 승급(로비 · 조각): 별마다 용병 힘 ×1.3(시험값)
   starMul: 1.8,             // 판 안 합성: 같은 용병 같은 별 2명 → 별 +1 · 힘 ×1.8(둘 합 2배보다 조금 적게 · 러쉬 로얄과 같은 「칸을 얻고 힘을 조금 잃음」)
   reso: { 2: 0.2, 3: 0.5 }, // 속성 공명: 성벽에 같은 속성 2명 +20% · 3명 이상 +50%(그 속성 용병 + 영웅 스킬)   // 소환 값: 쓸 때마다 오름(시험용 · 허락 전) — 한 판에 2~3번 터지는 「한 방」으로
+  luckP: [0.45, 0.40, 0.15],   // 운빨 한 방: 꽝 · 2성 · 3성(R33 확률 공개 — 여기만 고치면 창 · 누리집이 따라감)
   sumDmg: 1.8,                // 소환 빛줄기 한 줄 피해 = 공격력 × 이 값(시험용)
   critP: 0.15, critX: 2,   // 치명타(조사: 같은 종류 게임 대부분 10~20% · 2배)
   eliteHpMul: 25,           // 5파동 정예 = 그 파동 몹 25배(조사: 10파동 판에서 5파동 중간 보스)
@@ -250,7 +251,7 @@ function doMerc() {
 function luckCost() { return Math.round(NUM.mercCost(G.mercN || 0) * 1.5); }
 function doLuck() {
   if (G.state !== 'play') return false; const i = G.slots.indexOf(null), c = luckCost(); if (typeof tipDone === 'function' && i >= 0 && G.gold >= c) tipDone('luck'); if (i < 0 || G.gold < c) return false; G.gold -= c; G.log.luck = (G.log.luck || 0) + 1;
-  const r = Math.random(), st = r < 0.45 ? 0 : r < 0.85 ? 2 : 3; const x = 92 + i * 0, fx = MERC_X[i];
+  const r = Math.random(), LP = NUM.luckP, st = r < LP[0] ? 0 : r < LP[0] + LP[1] ? 2 : 3;   // 확률은 NUM.luckP 한 곳(확률 창 · 확률 누리집이 같은 값을 읽음) const x = 92 + i * 0, fx = MERC_X[i];
   if (!st) { pushBanner({ txt: '꽝!', icon: 'ic_skull', t: 0 }); addFx('msplash', fx, 640, 90, 0.45); sfx('luck_fail'); return true; }
   const D = deck(), id = D[Math.floor(Math.random() * D.length)], m = makeMerc(id, i, st, mercLvOf(id)); m.pop = 0.8; G.mercN = (G.mercN || 0) + 1; G.slots[i] = m; syncMercs();
   addFx('luck', m.x, m.y - 50, st === 3 ? 260 : 190, 0.8); G.shake = Math.max(G.shake || 0, st === 3 ? 0.3 : 0.15); pushBanner({ txt: st === 3 ? '대박! 3성' : '2성 당첨', icon: 'ic_combo', t: 0 }); if (st === 3) G.log.luck3 = (G.log.luck3 || 0) + 1; bark(m, st === 3 ? '운명이다!' : '왔다!', true); sfx('luck_win'); return true;
@@ -895,6 +896,21 @@ function rbMul(rb) { return 1 + RB_PER * (1 + 0.2 * (SAVE.tal ? SAVE.tal.lv[11] 
 function rbGain() { return Math.max(0, (SAVE.stage - (RB_MIN - 1)) * RB_K); }   // (지금 스테이지 - 8) × 6개 · 근거: 첫 환생은 8~10단계에서 큰 배율(스팀 방치형 이용자 셈 183%) · 로봇 40판: 환생 안 함 최고 12.3 → 환생 14.3
 function rebirth() { const g = rbGain(); if (g <= 0) return 0; SAVE.rb = (SAVE.rb || 0) + g; SAVE.rbN = (SAVE.rbN || 0) + 1; SAVE.stage = 1; SAVE.gold = 500; SAVE.atkLv = 0; SAVE.wallLv = 0; SAVE.tal = null; SAVE.idleT = Date.now(); applyMeta(); saveNow(); return g; }
 // [12-19 로드맵 R25 · 근거: AFK 아레나 · AFK 저니 「빠른 사냥」 = 하루 몇 번 2시간치 방치 보상을 바로] 빠른 사냥: 하루 3번(1번째 무료 · 2 · 3번째 보석 50 · 100)
+function mercProb(id) { const g = MERCS[id].grade, P = MERC_POOL(g); return P.includes(id) ? GRADES[g].p / P.length : 0; }
+// [12-19 로드맵 R33 · R76] 확률 공개 표 한 곳 — 법(게임산업법 · 2024-03-22 시행): 직 · 간접으로 유료 구매할 수 있는 확률형 아이템은 확률을 백분율로 게임 · 누리집에 표시.
+//   게임 안 확률 창과 누리집(prob.html · 빌드가 이 표로 만듦)이 모두 이 함수만 읽음 → 값이 어긋날 수 없음(관문 gate_prob 이 확인)
+function probTable() {
+  const T = [];
+  T.push({ k: 'merc', nm: '용병 소환', pay: '보석 ' + COST.merc1 + ' · 10번 ' + COST.merc10, grades: GRADES.map(g => [g.name, g.p]), items: MERC_ALL().map(id => [MERCS[id].name + ' (' + GRADES[MERCS[id].grade].name + ')', mercProb(id)]).filter(x => x[1] > 0),
+    notes: ['천장: ' + PITY + '번째까지 전설이 안 나오면 그 번은 전설 확정 · 전설이 나오면 0부터 다시', '처음 한 번 10번 소환은 마지막 한 칸이 영웅 이상 확정'] });
+  const gi = []; GSL.forEach(sl => Object.keys(GEL).forEach(e => gi.push([SLOTS[sl].name + ' · ' + GNAME[e][sl], 1 / GSL.length / Object.keys(GEL).length])));
+  T.push({ k: 'gear', nm: '장비 상자', pay: '보석 ' + COST.gear1 + ' · 10번 ' + COST.gear10, grades: GRADES.map(g => [g.name, g.p]), items: gi, notes: ['등급과 종류는 따로 뽑음(종류는 모두 같은 확률)'] });
+  T.push({ k: 'drop', nm: '스테이지 첫 승리 장비', pay: '무료(싸움 보상)', grades: GRADES.map((g, i) => [g.name, GEAR_GRADE_P[i]]), items: gi, notes: ['종류는 모두 같은 확률'] });
+  T.push({ k: 'luck', nm: '운빨 한 방', pay: '싸움 안 금화(용병값의 1.5배)', grades: [['꽝', NUM.luckP[0]], ['2성 용병', NUM.luckP[1]], ['3성 용병', NUM.luckP[2]]], items: [], notes: ['나오는 용병은 출전한 동료 중 같은 확률'] });
+  { const open = TALENTS.map((t, i) => i).filter(i => talOpen(i) && SAVE.tal.lv[i] < TALENTS[i][3]);
+    T.push({ k: 'tal', nm: '재능 돌리기', pay: '금화', grades: [], items: open.map(i => [TALENTS[i][0], 1 / open.length]), notes: ['열린 재능 중 같은 확률(재능 수에 따라 바뀜)', '10번 돌리면 다음 한 번은 원하는 재능을 고름'] }); }
+  return T;
+}
 const QUICK_COST = [0, 50, 100];
 // [12-19 로드맵 R87] 월정액 혜택(시험판: 결제는 꺼 둠 · 혜택 계산만) — 30일 로봇에서 하루 보석 300 만으로는 무과금과 같은 스테이지(7일 43 대 43)
 //   근거: 궁수의 전설 2 월정액 = 즉시 500 + 하루 400 보석 · 평생 카드 = 빠른 사냥 여러 번 · AFK 저니 월정액 = 방치 보상 증가 → 금화 줄(지수로 크는 성장)에 닿아야 체감됨
@@ -957,4 +973,4 @@ function onBattleEnd(res) {
   if (typeof sideCount === 'function') { sideCount('battles', 1); sideCount('kills', G.kills || 0); }   // 임무 · 패스(로비 양옆 화면)
   SAVE.gold += R.gold; SAVE.gem += R.gem; G.reward = R; R.auto = autoSpend(); applyMeta(); saveNow();
 }
-if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
+if (HEADLESS) { Object.defineProperty(module.exports, 'SAVE', { get: () => SAVE }); Object.assign(module.exports, { probTable, mercProb, monthOn, mercGold, mercNeed, lvCap, starMerc, STAR_NEED, talRoll, talCost, TALENTS, rebirth, rbGain, loadSave, pullMerc, pullGear, upHero, upGear, upMerc, toggleTeam, collectIdle, idleGold, applyMeta, GRADES, SLOTS, gearVal, heroUpCost, gearUpCost, freshSave, setSave(s) { SAVE = s; applyMeta(); } }); }
