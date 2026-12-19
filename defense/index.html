@@ -39,7 +39,7 @@ const NUM = {
   sumCost: n => 150 + 150 * n,   // (옛 값 · 이제 한 방은 새벽 종 게이지로 씀)
   bellNeed: 35,             // 새벽 종: 처치 35마리면 가득 → 눌러서 화면 덮는 한 방(기획서 「내 생각」 · 시험용)
   mercCost: n => 60 + 30 * n,   // 싸움 중 용병 소환 값(쓸 때마다 오름 · 러쉬 로얄 · 운빨존많겜식 · 시험용)
-  ostarMul: 1.3,            // [12-19] 바깥 별 승급(로비 · 조각): 별마다 용병 힘 ×1.3(시험값)
+  ostarMul: 1.5,            // [12-19] 바깥 별 승급(로비 · 조각): 별마다 용병 힘 ×1.3(시험값)
   starMul: 1.8,             // 판 안 합성: 같은 용병 같은 별 2명 → 별 +1 · 힘 ×1.8(둘 합 2배보다 조금 적게 · 러쉬 로얄과 같은 「칸을 얻고 힘을 조금 잃음」)
   reso: { 2: 0.2, 3: 0.5 }, // 속성 공명: 성벽에 같은 속성 2명 +20% · 3명 이상 +50%(그 속성 용병 + 영웅 스킬)   // 소환 값: 쓸 때마다 오름(시험용 · 허락 전) — 한 판에 2~3번 터지는 「한 방」으로
   sumDmg: 1.8,                // 소환 빛줄기 한 줄 피해 = 공격력 × 이 값(시험용)
@@ -52,7 +52,8 @@ const NUM = {
   towerUp: 1.6, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
   // [12-19 새 싸움 틀] 스테이지 = 한 전투 90~120초: 1막(1~5) → 정예 습격(6) → 2막(7~11 · 위기 사건 1개) → 보스(12 · 3단계 · 40초 넘으면 분노) · 성벽 20% 아래 = 결사의 종
   //   조사: 웨이브 생존은 「살아남을지 모르는 정점」을 쌓아야 짜릿(bugnet) · 큰 놈 예고가 「아차」 긴장(Siege of Centauri) · 5파동 보스 앞 2초 멈춤 + 경고(가챠 디펜스 개발기) · 럭키 디펜스 지옥 = 더 센 보스 무작위
-  stHpMul: 1.36, stHpEarly: 1.0, stEarlyTo: 7,   // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
+  stHpMul: 1.36, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.12,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
+    // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
   dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
   eliteDmg: 5,   // 정예가 성벽을 한 번 칠 때 보통 몹의 몇 배
@@ -93,7 +94,7 @@ const CARDS = [
   { id: 'whirl', name: '회오리', ic: 'fx_i_tornado', col: 'blue', d: '회오리가 길을 거슬러 올라가며 친다', max: 3 },
   { id: 'whirl2', name: '쌍회오리', ic: 'fx_swind', col: 'blue', d: '회오리 +1개', need: 'whirl', max: 2 },
   { id: 'whirl3', name: '밀어내기', ic: 'fx_p_cloud', col: 'blue', d: '맞은 몹을 뒤로 밀어냄 · 피해 +30%', need: 'whirl', max: 2 },
-  { id: 'aegis', name: '성벽 수호', ic: 'fx_p_shield', col: 'gold', d: '8초마다 성벽 1.5% 회복', max: 3 },
+  { id: 'aegis', name: '성벽 수호', ic: 'fx_p_shield', col: 'gold', d: '8초마다 성벽 1.5% 회복 · 성벽 앞 충격파', max: 3 },
   { id: 'aegis2', name: '축복', ic: 'fx_p_heart', col: 'gold', d: '회복 +1% · 회복할 때 금화', need: 'aegis', max: 2 },
   { id: 'evoM', name: '종말의 비', ic: 'fx_i_fire', col: 'evo', d: '진화 · 유성 10개가 화면을 덮는다', req: n => n('meteor') >= 2 && n('meteor2') >= 1, max: 1 },
   { id: 'evoW', name: '대폭풍', ic: 'fx_i_tornado', col: 'evo', d: '진화 · 회오리 2배 크기 · 2번 왕복', req: n => n('whirl') >= 2 && n('whirl3') >= 1, max: 1 },
@@ -272,7 +273,8 @@ function mercSkill(m) {
 function castMeteor(S, atk) { if (!S) return; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > TOP_Y); if (!live.length) return; sfx('laser');
   for (let j = 0; j < Math.round(S.n); j++) { const t = live[Math.floor(rnd() * live.length)]; G.fx.push({ k: 'orb', x0: t.x + (rnd() - 0.5) * 120, y0: -40, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.09, life: 0.5, r: S.r, big: 1.3, dmg: S.dmg * atk, steam: S.steam, done: false, met: 1, heal: S.heal, sun: (S.sun && j === 0) ? atk : 0 }); } }
 function castWhirl(S, atk) { if (!S) return; sfx('swing'); for (let j = 0; j < Math.round(S.n); j++) G.whirls.push({ x: W / 2 + (j - (Math.round(S.n) - 1) / 2) * 90 + (rnd() - 0.5) * 30, y: WALL_Y - 20, vy: -260, t: 0, dmg: S.dmg * atk, push: S.push, big: S.big, back: S.back, zap: S.zap, hit: new Map() }); }
-function castAegis(S, atk) { if (!S || G.state !== 'play') return; const h = G.wallMax * S.heal; G.wall = Math.min(G.wallMax, G.wall + h); if (S.gold) G.gold += S.gold; addFx('msk', G.hero.x, G.hero.y - 40, 160, 0.6); G.fx[G.fx.length - 1].ic = 'fx_p_shield'; addNum(G.hero.x, G.hero.y - 110, Math.round(h), 'white', false);
+// [12-19 G-c] 성벽 길이 회복만 있어 이기지 못함(56%) → 성벽 앞 충격파(pulse)
+function castAegis(S, atk) { if (!S || G.state !== 'play') return; const h = G.wallMax * S.heal; G.wall = Math.min(G.wallMax, G.wall + h); if (S.pulse) { for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die' && o.y > WALL_Y - 190) hurt(o, S.pulse * atk, 'aegis', 'gold'); addFx('boom', W / 2, WALL_Y - 40, 230, 0.35); } if (S.gold) G.gold += S.gold; addFx('msk', G.hero.x, G.hero.y - 40, 160, 0.6); G.fx[G.fx.length - 1].ic = 'fx_p_shield'; addNum(G.hero.x, G.hero.y - 110, Math.round(h), 'white', false);
   if (S.holy) for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die') hurt(o, S.holy * atk, 'judg', 'gold');
   if (S.zap) castBolt({ hits: 6, chain: 1, dmg: 3 }, atk, null, { x: G.hero.x, y: G.hero.y - 60 });
   if (S.frost) for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die') o.slowT = Math.max(o.slowT || 0, 1.5); }
@@ -312,7 +314,7 @@ function mercStep(dt, st, live) {
   }
 }
 function mercFire(m, st, live) {
-  const D = MERCS[m.id], Y0 = G.syn || {}; const dmg = (Y0.all || 1) * (D.kind === 'arrow' ? Y0.arrowDmg || 1 : D.kind === 'thunder' ? Y0.boltDmg || 1 : 1) * (META.mercMul || 1) * ((META.elMul || {})[D.kind] || 1) * st.atk * D.dmg * (1 + 0.25 * (m.lv - 1)) * Math.pow(NUM.starMul, m.star - 1) * Math.pow(NUM.ostarMul, (m.ost || 1) - 1) * (1 + (G.reso[ELEM[m.id]] || 0)); const hy = m.y - 50;
+  const D = MERCS[m.id], Y0 = G.syn || {}; const dmg = (Y0.all || 1) * (D.kind === 'arrow' ? Y0.arrowDmg || 1 : D.kind === 'thunder' ? Y0.boltDmg || 1 : 1) * (META.mercMul || 1) * ((META.elMul || {})[D.kind] || 1) * st.atk * D.dmg * (1 + 0.35 * (m.lv - 1)) * Math.pow(NUM.starMul, m.star - 1) * Math.pow(NUM.ostarMul, (m.ost || 1) - 1) * (1 + (G.reso[ELEM[m.id]] || 0)); const hy = m.y - 50;
   m.en = Math.min(100, (m.en || 0) + (NUM.mskGain == null ? 5 : NUM.mskGain)); if (m.en >= 100 && G.auto) mercSkill(m);
   if (Math.random() < 0.06) bark(m, (BARKS[ELEM[m.id]] || BARKS.wind)[Math.floor(Math.random() * 3)]);
   m.pot = dmg * (D.kind === 'arrow' ? (D.n || 1) + (Y0.arrowN || 0) : D.kind === 'thunder' ? (D.hits || 2) : D.kind === 'frost' ? 2 : (D.tg || 1)) / (D.cd * (Y0.cd || 1));   // 감독용: 이 용병이 한 마리에게 낼 수 있는 초당 피해
@@ -333,13 +335,13 @@ function stats() {
     // [12-19 R75 G-c 관문이 찾음] 같은 저장 비교: 레이저 100% · 유성 95% · 번개 52% · 얼음 67% · 회오리 73% → 레이저 증폭 60→50% · 얼음 2.8→3.2 · 꽁꽁 30→45% · 번개 대기 2.2→1.9 · 뇌우 피해 +25% · 회오리 0.6→0.75
     //   2차(피해 나눠 재기): 새벽 종이 어느 길이든 피해의 40~48% · 유성 5% · 회오리 1% = 카드가 거의 상관없음 → 종 2.5→1.8 · 얼음 4.4 · 번개 9 · 유성 2.6→6.5 · 회오리 →2.2
     //   3차(한 판 속 보기): 레이저 한 줄이 몹 여럿을 꿰뚫어 번개 피해의 6배 → 번개 16 · 기본 1번 튐 · 얼음 6 · 유성 9 · 회오리 4
-    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2.4 * (1 + 0.5 * n('laser3')) * (n('evoLP') ? 1.6 : 1), cd: 2.4 } : null,
+    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2.1 * (1 + 0.5 * n('laser3')) * (n('evoLP') ? 1.6 : 1), cd: 2.4 } : null,
     ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 6.0 * (1 + 0.45 * n('ice3')), slow: n('evoIG') ? 0.85 : (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
     bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 1 + 2 * n('bolt2'), dmg: 16 * (1 + 0.25 * n('bolt3')), cd: 1.9 * (n('evoBF') ? 0.6 : 1) } : null,
     judg: n('evoL') ? { cd: 5 } : null,
     meteor: n('meteor') ? { n: (2 + 2 * n('meteor2') + (n('meteor') - 1)) * (n('evoM') ? 2.5 : 1), dmg: 9 * (1 + 0.5 * n('meteor3')), r: 66 * (1 + 0.2 * n('meteor3')) * (n('evoMP') ? 1.5 : 1), cd: 3.0, steam: n('fuseS') ? 2 : 1, heal: n('fuseMA') ? 0.003 : 0, sun: n('fuseLM') ? 1 : 0 } : null,
     whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 4 * (1 + 0.3 * n('whirl3')) * (n('fuseMW') ? 1.8 : 1), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: (n('evoW') ? 2 : 1) + (n('evoWG') ? 1 : 0), cd: 4.0, zap: n('fuseT') ? 1 : 0, slow: n('fuseIW') ? 1 : 0 } : null,
-    aegis: n('aegis') ? { heal: 0.015 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 * (n('evoAF') ? 0.6 : 1), zap: n('fuseBA') ? 1 : 0, frost: n('fuseIA') ? 1 : 0 } : null,
+    aegis: n('aegis') ? { pulse: 4 * (1 + 0.4 * (n('aegis') - 1)), heal: 0.015 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 * (n('evoAF') ? 0.6 : 1), zap: n('fuseBA') ? 1 : 0, frost: n('fuseIA') ? 1 : 0 } : null,
     healHit: n('fuseP') ? 0.0015 : 0,
   };
   for (const k of ['laser', 'ice', 'bolt', 'meteor', 'whirl']) if (S[k]) S[k].dmg *= 1 + ((G.reso || {})[SKILL_ELEM[k]] || 0);   // 속성 공명이 영웅 스킬에도
@@ -353,7 +355,7 @@ const ROAD = [[222, 55, 228, 140], [225, 55, 222, 125], [228, 36, 222, 110], [23
 function roadAt(y) { const R = ROAD[regionIdx()] || ROAD[0]; const k = Math.max(0, Math.min(1, (y - 150) / 450)); return [R[0] + (R[2] - R[0]) * k, R[1] + (R[3] - R[1]) * k]; }
 // 나는 몹(박쥐 · 임프)은 길 밖 하늘도 날 수 있음 · 임프는 좌우로 흔들림 · 걷는 몹은 길 안
 function onRoad(m) { if (m.boss) return; if (m.K && m.K.fly) { if (m.K.zig) { if (m.x0 == null) { m.x0 = m.x; m.ph = rnd() * 6.28; } m.x = Math.max(60, Math.min(W - 60, m.x0 + Math.sin(G.t * 2.4 + m.ph) * m.K.zig)); } return; } const [c, hw] = roadAt(m.y); const e = Math.max(8, hw - 0.22 * m.h); if (m.u == null) m.u = Math.max(-1, Math.min(1, (m.x - c) / e)); let off = m.u * e; if (m.K && m.K.zig) { if (m.ph == null) m.ph = rnd() * 6.28; off = Math.max(-e, Math.min(e, off + Math.sin(G.t * 2.4 + m.ph) * m.K.zig)); } m.x = c + off; }
-const mobHp = w => (G && G.mode === 'daily') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, w - 1) * Math.pow(NUM.stageHpUp, (META.dst || 1) - 1) * G.rule.hp * NUM.dailyHp : (G && G.mode === 'rush') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, Math.min(9, w) - 1) * 0.6 : (G && G.mode === 'night') ? NUM.mobHp0 * Math.pow(NUM.nightUp, G.t / 10) : (G && G.mode === 'tower') ? NUM.mobHp0 * Math.pow(NUM.towerUp, G.floor - 1) * Math.pow(1.08, (G.fw || 1) - 1) : NUM.mobHp0 * NUM.stHpMul / NUM.stCrowdHp * Math.pow(NUM.mobHpUp, Math.min(10, w) - 1) * Math.pow(NUM.stageHpUp, (META.stage || 1) - 1) * Math.pow(NUM.stHpEarly, Math.min(NUM.stEarlyTo, META.stage || 1) - 1);   // 스테이지가 오를수록 몹 체력 ×1.22(시험용)
+const mobHp = w => (G && G.mode === 'daily') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, w - 1) * Math.pow(NUM.stageHpUp, (META.dst || 1) - 1) * G.rule.hp * NUM.dailyHp : (G && G.mode === 'rush') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, Math.min(9, w) - 1) * 0.6 : (G && G.mode === 'night') ? NUM.mobHp0 * Math.pow(NUM.nightUp, G.t / 10) : (G && G.mode === 'tower') ? NUM.mobHp0 * Math.pow(NUM.towerUp, G.floor - 1) * Math.pow(1.08, (G.fw || 1) - 1) : NUM.mobHp0 * NUM.stHpMul / NUM.stCrowdHp * Math.pow(NUM.mobHpUp, Math.min(10, w) - 1) * Math.pow(NUM.stageHpUp, (META.stage || 1) - 1) * Math.pow(NUM.stHpEarly, Math.min(NUM.stEarlyTo, META.stage || 1) - 1) * (((META.stage || 1) >= 2 && (META.stage || 1) <= 6) ? NUM.stEarlyBump : 1);   // 스테이지가 오를수록 몹 체력 ×1.22(시험용)
 
 // 몹 종류(12-18 대표님 「몬스터 움직임 하나하나 디테일하게」 · 조사: 랜덤 다이스 · 운빨존많겜 · 킹덤 러시 = 파동마다 새 몹이 하나씩 · 몹마다 다른 대처법)
 //   hp · sp = 해골 병사 대비 배수(시험값 · 대표님 허락 전) · 성질: guard 앞막이(화살 반감) · fly 하늘(그림자만 땅) · phase 흐려짐(그동안 30%만 맞음) · charge 돌진 · range 멀리서 쏨
@@ -747,7 +749,8 @@ const IDLE_CAP_H = 8;
 
 let SAVE;
 const STORE = (() => { try { return window.localStorage; } catch (e) { return null; } })();
-const RB_MIN = 9, RB_PER = 0.15, RB_K = 6;   // 환생: 9스테이지부터 · 넘은 스테이지마다 환생석 6개 · 1개 = 공격 · 성벽 +15%(시험용 · 허락 전)
+const RB_MIN = 9, RB_PER = 0.02, RB_K = 6;   // [12-19 R81 30일 로봇] 0.15 → 0.02: 첫 환생 한 번에 공격 ×11.8 · 7일 뒤 ×67 → 환생이 모든 성장을 덮어 보석 · 동료 · 장비가 거의 안 보임(고래 7일 61 vs 무과금 52). 0.02 = 첫 환생 ×2.4 · 이후 차곡차곡
+//   // 환생: 9스테이지부터 · 넘은 스테이지마다 환생석 6개 · 1개 = 공격 · 성벽 +15%(시험용 · 허락 전)
 function freshSave() {
   return { v: 1, gold: 500, gem: 1000, stage: 1, best: 0, atkLv: 0, wallLv: 0, pity: 0,
     mercs: { archer: { lv: 1, sh: 0 } }, team: ['archer'],
@@ -788,7 +791,7 @@ function idleGold(now) { const min = Math.min(IDLE_CAP_H * 60, (now - SAVE.idleT
 const TALENTS = [
   ['공격력', 0, '+10%', 10, 0], ['성벽 체력', 1, '+10%', 10, 0], ['치명타', 2, '+2%', 10, 0], ['공격 속도', 3, '+3%', 10, 3],
   ['금화 주머니', 4, '+5%', 10, 6], ['재사용 단축', 5, '-2%', 10, 9], ['용병 피해', 6, '+5%', 10, 12], ['방치 보상', 7, '+10%', 10, 15],
-  ['카드 공부', 8, '+5%', 10, 18], ['종 충전', 9, '+5%', 10, 21], ['보스 사냥꾼', 10, '+6%', 10, 24], ['환생 축복', 11, '+3%', 10, 27]];
+  ['카드 공부', 8, '+5%', 10, 18], ['종 충전', 9, '+5%', 10, 21], ['보스 사냥꾼', 10, '+6%', 10, 24], ['환생 축복', 11, '+20%', 10, 27]];
 function talLv(i) { const T = SAVE.tal || (SAVE.tal = { lv: [SAVE.atkLv || 0, SAVE.wallLv || 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], n: (SAVE.atkLv || 0) + (SAVE.wallLv || 0), pity: 0 }); return T.lv[i]; }   // 옛 저장의 공격 · 성벽 레벨을 그대로 옮김
 function talCost() { talLv(0); return Math.round(60 * Math.pow(1.12, SAVE.tal.n)); }
 function talOpen(i) { talLv(0); return SAVE.tal.n >= TALENTS[i][4]; }
@@ -809,7 +812,7 @@ function goldHourLeft(t) { const d = new Date(t); if (goldHour(t)) return (60 - 
 function applyMeta() {
   talLv(0); const L = SAVE.tal.lv;
   const E = SAVE.equip;
-  const RB = 1 + (RB_PER + 0.03 * (SAVE.tal ? SAVE.tal.lv[11] : 0)) * (SAVE.rb || 0);   // 환생석 1개 = 공격 · 성벽 +8%(영구)
+  const RB = 1 + RB_PER * (1 + 0.2 * (SAVE.tal ? SAVE.tal.lv[11] : 0)) * (SAVE.rb || 0);   // 환생석 1개 = 공격 · 성벽 +8%(영구)
   META.atkMul = Math.pow(1.1, SAVE.atkLv) * (1 + gearVal(E.weapon) / 100) * RB;
   META.wallMul = Math.pow(1.1, SAVE.wallLv) * (1 + gearVal(E.armor) / 100) * RB;
   META.critAdd = gearVal(E.ring) / 100 + 0.02 * L[2];
@@ -947,7 +950,8 @@ function onBattleEnd(res) {
   //   근거(오늘 조사): Idle Kingdom Defense 「자동 진행 + 반복 전투」 · Blade Idle 「반복 모드(쉬운 스테이지를 계속 돌며 모음)」 · 이용자 글 「보스에 지면 몇 파동 뒤로 가서 다시」
   const farm = st < SAVE.stage;
   if (res === 'win' && !farm) {
-    R.gold = Math.round(200 * Math.pow(1.3, st - 1)); R.gem = 30; if (st > SAVE.best) { R.first = true; R.gem += 70; SAVE.best = st; if (st % 5 === 0) R.fate = { opts: fateOpts(st), pick: -1, done: false }; }
+    R.gold = Math.round(200 * Math.pow(1.3, st - 1)); R.gem = 10; if (st > SAVE.best) { R.first = true; R.gem += 20;   // [12-19 R81 30일 로봇] 스테이지 첫 깸 보석 100 → 30: 무과금 보석의 대부분이 첫 깸이라 월정액(하루 100)이 1%도 차이를 못 냄 · 근거 궁수의 전설 2 월정액 500 + 하루 400 · 실버 앤 블러드 330 + 하루 180
+      SAVE.best = st; if (st % 5 === 0) R.fate = { opts: fateOpts(st), pick: -1, done: false }; }
     R.gold = Math.round(R.gold * (META.rewardMul || 1)); R.item = makeGear(rollGrade(GEAR_GRADE_P)); addGear(R.item); SAVE.stage++; SAVE.farm = 0; SAVE.farmN = 0; SAVE.pouch = null;
   } else if (res === 'win') {   // 반복 사냥 승리: 금화 80% · 보석 5 · 장비 25%(시험값 · 허락 전)
     R.gold = Math.round(160 * Math.pow(1.3, st - 1) * (META.rewardMul || 1)); R.gem = 5; R.farm = true; SAVE.farmN = (SAVE.farmN || 0) + 1; { const P = SAVE.pouch = SAVE.pouch || { g: 0, gem: 0, n: 0 }; P.g += R.gold; P.gem += R.gem; P.n++; } if (rnd() < 0.25) { R.item = makeGear(rollGrade(GEAR_GRADE_P)); addGear(R.item); }   // [생각-303] 사냥 주머니: 반복 사냥으로 모은 양(보상은 그대로 바로 들어감 · 보여 주기만)
@@ -1882,7 +1886,7 @@ const QUESTS = [{ k: 'battles', nm: '전투 3번 하기', need: 3, rew: ['gem', 
 const SHOP = [   // [이름, 값, 설명] — 기획서 유료 상품 사다리
   ['첫 결제 팩', '₩1,200', '보석 300 · 희귀 용병 · 장비 상자 10'],
   ['스타터 팩 1', '₩1,200', '보석 200 · 금화 5,000'], ['스타터 팩 2', '₩3,900', '보석 700 · 영웅 용병 조각 10'], ['스타터 팩 3', '₩6,500', '보석 1,300 · 전설 장비 상자 1'],
-  ['월정액', '₩5,900', '보석 300 + 하루 100 · 30일 · 방치 +20%'], ['큰 월정액', '₩13,000', '하루 보석 250 · 30일 · 2배속'],
+  ['월정액', '₩5,900', '보석 500 + 하루 300 · 30일 · 방치 +20%'], ['큰 월정액', '₩13,000', '하루 보석 800 · 30일 · 2배속'],
   ['성장 펀드', '₩8,900', '5스테이지마다 보석 · 모두 9,000'], ['광고 제거', '₩12,000', '광고 보상을 광고 없이 바로'],
 ];
 // 칸 안에 맞춰 쓰기: 넓으면 글씨를 13까지 줄이고(폰에서 10.5px 이상) 그래도 넓으면 뒤를 …로 자름(넘침 · 가림 금지)
