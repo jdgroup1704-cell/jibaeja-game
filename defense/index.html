@@ -844,6 +844,10 @@ function toggleTeam(id) {
 //   근거(오늘 조사): 방치형 「환생 = 처음으로 되돌리고 영구 배율」(Cookie Clicker · AdVenture Capitalist) · 첫 환생은 빨리(15~20분 · Doomscroll 2077 개발 글) → 9스테이지부터
 function rbGain() { return Math.max(0, (SAVE.stage - (RB_MIN - 1)) * RB_K); }   // (지금 스테이지 - 8) × 6개 · 근거: 첫 환생은 8~10단계에서 큰 배율(스팀 방치형 이용자 셈 183%) · 로봇 40판: 환생 안 함 최고 12.3 → 환생 14.3
 function rebirth() { const g = rbGain(); if (g <= 0) return 0; SAVE.rb = (SAVE.rb || 0) + g; SAVE.rbN = (SAVE.rbN || 0) + 1; SAVE.stage = 1; SAVE.gold = 500; SAVE.atkLv = 0; SAVE.wallLv = 0; SAVE.tal = null; SAVE.idleT = Date.now(); applyMeta(); saveNow(); return g; }
+// [12-19 로드맵 R25 · 근거: AFK 아레나 · AFK 저니 「빠른 사냥」 = 하루 몇 번 2시간치 방치 보상을 바로] 빠른 사냥: 하루 3번(1번째 무료 · 2 · 3번째 보석 50 · 100)
+const QUICK_COST = [0, 50, 100];
+function quickLeft() { const d = Math.floor(Date.now() / 86400000); if (SAVE.qhDay !== d) { SAVE.qhDay = d; SAVE.qhN = 0; } return 3 - (SAVE.qhN || 0); }
+function quickHunt() { if (quickLeft() <= 0) return -1; const c = QUICK_COST[SAVE.qhN || 0]; if (SAVE.gem < c) return -2; SAVE.gem -= c; SAVE.qhN = (SAVE.qhN || 0) + 1; const g = Math.floor(120 * idleRate()); SAVE.gold += g; saveNow(); return g; }
 function collectIdle() { const g = idleGold(Date.now()); if (g <= 0) return 0; SAVE.gold += g; SAVE.idleT = Date.now(); saveNow(); return g; }
 
 // ---------- [12-19] 운명의 상자 3개: 지역 보스 스테이지(5 · 10 · 15 …)를 처음 깨면 엎어 둔 상자 3개 중 하나를 고름 · 고른 뒤 나머지도 열어 보여 줌(아쉬움 → 다음 보스)
@@ -1382,6 +1386,19 @@ const SOCBTN = () => ({ x: W - 64, y: 54, w: 56, h: 56 });
 // [12-19 레퍼런스 장부 · 궁수의 전설 · 서바이버.io] 처음엔 단순하게: 로비 칸을 스테이지마다 하나씩 열어 줌(처음 3분에 누를 것이 적게)
 const TAB_OPEN = { up: 2, summon: 2, gear: 3, social: 5 };
 const tabLocked = k => TAB_OPEN[k] && Math.max(SAVE.stage || 1, SAVE.best || 0) < TAB_OPEN[k] && !(SAVE.rb > 0);
+// [12-19 로드맵 R26 · 근거: AFK 저니 · 레전드 오브 머쉬룸 = 돌아오면 「자는 동안 얻은 것」 창부터(돌아온 보람)] 돌아옴 창 + 빠른 사냥(R25)
+function openReturn(auto) { const g = idleGold(Date.now()), mins = Math.floor((Date.now() - (SAVE.idleT || Date.now())) / 60000); if (auto && (mins < 10 || g <= 0)) return; LOB.ret = { t: 0, g, mins, kills: Math.floor(mins * (3 + (SAVE.best || 1) * 0.6)) }; }
+const RET_W = () => ({ x: 40, y: HH / 2 - 230, w: W - 80, h: 430 }), RET_OK = () => { const p = RET_W(); return { x: p.x + 30, y: p.y + 262, w: p.w - 60, h: 60 }; }, RET_Q = () => { const p = RET_W(); return { x: p.x + 30, y: p.y + 330, w: p.w - 60, h: 60 }; };
+function drawReturn() { const R = LOB.ret, p = RET_W(), z = Math.min(1, R.t / 0.2); ctx.save(); ctx.globalAlpha = z; if (typeof dimBack === 'function') dimBack();
+  img('pnl_tall', p.x, p.y, p.w, p.h); img('ui_ribbon', p.x + 10, p.y - 24, p.w - 20, 86); text('어서 와요!', W / 2, p.y + 14, 22, '#fff6a0', '#2a0f4a');
+  const hh = Math.floor(R.mins / 60), mm = R.mins % 60; text((hh ? hh + '시간 ' : '') + mm + '분 동안', W / 2, p.y + 78, 16, '#c9f0ff', '#0d0a2a');
+  imgC('ic_skull', W / 2 - 70, p.y + 124, 44, 44); text(fmt(R.kills) + '마리 막음', W / 2 + 20, p.y + 124, 19, '#ffffff', '#0d0a2a');
+  const bob = 1 + 0.05 * Math.sin(R.t * 5); ctx.save(); ctx.translate(W / 2 - 60, p.y + 196); ctx.scale(bob, bob); imgC('ic_chest_open', 0, 0, 74, 74); ctx.restore(); imgC('fx_p_coin', W / 2 + 4, p.y + 196, 34, 34); text(fmt(R.g), W / 2 + 64, p.y + 196, 24, '#ffe680', '#0d0a2a');
+  const o = RET_OK(); img('btn_gold', o.x, o.y, o.w, o.h); text(R.g > 0 ? '받기' : '닫기', o.x + o.w / 2, o.y + o.h / 2 + 1, 20, '#ffffff', '#5a2a00');
+  const q = RET_Q(), left = quickLeft(), c = QUICK_COST[3 - left] || 0; img('btn_navy', q.x, q.y, q.w, q.h, left > 0 ? 1 : 0.55); imgC('ic_ff', q.x + 36, q.y + q.h / 2, 32, 32); text('빠른 사냥 ' + left + '/3', q.x + q.w / 2 - 6, q.y + q.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); if (left > 0) { if (c) { imgC('ic_gem', q.x + q.w - 58, q.y + q.h / 2, 22, 22); text(String(c), q.x + q.w - 32, q.y + q.h / 2 + 1, 15, '#e9c8ff', '#0d0a2a'); } else text('무료', q.x + q.w - 40, q.y + q.h / 2 + 1, 15, '#9dffb0', '#0d0a2a'); }
+  ctx.restore(); }
+function tapReturn(x, y) { if (inRect(x, y, RET_OK())) { const g = collectIdle(); if (g > 0) { playSfx('chest'); toast('금화 +' + fmt(g)); } LOB.ret = null; return; }
+  if (inRect(x, y, RET_Q())) { const g = quickHunt(); if (g > 0) { playSfx('coin'); toast('빠른 사냥 · 금화 +' + fmt(g)); } else toast(g === -1 ? '오늘은 다 썼어요' : '보석이 모자라요'); return; } }
 function toast(txt) { LOB.toast = { txt, t: 0 }; }
 function gradeName(g) { return GRADES[g].name; }
 function power() { return Math.round(NUM.heroAtk * META.atkMul * (1 + META.critAdd) / 10 + NUM.wallHp * META.wallMul / 100 + META.mercs.reduce((a, m) => a + 60 * (1 + MERCS[m.id].grade) * m.lv, 0)); }
@@ -1463,6 +1480,7 @@ function renderLobby() {
     if (on && k !== 'home') fitText(nm, cx, r.y + r.h - 10, 13, r.w - 10, '#fff6a0', '#14104a', 'center'); });
   if (LOB.panel) drawPanel();
   if (LOB.chal) drawChal();
+  if (LOB.ret) { LOB.ret.t += 0.016; drawReturn(); }
   if (LOB.result) drawResult();
   if (LOB.pro) drawPrologue();
   if (LOB.toast) { const a = Math.min(1, (1.8 - LOB.toast.t) / 0.4); ctx.globalAlpha = a; img('ui_banner', 45, 290, 360, 90); text(LOB.toast.txt, W / 2, 332, 19, '#fff6a0'); ctx.globalAlpha = 1; }
@@ -1732,6 +1750,7 @@ function tapLobby(x, y) {
     if (inRect(x, y, b.ok) || !R.again) LOB.result = null; return; }
   if (LOB.prob) { LOB.prob = false; return; }
   if (LOB.chal) { for (let i = 0; i < CHAL.length; i++) if (inRect(x, y, CHALGO(i)) || inRect(x, y, CHALCARD(i))) { if ((SAVE.best || 0) >= CHAL[i][3]) { LOB.chal = false; startBattle(CHAL[i][0]); } else toast('스테이지 ' + CHAL[i][3] + '을 깨면 열려요'); return; } LOB.chal = false; return; }
+  if (LOB.ret) { tapReturn(x, y); return; }
   if (LOB.panel) { tapPanel(x, y); return; }
   for (let i = 0; i < TABS.length; i++) if (inRect(x, y, TABR(i))) { const k = TABS[i][0]; if (tabLocked(k)) { toast('스테이지 ' + TAB_OPEN[k] + '에서 열려요'); return; } LOB.tab = k; if (SAVE.seen) SAVE.seen['tab_' + k] = 1; return; }
   if (LOB.tab === 'home') {
@@ -1935,7 +1954,7 @@ function tapPanel(x, y) {
   }
 }
 function tapSideBtn(x, y) { for (const k of Object.keys(SIDE_ORDER)) { const b = sideRect(k); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.h + 18 })) {
-  if (k === 'idle') { const g = collectIdle(); if (g > 0) playSfx('chest'); toast(g > 0 ? '방치 보상 금화 +' + fmt(g) : '아직 쌓인 보상이 없음'); return true; }
+  if (k === 'idle') { openReturn(false); return true; }   // [12-19] 방치 단추 = 돌아옴 창(받기 · 빠른 사냥)
   LOB.panel = k; playSfx('tap'); return true; } } return false; }
 
 // ---------- 상점 = 보물 창고 전체 화면(12-18 21:2x · 목록 창 → 카드 화면으로 새로 · 진짜 결제 없음: 값 단추는 「시험판 · 결제 없음」만) ----------
@@ -2287,7 +2306,7 @@ function drawLogin() {
   img('tab_off', B.close.x, B.close.y, B.close.w, B.close.h); text('닫기', B.close.x + B.close.w / 2, B.close.y + B.close.h / 2 + 1, 16);
   ctx.restore(); window.__LOGIN = B;
 }
-function enterGame() { if (SAVE.acct && typeof cloudPull === 'function') setTimeout(cloudPull, 800); MODE = 'lobby'; BOOT.login = null; LOB.t = 0; (typeof playSfx === 'function' && playSfx('tap')); }
+function enterGame() { if (typeof openReturn === 'function') openReturn(true); if (SAVE.acct && typeof cloudPull === 'function') setTimeout(cloudPull, 800); MODE = 'lobby'; BOOT.login = null; LOB.t = 0; (typeof playSfx === 'function' && playSfx('tap')); }
 function acctSet(type, extra) { SAVE.acct = Object.assign({ type, t: Date.now() }, extra || {}); saveNow(); }
 function fbLoad() { if (window.firebase && firebase.auth) return Promise.resolve(); const one = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); const V = 'https://www.gstatic.com/firebasejs/10.12.2/'; return one(V + 'firebase-app-compat.js').then(() => one(V + 'firebase-auth-compat.js')); }
 function googleDone(u) { if (!u) return; try { netStore('auth', { refresh: u.refreshToken }); NET.tok = null; NET.exp = 0; NET.uid = u.uid; } catch (e) {} acctSet('google', { name: (u.displayName || '').slice(0, 12) }); enterGame(); cloudPull(); }
