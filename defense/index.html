@@ -962,6 +962,7 @@ function autoSpend() { if (!SAVE.autoUp) return 0; let n = 0;
   return n; }
 // ---------- 싸움이 끝나면 보상 ----------
 function onBattleEnd(res) {
+  if (res === 'lose' && typeof metNote === 'function') { const M = metNote(), st = (G && G.mode === 'stage' && G.st) || SAVE.stage; if (M) M.lose[st] = (M.lose[st] || 0) + 1; }   // R59 막히는 스테이지
   const st = (G && G.mode === 'stage' && G.st) || SAVE.stage; const R = { res, gold: 0, gem: 0, item: null, first: false, stage: st };
   if (G.mode === 'daily') {   // 오늘의 한 판: 이기면 하루 한 번 보석 30 · 금화는 스테이지 보상의 1.5배 · 지면 처치만큼 금화
     const day = Math.floor(Date.now() / 86400000), win = res === 'win'; R.gold = Math.round((win ? 1.5 : 0.4) * 120 * Math.pow(1.3, Math.min(SAVE.stage, 10) - 1));
@@ -2400,6 +2401,16 @@ async function cloudPull() {
   } catch (e) { return false; }
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) cloudPush(true); });   // 앱을 내리거나 끌 때 한 번 더
+// [12-19 로드맵 R57 · R59] 오류 · 지표를 저장 안에 모아 클라우드 저장과 같이 올림(서버 규칙을 새로 열지 않아도 됨)
+//   오류: 같은 글은 한 줄로 세고 최근 10가지만 · 지표: 처음 들어온 날 · 들어온 날들(60일) · 접속 수 · 논 시간 · 스테이지마다 진 수(어디서 막히나)
+function metNote() { if (typeof SAVE === 'undefined' || !SAVE) return null; const M = SAVE.met || (SAVE.met = { first: Date.now(), days: [], sess: 0, sec: 0, lose: {} }); return M; }
+function errNote(msg) { try { if (typeof SAVE === 'undefined' || !SAVE) return; const m = String(msg || '').slice(0, 160); if (!m) return; const E = SAVE.errs || (SAVE.errs = []); const o = E.find(x => x.m === m); if (o) { o.n++; o.t = Date.now(); } else { E.push({ m, n: 1, t: Date.now(), v: typeof BUILD_V !== 'undefined' ? BUILD_V : '' }); if (E.length > 10) E.shift(); } } catch (e) {} }
+if (typeof window !== 'undefined' && !HEADLESS) {
+  window.addEventListener('error', e => errNote((e.message || '') + ' @' + (e.lineno || 0)));
+  window.addEventListener('unhandledrejection', e => errNote('약속 실패 ' + (e.reason && e.reason.message || e.reason || '')));
+  { let last = Date.now(); setInterval(() => { const M = metNote(); if (!M) return; const now = Date.now(), d = Math.floor(now / 86400000); if (!document.hidden) M.sec += Math.min(60, Math.round((now - last) / 1000)); last = now; if (!M.days.includes(d)) { M.days.push(d); if (M.days.length > 60) M.days.shift(); M.sess++; } }, 15000);
+    document.addEventListener('visibilitychange', () => { const M = metNote(); if (M && !document.hidden) M.sess++; }); }
+}
 
 // ---------- 처음 켤 때: 불러오기 화면 → 표지(로그인) → 대기실 (12-19 13:27 대표님 「로그인 화면 · 다운받을 때 지루한 것 대비 · 구글 로그인 창 · 진짜 유료처럼 깔끔하게 · 코드처럼 하지 마」) ----------
 // 근거(오늘 조사 · design/화면/표지_로그인.md): 궁수의 전설 · AFK 저니 · 레전드 오브 머쉬룸 = 큰 표지 그림 + 로고 + 「화면을 눌러 시작」 + 받는 동안 팁 · 그림 넘김 · 진행 막대

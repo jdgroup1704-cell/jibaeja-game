@@ -955,6 +955,7 @@ function autoSpend() { if (!SAVE.autoUp) return 0; let n = 0;
   return n; }
 // ---------- 싸움이 끝나면 보상 ----------
 function onBattleEnd(res) {
+  if (res === 'lose' && typeof metNote === 'function') { const M = metNote(), st = (G && G.mode === 'stage' && G.st) || SAVE.stage; if (M) M.lose[st] = (M.lose[st] || 0) + 1; }   // R59 막히는 스테이지
   const st = (G && G.mode === 'stage' && G.st) || SAVE.stage; const R = { res, gold: 0, gem: 0, item: null, first: false, stage: st };
   if (G.mode === 'daily') {   // 오늘의 한 판: 이기면 하루 한 번 보석 30 · 금화는 스테이지 보상의 1.5배 · 지면 처치만큼 금화
     const day = Math.floor(Date.now() / 86400000), win = res === 'win'; R.gold = Math.round((win ? 1.5 : 0.4) * 120 * Math.pow(1.3, Math.min(SAVE.stage, 10) - 1));
