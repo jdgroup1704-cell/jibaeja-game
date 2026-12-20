@@ -475,7 +475,7 @@ const WALL_Y = 606, TOP_Y = Math.round(WALL_Y - 406 * CAM.l);   // [12-19] 몹 �
 // [12-19 대표님 「몬스터가 배경 그림 위를 그냥 밟고 옴」] 지역 배경마다 돌길을 재서(그림 900×1600 → 싸움터 450×800 · 격자 사진으로 잼) 걷는 몹은 돌길 안에서만 걷게 함
 //   [위쪽(y150) 가운데 · 반폭, 아래쪽(y600) 가운데 · 반폭] · 0 수정 폐허 · 1 보랏빛 성문 · 2 해골 묘지 · 3 얼음 탑 · 4 골렘 굴 · 박쥐(나는 몹)와 보스는 빼고
 // [12-20 15:0x] 넓은 들판으로 몹이 퍼지자(화살 · 범위 기술이 한 번에 맞히는 몹이 줄어) 밤의 추격 끝까지 38% → 0% · 오늘의 한 판 이김 ↓ → 옛 난이도로 되돌림: nightUp 1.8 → 1.67(끝까지 44% · 옛 38%) · dailyHp 1.2 → 0.92 · 박쥐 떼는 날아서 길 넓이와 상관없으니 hp 1.6 → 2.1(옛 실제 체력 1.6×1.2 ≈ 2.1×0.92 유지) · 같은 관문 · 같은 목표로 확인
-const ROAD = [[225, 160, 225, 190], [225, 135, 225, 186], [225, 165, 225, 195], [225, 150, 225, 182], [225, 155, 225, 188]];   // [12-20 14:5x] 싸움 맵 5개 넓은 들판으로 다시 그림(14:54 「왜 폭을 제한으로 두냐」) · 그림에서 잰 폭 81~90% · 몹 걷는 폭 성벽 앞 81~87%
+const ROAD = [[225, 160, 225, 190], [225, 135, 225, 186], [225, 165, 225, 195], [225, 150, 225, 182], [225, 155, 225, 188], [225, 150, 225, 190]];   // [12-20 23시] 지역 6 독안개 늪 · 그림에서 잰 성벽 앞 92% · 위 69%   // [12-20 14:5x] 싸움 맵 5개 넓은 들판으로 다시 그림(14:54 「왜 폭을 제한으로 두냐」) · 그림에서 잰 폭 81~90% · 몹 걷는 폭 성벽 앞 81~87%
 // [12-20 14:5x] 첫 화면 넓은 광장(그림에서 잰 광장 폭: 성벽 앞 82% · 위 70%) → 몹 걷는 폭 위 69% · 성벽 앞 84%(관문 ≥80%)
 function roadAt(y) { const R = G && G.home && typeof IMG !== 'undefined' && IMG.lobby_home_wall ? [225, 155, 225, 190] : (ROAD[regionIdx()] || ROAD[0]); const k = Math.max(0, Math.min(1, (y - 150) / 450)); return [R[0] + (R[2] - R[0]) * k, R[1] + (R[3] - R[1]) * k]; }
 // 나는 몹(박쥐 · 임프)은 길 밖 하늘도 날 수 있음 · 임프는 좌우로 흔들림 · 걷는 몹은 길 안
@@ -612,7 +612,7 @@ function kill(m) {
   G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.2; G.log.combo = Math.max(G.log.combo || 0, G.combo);
   if (!m.boss) addFx('coin', m.x, m.y - m.h * 0.6, 22, 0.6);
   if (!m.boss) { G.xp += (META.xpMul || 1) * (G.mode === 'stage' ? NUM.stXp / NUM.stCrowd : 1) / (m.elite ? 1 : HK()); G.bell = Math.min(NUM.bellNeed, G.bell + (m.elite ? 8 : 1 / HK()) * (META.bellMul || 1) * ((G.syn || {}).bell || 1) * (1 + 0.25 * ((G.cards || {}).bellc || 0) + 0.2 * ((G.cards || {}).evoBW || 0) + 0.6 * ((G.cards || {}).legBell || 0))); }   // 카드는 update 에서 간격을 보고 띄움 · 새벽 종 충전
-  if (m.boss || m.elite) { addFx('boom', m.x, m.y - m.h * 0.5, m.boss ? 340 : 200, 0.9); G.shake = 0.5; G.slow = m.boss ? 0.6 : 0.3; }
+  if (m.boss || m.elite) { addFx('boom', m.x, m.y - m.h * 0.5, m.boss ? 340 : 200, 0.9); G.shake = 0.5; G.slow = m.boss ? 0.6 : 0.3; if (m.boss) G.kz = { x: m.x, y: m.y - m.h * 0.5, t: 0.9 }; }   // [12-20 💡] 보스 쓰러질 때 그 자리로 살짝 다가감(0.9초 · 최대 10%)
   else if (rnd() < 0.25) addFx('boom', m.x, m.y - m.h * 0.4, 70, 0.35);
 }
 
@@ -713,7 +713,7 @@ function update(dtReal) {
   }
   if (G.paused || G.state === 'win' || G.state === 'lose') { if (G.state !== 'play') G.endT += dtReal; stepAnims(dtReal, true); const F = G.reward && G.reward.fate; if (F && !F.done) { if (G.endT >= 8 && typeof fateOpen === 'function') fateOpen(Math.floor(rnd() * 3)); return; }   // 운명의 상자: 고를 때까지 기다림(8초 지나면 저절로)
     if (META.autoNext && G.mode === 'stage' && !G.paused && G.endT >= (G.state === 'win' ? NUM.nextWin : NUM.nextLose) + (F ? F.t + 2 : 0)) META.autoNext(); return; }   // [12-19 「30초밖에 못 하냐」] 스테이지는 끝나도 로비로 안 빠지고 다음 스테이지(이김) · 같은 스테이지 다시(짐)로 저절로 이어짐
-  let dt = dtReal * G.speed; if (G.slow > 0) { G.slow -= dtReal; dt *= 0.35; }
+  let dt = dtReal * G.speed; if (G.slow > 0) { G.slow -= dtReal; dt *= 0.35; } if (G.kz && G.kz.t > 0) G.kz.t -= dtReal;
   G.t += dt; G.shake = Math.max(0, G.shake - dtReal);
   const st = stats();
 
