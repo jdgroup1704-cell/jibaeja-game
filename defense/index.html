@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#0b1030"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="최후의 성벽"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="art/icon_192.png"><link rel="icon" href="art/icon_192.png">
 <title>최후의 성벽 — 방치 디펜스</title>
 <meta name="claude:search" content="보라빛 성벽을 지키는 세로형 모바일 방치형 디펜스 게임의 시험판입니다. 아래 성벽의 영웅과 용병이 내려오는 몹을 막으며 스킬 카드 세 장 중 하나를 고르고, 스테이지를 깨면 쉬지 않고 다음 스테이지로 이어집니다. 로비에서 용병 뽑기 · 장비 · 강화 · 무한 탑 같은 도전을 합니다. 타워 디펜스, 로그라이크 스킬 고르기 게임과 비슷합니다.">
-<style>@font-face{font-family:'Jua';src:url('art/font_jua.woff2') format('woff2');font-display:block}html,body{margin:0;height:100%;background:#0b1030;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}canvas{display:block;touch-action:none}#safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style>
+<style>@font-face{font-family:'Jua';src:url('art/font_jua.woff2') format('woff2');font-display:block}@font-face{font-family:'GowunB';src:url('art/font_gowun_b.woff2') format('woff2');font-display:block}@font-face{font-family:'BHS';src:url('art/font_bhs.woff2') format('woff2');font-display:block}html,body{margin:0;height:100%;background:#0b1030;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}canvas{display:block;touch-action:none}#safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style>
 </head><body><div id="safe"></div><canvas id="cv"></canvas><script>
 'use strict';
 // 방치형 디펜스 — 스테이지가 끊기지 않고 이어지는 싸움 (12-18 새로 짠 코드 · 12-19 「30초」 없앰 · 이어 하기)
@@ -1304,13 +1304,15 @@ addEventListener('resize', fit);
 
 const IMG = {};
 const UI1219 = ['k_pause','k_ff','k_auto','k_bell','k_anvil','k_portal','k_chest','k_mail','k_gear','k_swords','k_shield','k_ring','k_neck','k_star','k_lock','k_skull','card_blue','card_red','card_purple','ban_red','ban_boss','ban_win','ban_lose','ban_blue','btn_gold','btn_red','btn_navy','btn_wing','btn_gray','bar_coin','bar_gem','bar_blue','bar_red','pnl_tall','tab_on','tab_off','slot_blue','slot_purple','slot_orange','slot_gold','frame_navy','frame_stone'].map(k => k + '.webp');   // [12-19 12:2x] 시드림 5.0 프로 UI 6판(72크레딧 · 대표님 「응」) — design/ui_kit/prompts_1219.json
-const ART = [...UI1219, ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_home_wall.webp', 'win_board.webp', 'obj_mail.webp', 'obj_quest.webp', 'obj_daily.webp', 'obj_shop.webp', 'obj_idle.webp', 'obj_pass.webp', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
+const HQ = !((typeof location !== 'undefined') && /[?&]look=old/.test(location.search));   // 12-20 16:5x 고급 2.5D 를 기본으로(?look=old = 옛 모습)
+if (HQ) SHEET.mobhq = {"fx": 250.5, "fy": 448.0, "ch": 384.0, "run": {"n": 10, "fps": 12, "cols": 6, "cs": 200, "crop": [6, 40, 437], "fx": 250.5, "fy": 448.0, "ch": 384.0}, "hit": {"n": 10, "fps": 12, "cols": 6, "cs": 200, "crop": [-20, 5, 542], "fx": 288.0, "fy": 511.0, "ch": 460.5}, "die": {"n": 42, "fps": 16, "cols": 6, "cs": 200, "crop": [-20, -20, 551], "fx": 228.0, "fy": 511.0, "ch": 511.0}};   // [hq 시험 전용] 고급 해골 걷기 판(관문 목록 밖 · 모든 동작이 갖춰지면 sheets.json 으로)
+const ART = [...UI1219, ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_home_wall.webp', 'win_board.webp', 'hud_top.webp', 'hud_bot.webp', 'hud_toast.webp', 'hud_prog.webp', 'hud_big.webp', 'hud_small.webp', 'hud_pill.webp', 'hud_num.webp', ...['helm','anvil','bell','pause','ff','auto','clover','skull','castle','star','chest','swords','mail','gear','scroll','bolt'].map(k => 'bi_' + k + '.webp'), ...(HQ ? ['mobhq_run.webp', 'mobhq_hit.webp', 'mobhq_die.webp'] : []), 'obj_mail.webp', 'obj_quest.webp', 'obj_daily.webp', 'obj_shop.webp', 'obj_idle.webp', 'obj_pass.webp', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
   .concat([0, 1, 2, 3].map(i => 'frame_' + i + '.webp')).concat([...Array(12).keys()].map(i => 'eq_' + i + '.webp')).concat(['archer', 'fire', 'frost', 'dwarf'].map(n => 'merc_' + n + '.webp'))
   .concat(CARDS.map(c => c.ic + '.webp'));
 for (const k of Object.keys(FXA)) ART.push('fxa_' + k + '.webp');
 for (const who of Object.keys(SHEET)) for (const m of Object.keys(SHEET[who]).filter(k => SHEET[who][k] && SHEET[who][k].n)) ART.push(who + '_' + m + '.webp');
 function loadAll() {
-  const font = (document.fonts && document.fonts.load) ? document.fonts.load('20px "Jua"').catch(() => {}) : Promise.resolve();   // 게임 글꼴(주아 · OFL)을 그리기 전에 받음
+  const font = (document.fonts && document.fonts.load) ? Promise.all(['Jua', 'GowunB', 'BHS'].map(f => document.fonts.load('20px "' + f + '"').catch(() => {}))) : Promise.resolve();   // 게임 글꼴(주아 · OFL)을 그리기 전에 받음
   return Promise.all([font, ...ART.map(f => new Promise(r => { const i = new Image(); i.onload = () => { IMG[f.replace(/\.(webp|jpg|png)$/, '')] = i; r(); }; i.onerror = () => { console.warn('그림 없음', f); r(); }; i.src = 'art/' + f; }))]);
 }
 
@@ -1325,16 +1327,19 @@ function tr1(s) { const d = I18N[s] || I18N[s.trim()]; if (d) return d; const nu
 function tr(s) { if (!I18N || typeof s !== 'string' || !/[가-힣]/.test(s)) return s; const c = TRC.get(s); if (c !== undefined) return c; let r = tr1(s);
   if (r == null && s.includes(' · ')) r = s.split(' · ').map(p => (/[가-힣]/.test(p) && tr1(p)) || p).join(' · ');   // [R60] 「가 · 나」 조각마다
   if (r == null) r = s; if (TRC.size > 4000) TRC.clear(); TRC.set(s, r); return r; }
+// [12-20 15:5x 대표님 「글씨 · 단추 촌스럽게 하지 마」] 글꼴 시험: ?font=batang(고운바탕 굵게 · 판타지 RPG 느낌) · ?font=bhs(검은고딕 · 굵은 제목) — 고르시면 기본으로
+const GFONT = (typeof location !== 'undefined' && /[?&]font=jua/.test(location.search)) ? '"Jua"' : '"BHS","Jua"';   // 12-20 15:5x 주아(둥글고 귀여운 웹 글꼴 → 촌스러움) → 검은고딕(굵은 게임 제목 글꼴 · OFL) 기본 · ?font=jua 로 옛 글꼴
 function text(s, x, y, size, fill = '#fff', stroke = '#1a1446', align = 'center', sw) {
   s = tr(s);
   if (size * SC < 10.6) size = 10.6 / SC;   // [12-19 모바일 관문] 가장 작은 폰에서도 글씨 10.5px 이상
   if (window.__TXT) window.__TXT.push({ kind: 'text', s: String(s), size, css: size * SC });
-  ctx.font = `${size}px "Jua","Malgun Gothic",sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.font = `${size}px ${GFONT},"Malgun Gothic",sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
   // [12-19 13:2x 대표님 「모든 글씨가 코드 같다」] 게임 글씨: 아래 그림자 → 두꺼운 테두리 → 위는 밝고 아래는 짙은 색 사다리(평평한 한 색 = 웹 글씨 느낌)
-  const o = sw || Math.max(3, size * 0.24); ctx.lineJoin = 'round';
-  ctx.lineWidth = o + 2; ctx.strokeStyle = 'rgba(4,2,18,0.6)'; ctx.strokeText(s, x, y + Math.max(1.5, size * 0.1));
+  // 12-20 15:5x 테두리를 얇게(두꺼운 보라 테 + 분홍 사다리 = 옛날 웹게임 느낌) · 아래 그림자는 부드럽게
+  const o = sw || Math.max(2.2, size * 0.15); ctx.lineJoin = 'round';
+  ctx.lineWidth = o + 1.6; ctx.strokeStyle = 'rgba(4,2,18,0.45)'; ctx.strokeText(s, x, y + Math.max(1.2, size * 0.08));
   ctx.lineWidth = o; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y);
-  if (size >= 12) { const g = ctx.createLinearGradient(0, y - size * 0.5, 0, y + size * 0.45); g.addColorStop(0, tint(fill, 255, 0.6)); g.addColorStop(0.48, fill); g.addColorStop(1, tint(fill, 0, 0.22)); ctx.fillStyle = g; } else ctx.fillStyle = fill;
+  if (size >= 12) { const g = ctx.createLinearGradient(0, y - size * 0.5, 0, y + size * 0.45); g.addColorStop(0, tint(fill, 255, 0.35)); g.addColorStop(0.5, fill); g.addColorStop(1, tint(fill, 0, 0.12)); ctx.fillStyle = g; } else ctx.fillStyle = fill;
   ctx.fillText(s, x, y);
 }
 const TINT = {}; function tint(c, to, k) { const key = c + to + k; if (TINT[key]) return TINT[key]; let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c || ''); if (!m) return c; let h = m[1]; if (h.length === 3) h = h.split('').map(q => q + q).join(''); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), f = q => Math.round(q + (to - q) * k); return (TINT[key] = 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'); }
@@ -1373,7 +1378,9 @@ function render() {
   ctx.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * OX, DPR * OY);
   let sx = 0, sy = 0; if (G.shake > 0) { sx = (Math.random() - 0.5) * 10 * G.shake / 0.3; sy = (Math.random() - 0.5) * 10 * G.shake / 0.3; }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HH); ctx.clip(); ctx.translate(W / 2 + sx, sy); ctx.scale(WS, WS); ctx.translate(-W / 2, 0);   // 싸움터: 화면 높이에 맞춰 같은 비율로 키움
-  ctx.filter = G.home ? 'none' : 'saturate(0.5) brightness(0.72) contrast(1.08)'; img(regionBg(), 0, 0, W, H); ctx.filter = 'none';   // [12-19 땡땡 마법사에서 배움] 배경은 누르고(채도 · 밝기 ↓) 캐릭터 · 스킬만 튀게 — 유료 게임의 「대비」
+  // [12-20 15:4x 대표님 「2.5D 를 고급스럽게」] ?look=hq 시험: 배경을 통째로 누르지 않고(채도 0.5 는 그림을 흙빛 · 싸구려로 만듦) 가장자리만 어둡게(비네트) · 작은 숫자 숨김 — 실제 화면 전후 비교용(대표님 고르시기 전엔 기본값 안 바꿈)
+  ctx.filter = G.home || HQ ? (HQ && !G.home ? 'saturate(0.85) brightness(0.8) contrast(1.08)' : 'none') : 'saturate(0.5) brightness(0.72) contrast(1.08)'; img(regionBg(), 0, 0, W, H); ctx.filter = 'none';
+  if (HQ) { const g = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.22, W / 2, H * 0.55, H * 0.72); g.addColorStop(0, 'rgba(10,6,30,0)'); g.addColorStop(1, 'rgba(10,6,30,0.62)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }   // [12-19 땡땡 마법사에서 배움] 배경은 누르고(채도 · 밝기 ↓) 캐릭터 · 스킬만 튀게 — 유료 게임의 「대비」
 
   // 몹 · 영웅(아래에 있는 것이 앞)
   const list = G.mobs.slice().sort((a, b) => a.y - b.y);
@@ -1383,12 +1390,13 @@ function render() {
     if (m.phased) al *= 0.42;   // 망령 흐려짐(덜 맞음)
     if (m.under) al *= 0.22;   // [12-20] 땅속
     const sq = m.sq > 0 ? m.sq / 0.16 : 0; if (sq) { ctx.save(); ctx.translate(m.x, m.y - lift); ctx.scale(1 + 0.16 * sq, 1 - 0.14 * sq); ctx.translate(-m.x, -(m.y - lift)); }   // [12-19 살아 있게] 맞으면 납작 → 튀어 돌아옴
+    if (HQ && m.who === 'mob' && IMG.mobhq_run && SHEET.mobhq && (m.a.m === 'run' || m.a.m === 'hit' || m.a.m === 'die')) { const am = m.a.m, R = SHEET.mobhq[am]; drawAnim({ who: 'mobhq', m: am, frame: () => am === 'run' ? Math.floor((G.t * R.fps + m.x * 0.13) % R.n) : Math.min(R.n - 1, Math.floor(m.a.t / Math.max(0.01, m.a.dur) * R.n)) }, m.x, m.y - lift, m.h * 1.5, false, al, m.flash > 0 ? 'brightness(2.2)' : (m.slowT > 0 ? 'hue-rotate(160deg) saturate(1.4)' : 'brightness(1.18) drop-shadow(0 0 1.6px rgba(225,205,255,0.95))')); if (sq) ctx.restore(); if (m.elite && m.hp > 0) img('ic_crown', m.x - 14, m.y - m.h * 1.5 - 26, 28, 22); continue; }   // [hq 시험] 고급 2.5D 해골(드리미나 그림 → 걷는 영상 → 한 주기 10칸) · 1.5배 · 가장자리 빛(어두운 갑옷이 바닥에 묻히지 않게)
     drawAnim(m.a, m.x, m.y - lift, m.h, false, al, m.flash > 0 ? 'brightness(2.2)' : (m.slowT > 0 ? 'hue-rotate(160deg) saturate(1.4)' : (m.elite ? 'hue-rotate(300deg) saturate(1.6) brightness(1.05)' : (m.berserk ? 'saturate(1.5) hue-rotate(-20deg)' : null))));
     if (sq) ctx.restore();
     if (m.elite && m.hp > 0) img('ic_crown', m.x - 14, m.y - m.h - 26, 28, 22);
   }
   // 몹 체력 막대(드리미나 틀 + 빨간 채움) — 살아 있는 몹 전부(12-18 대표님 「체력은 왜 안 보여」) · 보스는 위쪽 큰 막대
-  for (const m of list) { if (m.boss || m.hp <= 0 || m.state === 'die') continue; const w = m.elite ? 76 : Math.max(28, Math.min(54, m.h * 0.66)), hh = w * (m.elite ? 0.2 : 0.17), x = m.x - w / 2, y = m.y - m.h - (m.elite ? 34 : 8), r = Math.max(0, m.hp / m.max);
+  for (const m of list) { if (m.boss || m.hp <= 0 || m.state === 'die') continue; const w = m.elite ? 76 : Math.max(28, Math.min(54, m.h * 0.66)), hh = w * (m.elite ? 0.2 : 0.17), x = m.x - w / 2, y = m.y - m.h * (HQ && m.who === 'mob' ? 1.42 : 1) - (m.elite ? 34 : 8), r = Math.max(0, m.hp / m.max);
     ctx.globalAlpha = r >= 0.999 && !m.elite ? 0.5 : 1; img('hp_frame', x, y, w, hh); const F = IMG.hp_fill; if (F && r > 0) ctx.drawImage(F, 0, 0, F.width * r, F.height, x + w * 0.035, y + hh * 0.24, w * 0.93 * r, hh * 0.52); ctx.globalAlpha = 1; }   // [12-19] 떼가 많아 막대가 줄무늬처럼 겹치던 것 → 작게 · 다 찬 막대는 흐리게 · 채움은 그림을 잘라 그림(코드 네모 자르기 없음)
 
   if (G.bark && G.bark.m) { const b = G.bark, m = b.m, p = Math.min(1, b.t / 0.14), z = (p < 1 ? 0.5 + 0.6 * p : 1) * (b.t > 1.4 ? Math.max(0, 1 - (b.t - 1.4) / 0.2) : 1), bx = Math.max(105, Math.min(W - 105, m.x)), by = m.y - 118;   // 용병 말풍선(양피지 그림 + 짧은 외침)
@@ -1448,7 +1456,7 @@ function render() {
 
   // 피해 숫자(첫 화면 성벽에선 안 그림 — 숫자가 보스 · 글을 덮어 어수선)
   const placed = [];
-  for (const n of (G.home ? [] : G.nums)) {
+  for (const n of (G.home ? [] : HQ ? G.nums.filter(n => n.big) : G.nums)) {
     const p = n.t / 0.9; const sz = (n.big ? 25 : 16) * (p < 0.12 ? 0.6 + p / 0.12 * 0.6 : 1.2 - 0.2 * p);
     const c = COL[n.col] || COL.white; ctx.globalAlpha = p > 0.7 ? 1 - (p - 0.7) / 0.3 : 1;
     { const yy = Math.max(TOP_Y + 6, n.y - 26 * p), side = yy < 350 ? W / 2 - (W / 2 - 104) / WS : W / 2 - (W / 2 - 34) / WS; const xx = Math.max(side, Math.min(W - side, n.x)); let y2 = yy; for (let k = 0; k < 4 && placed.some(q => Math.abs(q[0] - xx) < 44 && Math.abs(q[1] - y2) < 20); k++) y2 += 21; placed.push([xx, y2]); text(fmt(n.v), xx, y2, sz, c[0], c[1]); } ctx.globalAlpha = 1;
@@ -1473,9 +1481,9 @@ function render() {
     if (G.fury > 0) edge('rgba(255,210,60,A)', 0.3 * Math.min(1, G.fury / 2) * (0.6 + 0.4 * pulse)); }
   // [12-19 새 틀 · 시안 기준] 위: 왼쪽 멈춤 · 금화 / 가운데 리본(스테이지-파동 숫자만) / 오른쪽 배속 · 자동 — 글씨 대신 그림 · 숫자
   { const gr = ctx.createLinearGradient(0, 0, 0, 130); gr.addColorStop(0, 'rgba(10,8,34,0.6)'); gr.addColorStop(1, 'rgba(10,8,34,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, 130); }
-  { const st = G.st || META.stage || 1, cx = W / 2; img('ui_ribbon', cx - 110, 10, 220, 64);
+  { const st = G.st || META.stage || 1, cx = W / 2; if (IMG.hud_toast) img('hud_toast', cx - 118, 18, 236, 36); else img('ui_ribbon', cx - 110, 10, 220, 64);   // [12-20 16:3x 대표님 「위 띠 코드 같다」 · 아이언베일 · 운빨존많겜 · 랜덤 다이스 = 위는 얇은 판 하나] 보라 금테 리본 → 검은 쇠 얇은 판
     const ic = G.mode === 'raid' ? 'ic_battle' : G.mode === 'night' ? 'tl_5' : G.mode === 'rush' ? 'ic_crown' : G.mode === 'tower' ? 'ic_portal' : G.mode === 'daily' ? 'ic_daily' : isFarm() ? 'ic_chest' : 'ic_skull';
-    imgC(ic, cx - 62, 36, 30, 30);
+    imgC(bic(ic), cx - 78, 36, 22, 22);
     fitText(G.mode === 'raid' ? Math.max(0, Math.ceil(NUM.raidT + 1 - G.t)) + ' · ' + (G.raidPh || 1) + '단계' : G.mode === 'night' ? String(Math.max(0, Math.ceil(NUM.nightLen - G.t))) : G.mode === 'rush' ? Math.max(1, G.bn) + ' · ' + G.bk : G.mode === 'tower' ? G.floor + ' · ' + Math.max(1, G.fw) + '/' + NUM.towerWaves : st + ' - ' + Math.max(1, G.wave) + '/' + (G.mode === 'stage' ? NUM.stWaves : 10), cx + 12, 36, 22, 120, '#fff6d0', '#3a1650', 'center'); }
   // 보스 체력(리본 아래 · 이름은 보스 등장 때 크게 보였으니 숫자만)
   if (G.boss && G.boss.hp > 0) { const bx = 80, by = 78, bw = 290, bh = 34, r = Math.max(0, G.boss.hp / G.boss.max); { const wk = typeof bossOf === 'function' && bossOf().weak; if (wk && G.boss.boss) imgC(WEAK_IC[wk], bx + bw + 22, by + bh / 2, 34, 34); } /* 보스 약점 속성 그림(R85) */ img('ui_prog', bx, by, bw, bh); barFill(bx, by - 2, bw, bh + 4, r, 'hue-rotate(-60deg)'); imgC('ic_skull', bx + 2, by + bh / 2, 30, 30); fitText(fmt(G.boss.hp), W / 2 + 10, by + bh / 2, 14, 160, '#ffffff', '#14104a', 'center'); }
@@ -1490,30 +1498,29 @@ function render() {
   // 아래(화면 아래에 붙임): 가는 성벽 막대 · 둥근 금화 소환 단추 · 둥근 강화 · 카드 진행 · 둥근 종 — 시안의 아래 줄
   ctx.save(); ctx.translate(0, HH - H);
   const wr = Math.max(0, G.wall / G.wallMax);
-  imgC('tl_1', 52, 690, 34, 34); img('ui_prog', 70, 676, 312, 28); barFill(70, 674, 312, 32, wr, wr < 0.25 ? 'hue-rotate(-100deg) saturate(2)' : 'hue-rotate(-70deg)'); fitText(Math.ceil(wr * 100) + '%', W / 2, 690, 13, 80, wr < 0.25 ? '#ffb0b0' : '#ffffff', '#14104a', 'center');
+  if (IMG.hud_bot) img('hud_bot', -8, 742, W + 16, 62); imgC('tl_1', 52, 690, 30, 30); img(IMG.hud_prog ? 'hud_prog' : 'ui_prog', 66, 674, 320, 32); barFill(70, 674, 312, 32, wr, wr < 0.25 ? 'hue-rotate(-100deg) saturate(2)' : 'hue-rotate(-70deg)'); fitText(Math.ceil(wr * 100) + '%', W / 2, 690, 13, 80, wr < 0.25 ? '#ffb0b0' : '#ffffff', '#14104a', 'center');
   { const S2 = BTN.sum, sc = NUM.mercCost(G.mercN || 0), full = G.slots && !G.slots.includes(null), mg = full && canAnyMerge(), w = full && !mg ? weakMerc() : null, cost = full ? (w ? sc - sellVal(w) : 0) : sc, ok = mg || G.gold >= cost, cx = S2.x + S2.w / 2, cy = S2.y + S2.h / 2 - 2 - (HH - H);
-    const pul = ok ? 1 + 0.03 * Math.sin(G.real * 6) : 1; if (ok) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', cx, cy, 120 * pul, 120 * pul, 0.25); ctx.globalCompositeOperation = 'source-over'; } img('ui_round', cx - 46 * pul, cy - 46 * pul, 92 * pul, 92 * pul, ok ? 1 : 0.65);   // 둥근 소환 단추(빛 고리)
-    imgC(mg ? 'ic_combo' : full ? 'ic_portal' : 'ic_merc', cx, cy - 6, 54, 54, ok ? 1 : 0.6);
-    if (!mg) { img('ui_tab', cx - 36, cy + 30, 72, 26, 0.95); fitText(fmt(cost), cx, cy + 43, 14, 64, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'center'); } }
-  { const U = BTN.up, uc = NUM.upCost(G.upLv), ok = G.gold >= uc, cx = U.x + U.w / 2, cy = U.y + U.h / 2 - (HH - H); img('ui_round', U.x, cy - U.h / 2, U.w, U.h, ok ? 1 : 0.6); imgC('ic_anvil', cx, cy - 3, 36, 36, ok ? 1 : 0.6);
-    img('ui_tab', cx - 30, cy + 22, 60, 22, 0.95); fitText(fmt(uc), cx, cy + 33, 12, 54, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'center'); if (G.upLv) { imgC('ui_jewel', U.x + U.w - 8, cy - U.h / 2 + 10, 24, 24); text(String(G.upLv), U.x + U.w - 8, cy - U.h / 2 + 10, 12); } }
+    const pul = ok ? 1 + 0.03 * Math.sin(G.real * 6) : 1; img(IMG.hud_big ? 'hud_big' : 'ui_round', cx - 48 * pul, cy - 48 * pul, 96 * pul, 96 * pul, ok ? 1 : 0.7);   // [12-20] 보라 빛 고리 빼고 검은 쇠 큰 메달(가장 중요한 단추 하나만 크게)   // 둥근 소환 단추(빛 고리)
+    imgC(bic(mg ? 'ic_combo' : full ? 'ic_portal' : 'ic_merc'), cx, cy - 6, 46, 46, ok ? 1 : 0.5);
+    if (!mg) { img(IMG.hud_pill ? 'hud_pill' : 'ui_tab', cx - 34, cy + 28, 68, 30, 0.95); fitText(fmt(cost), cx, cy + 43, 14, 58, ok ? '#f3d98a' : '#9a95b0', '#0c0a14', 'center'); } }
+  { const U = BTN.up, uc = NUM.upCost(G.upLv), ok = G.gold >= uc, cx = U.x + U.w / 2, cy = U.y + U.h / 2 - (HH - H); img(IMG.hud_small ? 'hud_small' : 'ui_round', U.x, cy - U.h / 2, U.w, U.h, ok ? 1 : 0.7); imgC(bic('ic_anvil'), cx, cy - 3, 32, 32, ok ? 1 : 0.5);
+    img(IMG.hud_pill ? 'hud_pill' : 'ui_tab', cx - 28, cy + 21, 56, 24, 0.95); fitText(fmt(uc), cx, cy + 33, 12, 48, ok ? '#f3d98a' : '#9a95b0', '#0c0a14', 'center'); if (G.upLv) { if (IMG.hud_num) img('hud_num', U.x + U.w - 22, cy - U.h / 2, 26, 23); text(String(G.upLv), U.x + U.w - 9, cy - U.h / 2 + 11, 12, '#f3e6c8', '#0c0a14'); } }
   { const xr = Math.min(1, G.xp / NUM.xpNeed(G.lv)); imgC('tl_8', 204, 760, 28, 28); img('ui_prog', 218, 748, 52, 24); barFill(218, 746, 52, 28, xr, 'hue-rotate(60deg)'); }   // 카드 진행(다음 카드까지)
   { const L = BTN.luck, c = luckCost(), ok = G.gold >= c && G.slots.includes(null), cx = L.x + L.w / 2, cy = L.y + L.h / 2 - (HH - H);   // [12-19] 운빨 한 방: 무지개 고리 · 아래 값
-    if (ok) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', cx, cy, 86, 86, 0.25 + 0.15 * Math.sin(G.t * 5)); ctx.globalCompositeOperation = 'source-over'; }
-    img('s_ring', cx - L.w / 2, cy - L.h / 2, L.w, L.h, ok ? 1 : 0.6); ctx.save(); ctx.translate(cx, cy - 2); ctx.rotate(G.t * 0.8); imgC('fx_sr_5', 0, 0, 40, 38, ok ? 1 : 0.45); ctx.restore();
-    img('ui_tab', cx - 28, cy + 20, 56, 20, 0.95); fitText(fmt(c), cx, cy + 30, 12, 50, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'center'); }
+    img(IMG.hud_small ? 'hud_small' : 's_ring', cx - L.w / 2, cy - L.h / 2, L.w, L.h, ok ? 1 : 0.7); imgC(IMG.bi_clover ? 'bi_clover' : 'fx_sr_5', cx, cy - 2, 30, 30, ok ? 1 : 0.45);   // [12-20] 무지개 빛 고리 · 도는 효과 빼고 검은 쇠 메달
+    img(IMG.hud_pill ? 'hud_pill' : 'ui_tab', cx - 26, cy + 19, 52, 22, 0.95); fitText(fmt(c), cx, cy + 30, 12, 44, ok ? '#f3d98a' : '#9a95b0', '#0c0a14', 'center'); }
   ctx.restore();
   { const B = BTN.bell, r = Math.min(1, (G.bell || 0) / NUM.bellNeed), rdy = r >= 1;   // 새벽 종: 둥근 단추 · 아래부터 차오름 · 가득이면 빛나며 흔들림
     if (rdy) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', B.x + B.w / 2, B.y + B.h / 2, 130 + 14 * Math.sin(G.t * 6), 130, 0.6); ctx.globalCompositeOperation = 'source-over'; }
-    img('ui_round', B.x, B.y, B.w, B.h); ctx.save(); ctx.translate(B.x + B.w / 2, B.y + B.h / 2); if (rdy) ctx.rotate(0.12 * Math.sin(G.t * 10));
-    ctx.globalAlpha = 0.35; imgC('ic_bell', 0, 0, 58, 58); ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(-32, 29 - 58 * r, 64, 58 * r); ctx.clip(); imgC('ic_bell', 0, 0, 58, 58); ctx.restore();
-    if (!rdy) fitText(Math.round(r * 100) + '%', B.x + B.w / 2, B.y + B.h - 8, 12, 50, '#c9f0ff', '#14104a', 'center'); }
+    img(IMG.hud_big ? 'hud_big' : 'ui_round', B.x, B.y, B.w, B.h); ctx.save(); ctx.translate(B.x + B.w / 2, B.y + B.h / 2); if (rdy) ctx.rotate(0.12 * Math.sin(G.t * 10));
+    ctx.globalAlpha = 0.35; imgC(bic('ic_bell'), 0, 0, 50, 50); ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(-32, 25 - 50 * r, 64, 50 * r); ctx.clip(); imgC(bic('ic_bell'), 0, 0, 50, 50); ctx.restore();
+    if (!rdy) fitText(Math.round(r * 100) + '%', B.x + B.w / 2, B.y + B.h - 8, 12, 50, '#f3e6c8', '#0c0a14', 'center'); }
 
   ctx.save(); ctx.translate(0, (HH - H) / 2);   // 가운데 뜨는 것(알림 · 카드 · 결과)은 화면 가운데로
-  if (G.say && !G.bossIntro) { const p = G.say.t / 2.6, a = p < 0.1 ? p / 0.1 : p > 0.8 ? (1 - p) / 0.2 : 1; ctx.globalAlpha = a; const y = 470; ctx.fillStyle = 'rgba(12,8,36,0.82)'; ctx.fillRect(20, y - 30, W - 40, 62); ctx.strokeStyle = '#c58bff'; ctx.lineWidth = 2; ctx.strokeRect(20, y - 30, W - 40, 62);
+  if (G.say && !G.bossIntro) { const p = G.say.t / 2.6, a = p < 0.1 ? p / 0.1 : p > 0.8 ? (1 - p) / 0.2 : 1; ctx.globalAlpha = a; const y = 470; if (IMG.hud_toast) img('hud_toast', 14, y - 34, W - 28, 70); else { ctx.fillStyle = 'rgba(12,8,36,0.82)'; ctx.fillRect(20, y - 30, W - 40, 62); }
     text(G.say.who, 44, y - 12, 14, '#ffb3d9', '#14104a', 'left'); fitText('「' + G.say.line + '」', W / 2, y + 12, 20, W - 80, '#ffffff', '#14104a', 'center'); ctx.globalAlpha = 1; }
   if (G.banner) { const p = G.banner.t / 2.2; const z = p < 0.08 ? 0.6 + p / 0.08 * 0.4 : 1; ctx.globalAlpha = p > 0.75 ? 1 - (p - 0.75) / 0.25 : 1;
-    const by = (G.boss && G.boss.hp > 0 ? 116 : 80) - (HH - H) / 2; ctx.save(); ctx.translate(W / 2, by + 26); ctx.scale(z, z); ctx.translate(-W / 2, -(by + 26)); img(/보스/.test(G.banner.txt) && IMG.ban_boss ? 'ban_boss' : G.banner.icon === 'ic_skull' && IMG.ban_red ? 'ban_red' : 'ui_banner', 95, by - 6, 260, 64); if (G.banner.icon) img(G.banner.icon, 124, by + 13, 26, 26); fitText(G.banner.txt, W / 2 + (G.banner.icon ? 12 : 0), by + 25, 16, 170, '#ffd1f0', '#6a0a5a', 'center'); ctx.restore(); ctx.globalAlpha = 1; }
+    const by = (G.boss && G.boss.hp > 0 ? 116 : 80) - (HH - H) / 2; ctx.save(); ctx.translate(W / 2, by + 26); ctx.scale(z, z); ctx.translate(-W / 2, -(by + 26)); if (IMG.hud_toast) img('hud_toast', 50, by + 4, 350, 44); else img('ui_banner', 95, by - 6, 260, 64); if (G.banner.icon) img(G.banner.icon, 84, by + 14, 22, 22); fitText(G.banner.txt, W / 2 + (G.banner.icon ? 10 : 0), by + 26, 15, 250, '#f3e6c8', '#0c0a14', 'center'); /* [12-20] 분홍 글씨 보라 띠 → 검은 쇠 알림 판 · 크림색 글씨 */ ctx.restore(); ctx.globalAlpha = 1; }
   if (G.state === 'pick') drawPick();
   if (G.state === 'win' || G.state === 'lose') { drawEnd(); drawFate(); }
   ctx.restore();
@@ -1533,12 +1540,16 @@ function fmtT(t) { t = Math.floor(t); return Math.floor(t / 60) + ':' + String(t
 // [12-19 살아 있게] 단추 누름: 0.08초 눌림(0.86배) → 0.2초 동안 1.08배로 튀었다 돌아옴
 const PRESS = { r: null, t: 0 };
 const pressZ = b => { if (PRESS.r !== b) return 1; const e = (performance.now() - PRESS.t) / 1000; return e < 0.08 ? 1 - 0.14 * (e / 0.08) : e < 0.28 ? 0.86 + 0.22 * Math.sin((e - 0.08) / 0.2 * Math.PI * 0.75) : 1; };
+const BI = { ic_pause: 'bi_pause', ic_ff: 'bi_ff', ic_auto: 'bi_auto', ic_portal: 'bi_star', ic_chest: 'bi_chest', ic_mail: 'bi_mail', ic_bell: 'bi_bell', ic_anvil: 'bi_anvil', ic_merc: 'bi_helm', ic_skull: 'bi_skull', ic_combo: 'bi_swords', ic_daily: 'bi_scroll', ic_crown: 'bi_star', ic_battle: 'bi_swords' };   // [12-20 16:4x] 청동 부조 아이콘(드리미나 두 판 · 검은 쇠 메달과 한 재질)
+const bic = k => (BI[k] && IMG[BI[k]]) ? BI[k] : k;
 const KICON = { ic_pause: 'k_pause', ic_ff: 'k_ff', ic_auto: 'k_auto', ic_bell: 'k_bell', ic_anvil: 'k_anvil', ic_portal: 'k_portal', ic_chest: 'k_chest', ic_mail: 'k_mail' };
 function roundBtn(b, icon, on, badge) {   // [12-19] 둥근 그림 단추(글씨 없음) · 켜짐 = 밝게 · 작은 보석 배지에 숫자
   const pz = pressZ(b); ctx.save(); if (pz !== 1) { ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(pz, pz); ctx.translate(-(b.x + b.w / 2), -(b.y + b.h / 2)); }
-  const K = KICON[icon]; if (K && IMG[K]) { ctx.save(); if (!on) ctx.filter = 'grayscale(0.6) brightness(0.7)'; imgC(K, b.x + b.w / 2, b.y + b.h / 2, b.w * 1.08, b.h * 1.08); ctx.restore(); }   // 시드림 배지 아이콘(틀까지 한 그림)
+  if (IMG.hud_small) { img('hud_small', b.x, b.y, b.w, b.h, on ? 1 : 0.8); ctx.save(); ctx.filter = on ? 'none' : 'grayscale(0.8) brightness(0.6)'; imgC(bic(icon), b.x + b.w / 2, b.y + b.h / 2, b.w * 0.5, b.h * 0.5); ctx.restore(); }   // [12-20] 검은 쇠 메달(금테 · 보석 뱃지 대신)
+  else { const K = KICON[icon]; if (K && IMG[K]) { ctx.save(); if (!on) ctx.filter = 'grayscale(0.6) brightness(0.7)'; imgC(K, b.x + b.w / 2, b.y + b.h / 2, b.w * 1.08, b.h * 1.08); ctx.restore(); }   // 시드림 배지 아이콘(틀까지 한 그림)
   else { img('ui_round', b.x, b.y, b.w, b.h, on ? 1 : 0.75); ctx.save(); if (!on) ctx.filter = 'grayscale(0.6) brightness(0.7)'; imgC(icon, b.x + b.w / 2, b.y + b.h / 2, b.w * 0.6, b.h * 0.6); ctx.restore(); }
-  if (badge) { imgC('ui_jewel', b.x + b.w - 6, b.y + b.h - 6, 24, 24); text(badge, b.x + b.w - 6, b.y + b.h - 6, 12); }
+  }
+  if (badge) { if (IMG.hud_num) img('hud_num', b.x + b.w - 20, b.y + b.h - 18, 28, 25); else imgC('ui_jewel', b.x + b.w - 6, b.y + b.h - 6, 24, 24); text(badge, b.x + b.w - 6, b.y + b.h - 6, 12, '#f3e6c8', '#0c0a14'); }
   ctx.restore(); }
 function hexBtn(b, icon, on, small) {
   img('ui_hex', b.x, b.y, b.w, b.h, on ? 1 : 0.7); const z = on ? 1 + 0.05 * Math.sin(G.real * 5) : 0.92;
@@ -1638,7 +1649,7 @@ function drawPick() {
   // 처음 한 판 안내는 drawTips(화살표)로 옮김
 }
 function wrap(s, x, y, maxw, size, lh) { s = tr(s);   // [R60] 줄을 나누기 전에 번역
-  ctx.font = `${size}px "Jua","Malgun Gothic",sans-serif`;
+  ctx.font = `${size}px ${GFONT},"Malgun Gothic",sans-serif`;
   const words = s.split(' '); const lines = []; let cur = '';
   for (const w0 of words) { const parts = ctx.measureText(w0).width > maxw ? [...w0] : [w0];   // [R60] 띄어쓰기 없는 말(일본어 · 중국어)은 글자 단위로 나눔
     parts.forEach((w, j) => { const sep = j > 0 || !cur ? '' : ' '; const t = cur + sep + w; if (ctx.measureText(t).width > maxw && cur) { lines.push(cur); cur = w; } else cur = t; }); }
@@ -1882,7 +1893,7 @@ function lobbyStep(dt) {
   if (LOB.rbArm > 0) LOB.rbArm -= dt;
   upSpinStep(dt);
 }
-function pill(x, icon, v) { const gem = icon === 'ic_gem', bx = gem ? 288 * SX : 180 * SX, bw = (gem ? 109 : 97) * SX, bh = 28 * SX; img(gem ? 's_gembar' : 's_coinbar', bx, 12 * SX, bw, bh); fitText(fmt(v), bx + bw * 0.5, 12 * SX + bh / 2 + 1, 16, bw * 0.5, '#ffffff', '#0d0a2a', 'center'); }   // [12-19 시안 막대 조각] 동전/보석 + 몸통 + 「+」   // [12-19 새 틀] 시안의 얇은 재화 줄
+function pill(x, icon, v) { const gem = icon === 'ic_gem', bx = gem ? 288 * SX : 180 * SX, bw = (gem ? 109 : 97) * SX, bh = 28 * SX; if (IMG.hud_toast) { img('hud_toast', bx - 4, 12 * SX + 1, bw + 8, bh - 2); imgC(gem ? 'ic_gem' : 'fx_p_coin', bx + 12, 12 * SX + bh / 2, bh * 0.95, bh * 0.95); fitText(fmt(v), bx + bw * 0.56, 12 * SX + bh / 2 + 1, 15, bw * 0.55, '#f3e6c8', '#0c0a14', 'center'); } else { img(gem ? 's_gembar' : 's_coinbar', bx, 12 * SX, bw, bh); fitText(fmt(v), bx + bw * 0.5, 12 * SX + bh / 2 + 1, 16, bw * 0.5, '#ffffff', '#0d0a2a', 'center'); } }   /* [12-20 16:5x] 금 · 보라 자원 막대 → 검은 쇠 판 · 크림색 숫자 */   // [12-19 시안 막대 조각] 동전/보석 + 몸통 + 「+」   // [12-19 새 틀] 시안의 얇은 재화 줄
 function redDot(x, y, s = 16) { imgC('ui_jewel', x, y, s, s); }   // [12-19] 알림 점 = 코드로 칠한 원 대신 작은 붉은 보석 그림
 function mercPic(id, cx, by, h, dim) {   // 용병: 움직이는 판이 있으면 그것, 없으면 드리미나 그림 한 장
   const a = LOB.mercA[id];
@@ -1919,14 +1930,14 @@ function renderLobby() {
   if (LOB.tab === 'merc' && !LOB.panel) { const b = COMBOBTN(), z = SAVE.comboSeen ? 1 : 1 + 0.05 * Math.sin(LOB.t * 5); ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(z, z); imgC('s_ring', 0, 0, b.w, b.h); imgC('k_star', 0, 0, b.w * 0.6, b.w * 0.6); ctx.restore(); if (!SAVE.comboSeen) redDot(b.x + b.w - 6, b.y + 6); }   // 조합 도감 단추(별)
   if (LOB.tab === 'merc' && !LOB.panel && typeof dexDot === 'function' && dexDot()) { const b = COMBOBTN(); redDot(b.x + b.w - 8, b.y + 8); }
   if (LOB.tab === 'merc' && !LOB.panel) { const b = DEX2BTN(); imgC('s_ring', b.x + b.w / 2, b.y + b.h / 2, b.w, b.h); imgC('ic_quest', b.x + b.w / 2, b.y + b.h / 2 - 2, b.w * 0.56, b.w * 0.56); text('도감', b.x + b.w / 2, b.y + b.h + 6, 12, '#c9f0ff', '#14104a'); if (dexDot2()) redDot(b.x + b.w - 8, b.y + 8); }   // [R23] 모음 보상 받을 것
-  img('s_tabbar', 0, HH - TABH, W, TABH + 2);   // 시안 막대 한 장(투구 · 성 그림은 막대에 그려져 있음 · 나머지 칸은 비워 둠)
-  TABS.forEach(([k, nm, ic], i) => { const r = TABR(i), on = LOB.tab === k, lock = tabLocked(k), cx = r.x + r.w / 2, cy = r.y + r.h * 0.58, up = on ? 4 + 2 * Math.sin(LOB.t * 5) : 0;
-    if (on && ic) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', cx, cy, r.w * 1.2, r.h * 1.1, 0.3 + 0.08 * Math.sin(LOB.t * 4)); ctx.globalCompositeOperation = 'source-over'; }
-    if (ic) { ctx.save(); if (lock) ctx.filter = 'grayscale(1) brightness(0.45)'; imgC(ic, cx, cy - up, on ? 58 : 50, on ? 58 : 50); ctx.restore(); }
-    else if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.14 + 0.07 * Math.sin(LOB.t * 4); const T = IMG.s_tabbar; if (T) { const k = T.width / W; ctx.drawImage(T, r.x * k, 0, r.w * k, T.height, r.x, HH - TABH, r.w, TABH + 2); } ctx.restore(); }   // 막대에 그려진 칸은 고르면 더 밝게
-    if (lock) imgC('k_lock', cx, cy + 4, 34, 34);
-    else if (!on && k !== 'home' && TAB_OPEN[k] && !(SAVE.seen && SAVE.seen['tab_' + k])) redDot(r.x + r.w - 14, r.y + 22);   // 새로 열린 칸 = 빨간 점
-    if (on && k !== 'home') fitText(nm, cx, r.y + r.h - 10, 13, r.w - 10, '#fff6a0', '#14104a', 'center'); });
+  // [12-20 16:5x 대표님 「대기 화면부터 싹 · 버튼 촌스럽다」 · 아이언베일 = 검은 쇠 띠 + 둥근 메달] 금 · 보라 탭 막대 그림 → 검은 쇠 받침 + 청동 아이콘 메달(가운데 전투만 크게)
+  const TBI = { merc: 'bi_helm', gear: 'bi_swords', home: 'bi_castle', up: 'bi_anvil', summon: 'bi_star' };
+  if (IMG.hud_bot) img('hud_bot', -10, HH - TABH - 4, W + 20, TABH + 10); else img('s_tabbar', 0, HH - TABH, W, TABH + 2);
+  TABS.forEach(([k, nm, ic], i) => { const r = TABR(i), on = LOB.tab === k, lock = tabLocked(k), cx = r.x + r.w / 2, big = k === 'home', d = big ? 66 : 50, cy = HH - TABH / 2 - (big ? 8 : 4) - (on ? 3 : 0);
+    if (IMG.hud_big) { img(big ? 'hud_big' : 'hud_small', cx - d / 2, cy - d / 2, d, d, on ? 1 : 0.85); ctx.save(); if (lock) ctx.filter = 'grayscale(1) brightness(0.45)'; else if (!on) ctx.filter = 'brightness(0.72)'; imgC(IMG[TBI[k]] ? TBI[k] : (ic || 'ic_battle'), cx, cy, d * 0.56, d * 0.56); ctx.restore(); }
+    if (lock) imgC('k_lock', cx, cy + 4, 30, 30);
+    else if (!on && k !== 'home' && TAB_OPEN[k] && !(SAVE.seen && SAVE.seen['tab_' + k])) redDot(cx + d / 2 - 6, cy - d / 2 + 6);   // 새로 열린 칸 = 빨간 점
+    fitText(nm, cx, HH - 12, 12, r.w - 8, on ? '#f3e6c8' : '#8f8aa3', '#0c0a14', 'center'); });
   if (LOB.panel) drawPanel();
   if (LOB.chal) drawChal();
   if (LOB.ret) { LOB.ret.t += 0.016; drawReturn(); }
@@ -1943,7 +1954,7 @@ function lobHome() {
   if (!LOB.hero) { LOB.hero = new Anim('hero'); LOB.hero.play(lobbyM('hero')); }
   // 위: 시안의 초상 테 + 이름 막대(전투력) · 오른쪽 위 = 길드(스테이지 5)
   img('s_portrait', 8 * SX, 10 * SX, 70 * SX, 74 * SX); imgC('s_face', 43 * SX, 42 * SX, 54 * SX, 54 * SX); text(String(Math.max(SAVE.best || 0, (SAVE.stage || 1) - 1) + 1), 43 * SX, 77 * SX, 13, '#fff6a0', '#0d0a2a');
-  img('s_namebar', 70 * SX, 14 * SX, 102 * SX, 23 * SX); imgC('ic_power', 86 * SX, 25.5 * SX, 24, 24); fitText(fmt(power()), 128 * SX, 26 * SX, 16, 70, '#fff6a0', '#0d0a2a', 'center');
+  img(IMG.hud_toast ? 'hud_toast' : 's_namebar', 70 * SX, 14 * SX, 102 * SX, 23 * SX); imgC(IMG.bi_bolt ? 'bi_bolt' : 'ic_power', 86 * SX, 25.5 * SX, 20, 20); fitText(fmt(power()), 128 * SX, 26 * SX, 15, 70, '#f3e6c8', '#0c0a14', 'center');
   { const b = SOCBTN(), lk = tabLocked('social'); img('s_ring', b.x, b.y, b.w, b.h, lk ? 0.6 : 1); ctx.save(); if (lk) ctx.filter = 'grayscale(1) brightness(0.5)'; imgC('ic_crown', b.x + b.w / 2, b.y + b.h / 2, b.w * 0.58, b.w * 0.58); ctx.restore(); if (lk) imgC('k_lock', b.x + b.w / 2, b.y + b.h / 2 + 3, 24, 24); }
   // 가운데: 양피지 띠 = 스테이지 숫자 · 지역 그림 대신 이름 짧게
   const by = HH - 250, py = by - 336;
@@ -1988,7 +1999,7 @@ const HTOWER = () => IMG.lobby_home_wall ? { x: HFX(412) - 30, y: HFY(372) - 30,
 function lobHomeWall() {
   if (!G || !G.home) startHome();
   img('s_portrait', 8 * SX, 10 * SX, 70 * SX, 74 * SX); imgC('s_face', 43 * SX, 42 * SX, 54 * SX, 54 * SX);
-  img('s_namebar', 70 * SX, 14 * SX, 102 * SX, 23 * SX); imgC('ic_power', 86 * SX, 25.5 * SX, 24, 24); fitText(fmt(power()), 128 * SX, 26 * SX, 16, 70, '#fff6a0', '#0d0a2a', 'center');
+  img(IMG.hud_toast ? 'hud_toast' : 's_namebar', 70 * SX, 14 * SX, 102 * SX, 23 * SX); imgC(IMG.bi_bolt ? 'bi_bolt' : 'ic_power', 86 * SX, 25.5 * SX, 20, 20); fitText(fmt(power()), 128 * SX, 26 * SX, 15, 70, '#f3e6c8', '#0c0a14', 'center');
   // 길 끝 보스: 그 스테이지 지역 보스가 서서 기다림 · 아래 양피지 = 「보스 도전 · 스테이지 N」
   const B = HB(), bk = (BOSSES[((SAVE.stage || 1) - 1) % 5] || BOSSES[0]).k; if (!LOB.bossA || LOB.bossA.who !== bk) { LOB.bossA = new Anim(bk); LOB.bossA.play('idle'); }
   ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', W / 2, B.fy - 50, 220, 170, 0.28 + 0.1 * Math.sin(LOB.t * 3)); ctx.globalCompositeOperation = 'source-over';
@@ -2185,7 +2196,7 @@ function lobSummon() {
     const a = LOB.sumPick != null ? 1 : f < 0.12 ? f / 0.12 : f > 0.88 ? (1 - f) / 0.12 : 1; ctx.globalAlpha = a; if (!LOB.sumHide) mercPic(id, W / 2, L0.ped + 2, L0.h / 1.12); ctx.globalAlpha = 1;   // sumHide = 관문이 캐릭터만 빼고 찍어 실제 그림 자리를 잴 때
     { const hi = IMG['hi_' + id]; if (hi) { const s2 = L0.h / hi.height, ww = hi.width * s2; lay.push({ n: MERCS[id].name + ' 그림', cx: W / 2, r: { x: W / 2 - ww * ((HI_BOX[id] || [])[4] || 0.5), y: L0.ped + 2 - hi.height * s2 * 1.015, w: ww, h: hi.height * s2 * 1.015 } }); } }
     const N = L0.name, D = L0.desc; fitText(MERCS[id].name, W / 2, N.y + N.h / 2, 22, N.w, '#ffe680', '#1a0f2e', 'center');   // 받침대 앞면에 새긴 이름(화면 가운데 · 왕관 그림은 뺌 — 글 가운데가 몸 가운데와 어긋나던 것)
-    { ctx.font = '15px "Jua","Malgun Gothic",sans-serif'; const tw = Math.min(D.w - 30, ctx.measureText(MERCS[id].d).width), gx = W / 2 - (tw + 28) / 2; imgC(EL_IC[ELEM[id]], gx + 11, D.y + D.h / 2, 22, 22); fitText(MERCS[id].d, gx + 28 + tw / 2, D.y + D.h / 2, 15, D.w - 30, MEL_COL[ELEM[id]], '#14104a', 'center'); }   // 속성 그림 + 설명을 한 덩어리로 가운데
+    { ctx.font = '15px ' + GFONT + ',"Malgun Gothic",sans-serif'; const tw = Math.min(D.w - 30, ctx.measureText(MERCS[id].d).width), gx = W / 2 - (tw + 28) / 2; imgC(EL_IC[ELEM[id]], gx + 11, D.y + D.h / 2, 22, 22); fitText(MERCS[id].d, gx + 28 + tw / 2, D.y + D.h / 2, 15, D.w - 30, MEL_COL[ELEM[id]], '#14104a', 'center'); }   // 속성 그림 + 설명을 한 덩어리로 가운데
     lay.push({ n: '이름', cx: W / 2, r: N }, { n: '설명', cx: W / 2, r: D });
     const P = L0.pity, p = Math.min(1, SAVE.pity / PITY); img('ui_prog', P.x, P.y, P.w, P.h); barFill(P.x, P.y - 2, P.w, P.h + 4, p, p >= 1 ? 'hue-rotate(-60deg)' : 'hue-rotate(40deg)'); imgC('ic_crown', P.x - 4, P.y + P.h / 2, 30, 30); text('전설까지 ' + Math.max(0, PITY - SAVE.pity) + '번', W / 2, P.y + P.h / 2, 14, '#ffffff', '#14104a');   // 천장: 남은 수를 말로
     lay.push({ n: '전설 줄', r: P });
@@ -2359,7 +2370,7 @@ const SHOP = [   // [이름, 값, 설명] — 기획서 유료 상품 사다리
 ];
 // 칸 안에 맞춰 쓰기: 넓으면 글씨를 13까지 줄이고(폰에서 10.5px 이상) 그래도 넓으면 뒤를 …로 자름(넘침 · 가림 금지)
 function fitText(str, x, y, size, maxw, fill, stroke, align = 'left') { str = tr(str);
-  const F = z => `${z}px "Jua","Malgun Gothic",sans-serif`; let z = size; ctx.font = F(z);
+  const F = z => `${z}px ${GFONT},"Malgun Gothic",sans-serif`; let z = size; ctx.font = F(z);
   while (z > 13 && ctx.measureText(str).width > maxw) { z -= 0.5; ctx.font = F(z); }
   let t = String(str); while (t.length > 1 && ctx.measureText(t).width > maxw) { t = t.slice(0, -2) + '…'; }
   text(t, x, y, z, fill, stroke, align);
@@ -3207,7 +3218,7 @@ function bootStart() {
   if (!bootUse()) { loadAll().then(() => requestAnimationFrame(loop)); return; }
   if (typeof liveLoad === 'function') liveLoad();   // [R37] 서버 설정 · 서버 시각(기다리지 않음)
   try { if (navigator.serviceWorker && location.protocol === 'https:' && !/claude|anthropic/.test(location.host)) navigator.serviceWorker.register('sw.js').then(r => { PUSH_REG = r; }).catch(() => {}); } catch (e) {}   // [R63] 설치형 앱 일꾼(오프라인 · 알림 하나로)
-  const font = (document.fonts && document.fonts.load) ? document.fonts.load('20px "Jua"').catch(() => {}) : Promise.resolve();
+  const font = (document.fonts && document.fonts.load) ? Promise.all(['Jua', 'GowunB', 'BHS'].map(f => document.fonts.load('20px "' + f + '"').catch(() => {}))) : Promise.resolve();
   Promise.all([font, bootLoad(BOOT_ART)]).then(() => {
     MODE = 'boot'; BOOT.run = new Anim('hero'); BOOT.run.play('run'); requestAnimationFrame(loop);
     const rest = ART.filter(f => !IMG[f.replace(/\.(webp|jpg|png)$/, '')]); BOOT.N = rest.length || 1;
