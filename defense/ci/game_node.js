@@ -568,6 +568,9 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
   if (m.K && m.K.armor) dmg *= /bolt|thunder/.test(kind || '') ? 1.4 : m.K.armor;   // 바위 거인: 번개에 약함
   if (m.K && m.K.guard && (kind === 'merc' || kind === 'basic') && m.state === 'walk') dmg *= m.K.guard;   // 방패 해골: 앞에서 오는 화살 · 칼은 반만(번개 · 얼음 · 레이저는 그대로 → 스킬 고르는 이유)
   if (m.phased) dmg *= 0.3;   // 망령이 흐려진 동안
+  if (m.under) dmg *= 0.1;   // [12-20] 땅속(모래 벌레 · 공허 촉수)
+  if (G.wardAll > 0 && !m.boss) dmg *= 0.5;   // 보스 「보호막」 기술
+  if (!m.K || !m.K.ward) for (const o of G.mobs) if (o !== m && o.K && o.K.ward && o.hp > 0 && o.state !== 'die' && Math.hypot(o.x - m.x, o.y - m.y) < o.K.ward[0]) { dmg *= o.K.ward[1]; break; }   // 곁의 보호막 몹(혈기사 · 성기사 · 저주술사)
   if (m.boss || m.elite) dmg *= META.bossMul || 1;   // 재능 「보스 사냥꾼」
   if (m.boss && HIT_EL[kind] && HIT_EL[kind] === bossOf().weak) { dmg *= NUM.weakX; col = 'crit'; if (G.log) G.log.weakHit = (G.log.weakHit || 0) + 1; }   // 약점
   if (m.hp <= 0) return;
@@ -581,8 +584,21 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
   if (m.hitCd <= 0 && m.state === 'walk') { m.state = 'hit'; m.a.play('hit', false, true, fitRate(m.who, 'hit', m.boss ? NUM.T.bossHit : NUM.T.mobHit)); m.hitCd = m.boss ? 2.2 : m.elite ? 3.5 : 0.9; }   // 정예는 덜 움찔함(12-19 · 맞을 때마다 멈춰 성벽까지 못 옴)
 }
 
+function bossSkill(m, B, K2) { const t = K2[0]; G.log.bsk = (G.log.bsk || 0) + 1; (G.log.bskK = G.log.bskK || {})[t] = ((G.log.bskK || {})[t] || 0) + 1; pushBanner({ txt: B.n + ' · ' + K2[2], icon: 'ic_skull', t: 0 }); sfx('b_' + m.kind + '_sk'); addFx('spark', m.x, m.y - m.h * 0.5, 120, 0.5);
+  if (t === 'guard') m.guardT = 3;
+  else if (t === 'raise') for (let j = 0; j < 2; j++) { const c = spawnMob(false, 'mob'); c.x = Math.max(70, Math.min(W - 70, m.x + (j ? 40 : -40))); c.y = m.y + 10; c.u = null; }
+  else if (t === 'freeze' || t === 'storm') { const L = G.mercs.filter(x => !(x.frozenT > 0)); for (let j = 0; j < (t === 'storm' ? 2 : 1) && L.length; j++) { const x = L.splice(Math.floor(rnd() * L.length), 1)[0]; x.frozenT = t === 'storm' ? 1.2 : 1.5; addFx('spark', x.x, x.y - 30, 80, 0.5); } }
+  else if (t === 'lava') { G.wall -= G.wallMax * 0.02; G.shake = 0.3; addFx('boom', W / 2, WALL_Y + 10, 160, 0.5); }
+  else if (t === 'meteor') { G.wall -= G.wallMax * (K2[3] || 0.025) * wallMul(); G.shake = 0.35; addFx('boom', W / 2 + (rnd() - 0.5) * 160, WALL_Y, 150, 0.5); }
+  else if (t === 'heal') { m.hp = Math.min(m.max, m.hp + m.max * (K2[3] || 0.06)); addFx('spark', m.x, m.y - m.h * 0.6, 150, 0.6); }
+  else if (t === 'summon') { const k = SHEET[K2[3]] ? K2[3] : 'mob'; for (let j = 0; j < 2; j++) { const c = spawnMob(false, k); c.x = Math.max(70, Math.min(W - 70, m.x + (j ? 44 : -44))); c.y = m.y + 12; c.u = null; } }
+  else if (t === 'blink') { addFx('spark', m.x, m.y - m.h * 0.5, 120, 0.4); m.y = Math.min(WALL_Y - 40, m.y + (K2[3] || 60)); addFx('spark', m.x, m.y - m.h * 0.5, 120, 0.4); }
+  else if (t === 'dash') m.dashT = 1.2;
+  else if (t === 'split') for (let j = 0; j < (K2[3] || 3); j++) (G.spawnQ = G.spawnQ || []).push({ kind: 'mob', x: m.x + (j - 1) * 30, y: m.y + 10, hp: m.max * 0.04 });
+  else if (t === 'ward') G.wardAll = 4; }
 function kill(m) {
   m.hp = 0; m.state = 'die'; m.a.play('die', false, true); G.kills++; if (!m.boss) { const KK = G.log.kk || (G.log.kk = {}); KK[m.kind] = (KK[m.kind] || 0) + 1; }
+  if (m.K && m.K.boom && !m.boomed) { m.boomed = 1; addFx('boom', m.x, m.y - m.h * 0.4, 110, 0.4); for (const o of G.mobs) if (o !== m && o.hp > 0 && o.state !== 'die' && Math.hypot(o.x - m.x, o.y - m.y) < 70) { o.hp -= m.max * m.K.boom[1]; if (o.hp <= 0) (G.boomQ = G.boomQ || []).push(o); } G.log.booms = (G.log.booms || 0) + 1; }   // [12-20] 먼저 잡으면 둘레 몹이 다침
   if (m.K && m.K.split && !m.small && G.state === 'play') for (let j = 0; j < m.K.split; j++) (G.spawnQ = G.spawnQ || []).push({ kind: m.kind, x: m.x + (j ? 18 : -18), y: m.y, hp: m.max * 0.22 });   // 독거미: 새끼 2마리
   if (m.boss) { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.d); sfx('vo_' + m.kind + '_d'); } if (m.elite && G.mode === 'tower') bossSay('탑 지기', '더 높이… 올 수 있겠나?');
   sfx(m.boss ? 'b_' + m.kind + '_die' : 'md_' + m.kind); if (!m.boss && !m.elite) { (G.log.ttk = G.log.ttk || []).push([m.hits || 1, +(G.t - (m.fh == null ? G.t : m.fh)).toFixed(2)]); } G.gold += Math.round(((towerRule() || {}).gold || 1) * (1 + 0.2 * ((G.cards || {}).gmag || 0) + 0.2 * ((G.cards || {}).evoGM || 0) + 0.6 * ((G.cards || {}).legGold || 0)) * (META.goldHour || 1) * (m.boss ? 300 : m.elite ? 80 : NUM.mobGold) * (META.goldMul || 1) * (G.mode === 'daily' ? G.rule.gold : 1) * ((G.syn || {}).gold || 1));   // 재능 「금화 주머니」
@@ -753,14 +769,17 @@ function update(dtReal) {
     m.hitCd -= dt; m.flash -= dt; m.slowT -= dt; if (m.sq > 0) m.sq -= dt;
     if (m.state === 'die') { m.dieT += dt; continue; }
     if (G.berserk && !m.berserk && m.state === 'walk' && m.y > TOP_Y) { m.berserk = true; m.state = 'roar'; m.a.play('skill', false, true, fitRate(m.who, 'skill', m.boss ? NUM.T.bossRoar : NUM.T.mobRoar)); }
-    const sp = m.speed * (m.berserk ? 1.35 : 1) * (m.slowT > 0 && !m.elite ? 0.6 : 1);   // 정예는 느려지지 않음(12-19 · 얼음에 묶여 성벽까지 못 오던 것)
+    const sp = m.speed * (m.berserk ? 1.35 : 1) * (m.dashT > 0 ? 2.6 : 1) * (m.slowT > 0 && !m.elite ? 0.6 : 1);   // 정예는 느려지지 않음(12-19 · 얼음에 묶여 성벽까지 못 오던 것)
     const K = m.K || {};
-    if (m.boss && m.hp > 0 && m.state !== 'die') { const B = BOSSES.find(b => b.k === m.kind); if (B && B.sk) { m.bskT = (m.bskT == null ? B.sk[1] * 0.35 : m.bskT) - dt; if (m.guardT > 0) m.guardT -= dt;
-      if (m.bskT <= 0) { m.bskT = B.sk[1]; const t = B.sk[0]; G.log.bsk = (G.log.bsk || 0) + 1; (G.log.bskK = G.log.bskK || {})[t] = ((G.log.bskK || {})[t] || 0) + 1; pushBanner({ txt: B.n + ' · ' + B.sk[2], icon: 'ic_skull', t: 0 }); sfx('b_' + m.kind + '_sk'); addFx('spark', m.x, m.y - m.h * 0.5, 120, 0.5);
-        if (t === 'guard') m.guardT = 3;
-        else if (t === 'raise') for (let j = 0; j < 2; j++) { const c = spawnMob(false, 'mob'); c.x = Math.max(70, Math.min(W - 70, m.x + (j ? 40 : -40))); c.y = m.y + 10; c.u = null; }
-        else if (t === 'freeze') { const L = G.mercs.filter(x => !(x.frozenT > 0)); if (L.length) { const x = L[Math.floor(rnd() * L.length)]; x.frozenT = 1.5; addFx('spark', x.x, x.y - 30, 80, 0.5); } }
-        else if (t === 'lava') { G.wall -= G.wallMax * 0.02; G.shake = 0.3; addFx('boom', W / 2, WALL_Y + 10, 160, 0.5); } } } }
+    // [12-20 R9] 새 특성 7: 재생 · 치유 · 순간이동 · 땅속 · 소환(폭발은 성벽 닿을 때 · 죽을 때 / 보호막은 hurt)
+    if (K.regen && m.hp > 0 && m.hp < m.max) { const h0 = m.hp; m.hp = Math.min(m.max, m.hp + m.max * K.regen * dt); G.log.regen = (G.log.regen || 0) + (m.hp - h0); }
+    if (K.heal) { m.healT = (m.healT == null ? K.heal[1] * 0.5 : m.healT) - dt; if (m.healT <= 0) { m.healT = K.heal[1]; let n = 0; for (const o of G.mobs) if (o !== m && !o.boss && o.hp > 0 && o.state !== 'die' && o.hp < o.max && Math.hypot(o.x - m.x, o.y - m.y) < K.heal[0]) { o.hp = Math.min(o.max, o.hp + o.max * K.heal[2]); n++; addFx('spark', o.x, o.y - o.h * 0.5, 40, 0.3); } if (n) G.log.heals = (G.log.heals || 0) + n; } }
+    if (K.blink && m.state === 'walk') { m.blT = (m.blT == null ? K.blink[0] : m.blT) - dt; if (m.blT <= 0) { m.blT = K.blink[0]; addFx('spark', m.x, m.y - m.h * 0.5, 50, 0.3); m.y = Math.min(WALL_Y - 30, m.y + K.blink[1]); addFx('spark', m.x, m.y - m.h * 0.5, 50, 0.3); G.log.blinks = (G.log.blinks || 0) + 1; } }
+    if (K.burrow) { const ph = (G.t + (m.x % 5)) % (K.burrow[0] + K.burrow[1]); m.under = m.state === 'walk' && ph < K.burrow[0]; }
+    if (K.summon && m.y > TOP_Y && G.state === 'play') { m.smT = (m.smT == null ? K.summon[0] * 0.6 : m.smT) - dt; if (m.smT <= 0) { m.smT = K.summon[0]; if (SHEET[K.summon[1]] && G.mobs.length < 40) { for (let j = 0; j < K.summon[2]; j++) (G.spawnQ = G.spawnQ || []).push({ kind: K.summon[1], x: m.x + (j ? 22 : -22), y: m.y + 6, hp: m.max * 0.35 }); G.log.summons = (G.log.summons || 0) + 1; } } }
+    // [12-20 R8] 보스 기술: 한 개(옛 다섯) 또는 여러 개 · 기술마다 따로 시간 · 종류 12(옛 4 + 치유 · 소환 · 순간이동 · 폭풍 · 운석 · 돌진 · 분열 · 보호막)
+    if (m.boss && m.hp > 0 && m.state !== 'die') { const B = BOSSES.find(b => b.k === m.kind); if (B && B.sk) { const SK = Array.isArray(B.sk[0]) ? B.sk : [B.sk]; m.bskA = m.bskA || SK.map(k => k[1] * 0.35); if (m.guardT > 0) m.guardT -= dt; if (m.dashT > 0) m.dashT -= dt;
+      SK.forEach((K2, si) => { if (K2[0] === 'split') { if (!m.splitDone && m.hp < m.max * 0.5) { m.splitDone = 1; bossSkill(m, B, K2); } return; } m.bskA[si] -= dt; if (m.bskA[si] <= 0) { m.bskA[si] = K2[1]; bossSkill(m, B, K2); } }); } }
     if (K.phase) { const ph = (G.t + (m.x % 7)) % K.phase[0]; m.phased = m.state === 'walk' && ph < K.phase[1]; }
     let spx = sp; if (K.charge && m.state === 'walk') { if (!m.charged && m.y > K.charge[0]) { m.charged = G.t; addFx('spark', m.x, m.y - m.h * 0.3, 60, 0.3); sfx('hit'); } if (m.charged && G.t - m.charged < K.charge[2]) spx = sp * K.charge[1]; }
     const stopY = K.range ? WALL_Y - K.range : 0;
@@ -776,12 +795,15 @@ function update(dtReal) {
     else if (m.state === 'atk') {
       if (K.range) { if (m.a.p > 0.55 && !m.dealt) { m.dealt = true; G.mshots.push({ x: m.x, y: m.y - m.h * 0.7, x0: m.x, y0: m.y - m.h * 0.7, ty: WALL_Y + 4, t: 0 }); sfx('m_' + m.kind); addFx('spark', m.x, m.y - m.h * 0.7, 46, 0.2); } if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', NUM.T.mobAtk)); } continue; }
       if (m.a.p > 0.55 && !m.dealt) { if (!m.boss) sfx('m_' + m.kind); m.dealt = true; G.wall -= (m.boss ? NUM.bossDmg * (G.mode === 'rush' ? NUM.rushDmg * (1 + 0.2 * (G.bn - 1)) : 1) * (m.dmgMul || 1) : NUM.mobDmg * (m.elite ? NUM.eliteDmg : 1)) * wallMul(); if (m.boss) { G.shake = 0.25; addFx('boom', m.x, WALL_Y + 10, 120, 0.4); } heroHit(); }
+      if (m.K && m.K.boom && m.dealt && !m.boomed && m.hp > 0 && !m.boss) { G.wall -= NUM.mobDmg * (m.K.boom[0] - 1) * wallMul(); G.shake = 0.3; addFx('boom', m.x, WALL_Y, 150, 0.5); G.log.wallBooms = (G.log.wallBooms || 0) + 1; m.boomed = 1; kill(m); continue; }   // [12-20] 성벽에 닿으면 크게 터짐
       if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk)); }
     }
     if (m.boss && !m.roared && m.hp < m.max * 0.5 && m.state !== 'die') { { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.h); sfx('vo_' + m.kind + '_h'); } m.roared = true; m.state = 'roar'; m.a.play('skill', false, true, fitRate(m.who, 'skill', NUM.T.bossRoar)); for (let i = 0; i < 6; i++) spawnMob(false).y = m.y - 20 - rnd() * 40; }
   }
   for (const q of G.mshots) { q.t += dt; q.y += 260 * dt; if (q.y >= q.ty && !q.done) { q.done = true; G.wall -= NUM.mobDmg * wallMul(); addFx('spark', q.x, q.ty, 50, 0.35); addFx('msplash', q.x, q.ty - 10, 70, 0.4); heroHit(); } }   // 주술사 해골불: 성벽에 맞으면 보통 몹 한 번 치기만큼
   G.mshots = G.mshots.filter(q => !q.done);
+  if (G.boomQ && G.boomQ.length) for (const o of G.boomQ.splice(0)) if (o.state !== 'die') kill(o);   // 폭발에 쓰러진 몹
+  if (G.wardAll > 0) G.wardAll -= dt;
   if (G.spawnQ && G.spawnQ.length) { for (const q of G.spawnQ.splice(0)) { const c = spawnMob(false, q.kind); c.small = 1; c.h *= 0.6; c.x = Math.max(70, Math.min(W - 70, q.x)); c.y = q.y; c.u = null; c.max = c.hp = q.hp; c.speed *= 1.25; c.baseRate *= 1.25 / 0.6; G.log.splits = (G.log.splits || 0) + 1; } }
   G.mobs = G.mobs.filter(m => !(m.state === 'die' && m.a.done && m.dieT > m.a.dur + 0.35));
   G.log.maxOnScreen = Math.max(G.log.maxOnScreen, G.mobs.length);
@@ -893,7 +915,7 @@ function stepAnims(dt, endOnly) {
 // 손님 손: 단추
 function doUp() { const c = NUM.upCost(G.upLv); if (G.gold < c) return false; G.gold -= c; G.upLv++; addFx('boom', G.hero.x, G.hero.y - 50, 90, 0.35); return true; }
 
-if (HEADLESS) { module.exports = { newGame, update, get G() { return G; }, choose, doUp, doSum, doMerc, botStep, mergeMerc, autoMerge, canMerge, NUM, CARDS, stats, META, MERCS, MOBK, hurt, BOSSES, SHEET }; }
+if (HEADLESS) { module.exports = { newGame, update, get G() { return G; }, choose, doUp, doSum, doMerc, botStep, mergeMerc, autoMerge, canMerge, NUM, CARDS, stats, META, MERCS, MOBK, hurt, BOSSES, SHEET, spawnMob, kill, REGION_NAME, regionsReady }; }
 
 // ---------- 바깥 화면(방치형 키우기) — 저장 · 용병 뽑기 · 장비 · 강화 · 방치 보상 · 스테이지 ----------
 // 숫자는 전부 시험용 · 대표님 허락 전. 조사(12-18): MIR4 소환 89.998/9.8/0.2% · 클래시 로얄 상자 · TFT 50회 천장 ·
