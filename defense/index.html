@@ -1417,7 +1417,7 @@ function render() {
     if (m.elite && m.hp > 0) img('ic_crown', m.x - 14, m.y - (m.h * CAM.s) - 26, 28, 22);
   }
   // 몹 체력 막대(드리미나 틀 + 빨간 채움) — 살아 있는 몹 전부(12-18 대표님 「체력은 왜 안 보여」) · 보스는 위쪽 큰 막대
-  for (const m of list) { if (m.boss || m.hp <= 0 || m.state === 'die') continue; const hpA = m.elite ? 1 : (m.hitT == null ? 0 : Math.max(0, Math.min(1, (BAR_SHOW - (G.t - m.hitT)) / 0.5))); if (hpA <= 0) continue; const w = m.elite ? 76 : Math.max(28, Math.min(54, (m.h * CAM.s) * 0.66)), hh = w * (m.elite ? 0.2 : 0.17), x = m.x - w / 2, y = m.y - (m.h * CAM.s) * (HQ && HQM[m.who] && SHEET[HQM[m.who]] ? 1.42 : 1) - (m.elite ? 34 : 8), r = Math.max(0, m.hp / m.max);
+  for (const m of list) { if (m.boss || m.hp <= 0 || m.state === 'die') continue; const hpA = m.elite || (SAVE && SAVE.barAll) ? 1 : (m.hitT == null ? 0 : Math.max(0, Math.min(1, (BAR_SHOW - (G.t - m.hitT)) / 0.5))); if (hpA <= 0) continue; const w = m.elite ? 76 : Math.max(28, Math.min(54, (m.h * CAM.s) * 0.66)), hh = w * (m.elite ? 0.2 : 0.17), x = m.x - w / 2, y = m.y - (m.h * CAM.s) * (HQ && HQM[m.who] && SHEET[HQM[m.who]] ? 1.42 : 1) - (m.elite ? 34 : 8), r = Math.max(0, m.hp / m.max);
     ctx.globalAlpha = hpA; img('hp_frame', x, y, w, hh); const F = IMG.hp_fill; if (F && r > 0) ctx.drawImage(F, 0, 0, F.width * r, F.height, x + w * 0.035, y + hh * 0.24, w * 0.93 * r, hh * 0.52); ctx.globalAlpha = 1; }   // [12-19] 떼가 많아 막대가 줄무늬처럼 겹치던 것 → 작게 · 다 찬 막대는 흐리게 · 채움은 그림을 잘라 그림(코드 네모 자르기 없음)
 
   if (G.bark && G.bark.m) { const b = G.bark, m = b.m, p = Math.min(1, b.t / 0.14), z = (p < 1 ? 0.5 + 0.6 * p : 1) * (b.t > 1.4 ? Math.max(0, 1 - (b.t - 1.4) / 0.2) : 1), bx = Math.max(105, Math.min(W - 105, m.x)), by = m.y - 118;   // 용병 말풍선(양피지 그림 + 짧은 외침)
@@ -1477,7 +1477,7 @@ function render() {
 
   // 피해 숫자(첫 화면 성벽에선 안 그림 — 숫자가 보스 · 글을 덮어 어수선)
   const placed = [];
-  for (const n of (G.home ? [] : HQ ? G.nums.filter(n => n.big) : G.nums)) {
+  for (const n of (HQ || G.home ? G.nums.filter(n => n.big) : G.nums)) {   // [12-20 21:04] 첫 화면도 큰 숫자(누르면 때리기 · 치명)
     const p = n.t / 0.9; const sz = (n.big ? 25 : 16) * (p < 0.12 ? 0.6 + p / 0.12 * 0.6 : 1.2 - 0.2 * p);
     const c = COL[n.col] || COL.white; ctx.globalAlpha = p > 0.7 ? 1 - (p - 0.7) / 0.3 : 1;
     { const yy = Math.max(TOP_Y + 6, n.y - 26 * p), side = yy < 350 ? W / 2 - (W / 2 - 104) / WS : W / 2 - (W / 2 - 34) / WS; const xx = Math.max(side, Math.min(W - side, n.x)); let y2 = yy; for (let k = 0; k < 4 && placed.some(q => Math.abs(q[0] - xx) < 44 && Math.abs(q[1] - y2) < 20); k++) y2 += 21; placed.push([xx, y2]); text(fmt(n.v), xx, y2, sz, c[0], c[1]); } ctx.globalAlpha = 1;
@@ -2025,13 +2025,15 @@ function lobHomeWall() {
   // 길 끝 보스: 그 스테이지 지역 보스가 서서 기다림 · 아래 양피지 = 「보스 도전 · 스테이지 N」
   const B = HB(), bk = (BOSSES[((SAVE.stage || 1) - 1) % 5] || BOSSES[0]).k; if (!LOB.bossA || LOB.bossA.who !== bk) { LOB.bossA = new Anim(bk); LOB.bossA.play('idle'); }
   ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', W / 2, B.fy - 50, 220, 170, 0.28 + 0.1 * Math.sin(LOB.t * 3)); ctx.globalCompositeOperation = 'source-over';
+  { const A = LOB.bossA; if (A.m === 'idle' && LOB.t > (LOB.bossNext || 0)) { const mv = (LOB.bossK = (LOB.bossK || 0) + 1) % 2 ? 'attack' : 'skill'; if (SHEET[bk] && SHEET[bk][mv]) A.play(mv, false, true); LOB.bossNext = LOB.t + 4 + Math.random() * 2; } else if (A.m !== 'idle' && A.done) A.play('idle'); const act = A.m !== 'idle'; if (act) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', W / 2, B.fy - 50, 260, 200, 0.22); ctx.globalCompositeOperation = 'source-over'; } }   // [12-20 21:04 대표님 「뒤 가운데 몬스터는 왜 가만히만 있냐」] 4~6초마다 몽둥이 휘두르기 · 울부짖기
   drawAnim(LOB.bossA, W / 2, B.fy, 104, false);
   { const z = 1 + 0.04 * Math.sin(LOB.t * 4); ctx.save(); ctx.translate(W / 2, B.py + 24); ctx.scale(z, z); if (IMG.hud_toast) { img('hud_toast', -118, -20, 236, 40); fitText('보스 도전 · 스테이지 ' + (SAVE.stage || 1), 0, 0, 16, 190, '#f3e6c8', '#0c0a14', 'center'); } else { img('s_parch', -110, -24, 220, 48); fitText('보스 도전 · 스테이지 ' + (SAVE.stage || 1), 0, 1, 17, 190, '#f3e6c8', '#0c0a14', 'center'); } ctx.restore(); }
   if (!(SAVE.best > 0) && !SAVE.firstGo) hand(W / 2, B.py + 24, '눌러서 싸움 시작', B.py + 52);   // [12-20 직접 해 본 사람 시험] 처음 온 손님이 첫 화면에서 무엇을 누를지 몰랐음(싸움이 저절로 도는 광장만 보임)
   // 성벽 아래 보물 더미(방치 보상): 쌓인 시간만큼 커짐 · 위에 금화 숫자 · 누르면 받기 창
   { const P = HPILE(), g = idleGold(NOW()); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', P.x + P.w / 2, P.y + P.h / 2, P.w * 1.8, P.h * 1.6, g > 0 ? 0.3 + 0.12 * Math.sin(LOB.t * 4) : 0.1); ctx.globalCompositeOperation = 'source-over';
-    imgC('ic_chest', P.x + P.w / 2, P.y + P.h / 2 + 4, P.s, P.s); imgC('fx_p_coin', P.x + 18, P.y + 6, 24, 24); fitText(fmt(g), P.x + 32, P.y + 7, 16, P.w, '#ffe680', '#14104a', 'left'); }
+    imgC('ic_chest', P.x + P.w / 2, P.y + P.h / 2 + 4, P.s, P.s); text('방치 보상', P.x + P.w / 2, P.y + P.h + 8, 13, '#c9f0ff', '#14104a'); imgC('fx_p_coin', P.x + 18, P.y + 6, 24, 24); fitText(fmt(g), P.x + 32, P.y + 7, 16, P.w, '#ffe680', '#14104a', 'left'); }
   drawSideBtns();
+  { const tk = typeof sideTourK === 'function' ? sideTourK() : null; if (tk) { const b = sideRect(tk); hand(b.x + b.w / 2, b.y + b.h / 2, SIDE_INFO[tk][1] + ' · 눌러 보기', b.y + b.h + 24); } }   // [12-20] 첫 싸움 뒤 안 열어 본 물건에 하나씩
   { const b = HTOWER(); img('s_ring', b.x, b.y, b.w, b.w); imgC('ic_skull', b.x + b.w / 2, b.y + b.w / 2, b.w * 0.56, b.w * 0.56); text('도전 탑', b.x + b.w / 2, b.y + b.w + 9, 13, '#c9f0ff', '#14104a'); }
   window.__LAY = [{ n: '보스', r: { x: B.x, y: B.y, w: B.w, h: B.h } }, { n: '보스 도전 글', r: { x: W / 2 - 110, y: B.py, w: 220, h: 48 } }, { n: '보물 더미', r: HPILE() }, { n: '도전 탑', r: (b => ({ x: b.x, y: b.y, w: b.w, h: b.h + 18 }))(HTOWER()) }, { n: '전투력', r: { x: 70 * SX, y: 14 * SX, w: 102 * SX, h: 23 * SX } },
     ...Object.keys(SIDE_ORDER).filter(k => k !== 'idle').map(k => { const b = sideRect(k); return { n: '단추 ' + SIDE_INFO[k][1], r: { x: b.x, y: b.y, w: b.w, h: b.h + 4 } }; })];
@@ -2308,6 +2310,7 @@ function tapLobby(x, y) {
     { const B = HB(); if (inRect(x, y, { x: B.x - 20, y: B.y, w: B.w + 40, h: B.h + 56 })) { SAVE.firstGo = 1; startBattle(); return; } }
     if (inRect(x, y, HPILE())) { openReturn(false); playSfx('u_tab'); return; }
     { const b = HTOWER(); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.w + 20 })) { if ((SAVE.best || 0) >= 2) LOB.chal = true; else toast('스테이지 2를 깨면 열려요'); return; } }
+    homeStrike(x, y);
     return;
   }
   if (LOB.tab === 'home') {
@@ -2355,6 +2358,16 @@ function tapLobby(x, y) {
     const K = sumKind(), f = K === 'merc' ? pullMerc : pullGear, nm = K === 'merc' ? '용병' : '장비 상자';
     [[1, 'x1'], [10, 'x10']].forEach(([n, k]) => { if (inRect(x, y, sbtn(k))) { SAVE.seenSumTip = 1; const r = f(n); if (r) { LOB.result = { title: nm + ' ' + n + '회', items: r, t: 0, again: { f, n, c: K === 'merc' ? (n === 10 ? COST.merc10 : COST.merc1) : (n === 10 ? COST.gear10 : COST.gear1) } }; playSfx(sumSnd(r.map(it => ({ g: it.g || it.grade || 0 })))); } else toast('보석이 모자람'); } });
   }
+}
+
+function homeStrike(x, y) {   // [12-20 21:04 대표님 「때려도 타격감이 거의 없다」] 첫 화면 싸움터를 누르면 가장 가까운 몹을 내리침: 번쩍 · 불꽃 · 큰 숫자 · 흔들림 · 소리
+  if (!G || !G.home || G.state !== 'play' || LOB.t < (LOB.strikeT || 0)) return; const wx = W / 2 + (x - W / 2) / WS, wy = y / WS;
+  let best = null, bd = 70; for (const m of G.mobs) { if (m.hp <= 0 || m.state === 'die' || m.boss) continue; const d = Math.hypot(m.x - wx, (m.y - m.h * 0.5) - wy); if (d < bd) { bd = d; best = m; } }
+  LOB.strikeT = LOB.t + 0.12; addFx('spark', wx, wy, 70, 0.3);
+  if (!best) { playSfx('tap'); return; }
+  const crit = Math.random() < 0.25, dmg = best.max * (crit ? 0.6 : 0.34); hurt(best, dmg, 'tap', crit ? 'gold' : 'white'); best.flash = 0.12; best.sq = 0.16;
+  addFx(crit ? 'boom' : 'spark', best.x, best.y - best.h * 0.5, crit ? 150 : 100, crit ? 0.45 : 0.35); addNum(best.x, best.y - best.h * 1.1, Math.round(dmg), crit ? 'gold' : 'white', true);
+  G.shake = Math.max(G.shake || 0, crit ? 0.22 : 0.1); playSfx('hit'); if (crit) playSfx('swing'); if (typeof buzz === 'function') buzz(crit ? 25 : 12); SAVE.homeTaps = (SAVE.homeTaps || 0) + 1;
 }
 
 // ---------- 로비 양옆 단추와 그 화면(12-18 · 남은일 「가짜 단추 금지 · 실제 화면과 함께」) ----------
@@ -2440,11 +2453,14 @@ function sideDot(k) {   // 받을 것이 있으면 빨간 점
   if (k === 'pass') { for (let i = 0; i < Math.min(PASS_N, S.pass.xp); i++) if (!S.pass.got[i]) return true; return false; }
   return false;
 }
+const SIDE_TOUR = ['quest', 'daily', 'mail', 'shop', 'pass'];
+function sideTourK() { if (!(homeWall() && LOB.tab === 'home') || !(SAVE.best > 0) || LOB.panel || LOB.ret || LOB.offer) return null; return SIDE_TOUR.find(k => !(SAVE.sideSeen || {})[k]) || null; }   // [12-20] 처음 손님: 첫 싸움 뒤 안 열어 본 물건에 하나씩 손가락
 function drawSideBtns() {
   for (const k of Object.keys(SIDE_ORDER)) { if (k === 'idle' && typeof homeWall === 'function' && homeWall() && LOB.tab === 'home') continue;   // 성벽 첫 화면: 방치 보상은 보물 더미가 맡음
     const b = sideRect(k), s = b.w, [ic, nm] = SIDE_INFO[k]; const ig = k === 'idle' ? idleGold(NOW()) : 0;
     const bob = (k === 'idle' && ig > 0) || sideDot(k) ? 1 + 0.04 * Math.sin(LOB.t * 5) : 1; ctx.save(); ctx.translate(b.x + s / 2, b.y + s / 2); ctx.scale(bob, bob); const ob = homeWall() && LOB.tab === 'home' && IMG['obj_' + k]; if (ob) { if (IMG.shadow) { ctx.globalAlpha = 0.55; imgC('shadow', 0, s * 0.42, s * 0.9, s * 0.22); ctx.globalAlpha = 1; } imgC('obj_' + k, 0, 0, s, s); } else imgC(SIDE_ART[k], 0, 0, s, s); ctx.restore();   // 받을 것이 있으면 단추가 콩닥
     if (k === 'idle' && ig > 0) fitText(fmt(ig), b.x + s / 2, b.y + s + 8, 13, s + 10, '#ffe680', '#14104a', 'center');   // [12-19] 이름 글씨 없앰 · 쌓인 금화 숫자만
+    if (homeWall() && LOB.tab === 'home' && k !== 'idle') text(nm, b.x + s / 2, b.y + s + 8, 13, '#c9f0ff', '#14104a');   // [12-20 21:04 대표님 「도전 탑 말고는 뭐가 뭔지 하나도 모르겠다」] 첫 화면 물건마다 이름표(도전 탑과 같은 모양)
     if (sideDot(k) || (k === 'idle' && ig > 0)) redDot(b.x + s - 7, b.y + 7);
   }
 }
@@ -2464,7 +2480,7 @@ const CCARD = i => { const cw = (PANEL.w - 48) / 2, ch = Math.max(66, Math.min(9
 function comboFaces(C) { const fr = id => IMG['front_' + id] ? 'front_' + id : 'hi_' + id; if (C.need) return C.need.map(fr); if (C.el) return C.el.map(e => ({ fire: 'fx_i_fire', ice: 'fx_i_ice', bolt: 'fx_i_bolt', wind: 'fx_swind' })[e]); return C.grade.map(g => 'frame_' + g); }
 function comboFx(C) { const k = Object.keys(C.fx)[0], ic = { fireR: 'fx_i_fire', steam: 'fx_i_fire', iceSlow: 'fx_i_ice', icePierce: 'fx_i_ice', chain: 'fx_i_bolt', boltDmg: 'fx_i_bolt', arrowDmg: 'fx_sarrow', arrowN: 'fx_sarrow', cd: 'fx_swind', bell: 'k_bell', all: 'k_star', gold: 'fx_p_coin' }[k] || 'k_star', m = C.d.match(/[+-]?\d+%/) || C.d.match(/\d+/); return [ic, m ? (m[0][0] === '+' || m[0][0] === '-' || m[0].includes('%') ? m[0] : '+' + m[0]) : '']; }
 const SNDB = r => [['sfx', '효과'], ['voice', '목소리'], ['music', '음악']].map(([c, nm], i) => [c, nm, { x: r.x + r.w - 3 * 76 + i * 76, y: r.y + 16, w: 72, h: 44 }]);
-const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '진동'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '약관'], ['ask', 'ic_mail', '문의'], ['lang', 'ic_daily', '언어']];
+const SETROWS = () => [['snd', 'ic_bell', '소리'], ['vib', 'k_shield', '보기'], ['acct', 'ic_merc', '계정'], ['save', 'k_chest', '저장'], ['terms', 'ic_quest', '약관'], ['ask', 'ic_mail', '문의'], ['lang', 'ic_daily', '언어']];
 const LANGS = [['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh-TW', '繁體中文']];   // [12-20 R60b] 번역이 90% 넘은 말만 · 누르면 다음 말로 바꾸고 다시 엶
 const QTABS = () => [0, 1, 2].map(i => ({ x: PANEL.x + 24 + i * ((PANEL.w - 48) / 3), y: PANEL.y + 74, w: (PANEL.w - 48) / 3 - 6, h: 46 }));
 const QROW = (i, top) => ({ x: PANEL.x + 18, y: PANEL.y + top + i * 66, w: PANEL.w - 36, h: 60 });
@@ -2498,7 +2514,8 @@ function drawPanel() {
     SETROWS().forEach(([key, ic, nm], i) => { const r = PROW(i), b = PBTN(r); rowBox(r, false); imgC(ic, r.x + 38, r.y + r.h / 2, 46, 46); text(nm, r.x + 74, r.y + r.h / 2, 18, '#ffffff', '#14104a', 'left');
       const on = key === 'snd' ? SND.on : key === 'vib' ? SAVE.vib !== 0 : null;
       if (key === 'snd') SNDB(r).forEach(([c, nm, bb]) => { const o = SND.on && !SND.mute[c]; img(o ? 'btn_gold' : 'btn_navy', bb.x, bb.y, bb.w, bb.h); text(nm, bb.x + bb.w / 2, bb.y + bb.h / 2 + 1, 14, '#ffffff', o ? '#0c0a14' : '#0d0a2a'); });   // [R52] 효과음 · 목소리 · 음악 따로
-      else if (on != null) { img(on ? 'btn_gold' : 'btn_navy', b.x, b.y, b.w, b.h); text(on ? '켬' : '끔', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', on ? '#0c0a14' : '#0d0a2a'); }
+      else if (on != null) { if (key === 'vib') { const b2 = { x: b.x - b.w - 8, y: b.y, w: b.w, h: b.h }, ba = !!SAVE.barAll; img(ba ? 'btn_gold' : 'btn_navy', b2.x, b2.y, b2.w, b2.h); text(ba ? '막대 늘' : '막대 잠깐', b2.x + b2.w / 2, b2.y + b2.h / 2 + 1, 15, '#ffffff', ba ? '#0c0a14' : '#0d0a2a'); }   // [12-20] 몹 체력 막대: 잠깐(맞은 뒤 2.5초 · 처음 값) / 늘
+        img(on ? 'btn_gold' : 'btn_navy', b.x, b.y, b.w, b.h); text(key === 'vib' ? (on ? '진동 켬' : '진동 끔') : on ? '켬' : '끔', b.x + b.w / 2, b.y + b.h / 2 + 1, key === 'vib' ? 15 : 17, '#ffffff', on ? '#0c0a14' : '#0d0a2a'); }
       else if (key === 'acct') { text(ac.type === 'google' ? '구글' : '손님', r.x + 160, r.y + r.h / 2, 15, '#c9f0ff', '#14104a', 'left'); if (ac.type !== 'google') { img('btn_gold', b.x, b.y, b.w, b.h); text('연결', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0c0a14'); } }
       else if (key === 'save') { text(ago < 0 ? '아직' : ago === 0 ? '방금' : ago + '분 전', r.x + 160, r.y + r.h / 2, 15, '#c9f0ff', '#14104a', 'left'); img('btn_navy', b.x, b.y, b.w, b.h); text('저장', b.x + b.w / 2, b.y + b.h / 2 + 1, 17, '#ffffff', '#0d0a2a'); }
       else if (key === 'terms') { const b2 = { x: b.x - b.w - 8, y: b.y, w: b.w, h: b.h }; img('btn_navy', b2.x, b2.y, b2.w, b2.h); text('이용약관', b2.x + b2.w / 2, b2.y + b2.h / 2 + 1, 15, '#ffffff', '#0d0a2a'); img('btn_navy', b.x, b.y, b.w, b.h); text('개인정보', b.x + b.w / 2, b.y + b.h / 2 + 1, 15, '#ffffff', '#0d0a2a'); }   // [12-20] 약관 두 줄 → 한 줄 두 단추(언어 줄 자리)
@@ -2595,7 +2612,7 @@ function tapPanel(x, y) {
   if (k === 'combo' && inRect(x, y, DEXCH())) { const ids = Object.keys(SAVE.mercs || {}), n = COMBOS.filter(C => comboOn(C, ids)).length, ms = DEX_MS.find(m => !(SAVE.dexGot || {})[m]); if (ms && n >= ms) { (SAVE.dexGot = SAVE.dexGot || {})[ms] = 1; toast('조합 ' + ms + '개 모음 · ' + give(DEX_REW(ms)) + ' 받음'); playSfx('chest'); saveNow(); } else if (ms) toast('조합 ' + ms + '개를 모으면 보석 ' + DEX_REW(ms)[1]); return; }
   if (k === 'combo') { const pages = Math.ceil(COMBOS.length / 12); if (inRect(x, y, CPGL())) { LOB.cpage = Math.max(0, (LOB.cpage || 0) - 1); playSfx('tap'); return; } if (inRect(x, y, CPGR())) { LOB.cpage = Math.min(pages - 1, (LOB.cpage || 0) + 1); playSfx('tap'); return; } }
   if (k === 'set') { SETROWS().forEach(([key], i) => { const r = PROW(i); if (!inRect(x, y, r)) return;
-      if (key === 'snd') { const hb = SNDB(r).find(z => inRect(x, y, z[2])); if (hb) { if (!SND.on) { soundToggle(); SND.mute[hb[0]] = true; } muteToggle(hb[0]); playSfx('u_tab'); } } else if (key === 'vib') { SAVE.vib = SAVE.vib === 0 ? 1 : 0; if (SAVE.vib) buzz(30); saveNow(); }
+      if (key === 'snd') { const hb = SNDB(r).find(z => inRect(x, y, z[2])); if (hb) { if (!SND.on) { soundToggle(); SND.mute[hb[0]] = true; } muteToggle(hb[0]); playSfx('u_tab'); } } else if (key === 'vib') { if (x < PBTN(r).x && x >= PBTN(r).x - PBTN(r).w - 8) { SAVE.barAll = SAVE.barAll ? 0 : 1; playSfx('u_tab'); saveNow(); return; } SAVE.vib = SAVE.vib === 0 ? 1 : 0; if (SAVE.vib) buzz(30); saveNow(); }
       else if (key === 'acct' && (SAVE.acct || {}).type !== 'google') { LOB.panel = null; MODE = 'title'; BOOT.t = 1; BOOT.login = { t: 0 }; }
       else if (key === 'save') { cloudPush(true).then(ok => toast(ok ? '저장했어요' : (window.claude ? '시험 링크는 이 기기에만 저장돼요' : '연결이 안 돼요'))); }
       else if (key === 'terms') { const b = PBTN(r), pv = x >= b.x; try { window.open((pv ? 'privacy' : 'terms') + '.html', '_blank'); } catch (e) {} }
@@ -2626,7 +2643,7 @@ function tapPanel(x, y) {
     const lv = Math.min(PASS_N, S.pass.xp); for (const { i, y: ry } of passRows()) { if (inRect(x, y, PL_FREE(ry)) && i < lv && !S.pass.got[i]) { S.pass.got[i] = 1; toast(give(passRew(i)) + ' 받음'); playSfx('u_claim'); saveNow(); } else if (inRect(x, y, PL_GOLD(ry))) toast('골드 패스를 열면 받아요'); }
   }
 }
-function tapSideBtn(x, y) { for (const k of Object.keys(SIDE_ORDER)) { if (k === 'idle' && typeof homeWall === 'function' && homeWall() && LOB.tab === 'home') continue; const b = sideRect(k); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.h + 18 })) {
+function tapSideBtn(x, y) { for (const k of Object.keys(SIDE_ORDER)) { if (k === 'idle' && typeof homeWall === 'function' && homeWall() && LOB.tab === 'home') continue; const b = sideRect(k); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.h + 18 })) { (SAVE.sideSeen = SAVE.sideSeen || {})[k] = 1;
   if (k === 'idle') { openReturn(false); return true; }   // [12-19] 방치 단추 = 돌아옴 창(받기 · 빠른 사냥)
   LOB.panel = k; playSfx(k === 'mail' ? 'u_mail' : 'tap'); return true; } } return false; }
 
