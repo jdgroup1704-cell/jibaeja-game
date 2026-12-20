@@ -2367,6 +2367,8 @@ function homeStrike(x, y) {   // [12-20 21:04 대표님 「때려도 타격감�
   if (!best) { playSfx('tap'); return; }
   const crit = Math.random() < 0.25, dmg = best.max * (crit ? 0.6 : 0.34); hurt(best, dmg, 'tap', crit ? 'gold' : 'white'); best.flash = 0.12; best.sq = 0.16;
   addFx(crit ? 'boom' : 'spark', best.x, best.y - best.h * 0.5, crit ? 150 : 100, crit ? 0.45 : 0.35); addNum(best.x, best.y - best.h * 1.1, Math.round(dmg), crit ? 'gold' : 'white', true);
+  { const h = G.hero; if (h && h.a && h.a.m !== 'skill') { h.face = best.x >= h.x ? 1 : -1; h.a.play('attack', false, true); } }   // 영웅이 그 몹 쪽으로 칼을 휘두름
+  LOB.combo = LOB.t - (LOB.comboT || -9) < 1.2 ? (LOB.combo || 0) + 1 : 1; LOB.comboT = LOB.t; if (LOB.combo >= 5 && LOB.combo % 5 === 0) { addFx('luck', best.x, best.y - best.h, 170, 0.6); G.shake = Math.max(G.shake || 0, 0.3); playSfx('swing'); }   // 연타 5 · 10 · 15 … 마다 크게 번쩍
   G.shake = Math.max(G.shake || 0, crit ? 0.22 : 0.1); playSfx('hit'); if (crit) playSfx('swing'); if (typeof buzz === 'function') buzz(crit ? 25 : 12); SAVE.homeTaps = (SAVE.homeTaps || 0) + 1;
 }
 
