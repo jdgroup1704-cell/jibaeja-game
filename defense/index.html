@@ -1317,7 +1317,7 @@ const HQW = { hero: 'herohq', archer: 'archerhq' }, HQWZ = {};   // 영웅 · �
 const BAR_SHOW = 2.5;   // [12-20 20:30 대표님 「모든 권한 · 조사해서 알아서」] 일반 몹 체력 막대는 맞은 뒤 2.5초만(0.5초에 걸쳐 사라짐) · 정예 · 보스는 늘 · 근거: 디펜스는 막대가 관례지만 떼가 많으면 화면이 줄무늬가 됨 → 맞은 몹만 보이는 방식(design/화면/체력막대.md)
 const HQM = { mob: 'mobhq', shield: 'shieldhq', orc: 'orchq', mage: 'magehq', bat: 'bathq', ghost: 'ghosthq', spider: 'spiderhq', imp: 'imphq', rock: 'rockhq', rider: 'riderhq', boss: 'bosshq', knightboss: 'knighthq', lichboss: 'lichhq', frostboss: 'frosthq', lavaboss: 'lavahq', hydraboss: 'hydrahq', pharaohboss: 'pharaohhq', griffonboss: 'griffonhq', captainboss: 'captainhq', mushboss: 'mushhq', steelboss: 'steelhq', admiralboss: 'admiralhq', clock: 'clockhq', bomber: 'bomberhq', sailor: 'sailorhq', anchor: 'anchorhq', gunner: 'gunnerhq', keg: 'keghq', shroom: 'shroomhq', spore: 'sporehq', toad: 'toadhq', shaman: 'shamanhq', mummy: 'mummyhq', worm: 'wormhq', harpy: 'harpyhq', wisp: 'wisphq' }, HQZ = { bat: 1.1, orc: 1.35, boss: 1.15, knightboss: 1.15, lichboss: 1.15, frostboss: 1.15, lavaboss: 1.15, hydraboss: 1.15, pharaohboss: 1.15, griffonboss: 1.15, captainboss: 1.15, mushboss: 1.15, steelboss: 1.15, admiralboss: 1.15 };   // 그려지는 크기 배율(박쥐는 날개가 넓어 작게)
 if (HQ) { Object.assign(SHEET, HQSHEET); for (const k in HQM) if (!SHEET[k] && HQSHEET[HQM[k]]) SHEET[k] = HQSHEET[HQM[k]]; }   // [12-20 R9] 지역 몹 · 보스는 옛 판이 없고 고급 판만 있음 → 그 이름으로도 고급 판을 씀(판이 있어야 나옴)   // [hq 시험 전용] 고급 해골 걷기 판(관문 목록 밖 · 모든 동작이 갖춰지면 sheets.json 으로)
-const ART = [...UI1219, 'ui_win.webp', 'ui_title.webp', 'ui_btn_main.webp', 'ui_btn_sub.webp', 'ui_row.webp', 'ui_row_on.webp', 'hud_num.webp', 'hud_prog.webp', 'hud_small.webp', ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_home_wall.webp', 'win_board.webp', 'hud_top.webp', 'hud_bot.webp', 'hud_toast.webp', 'hud_prog.webp', 'hud_big.webp', 'hud_small.webp', 'hud_pill.webp', 'hud_num.webp', ...['helm','anvil','bell','pause','ff','auto','clover','skull','castle','star','chest','swords','mail','gear','scroll','bolt'].map(k => 'bi_' + k + '.webp'), ...(HQ ? Object.entries(HQSHEET).flatMap(([k, v]) => ['run', 'hit', 'die', 'attack', 'idle'].filter(a => v[a]).map(a => v[a].py != null ? 'pk_' + k + '.webp' : k + '_' + a + '.webp')) : []), 'obj_mail.webp', 'obj_quest.webp', 'obj_daily.webp', 'obj_shop.webp', 'obj_idle.webp', 'obj_pass.webp', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'bg_r5.jpg', 'bg_r6.jpg', 'bg_r7.jpg', 'bg_r8.jpg', 'bg_r9.jpg', 'bg_r10.jpg', 'bg_r11.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
+const ART = [...UI1219, 'ui_win.webp', 'ui_title.webp', 'ui_btn_main.webp', 'ui_btn_sub.webp', 'ui_row.webp', 'ui_row_on.webp', 'hud_num.webp', 'hud_prog.webp', 'hud_small.webp', ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_home_wall.webp', 'win_board.webp', 'hud_top.webp', 'hud_bot.webp', 'hud_toast.webp', 'hud_prog.webp', 'hud_big.webp', 'hud_small.webp', 'hud_pill.webp', 'hud_num.webp', ...['helm','anvil','bell','pause','ff','auto','clover','skull','castle','star','chest','swords','mail','gear','scroll','bolt'].map(k => 'bi_' + k + '.webp'), ...(HQ ? Object.entries(HQSHEET).flatMap(([k, v]) => ['run', 'hit', 'die', 'attack', 'idle'].filter(a => v[a]).map(a => v[a].py != null ? 'pk_' + k + '.webp' : k + '_' + a + '.webp')) : []), 'obj_mail.webp', 'obj_quest.webp', 'obj_daily.webp', 'obj_shop.webp', 'obj_idle.webp', 'obj_pass.webp', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'bg_r5.jpg', 'bg_r6.jpg', 'bg_r7.jpg', 'bg_r8.jpg', 'bg_r9.jpg', 'bg_r10.jpg', 'bg_r11.jpg', 'amb_mist.jpg', 'amb_cloud.jpg', 'amb_steam.jpg', 'amb_sand.jpg', 'amb_ember.jpg', 'amb_snow.jpg', 'amb_spore.jpg', 'amb_spark.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
   .concat([0, 1, 2, 3].map(i => 'frame_' + i + '.webp')).concat([...Array(12).keys()].map(i => 'eq_' + i + '.webp')).concat(['archer', 'fire', 'frost', 'dwarf'].map(n => 'merc_' + n + '.webp'))
   .concat(CARDS.map(c => c.ic + '.webp'));
 for (const k of Object.keys(FXA)) ART.push('fxa_' + k + '.webp');
@@ -1391,6 +1391,51 @@ fit();
 // 지역 바뀜([생각-294] · 12-18 22:0x): 스테이지 이름 5곳마다 전용 싸움터(드리미나 · 같은 구도 · 테마만 바꿈) · 그림이 없으면 기본 bg
 function regionBg() { if (typeof G === 'undefined' || !G) return 'bg'; if (G.home && IMG.lobby_home_wall) return 'lobby_home_wall';   // [12-20] 첫 화면 성벽 전용 그림(드리미나 · 고정 ③)
   const r = regionIdx(); const k = r ? 'bg_r' + r : 'bg'; return IMG[k] ? k : 'bg'; }
+// [12-21 대표님 「나노바나나 · 블렌더 영상 보고 학습해」 → 배경 층 · 움직임] 지역마다 배경 위로 흐르는 안개 띠(s) · 떠다니는 알갱이(f)
+//   드리미나 검은 바탕 그림을 화면(screen) 섞기로 얹음 → 검정은 사라지고 빛만 남음 · 코드로 칠한 모양 없음 · 관문 tools/gate_amb.py
+//   s: [그림, 개수, 진하기, 높이 띠(0~1 · 화면 세로)] · f: [그림, 개수, 판 칸 수, 방향 up|down|drift, 진하기]
+const AMB = [
+  { s: [['amb_mist', 2, 0.22, 0.12, 0.5]], f: [['amb_spark', 16, 7, 'up', 0.75]] },      // 0 보랏빛 유적
+  { s: [['amb_mist', 2, 0.24, 0.1, 0.5]], f: [['amb_spark', 14, 7, 'up', 0.7]] },        // 1 마왕성
+  { s: [['amb_mist', 4, 0.34, 0.08, 0.62]], f: [] },                                     // 2 묘지
+  { s: [['amb_mist', 2, 0.2, 0.1, 0.5]], f: [['amb_snow', 28, 12, 'down', 1]] },      // 3 얼음 성채
+  { s: [], f: [['amb_ember', 30, 12, 'up', 1]] },                                      // 4 용암
+  { s: [['amb_mist', 5, 0.36, 0.08, 0.7]], f: [] },                                      // 5 늪
+  { s: [['amb_sand', 3, 0.2, 0.1, 0.45]], f: [] },                                       // 6 모래 무덤
+  { s: [['amb_cloud', 3, 0.34, 0.04, 0.4], ['amb_mist', 2, 0.22, 0.3, 0.66]], f: [] },   // 7 하늘 섬
+  { s: [['amb_mist', 3, 0.3, 0.1, 0.62]], f: [['amb_spark', 8, 7, 'up', 0.5]] },         // 8 유령 항구
+  { s: [], f: [['amb_spore', 22, 12, 'up', 0.8]] },                                      // 9 포자 숲
+  { s: [['amb_steam', 4, 0.32, 0.2, 0.7]], f: [['amb_ember', 10, 12, 'up', 0.55]] },     // 10 증기 공장
+  { s: [['amb_mist', 5, 0.34, 0.08, 0.7]], f: [] },                                      // 11 물안개 해안
+];
+function ambHash(i, k) { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }
+function ambDraw(layer) {   // layer 0 = 몹 아래 안개 띠 · 1 = 몹 위 알갱이
+  if (G.home || typeof regionIdx !== 'function') return; const A = AMB[regionIdx()]; if (!A) return;
+  const t = G.t || 0; ctx.save(); ctx.globalCompositeOperation = 'screen';
+  if (layer === 0) for (const [k, n, al, y0, y1] of A.s) {
+    const im = IMG[k]; if (!im) continue; const iw = im.width, ih = im.height;
+    for (let i = 0; i < n; i++) {
+      const r1 = ambHash(i, 1), r2 = ambHash(i, 2), sc = 0.8 + 0.6 * r2, w = (k === 'amb_steam' ? 110 : 300) * sc, h = w * ih / iw;
+      if (k === 'amb_steam') {   // 증기: 양옆 땅에서 피어올라 사라짐
+        const per = 5 + 2 * r1, p = ((t / per) + r2) % 1, x = (i % 2 ? W - 70 - 40 * r1 : 70 + 40 * r1) - w / 2, y = H * y1 - h * 0.6 - p * 120;
+        ctx.globalAlpha = al * Math.sin(p * Math.PI); ctx.drawImage(im, x, y, w, h); continue;
+      }
+      const sp = (7 + 9 * r1) * (i % 2 ? -1 : 1), span = W + w, x = (((t * sp + r2 * span) % span) + span) % span - w, y = H * (y0 + (y1 - y0) * ((i + 0.5) / n)) - h / 2 + Math.sin(t * 0.3 + i) * 6;
+      ctx.globalAlpha = al * (0.75 + 0.25 * Math.sin(t * 0.5 + i * 1.7)); ctx.drawImage(im, x, y, w, h);
+    }
+  }
+  if (layer === 1) for (const [k, n, cells, dir, al] of A.f) {
+    const im = IMG[k]; if (!im) continue; const cs = im.height;
+    for (let i = 0; i < n; i++) {
+      const r1 = ambHash(i, 3), r2 = ambHash(i, 4), r3 = ambHash(i, 5), c = Math.floor(r3 * cells), s = 9 + 17 * r2 * r2, sp = 14 + 26 * r1;
+      const span = H * 0.8 + 40, q = ((t * sp + r2 * span) % span), y = dir === 'down' ? q - 20 : H * 0.78 - q, x = W * r1 + Math.sin(t * (0.5 + r3) + i) * 14;
+      ctx.globalAlpha = al * (0.55 + 0.45 * Math.sin(t * (1.3 + r3) + i * 2.1)) * Math.min(1, q / 60, (span - q) / 60);
+      ctx.drawImage(im, c * cs, 0, cs, cs, x - s / 2, y - s / 2, s, s);
+    }
+  }
+  ctx.restore();
+}
+
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 바깥(폰이 9:16 보다 길 때): 배경 그림을 크게 흐리게 깔아 빈칸을 없앰
@@ -1403,6 +1448,7 @@ function render() {
   // [12-20 15:4x 대표님 「2.5D 를 고급스럽게」] ?look=hq 시험: 배경을 통째로 누르지 않고(채도 0.5 는 그림을 흙빛 · 싸구려로 만듦) 가장자리만 어둡게(비네트) · 작은 숫자 숨김 — 실제 화면 전후 비교용(대표님 고르시기 전엔 기본값 안 바꿈)
   ctx.filter = G.home || HQ ? (HQ && !G.home ? 'saturate(0.85) brightness(0.8) contrast(1.08)' : 'none') : 'saturate(0.5) brightness(0.72) contrast(1.08)'; img(regionBg(), 0, 0, W, H); ctx.filter = 'none';
   if (HQ) { const g = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.22, W / 2, H * 0.55, H * 0.72); g.addColorStop(0, 'rgba(10,6,30,0)'); g.addColorStop(1, 'rgba(10,6,30,0.62)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }   // [12-19 땡땡 마법사에서 배움] 배경은 누르고(채도 · 밝기 ↓) 캐릭터 · 스킬만 튀게 — 유료 게임의 「대비」
+  ambDraw(0);   // [12-21] 흐르는 안개 띠(몹 아래)
 
   // 몹 · 영웅(아래에 있는 것이 앞)
   const list = G.mobs.slice().sort((a, b) => a.y - b.y);
@@ -1425,6 +1471,7 @@ function render() {
 
   if (G.bark && G.bark.m) { const b = G.bark, m = b.m, p = Math.min(1, b.t / 0.14), z = (p < 1 ? 0.5 + 0.6 * p : 1) * (b.t > 1.4 ? Math.max(0, 1 - (b.t - 1.4) / 0.2) : 1), bx = Math.max(105, Math.min(W - 105, m.x)), by = m.y - 118;   // 용병 말풍선(양피지 그림 + 짧은 외침)
     ctx.save(); ctx.translate(bx, by); ctx.scale(z, z); if (IMG.hud_toast) { img('hud_toast', -78, -24, 156, 36); text(b.txt, 0, -6, 14, '#f3e6c8', '#0c0a14'); } else { img('s_parch', -70, -26, 140, 46); text(b.txt, 0, -4, 15, '#f3e6c8', '#0c0a14'); }   /* [12-20] 양피지 말풍선 → 쇠 알림 판 */ ctx.restore(); }
+  ambDraw(1);   // [12-21] 떠다니는 알갱이(몹 위 · 효과 아래)
   // 효과(더하기 섞기: 검은 바탕 그림이 빛만 남음)
   ctx.globalCompositeOperation = 'lighter';
   for (const w of G.whirls || []) { const s = 70 * w.big; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(w.x + 6 * Math.sin(w.t * 9), w.y); ctx.scale(1 + 0.08 * Math.sin(w.t * 14), 1); imgC('fx_i_tornado', 0, 0, s, s * 1.15, 0.9); ctx.restore(); }   // [12-19] 회오리(길을 거슬러 올라감)
