@@ -476,7 +476,9 @@ function stats() {
   return S;
 }
 
-const WALL_Y = 606, TOP_Y = 200;   // [12-19] 몹 출발 150 → 200(돌길 끝 다리 · 제목 띠 · 파동 띠 · 왼쪽 단추에서 떨어지게) · 성벽까지 걸리는 시간은 같게 빠르기를 456/406 만큼 줄임
+// [12-20 18:3x 구도 시험 2] ?cam=성벽화면높이,몹크기,싸움터길이 (예: ?cam=0.8,1.2,1.1) · 성벽 높이는 화면만(카메라) · 몹 크기는 그림 · 싸움터 길이는 몹이 나오는 자리(빠르기 같음 = 성벽까지 시간이 길이만큼) · 고른 값(12-20 18:5x): 성벽 화면 76%(그대로 · 74% 는 당긴 만큼 몹 나오는 자리가 위 알림 판에 붙음) · 몹 그림 1.2배 · 길이 1(로봇: 길이 1.2 는 빈틈 7.4~7.6초로 늘고 0.85 는 성벽 최저 40~44%로 어려워짐 · 크기 · 카메라는 숫자 같음 → 화면으로 고름: 용병 · 몹이 커 보이고 가운데 빈 들이 줄어듦)
+const CAM = (() => { const a = String(qget('cam') || '').split(',').map(Number); return { f: a[0] > 0 ? a[0] : 0.7575, s: a[1] > 0 ? a[1] : 1.2, l: a[2] > 0 ? a[2] : 1 }; })();
+const WALL_Y = 606, TOP_Y = Math.round(WALL_Y - 406 * CAM.l);   // [12-19] 몹 출발 150 → 200(돌길 끝 다리 · 제목 띠 · 파동 띠 · 왼쪽 단추에서 떨어지게) · 성벽까지 걸리는 시간은 같게 빠르기를 456/406 만큼 줄임
 // [12-19 대표님 「몬스터가 배경 그림 위를 그냥 밟고 옴」] 지역 배경마다 돌길을 재서(그림 900×1600 → 싸움터 450×800 · 격자 사진으로 잼) 걷는 몹은 돌길 안에서만 걷게 함
 //   [위쪽(y150) 가운데 · 반폭, 아래쪽(y600) 가운데 · 반폭] · 0 수정 폐허 · 1 보랏빛 성문 · 2 해골 묘지 · 3 얼음 탑 · 4 골렘 굴 · 박쥐(나는 몹)와 보스는 빼고
 // [12-20 15:0x] 넓은 들판으로 몹이 퍼지자(화살 · 범위 기술이 한 번에 맞히는 몹이 줄어) 밤의 추격 끝까지 38% → 0% · 오늘의 한 판 이김 ↓ → 옛 난이도로 되돌림: nightUp 1.8 → 1.67(끝까지 44% · 옛 38%) · dailyHp 1.2 → 0.92 · 박쥐 떼는 날아서 길 넓이와 상관없으니 hp 1.6 → 2.1(옛 실제 체력 1.6×1.2 ≈ 2.1×0.92 유지) · 같은 관문 · 같은 목표로 확인
@@ -1387,26 +1389,27 @@ function render() {
   ctx.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * OX, DPR * OY);
   let sx = 0, sy = 0; if (G.shake > 0) { sx = (Math.random() - 0.5) * 10 * G.shake / 0.3; sy = (Math.random() - 0.5) * 10 * G.shake / 0.3; }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HH); ctx.clip(); ctx.translate(W / 2 + sx, sy); ctx.scale(WS, WS); ctx.translate(-W / 2, 0);   // 싸움터: 화면 높이에 맞춰 같은 비율로 키움
+  { const c = camZ(); if (c[0] !== 1) { ctx.translate(W / 2, c[1]); ctx.scale(c[0], c[0]); ctx.translate(-W / 2, -c[1]); } }   // [12-20 구도 시험 2] 카메라: 성벽이 화면 몇 %에 오는지(배경이 화면을 늘 덮게 1배 이상으로만 당김)
   // [12-20 15:4x 대표님 「2.5D 를 고급스럽게」] ?look=hq 시험: 배경을 통째로 누르지 않고(채도 0.5 는 그림을 흙빛 · 싸구려로 만듦) 가장자리만 어둡게(비네트) · 작은 숫자 숨김 — 실제 화면 전후 비교용(대표님 고르시기 전엔 기본값 안 바꿈)
   ctx.filter = G.home || HQ ? (HQ && !G.home ? 'saturate(0.85) brightness(0.8) contrast(1.08)' : 'none') : 'saturate(0.5) brightness(0.72) contrast(1.08)'; img(regionBg(), 0, 0, W, H); ctx.filter = 'none';
   if (HQ) { const g = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.22, W / 2, H * 0.55, H * 0.72); g.addColorStop(0, 'rgba(10,6,30,0)'); g.addColorStop(1, 'rgba(10,6,30,0.62)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }   // [12-19 땡땡 마법사에서 배움] 배경은 누르고(채도 · 밝기 ↓) 캐릭터 · 스킬만 튀게 — 유료 게임의 「대비」
 
   // 몹 · 영웅(아래에 있는 것이 앞)
   const list = G.mobs.slice().sort((a, b) => a.y - b.y);
-  for (const m of list) {
+  for (const m of list) {   // [12-20 구도 시험 2] 몹은 그림만 CAM.s 배로 크게(싸움 계산의 키는 그대로 — 키를 바꾸면 모드 난이도가 바뀌던 것을 관문이 막음)
     let al = m.state === 'die' ? Math.max(0, 1 - Math.max(0, m.dieT - m.a.dur) / 0.35) : 1;
-    const lift = m.K && m.K.fly ? m.K.fly + ((SHEET[m.who] && SHEET[m.who].bob) ? SHEET[m.who].bob * m.h / 2 : 4) * Math.sin(G.t * 5 + m.x) : 0; if (lift && m.state !== 'die' && IMG.shadow) img('shadow', m.x - m.h * 0.4, m.y - m.h * 0.08, m.h * 0.8, m.h * 0.18, 0.45 * al);   // 박쥐: 땅엔 그림자만 · 몸은 떠 있음
+    const lift = m.K && m.K.fly ? m.K.fly + ((SHEET[m.who] && SHEET[m.who].bob) ? SHEET[m.who].bob * (m.h * CAM.s) / 2 : 4) * Math.sin(G.t * 5 + m.x) : 0; if (lift && m.state !== 'die' && IMG.shadow) img('shadow', m.x - (m.h * CAM.s) * 0.4, m.y - (m.h * CAM.s) * 0.08, (m.h * CAM.s) * 0.8, (m.h * CAM.s) * 0.18, 0.45 * al);   // 박쥐: 땅엔 그림자만 · 몸은 떠 있음
     if (m.phased) al *= 0.42;   // 망령 흐려짐(덜 맞음)
     if (m.under) al *= 0.22;   // [12-20] 땅속
     const sq = m.sq > 0 ? m.sq / 0.16 : 0; if (sq) { ctx.save(); ctx.translate(m.x, m.y - lift); ctx.scale(1 + 0.16 * sq, 1 - 0.14 * sq); ctx.translate(-m.x, -(m.y - lift)); }   // [12-19 살아 있게] 맞으면 납작 → 튀어 돌아옴
     const hq = HQ && HQM[m.who] && SHEET[HQM[m.who]] && IMG[HQM[m.who] + '_run'] ? HQM[m.who] : null;
-    if (hq) { const am = SHEET[hq][m.a.m] && IMG[hq + '_' + m.a.m] ? m.a.m : 'run', R = SHEET[hq][am]; drawAnim({ who: hq, m: am, frame: () => am === 'run' ? Math.floor((G.t * R.fps + m.x * 0.13) % R.n) : Math.min(R.n - 1, Math.floor(m.a.t / Math.max(0.01, m.a.dur) * R.n)) }, m.x, m.y - lift, m.h * (HQZ[m.who] || 1.5), false, al, m.flash > 0 ? 'brightness(2.2)' : (m.slowT > 0 ? 'hue-rotate(160deg) saturate(1.4)' : 'brightness(1.18) drop-shadow(0 0 1.6px rgba(225,205,255,0.95))')); if (sq) ctx.restore(); if (m.elite && m.hp > 0) img('ic_crown', m.x - 14, m.y - m.h * (HQZ[m.who] || 1.5) - 26, 28, 22); continue; }   // [hq 시험] 고급 2.5D 해골(드리미나 그림 → 걷는 영상 → 한 주기 10칸) · 1.5배 · 가장자리 빛(어두운 갑옷이 바닥에 묻히지 않게)
-    drawAnim(m.a, m.x, m.y - lift, m.h, false, al, m.flash > 0 ? 'brightness(2.2)' : (m.slowT > 0 ? 'hue-rotate(160deg) saturate(1.4)' : (m.elite ? 'hue-rotate(300deg) saturate(1.6) brightness(1.05)' : (m.berserk ? 'saturate(1.5) hue-rotate(-20deg)' : null))));
+    if (hq) { const am = SHEET[hq][m.a.m] && IMG[hq + '_' + m.a.m] ? m.a.m : 'run', R = SHEET[hq][am]; drawAnim({ who: hq, m: am, frame: () => am === 'run' ? Math.floor((G.t * R.fps + m.x * 0.13) % R.n) : Math.min(R.n - 1, Math.floor(m.a.t / Math.max(0.01, m.a.dur) * R.n)) }, m.x, m.y - lift, (m.h * CAM.s) * (HQZ[m.who] || 1.5), false, al, m.flash > 0 ? 'brightness(2.2)' : (m.slowT > 0 ? 'hue-rotate(160deg) saturate(1.4)' : 'brightness(1.18) drop-shadow(0 0 1.6px rgba(225,205,255,0.95))')); if (sq) ctx.restore(); if (m.elite && m.hp > 0) img('ic_crown', m.x - 14, m.y - (m.h * CAM.s) * (HQZ[m.who] || 1.5) - 26, 28, 22); continue; }   // [hq 시험] 고급 2.5D 해골(드리미나 그림 → 걷는 영상 → 한 주기 10칸) · 1.5배 · 가장자리 빛(어두운 갑옷이 바닥에 묻히지 않게)
+    drawAnim(m.a, m.x, m.y - lift, (m.h * CAM.s), false, al, m.flash > 0 ? 'brightness(2.2)' : (m.slowT > 0 ? 'hue-rotate(160deg) saturate(1.4)' : (m.elite ? 'hue-rotate(300deg) saturate(1.6) brightness(1.05)' : (m.berserk ? 'saturate(1.5) hue-rotate(-20deg)' : null))));
     if (sq) ctx.restore();
-    if (m.elite && m.hp > 0) img('ic_crown', m.x - 14, m.y - m.h - 26, 28, 22);
+    if (m.elite && m.hp > 0) img('ic_crown', m.x - 14, m.y - (m.h * CAM.s) - 26, 28, 22);
   }
   // 몹 체력 막대(드리미나 틀 + 빨간 채움) — 살아 있는 몹 전부(12-18 대표님 「체력은 왜 안 보여」) · 보스는 위쪽 큰 막대
-  for (const m of list) { if (m.boss || m.hp <= 0 || m.state === 'die') continue; const w = m.elite ? 76 : Math.max(28, Math.min(54, m.h * 0.66)), hh = w * (m.elite ? 0.2 : 0.17), x = m.x - w / 2, y = m.y - m.h * (HQ && HQM[m.who] && SHEET[HQM[m.who]] ? 1.42 : 1) - (m.elite ? 34 : 8), r = Math.max(0, m.hp / m.max);
+  for (const m of list) { if (m.boss || m.hp <= 0 || m.state === 'die') continue; const w = m.elite ? 76 : Math.max(28, Math.min(54, (m.h * CAM.s) * 0.66)), hh = w * (m.elite ? 0.2 : 0.17), x = m.x - w / 2, y = m.y - (m.h * CAM.s) * (HQ && HQM[m.who] && SHEET[HQM[m.who]] ? 1.42 : 1) - (m.elite ? 34 : 8), r = Math.max(0, m.hp / m.max);
     ctx.globalAlpha = r >= 0.999 && !m.elite ? 0.5 : 1; img('hp_frame', x, y, w, hh); const F = IMG.hp_fill; if (F && r > 0) ctx.drawImage(F, 0, 0, F.width * r, F.height, x + w * 0.035, y + hh * 0.24, w * 0.93 * r, hh * 0.52); ctx.globalAlpha = 1; }   // [12-19] 떼가 많아 막대가 줄무늬처럼 겹치던 것 → 작게 · 다 찬 막대는 흐리게 · 채움은 그림을 잘라 그림(코드 네모 자르기 없음)
 
   if (G.bark && G.bark.m) { const b = G.bark, m = b.m, p = Math.min(1, b.t / 0.14), z = (p < 1 ? 0.5 + 0.6 * p : 1) * (b.t > 1.4 ? Math.max(0, 1 - (b.t - 1.4) / 0.2) : 1), bx = Math.max(105, Math.min(W - 105, m.x)), by = m.y - 118;   // 용병 말풍선(양피지 그림 + 짧은 외침)
@@ -1429,7 +1432,7 @@ function render() {
     ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang + Math.PI / 2); if (b.len < 1100) imgC('fx_boom', 0, -b.len, w * 1.8, w * 1.8, a * bk * 0.5); if (!fxa('laser', G.t * 14 + b.x, -w, -b.len, w * 2, b.len, a * bk * 0.8)) { img('fx_laser', -w / 2, -b.len, w, b.len, a * bk); img('fx_laser', -w * 0.9, -b.len, w * 1.8, b.len, a * 0.35 * bk * bk); } ctx.restore(); ctx.filter = 'none';
   }
   for (const f of G.fx) {
-    if (f.t < 0) continue; const p = f.t / f.life;
+    if (f.t < 0) continue; const p = f.t / f.life; ctx.globalCompositeOperation = 'lighter';   // [12-20 18:4x] 효과 그림(검은 바탕 RGB)은 늘 더하기로 — 앞 효과가 source-over 로 바꿔 두면 검은 네모가 보이던 일(관문 gate_fx_black)
     if (f.k === 'orb') { const q = Math.max(0, Math.min(1, f.t / f.life)); if (f.t >= 0) { const ox = f.x0 + (f.tx - f.x0) * q, oy = f.y0 + (f.ty - f.y0) * q - Math.sin(q * Math.PI) * 60; ctx.globalCompositeOperation = 'lighter'; for (let k = 3; k >= 1; k--) { const qq = Math.max(0, q - k * 0.07), tx2 = f.x0 + (f.tx - f.x0) * qq, ty2 = f.y0 + (f.ty - f.y0) * qq - Math.sin(qq * Math.PI) * 60; imgC('fx_boom', tx2, ty2, 30 - k * 5, 30 - k * 5, 0.25 * (4 - k) / 3); } ctx.globalCompositeOperation = 'source-over'; { const qn = Math.min(1, q + 0.03), nx = f.x0 + (f.tx - f.x0) * qn, ny = f.y0 + (f.ty - f.y0) * qn - Math.sin(qn * Math.PI) * 60; ctx.save(); ctx.translate(ox, oy); ctx.rotate(Math.atan2(ny - oy, nx - ox) + Math.PI / 2); imgC('fx_sfire', 0, 0, 30, 58); ctx.restore(); } } continue; }   // 불덩이 그림이 날아가는 쪽을 봄   // [12-19] 불덩이: 포물선 + 꼬리 잔상(그림만 · 코드 도형 없음)
     if (f.k === 'bolt' && f.from && p >= 0) { const dx = f.x - f.from.x, dy = f.y - f.from.y, L = Math.hypot(dx, dy) || 1, ww = Math.max(26, Math.min(70, L * 0.22)); ctx.save(); ctx.translate(f.from.x, f.from.y); ctx.rotate(Math.atan2(dy, dx) - Math.PI / 2); ctx.globalCompositeOperation = 'lighter'; img('fx_bolt', -ww / 2, 0, ww, L, (1 - p) * 0.9); ctx.restore(); imgC('fx_boom', f.x, f.y, 34, 34, 0.7 * (1 - p)); continue; }   // [12-19 대표님 「누굴 공격하는지 모르겠고」] 번개 = 쏜 자리(손 · 앞 몹)에서 맞는 몹까지 이어진 줄기
     if (f.k === 'bolt') { const top = -10; const hh = f.y + 40 - top; const ww = hh * 0.5 * LVX('bolt'); if (!fxa('bolt', p, f.x - ww / 2, top, ww, hh)) img('fx_bolt', f.x - ww / 2, top, ww * 1.06, hh - 10, (1 - p) * 0.7 * (Math.random() < 0.3 ? 0.6 : 1)); }
@@ -1779,7 +1782,8 @@ function tap(px, py) {
   else { const w = toWorld(x, y), m = mercAt(w.x, w.y); if (m) G.drag = { m, wx: w.x, wy: w.y, sx: w.x, sy: w.y, moved: false }; else G.sel = null; }
 }
 // 싸움터 좌표(화면 높이에 맞춰 커진 것을 되돌림) · 용병 잡기
-function toWorld(x, y) { return { x: (x - W / 2) / WS + W / 2, y: y / WS }; }
+function camZ() { if (typeof G !== 'undefined' && G && G.home) return [1, 0]; const f = CAM.f; if (f > 0.765) return [f * H / WALL_Y, 0]; if (f < 0.75) return [(H - f * H) / (H - WALL_Y), H]; return [1, 0]; }   // [줌, 기준 y]
+function toWorld(x, y) { const c = camZ(), wx = (x - W / 2) / WS + W / 2, wy = y / WS; return { x: (wx - W / 2) / c[0] + W / 2, y: (wy - c[1]) / c[0] + c[1] }; }
 function mercAt(wx, wy) { let best = null, bd = 40; for (const m of (G && G.mercs) || []) { const d = Math.abs(wx - m.x); if (d < bd && wy > m.y - 90 && wy < m.y + 20) { bd = d; best = m; } } return best; }
 function dragMove(px, py) { if (!G || !G.drag) return; const x = (px - OX) / SC, y = (py - OY) / SC, w = toWorld(x, y); G.drag.wx = w.x; G.drag.wy = w.y; if (Math.hypot(w.x - G.drag.sx, w.y - G.drag.sy) > 12) G.drag.moved = true; }
 function dragEnd(px, py) { if (!G || !G.drag) return; const d = G.drag; G.drag = null; const x = (px - OX) / SC, y = (py - OY) / SC, w = toWorld(x, y);
