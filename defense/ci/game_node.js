@@ -952,6 +952,8 @@ const IDLE_CAP_H = 8;
 
 let SAVE;
 const STORE = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+const SKEY = (typeof location !== 'undefined' && /[?&]ptest=/.test(location.search)) ? 'def_meta_ptest' : 'def_meta_v1';   // [12-20 ② 사람 시험판] 시험 손님은 저장을 따로 · 열 때마다 처음부터(대표님 진짜 저장은 그대로)
+if (SKEY === 'def_meta_ptest') try { STORE && STORE.removeItem(SKEY); } catch (e) {}
 const RB_MIN = 9, RB_PER = 0.02, RB_K = 6;   // [12-19 R81 30일 로봇] 0.15 → 0.02: 첫 환생 한 번에 공격 ×11.8 · 7일 뒤 ×67 → 환생이 모든 성장을 덮어 보석 · 동료 · 장비가 거의 안 보임(고래 7일 61 vs 무과금 52). 0.02 = 첫 환생 ×2.4 · 이후 차곡차곡
 //   // 환생: 9스테이지부터 · 넘은 스테이지마다 환생석 6개 · 1개 = 공격 · 성벽 +15%(시험용 · 허락 전)
 function freshSave() {
@@ -961,7 +963,7 @@ function freshSave() {
 }
 function loadSave() {
   SAVE = null;
-  try { const t = STORE && STORE.getItem('def_meta_v1'); if (t) SAVE = JSON.parse(t); } catch (e) { SAVE = null; }
+  try { const t = STORE && STORE.getItem(SKEY); if (t) SAVE = JSON.parse(t); } catch (e) { SAVE = null; }
   if (!SAVE || SAVE.v !== 1) SAVE = freshSave();
   { const F = freshSave(); for (const k of Object.keys(F)) if (SAVE[k] === undefined || (typeof F[k] === 'number' && !Number.isFinite(SAVE[k]))) SAVE[k] = F[k]; }   // [12-19] 빠진 칸 · 숫자 아닌 값은 처음 값으로(NaN 이 화면에 「NaN%」로 나오던 것 · 옛 저장 지킴)
   migrateGear(); migrateMerc();
@@ -972,7 +974,7 @@ function migrateMerc() { for (const m of Object.values(SAVE.mercs || {})) if (!m
 function migrateGear() { const E = SAVE.equip = SAVE.equip || {}; if ('acc' in E) { if (!E.ring) E.ring = E.acc; delete E.acc; } if (!('neck' in E)) E.neck = null; if (!('ring' in E)) E.ring = null;
   const fix = it => { if (!it) return; if (it.slot === 'acc') it.slot = 'ring'; if (!it.el) { it.el = ['fire', 'ice', 'bolt'][(it.uid || 0) % 3]; it.name = GNAME[it.el][it.slot]; } };
   GSL.forEach(k => fix(E[k])); (SAVE.bag || []).forEach(fix); }
-function saveNow() { SAVE.last = Date.now(); try { STORE && STORE.setItem('def_meta_v1', JSON.stringify(SAVE)); } catch (e) {} }
+function saveNow() { SAVE.last = Date.now(); try { STORE && STORE.setItem(SKEY, JSON.stringify(SAVE)); } catch (e) {} }
 
 // 장비 한 개의 효과(%) — 강화 1단계마다 +10%
 function gearVal(it) { return it ? SLOTS[it.slot].base[it.g] * (1 + 0.1 * (it.lv - 1)) : 0; }
