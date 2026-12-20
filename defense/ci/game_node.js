@@ -574,6 +574,7 @@ const wallMul = () => (G.crisis && G.crisis.k === 'crack' ? 2 : 1);
 // ---------- [12-21 손맛] 정본 design/화면/손맛.md · 관문 tools/gate_feel.js ----------
 // 근거(오늘 조사): 스마시 브라더스 = 피해에 비례해 멈춤 · 멈춘 동안 옆으로 떨림 / 하데스 = 칠 때마다 30~50ms / 손맛 안내서 = 4~8프레임 · 20프레임 넘으면 고장처럼 보임
 // 방치형은 1초에 수십 번 맞으므로: 보통 맞음 = 맞은 몹만 3프레임(그림만) · 화면 전체 멈춤 = 큰 한 방에만(간격 0.5초) · 느린 화면 0.3초 = 2.5초에 한 번까지
+const HOME_MAX = 16;   // [12-21] 첫 화면 싸움 몹 상한(05:40 사진: 몹 떼가 화면을 덮음)
 const FEEL = { mobStop: [3, 5], glob: { big: 3, msk: 5, elite: 5, boss: 6 }, gapGlob: 0.5, slowBig: 0.3, gapSlow: 4, vib: { big: 18, msk: 30, elite: 35, boss: [60, 40, 120], wall: 25 }, vibGap: 0.25, vibBigGap: 1.2, mobGap: 0.1, sndGap: 0.07, bigCut: 0.25 };   // FEEL_LINE
 const FR = 1 / 60;
 function feelLog(k, v) { if (!G.log) return; const L = G.log.feel || (G.log.feel = []); if (L.length < 20000) L.push([+(G.real || 0).toFixed(4), k, v]); }
@@ -640,7 +641,7 @@ function addNum(x, y, v, col, big) {   // 가까이 막 뜬 같은 색 숫자는
   const o = G.nums.find(n => n.t < 0.35 && Math.abs(n.x - x) < 52 && Math.abs(n.y - y) < 30);   // [12-19 「숫자가 겹쳐 보여」] 색이 달라도 가까우면 하나로(큰 쪽 색)
   if (o) { if (v > o.v) o.col = col; o.v += v; o.big = o.big || big; o.t = Math.min(o.t, 0.08); return; }
   for (let k = 0; k < 4 && G.nums.some(n => n.t < 0.6 && Math.abs(n.x - x) < 56 && Math.abs(n.y - y) < 24); k++) y -= 24;   // 아직 떠 있는 숫자와 겹치면 위로 비킴
-  G.nums.push({ x, y, v, col, big, t: 0 }); if (G.nums.length > 8) G.nums.shift(); }
+  G.nums.push({ x, y, v, col, big, t: 0 }); if (G.nums.length > 8) G.nums.shift(); { const B = G.nums.filter(n => n.big); for (let i = 0; i < B.length - 4; i++) B[i].big = false; } }   // [12-21 깔끔함] 큰 숫자는 한 화면 4개까지(오래된 것부터 작게)
 function addFx(k, x, y, s, life, rot = 0) { G.fx.push({ k, x, y, s, life, t: 0, rot }); }
 
 // ---------- 카드 고르기 ----------
@@ -793,7 +794,8 @@ function update(dtReal) {
   if (G.mode === 'stage' && G.boss && G.boss.hp > 0) { const b = G.boss; G.bossT = (G.bossT || 0) + dt;
     if (!b.ph3 && b.hp < b.max * 0.3) { b.ph3 = 1; b.speed *= 1.4; b.baseRate *= 1.4; G.shake = 0.4; pushBanner({ txt: '보스 광폭화!', icon: 'ic_skull', t: 0 }); }
     if (!b.enr && G.bossT > NUM.bossEnrage) { b.enr = 1; b.speed *= 1.5; b.baseRate *= 1.5; b.dmgMul = 1.5; pushBanner({ txt: '보스가 분노했다!', icon: 'ic_skull', t: 0 }); } }
-  if (G.spawnLeft > 0) { G.spawnT -= dt; if (G.spawnT <= 0) { { const k = pickKind(G.wave); if (k !== 'mob' && !G.seen[k]) { G.seen[k] = 1; pushBanner({ txt: '새 몬스터 · ' + MOBK[k].name, icon: 'ic_skull', t: 0 , next: MOB_TIP[k] }); } spawnMob(false, k); } G.spawnLeft--; G.spawnT = ((G.mode === 'stage' ? NUM.stWaveLen * 0.7 / NUM.stCrowd : NUM.waveLen * 0.8)) / NUM.waveMobs(Math.min(10, G.wave)); } }
+  // [12-21 05:49 깔끔함] 첫 화면 싸움은 살아 있는 몹 HOME_MAX 마리까지만(장식 싸움 · 밸런스 관문 밖)
+  if (G.spawnLeft > 0 && !(G.home && G.mobs.filter(o => o.hp > 0 && o.state !== 'die').length >= HOME_MAX)) { G.spawnT -= dt; if (G.spawnT <= 0) { { const k = pickKind(G.wave); if (k !== 'mob' && !G.seen[k]) { G.seen[k] = 1; pushBanner({ txt: '새 몬스터 · ' + MOBK[k].name, icon: 'ic_skull', t: 0 , next: MOB_TIP[k] }); } spawnMob(false, k); } G.spawnLeft--; G.spawnT = ((G.mode === 'stage' ? NUM.stWaveLen * 0.7 / NUM.stCrowd : NUM.waveLen * 0.8)) / NUM.waveMobs(Math.min(10, G.wave)); } }
 
   // 몹
   for (const m of G.mobs) {
