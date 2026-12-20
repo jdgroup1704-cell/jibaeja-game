@@ -583,7 +583,7 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
   if (m.hp <= 0) return;
   const CN = G.cards || {}, crit = rnd() < NUM.critP + (META.critAdd || 0) + ((regionRule() || {}).crit || 0) + 0.06 * (CN.crit || 0) + 0.15 * (CN.legCrit || 0); const d = Math.round(dmg * (0.9 + rnd() * 0.2) * (crit ? NUM.critX + (META.critDmg || 0) + 0.4 * (CN.evoCL || 0) + 0.5 * (CN.legCrit || 0) : 1)); if (crit) col = 'crit';
   m.hp -= d; m.flash = 0.08; m.sq = 0.16; if (!m.boss && !m.elite && m.state === 'walk' && m.y > TOP_Y) m.y -= 1.2; G.log.dmg[kind] = (G.log.dmg[kind] || 0) + d; G.dacc = (G.dacc || 0) + d;   // [12-19 살아 있게] 맞으면 찌그러짐 + 살짝 밀림
-  m.hits = (m.hits || 0) + 1; if (kind !== 'sum' && kind !== 'judg') sfx('hit'); if (m.fh == null) m.fh = G.t;   // 몇 대 · 몇 초 버텼나(12-18 「몹이 너무 빨리 죽음」 재는 값)
+  m.hits = (m.hits || 0) + 1; m.hitT = G.t; if (kind !== 'sum' && kind !== 'judg') sfx('hit'); if (m.fh == null) m.fh = G.t;   // 몇 대 · 몇 초 버텼나(12-18 「몹이 너무 빨리 죽음」 재는 값)
   const showN = m.boss || crit || (kind !== 'sum' && kind !== 'judg') || rnd() < 0.3;   // 한 방 때는 숫자를 30%만(화면이 숫자로 덮이지 않게 · 치명타 · 보스는 늘 보임)
   if (showN && !(m.numT > G.t - 0.25)) { m.numT = G.t; addNum(m.x + (rnd() - 0.5) * 20, m.y - m.h * 0.9, d, col, crit || m.boss); }   // 같은 몹 숫자는 0.25초에 하나만
   if (m.hp <= 0 && m.boss && G.mode === 'raid') { G.raidSum = (G.raidSum || 0) + m.max; G.raidPh = (G.raidPh || 1) + 1; m.max = Math.round(m.max * NUM.raidUp); m.hp = m.max; pushBanner({ txt: '보스 ' + G.raidPh + '단계!', icon: 'ic_skull', t: 0, next: '더 단단해졌어요' }); sfx('b_' + m.kind + '_sk'); return; }   // [R19] 레이드 보스는 쓰러지지 않고 단계가 오름(넣은 피해 = 점수)
