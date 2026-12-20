@@ -1,6 +1,6 @@
 {
- "name": "최후의 성벽",
- "short_name": "최후의 성벽",
+ "name": "성벽지기 — 새벽종 디펜스",
+ "short_name": "성벽지기",
  "start_url": "./index.html",
  "display": "fullscreen",
  "orientation": "portrait",

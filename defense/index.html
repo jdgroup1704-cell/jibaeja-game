@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b1030"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="최후의 성벽"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="art/icon_192.png"><link rel="icon" href="art/icon_192.png">
-<title>최후의 성벽 — 방치 디펜스</title>
+<meta name="theme-color" content="#0b1030"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="성벽지기"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="art/icon_192.png"><link rel="icon" href="art/icon_192.png">
+<title>성벽지기 — 새벽종 디펜스</title>
 <meta name="claude:search" content="보라빛 성벽을 지키는 세로형 모바일 방치형 디펜스 게임의 시험판입니다. 아래 성벽의 영웅과 용병이 내려오는 몹을 막으며 스킬 카드 세 장 중 하나를 고르고, 스테이지를 깨면 쉬지 않고 다음 스테이지로 이어집니다. 로비에서 용병 뽑기 · 장비 · 강화 · 무한 탑 같은 도전을 합니다. 타워 디펜스, 로그라이크 스킬 고르기 게임과 비슷합니다.">
 <style>@font-face{font-family:'Jua';src:url('art/font_jua.woff2') format('woff2');font-display:block}@font-face{font-family:'GowunB';src:url('art/font_gowun_b.woff2') format('woff2');font-display:block}@font-face{font-family:'BHS';src:url('art/font_bhs.woff2') format('woff2');font-display:block}html,body{margin:0;height:100%;background:#0b1030;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}canvas{display:block;touch-action:none}#safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style>
 </head><body><div id="safe"></div><canvas id="cv"></canvas><script>
@@ -1354,7 +1354,7 @@ function text(s, x, y, size, fill = '#fff', stroke = '#1a1446', align = 'center'
 }
 const TINT = {}; function tint(c, to, k) { const key = c + to + k; if (TINT[key]) return TINT[key]; let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c || ''); if (!m) return c; let h = m[1]; if (h.length === 3) h = h.split('').map(q => q + q).join(''); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), f = q => Math.round(q + (to - q) * k); return (TINT[key] = 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'); }
 // [12-20 ⑤ 창 재질 통일] 옛 보라 띠 · 금테 남색 판 · 금 단추 → 같은 재질(검은 단조 쇠 + 낡은 청동 테 · 드리미나 판 ui_*)로 모든 창에서 한 번에 · 9칸으로 잘라 늘려도 모서리 안 깨짐(관문 gate_skin: 옛 그림이 화면에 그려지면 막힘)
-const SKIN = { ui_panel: ['ui_win', 120, 0.42], pnl_tall: ['ui_win', 120, 0.42], ui_ribbon: ['ui_title', 100], ui_banner: ['ui_title', 100], s_parch: ['ui_title', 100], btn_gold: ['ui_btn_main', 80], btn_navy: ['ui_btn_sub', 80], ui_tab: ['ui_row', 55], ui_tab_on: ['ui_row_on', 55], s_ring: ['hud_small', 0], ui_prog: ['hud_prog', 36], ui_bar: ['hud_prog', 36], ui_round: ['hud_small', 0], s_portrait: ['hud_small', 0], ui_card: ['hud_num', 50], ui_btn_blue: ['ui_btn_sub', 80], ui_btn_purple: ['ui_btn_main', 80], tab_on: ['ui_row_on', 55], tab_off: ['ui_row', 55], btn_gray: ['ui_btn_sub', 80], ui_hex: ['hud_num', 50] };
+const SKIN = { ui_panel: ['ui_win', 120, 0.42], pnl_tall: ['ui_win', 120, 0.42], ui_ribbon: ['ui_title', 100], ui_banner: ['ui_title', 100], s_parch: ['ui_title', 100], btn_gold: ['ui_btn_main', 80], btn_navy: ['ui_btn_sub', 80], ui_tab: ['ui_row', 55], ui_tab_on: ['ui_row_on', 55], s_ring: ['hud_small', 0], ui_prog: ['hud_prog', 36], ui_bar: ['hud_prog', 36], ui_round: ['hud_small', 0], s_portrait: ['hud_small', 0], ui_card: ['hud_num', 50], ui_btn_blue: ['ui_btn_sub', 80], ui_btn_purple: ['ui_btn_main', 80], tab_on: ['ui_row_on', 55], slot_blue: ['hud_num', 50], tab_off: ['ui_row', 55], btn_gray: ['ui_btn_sub', 80], ui_hex: ['hud_num', 50] };
 function nineImg(i, x, y, w, h, c, z = 0.62) { const s = Math.min(c, i.width / 3, i.height / 3), d = Math.min(s * z, w / 3, h / 3), sw = i.width - 2 * s, sh = i.height - 2 * s, dw = w - 2 * d, dh = h - 2 * d;
   for (const [sx, sW, dx, dW] of [[0, s, 0, d], [s, sw, d, dw], [i.width - s, s, w - d, d]]) for (const [sy, sH, dy, dH] of [[0, s, 0, d], [s, sh, d, dh], [i.height - s, s, h - d, d]]) if (dW > 0 && dH > 0) ctx.drawImage(i, sx, sy, sW, sH, x + dx, y + dy, dW, dH); }
 function img(k, x, y, w, h, a = 1) { const S = SKIN[k], j = S && IMG[S[0]]; if (j) { if (a !== 1) ctx.globalAlpha = a; if (S[1]) nineImg(j, x, y, w, h, S[1], S[2]); else ctx.drawImage(j, x, y, w, h); ctx.globalAlpha = 1; if (window.__SKIN) window.__SKIN[k] = (window.__SKIN[k] || 0) + 1; return; } const i = IMG[k]; if (!i) return; if (a !== 1) ctx.globalAlpha = a; ctx.drawImage(i, x, y, w, h); ctx.globalAlpha = 1; if (window.__SKIN && SKIN[k]) window.__SKIN['옛:' + k] = (window.__SKIN['옛:' + k] || 0) + 1; }
@@ -1420,7 +1420,7 @@ function render() {
     ctx.globalAlpha = r >= 0.999 && !m.elite ? 0.5 : 1; img('hp_frame', x, y, w, hh); const F = IMG.hp_fill; if (F && r > 0) ctx.drawImage(F, 0, 0, F.width * r, F.height, x + w * 0.035, y + hh * 0.24, w * 0.93 * r, hh * 0.52); ctx.globalAlpha = 1; }   // [12-19] 떼가 많아 막대가 줄무늬처럼 겹치던 것 → 작게 · 다 찬 막대는 흐리게 · 채움은 그림을 잘라 그림(코드 네모 자르기 없음)
 
   if (G.bark && G.bark.m) { const b = G.bark, m = b.m, p = Math.min(1, b.t / 0.14), z = (p < 1 ? 0.5 + 0.6 * p : 1) * (b.t > 1.4 ? Math.max(0, 1 - (b.t - 1.4) / 0.2) : 1), bx = Math.max(105, Math.min(W - 105, m.x)), by = m.y - 118;   // 용병 말풍선(양피지 그림 + 짧은 외침)
-    ctx.save(); ctx.translate(bx, by); ctx.scale(z, z); if (IMG.hud_toast) { img('hud_toast', -78, -24, 156, 36); text(b.txt, 0, -6, 14, '#f3e6c8', '#0c0a14'); } else { img('s_parch', -70, -26, 140, 46); text(b.txt, 0, -4, 15, '#1c1850', '#f4e6c8'); }   /* [12-20] 양피지 말풍선 → 쇠 알림 판 */ ctx.restore(); }
+    ctx.save(); ctx.translate(bx, by); ctx.scale(z, z); if (IMG.hud_toast) { img('hud_toast', -78, -24, 156, 36); text(b.txt, 0, -6, 14, '#f3e6c8', '#0c0a14'); } else { img('s_parch', -70, -26, 140, 46); text(b.txt, 0, -4, 15, '#f3e6c8', '#0c0a14'); }   /* [12-20] 양피지 말풍선 → 쇠 알림 판 */ ctx.restore(); }
   // 효과(더하기 섞기: 검은 바탕 그림이 빛만 남음)
   ctx.globalCompositeOperation = 'lighter';
   for (const w of G.whirls || []) { const s = 70 * w.big; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(w.x + 6 * Math.sin(w.t * 9), w.y); ctx.scale(1 + 0.08 * Math.sin(w.t * 14), 1); imgC('fx_i_tornado', 0, 0, s, s * 1.15, 0.9); ctx.restore(); }   // [12-19] 회오리(길을 거슬러 올라감)
@@ -1637,7 +1637,7 @@ function drawTips() {
   const T = curTip(); if (!T) return; const b = 8 * Math.sin(G.t * 7), tx = T.x2 != null ? T.x + (T.x2 - T.x) * ((G.t * 0.7) % 1) : T.x;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', tx, T.y + (T.up ? -8 : 8), 70, 70, 0.4); ctx.restore();
   ctx.save(); ctx.translate(tx, T.up ? T.y + 12 + b : T.y - 10 - b); if (!T.up) ctx.rotate(Math.PI); imgC('fx_p_up', 0, 0, 46, 46); ctx.restore();   // 금빛 화살표가 콩콩 짚음
-  const ly = T.up ? T.y + 64 : T.y - 74, lx = Math.max(110, Math.min(W - 110, T.x)); if (IMG.hud_toast) { img('hud_toast', lx - 116, ly - 20, 232, 40); fitText(T.t, lx, ly, 14, 190, '#f3e6c8', '#0c0a14', 'center'); } else { img('s_parch', lx - 104, ly - 22, 208, 44); fitText(T.t, lx, ly - 2, 15, 180, '#1c1850', '#f4e6c8', 'center'); }
+  const ly = T.up ? T.y + 64 : T.y - 74, lx = Math.max(110, Math.min(W - 110, T.x)); if (IMG.hud_toast) { img('hud_toast', lx - 116, ly - 20, 232, 40); fitText(T.t, lx, ly, 14, 190, '#f3e6c8', '#0c0a14', 'center'); } else { img('s_parch', lx - 104, ly - 22, 208, 44); fitText(T.t, lx, ly - 2, 15, 180, '#f3e6c8', '#0c0a14', 'center'); }
 }
 // [12-19 로드맵 R73 · 근거: 궁수의 전설 · AFK 저니 = 지면 「어디를 올리면 되는지」 한 곳을 짚어 줌(막힌 채 그만두지 않게)] 진 판 도움: 지금 바로 올릴 수 있는 곳 하나
 function helpTip() {
@@ -1983,7 +1983,7 @@ function lobHome() {
     if (on) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', gx, gy, 220, 70, 0.3 + 0.12 * Math.sin(LOB.t * 4)); ctx.globalCompositeOperation = 'source-over'; }
     if (!on && Math.floor(LOB.t / 4) % 2 === 1) { const E = weekEv(); img('btn_navy', gx - 104, gy - 20, 208, 40, 0.92); imgC(E.ic, gx - 78, gy, 26, 26); fitText(E.n + ' · ' + E.d, gx + 12, gy + 1, 14, 160, '#fff6a0', '#0d0a2a', 'center'); } else {   // 황금 시간과 주간 이벤트를 4초씩 번갈아(R35)
     img(on ? 'btn_gold' : 'btn_navy', gx - 104, gy - 20, 208, 40, on ? 1 : 0.85); imgC('fx_p_coin', gx - 78, gy, 26, 26); fitText(on ? '황금 시간 ' + mm + '분' : '황금 시간까지 ' + (hh ? hh + '시간 ' : '') + (mm % 60) + '분', gx + 12, gy + 1, 15, 160, on ? '#ffffff' : '#ffe680', on ? '#0c0a14' : '#0d0a2a', 'center'); } }
-  img('s_parch', 100 * SX, py, 205 * SX, 65 * SX); text(String(SAVE.stage), 172 * SX, py + 33 * SX, 26, '#ffffff', '#3a1650'); fitText(STAGE_NAMES[(SAVE.stage - 1) % STAGE_NAMES.length], 228 * SX, py + 33 * SX, 17, 84 * SX, '#1c1850', '#f4e6c8', 'center');
+  img('s_parch', 100 * SX, py, 205 * SX, 65 * SX); text(String(SAVE.stage), 172 * SX, py + 33 * SX, 26, '#ffffff', '#3a1650'); fitText(STAGE_NAMES[(SAVE.stage - 1) % STAGE_NAMES.length], 228 * SX, py + 33 * SX, 17, 84 * SX, '#f3e6c8', '#0c0a14', 'center');
   // 팀: 시안처럼 크게 · 서로 가까이(캐릭터 = 화면 높이 4분의 1)
   // 3 · 4번째 출전 칸(스테이지 10 · 25에서 열림): 뒤쪽 양옆에 조금 작게 · 잠긴 칸은 자물쇠 + 스테이지
   for (let i = 2; i < 4; i++) { const cx = i === 2 ? W / 2 - 186 : W / 2 + 186, yy = by - 36, id = SAVE.team[i], open = teamCap() > i;
@@ -2025,7 +2025,8 @@ function lobHomeWall() {
   const B = HB(), bk = (BOSSES[((SAVE.stage || 1) - 1) % 5] || BOSSES[0]).k; if (!LOB.bossA || LOB.bossA.who !== bk) { LOB.bossA = new Anim(bk); LOB.bossA.play('idle'); }
   ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', W / 2, B.fy - 50, 220, 170, 0.28 + 0.1 * Math.sin(LOB.t * 3)); ctx.globalCompositeOperation = 'source-over';
   drawAnim(LOB.bossA, W / 2, B.fy, 104, false);
-  { const z = 1 + 0.04 * Math.sin(LOB.t * 4); ctx.save(); ctx.translate(W / 2, B.py + 24); ctx.scale(z, z); if (IMG.hud_toast) { img('hud_toast', -118, -20, 236, 40); fitText('보스 도전 · 스테이지 ' + (SAVE.stage || 1), 0, 0, 16, 190, '#f3e6c8', '#0c0a14', 'center'); } else { img('s_parch', -110, -24, 220, 48); fitText('보스 도전 · 스테이지 ' + (SAVE.stage || 1), 0, 1, 17, 190, '#3a1650', '#f4e6c8', 'center'); } ctx.restore(); }
+  { const z = 1 + 0.04 * Math.sin(LOB.t * 4); ctx.save(); ctx.translate(W / 2, B.py + 24); ctx.scale(z, z); if (IMG.hud_toast) { img('hud_toast', -118, -20, 236, 40); fitText('보스 도전 · 스테이지 ' + (SAVE.stage || 1), 0, 0, 16, 190, '#f3e6c8', '#0c0a14', 'center'); } else { img('s_parch', -110, -24, 220, 48); fitText('보스 도전 · 스테이지 ' + (SAVE.stage || 1), 0, 1, 17, 190, '#f3e6c8', '#0c0a14', 'center'); } ctx.restore(); }
+  if (!(SAVE.best > 0) && !SAVE.firstGo) hand(W / 2, B.py + 24, '눌러서 싸움 시작', B.py + 52);   // [12-20 직접 해 본 사람 시험] 처음 온 손님이 첫 화면에서 무엇을 누를지 몰랐음(싸움이 저절로 도는 광장만 보임)
   // 성벽 아래 보물 더미(방치 보상): 쌓인 시간만큼 커짐 · 위에 금화 숫자 · 누르면 받기 창
   { const P = HPILE(), g = idleGold(NOW()); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', P.x + P.w / 2, P.y + P.h / 2, P.w * 1.8, P.h * 1.6, g > 0 ? 0.3 + 0.12 * Math.sin(LOB.t * 4) : 0.1); ctx.globalCompositeOperation = 'source-over';
     imgC('ic_chest', P.x + P.w / 2, P.y + P.h / 2 + 4, P.s, P.s); imgC('fx_p_coin', P.x + 18, P.y + 6, 24, 24); fitText(fmt(g), P.x + 32, P.y + 7, 16, P.w, '#ffe680', '#14104a', 'left'); }
@@ -2287,7 +2288,7 @@ function drawResult() {
 }
 function inRect(x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
 function tapLobby(x, y) {
-  if (LOB.pro) { const P = LOB.pro; if (inRect(x, y, PRO_SKIP()) || P.i >= 3) { LOB.pro = null; SAVE.seen.prologue = 1; saveNow(); } else if (P.t > 0.5) { P.i++; P.t = 0; } return; }
+  if (LOB.pro) { const P = LOB.pro; if (inRect(x, y, PRO_SKIP()) || P.i >= 3) { LOB.pro = null; SAVE.seen.prologue = 1; saveNow(); if (!(SAVE.best > 0) && !SAVE.firstGo) { SAVE.firstGo = 1; startBattle(); } } else if (P.t > 0.5) { P.i++; P.t = 0; } return; }   // [12-20 직접 해 본 사람 시험] 첫 싸움까지 94초(이야기 → 무엇을 누를지 모르는 첫 화면) → 처음 손님은 이야기가 끝나면 바로 첫 싸움(방치형 게임 첫 경험 공통)
   if (LOB.result) { const R = LOB.result; if (R.t < R.items.length * 0.12 + 0.4) { R.t = R.items.length * 0.12 + 0.4; return; } const b = RBTN();
     if (R.again && inRect(x, y, b.re)) { const r = R.again.f(R.again.n); if (r) { LOB.result = { title: R.title, items: r, t: 0, again: R.again }; playSfx(sumSnd(r)); } else toast('보석이 모자람'); return; }
     if (inRect(x, y, b.ok) || !R.again) LOB.result = null; return; }
@@ -2300,9 +2301,10 @@ function tapLobby(x, y) {
   if (LOB.panel) { tapPanel(x, y); return; }
   for (let i = 0; i < TABS.length; i++) if (inRect(x, y, TABR(i))) { const k = TABS[i][0]; if (tabLocked(k)) { toast('스테이지 ' + TAB_OPEN[k] + '에서 열려요'); return; } const fresh = SAVE.seen && !SAVE.seen['tab_' + k] && k !== 'home'; LOB.tab = k; if (SAVE.seen) SAVE.seen['tab_' + k] = 1; playSfx(fresh ? 'u_unlock' : 'u_tab'); return; }
   if (LOB.tab === 'home' && homeWall()) {
-    if (inRect(x, y, { x: 0, y: 0, w: 190 * SX, h: 90 * SX })) { LOB.panel = 'set'; return; }
+    { const B = HB(); if (inRect(x, y, { x: W / 2 - 124, y: B.py - 2, w: 248, h: 54 })) { SAVE.firstGo = 1; startBattle(); return; } }   // [12-20 직접 해 본 사람 시험] 「보스 도전」 글 판을 누르면 설정 창이 열리던 것(설정 누르는 칸이 글 판 위까지 덮음) → 글 판 = 싸움 시작
+    if (inRect(x, y, { x: 0, y: 0, w: 190 * SX, h: 64 })) { LOB.panel = 'set'; return; }   // 초상 · 위 막대만(글 판 아래로 안 내려옴)
     if (tapSideBtn(x, y)) return;
-    { const B = HB(); if (inRect(x, y, { x: B.x - 20, y: B.y, w: B.w + 40, h: B.h + 56 })) { startBattle(); return; } }
+    { const B = HB(); if (inRect(x, y, { x: B.x - 20, y: B.y, w: B.w + 40, h: B.h + 56 })) { SAVE.firstGo = 1; startBattle(); return; } }
     if (inRect(x, y, HPILE())) { openReturn(false); playSfx('u_tab'); return; }
     { const b = HTOWER(); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.w + 20 })) { if ((SAVE.best || 0) >= 2) LOB.chal = true; else toast('스테이지 2를 깨면 열려요'); return; } }
     return;
@@ -2487,7 +2489,7 @@ function drawPanel() {
   if (LOB.panel === 'shop') { drawShop(); return; }
   const k = LOB.panel, S = sideSave(), h = k === 'quest' && LOB.qtab !== 'ach' ? (LOB.qtab === 'week' ? 140 + 6 * 66 + 26 : 196 + 6 * 66 + 26) : k === 'mail' ? Math.min(PH(), 150 + (2 + (SAVE.mailq || []).length) * 84) : k === 'nick' || k === 'notif' || k === 'evcal' ? 150 + 4 * 84 + (k === 'notif' ? 30 : 0) : k === 'title' || k === 'dex' || k === 'vip' ? PH() : k === 'rb' ? 150 + 6 * 84 : k === 'rbtree' ? 150 + 5 * 84 + 20 : k === 'relic' ? Math.min(PH(), 150 + 6 * 84) : PH();   // 줄이 적은 창은 내용만큼만(빈 판 금지)
   dimBack();
-  if (k === 'quest' && questBoard()) { if (IMG.win_board) boardFrame(PANEL.x + 10, PANEL.y - 70, PANEL.x + PANEL.w - 10, PANEL.y + h + 14); else img('frame_stone', PANEL.x - 6, PANEL.y - 10, PANEL.w + 12, h + 20); text(TITLE[k], W / 2, PANEL.y + 30, 23, '#3a1650', '#ffe9a8'); }   // 게시판: 지붕 금빛 들보에 새긴 제목   // 게시판: 띠 없이 판 위에 새긴 제목
+  if (k === 'quest' && questBoard()) { if (IMG.win_board) boardFrame(PANEL.x + 10, PANEL.y - 70, PANEL.x + PANEL.w - 10, PANEL.y + h + 14); else img('frame_stone', PANEL.x - 6, PANEL.y - 10, PANEL.w + 12, h + 20); text(TITLE[k], W / 2, PANEL.y + 30, 23, '#f3e6c8', '#0c0a14'); }   // 게시판: 지붕 금빛 들보에 새긴 제목   // 게시판: 띠 없이 판 위에 새긴 제목
   else { img('ui_panel', PANEL.x, PANEL.y, PANEL.w, h); img('ui_ribbon', PANEL.x + 40, PANEL.y - 18, PANEL.w - 80, 96); text(TITLE[k], W / 2, PANEL.y - 18 + 96 * RIB_MID, 20, '#ffffff', '#0c0a14'); }
   const c = PCLOSE(); img('s_ring', c.x, c.y, c.w, c.h); text('닫기', c.x + c.w / 2, c.y + c.h / 2, 15, '#ffffff', '#14104a');
   if (k === 'title') { drawTitles(); SAVE.titleSeen = titleCount(); } else if (k === 'dex') drawDex(); else if (k === 'notif') drawNotif(); else if (k === 'evcal') drawEvcal(); else if (k === 'vip') drawVip(); else if (k === 'nick') drawNick(); else if (k === 'set') {   // [12-19 로드맵 R54 · 근거: 출시 게임 공통 설정 = 소리 · 진동 · 계정 · 저장 · 약관 · 버전] 줄마다 그림 + 두세 글자 + 켜짐/꺼짐 그림
@@ -3235,6 +3237,7 @@ const TIPS = [['ic_merc', '같은 용병 둘을 겹치면 별이 올라요'], ['
 const FB_WEB = { apiKey: FB.key, authDomain: 'bangchi-defense-jd.firebaseapp.com', projectId: FB.pid, messagingSenderId: '690947144970', appId: '1:690947144970:web:d04c57a7573f0601d8cef3' };   // [12-19 14:5x 파이어베이스 콘솔에서 구글 로그인 켬 · 승인 도메인 jdgroup1704-cell.github.io 더함] 파이어베이스 로그인 창(팝업) — 클라우드 콘솔 설정 없이 됨
 function bootUse() { return qget('boot') != null || !FIXED && !navigator.webdriver && MODE_LOBBY_OK() && qget('noboot') == null; } function bootUseOld() { return !FIXED && MODE_LOBBY_OK() && !navigator.webdriver && qget('noboot') == null; }
 function bootLoad(list) { return Promise.all(list.map(f => IMG[f.replace(/\.(webp|jpg|png)$/, '')] ? 0 : new Promise(r => { const i = new Image(); i.onload = () => { IMG[f.replace(/\.(webp|jpg|png)$/, '')] = i; r(); }; i.onerror = r; i.src = 'art/' + f; }))); }
+const LOGO_AR = () => (IMG.logo && IMG.logo.width) ? IMG.logo.height / IMG.logo.width : 0.385;   // [12-20 출시 이름 「성벽지기」] 새 로고(드리미나 쇠 · 청동 · 종)는 가로세로 비가 달라 그림 비율 그대로 그림
 function bootStart() {
   if (!bootUse()) { loadAll().then(() => requestAnimationFrame(loop)); return; }
   if (typeof liveLoad === 'function') liveLoad();   // [R37] 서버 설정 · 서버 시각(기다리지 않음)
@@ -3265,10 +3268,10 @@ function renderBoot() {
   const P = ['pro_1', 'pro_2', 'pro_4', 'pro_3'], per = 3.6, k = Math.floor(BOOT.t / per), f = (BOOT.t % per) / per;   // 그림 4장이 천천히 다가오며 넘어감
   bootBg(IMG[P[k % 4]], 1.04 + 0.06 * f); if (f > 0.82) { ctx.globalAlpha = (f - 0.82) / 0.18; bootBg(IMG[P[(k + 1) % 4]], 1.04); ctx.globalAlpha = 1; }
   drawEmbers();
-  ctx.globalAlpha = 0.9; imgC('logo', W / 2, 120 + 4 * Math.sin(BOOT.t * 1.6), 330, 127); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.9; imgC('logo', W / 2, 120 + 4 * Math.sin(BOOT.t * 1.6), 300, 300 * LOGO_AR()); ctx.globalAlpha = 1;
   // 아래: 팁 한 줄(아이콘 + 짧은 말) · 진행 막대 · 영웅이 막대 끝을 달림
   const p = Math.min(1, BOOT.n / BOOT.N), bx = 46, bw = W - 92, byy = HH - 118, tip = TIPS[Math.floor(BOOT.t / 3.6) % TIPS.length];
-  img('s_parch', 20, byy - 108, W - 40, 72, 0.96); imgC(tip[0], 66, byy - 72, 40, 40); fitText(tip[1], W / 2 + 18, byy - 71, 17, W - 150, '#1c1850', '#f4e6c8', 'center');
+  img('s_parch', 20, byy - 108, W - 40, 72, 0.96); imgC(tip[0], 66, byy - 72, 40, 40); fitText(tip[1], W / 2 + 18, byy - 71, 17, W - 150, '#f3e6c8', '#0c0a14', 'center');
   img('ui_prog', bx - 8, byy - 6, bw + 16, 34); const T = IMG.bar_blue, pe = 0.08 + 0.84 * p;
   if (T && p > 0) { ctx.drawImage(T, 0, 0, T.width * pe, T.height, bx - 8, byy - 7, (bw + 16) * pe, 36); ctx.save(); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', bx - 8 + (bw + 16) * pe, byy + 11, 44, 44, 0.5 + 0.3 * Math.sin(BOOT.t * 9)); ctx.restore(); }   // 파란 빛 막대가 차오름(그림을 잘라 그림) · 끝이 반짝
   if (BOOT.run && SHEET.hero) drawAnim(BOOT.run, bx - 8 + (bw + 16) * pe, byy + 2, 72, false);
@@ -3286,9 +3289,9 @@ function renderTitle() {
   bootFrame(); ctx.save();
   bootBg(IMG.pro_3, 1.06 + 0.02 * Math.sin(BOOT.t * 0.4), 6 * Math.sin(BOOT.t * 0.3));
   drawEmbers();
-  const lz = Math.min(1, BOOT.t / 0.5), bounce = 1 + 0.25 * Math.max(0, 1 - BOOT.t * 2.5); ctx.save(); ctx.translate(W / 2, 124); ctx.scale(lz * bounce, lz * bounce); imgC('logo', 0, 4 * Math.sin(BOOT.t * 1.6), 360, 139); ctx.restore();
+  const lz = Math.min(1, BOOT.t / 0.5), bounce = 1 + 0.25 * Math.max(0, 1 - BOOT.t * 2.5); ctx.save(); ctx.translate(W / 2, BOOT.login ? 86 : 124); ctx.scale(lz * bounce, lz * bounce); imgC('logo', 0, 4 * Math.sin(BOOT.t * 1.6), BOOT.login ? 250 : 330, (BOOT.login ? 250 : 330) * LOGO_AR()); ctx.restore();
   if (!BOOT.login) {
-    const a = 0.55 + 0.45 * Math.abs(Math.sin(BOOT.t * 2.2)); ctx.globalAlpha = a; img('s_parch', 70, HH - 210, W - 140, 66); text('화면을 눌러 시작', W / 2, HH - 177, 20, '#1c1850', '#f4e6c8'); ctx.globalAlpha = 1;
+    const a = 0.55 + 0.45 * Math.abs(Math.sin(BOOT.t * 2.2)); ctx.globalAlpha = a; img('s_parch', 70, HH - 210, W - 140, 66); text('화면을 눌러 시작', W / 2, HH - 177, 20, '#f3e6c8', '#0c0a14'); ctx.globalAlpha = 1;
     const b = ACCT_BTN(); img('s_ring', b.x, b.y, b.w, b.h); imgC('k_gear', b.x + b.w / 2, b.y + b.h / 2, 30, 30);
     const ac = SAVE.acct; text(ac ? (ac.type === 'google' ? '구글' : '손님') : '', b.x + b.w + 8, b.y + b.h / 2, 13, '#e9e4ff', '#0d0a2a', 'left');
     text('시험판 0.9', W - 14, HH - 22, 11, '#c9c3e9', '#0d0a2a', 'right');
@@ -3299,9 +3302,10 @@ function drawLogin() {
   const p = LOGIN_W(), B = LG_BTN(), z = Math.min(1, BOOT.login.t / 0.18); ctx.save(); ctx.translate(W / 2, p.y + p.h / 2); ctx.scale(0.9 + 0.1 * z, 0.9 + 0.1 * z); ctx.translate(-W / 2, -(p.y + p.h / 2)); ctx.globalAlpha = z;
   img('pnl_tall', p.x, p.y, p.w, p.h); img('ui_ribbon', p.x + 20, p.y - 22, p.w - 40, 84); text('계정 연결', W / 2, p.y + 14, 22, '#fff6a0', '#0c0a14');
   imgC('k_shield', W / 2, p.y + 104, 50, 50);
-  img('btn_gray', B.google.x, B.google.y, B.google.w, B.google.h); text('구글 계정으로 로그인', B.google.x + B.google.w / 2, B.google.y + B.google.h / 2 + 1, 18, '#1c1850', '#ffffff');
+  img('btn_gray', B.google.x, B.google.y, B.google.w, B.google.h); text('구글 계정으로 로그인', B.google.x + B.google.w / 2, B.google.y + B.google.h / 2 + 1, 18, '#f3e6c8', '#0c0a14');
   img('btn_navy', B.guest.x, B.guest.y, B.guest.w, B.guest.h); text('손님으로 시작', B.guest.x + B.guest.w / 2, B.guest.y + B.guest.h / 2 + 1, 18, '#ffffff', '#0d0a2a');
   img('slot_blue', B.agree.x, B.agree.y + 10, 36, 36); if (BOOT.agree) imgC('k_star', B.agree.x + 18, B.agree.y + 28, 30, 30);
+  if (!BOOT.agree && BOOT.login.msg) { const k = (BOOT.t * 1.4) % 1; ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', B.agree.x + 18, B.agree.y + 28, 40 + 50 * k, 40 + 50 * k, 0.7 * (1 - k)); ctx.globalCompositeOperation = 'source-over'; }   // [12-20 직접 해 본 사람 시험] 「손님으로 시작」을 눌러도 아무 일 없는 줄 앎(작은 글만 뜸) → 동의 칸이 번쩍임
   fitText('이용약관 · 개인정보 처리 모두 동의', B.agree.x + 46, B.agree.y + 29, 14, B.agree.w - 50, BOOT.agree ? '#ffffff' : '#ffe680', '#0d0a2a', 'left');
   if (BOOT.login.msg) fitText(BOOT.login.msg, W / 2, p.y + 384, 14, p.w - 50, '#ffe680', '#0d0a2a', 'center');
   img('tab_off', B.close.x, B.close.y, B.close.w, B.close.h); text('닫기', B.close.x + B.close.w / 2, B.close.y + B.close.h / 2 + 1, 16);
@@ -3368,7 +3372,7 @@ const PT_LEN = +(qget('ptlen') || 120);
 const PT_Q = [
   ['처음에 무엇을 할지 바로 알았나요?', ['바로 알았어요', '조금 헤맸어요', '잘 몰랐어요']],
   ['한 판 더 하고 싶나요?', ['네, 더 할래요', '글쎄요', '아니요']],
-  ['가장 헷갈린 것은?', ['용병 부르기와 합치기', '카드 고르기', '대기실 강화', '없었어요']],
+  ['가장 헷갈린 것은?', ['첫 화면에서 누를 곳', '용병 부르기와 합치기', '카드 고르기', '없었어요']],   // [12-20] 직접 해 보니 가장 헷갈린 「첫 화면에서 누를 곳」이 보기에 없었음 → 넣고 「대기실 강화」는 2분 안에 거의 안 감
 ];
 function ptMark(k) { if (PT.ev[k] == null) PT.ev[k] = Math.round(PT.t * 10) / 10; }
 function ptStep(dt) {   // 매 프레임 · 질문 중이면 true(게임 멈춤)
