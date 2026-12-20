@@ -277,8 +277,29 @@ const BOSSES = [
   { k: 'lichboss', weak: 'fire', sk: ['raise', 7, '망자 소환'], n: '리치 왕', a: '망자들이여, 일어나라!', h: '내 영혼은 죽지 않는다!', d: '잠들… 수 없다니…' },
   { k: 'frostboss', weak: 'fire', sk: ['freeze', 10, '얼음 숨결'], n: '서리 거인', a: '모두 얼어붙어라!', h: '추위가… 더 깊어진다!', d: '녹는다… 내 겨울이…' },
   { k: 'lavaboss', weak: 'ice', sk: ['lava', 8, '용암 분출'], n: '용암 골렘', a: '모두 불타 버려라!', h: '불길이 솟는다!', d: '불이… 꺼진다…' },
+  // [12-20 R7 · R8] 지역 6~20 보스(그림이 들어오면 그 지역부터 열림 · 그림 없으면 앞 5지역만 돌아감) · 기술 2개씩(종류: 치유 · 소환 · 순간이동 · 폭풍 · 운석 · 돌진 · 분열 · 보호막 + 옛 넷)
+  //   근거(오늘 조사): 아처로2 챕터마다 50스테이지 · 10스테이지마다 보스 / 더 타워 보스 = 보통 몹 체력 20배 · 30% 빠르기 · 10파동마다 / 터렛 디펜스 몹 19종을 파동마다 하나씩 열고 「죽으면 3마리」 · 「초당 치유」 · 「순간이동 회피」
+  { k: 'hydraboss', weak: 'fire', sk: [['heal', 9, '늪의 재생', 0.08], ['summon', 11, '두꺼비 부르기', 'toad']], n: '늪 여왕 히드라', a: '늪이 너희를 삼킨다!', h: '머리가… 다시 자란다!', d: '늪이… 마른다…' },
+  { k: 'pharaohboss', weak: 'wind', sk: [['blink', 8, '모래 숨기', 70], ['summon', 10, '미라 깨우기', 'mummy']], n: '해골 파라오', a: '내 무덤을 밟은 자, 저주받으리!', h: '모래 폭풍이여!', d: '영원한… 잠으로…' },
+  { k: 'griffonboss', weak: 'bolt', sk: [['storm', 9, '폭풍 날개', 0.5], ['dash', 12, '급강하', 2.6]], n: '폭풍 그리폰', a: '하늘은 내 것이다!', h: '바람아, 찢어라!', d: '날개가… 꺾였다…' },
+  { k: 'captainboss', weak: 'ice', sk: [['meteor', 8, '대포 일제 사격', 0.025], ['summon', 12, '선원 집합', 'gunner']], n: '해골 선장', a: '닻을 올려라! 저 성을 털자!', h: '모두 대포 앞으로!', d: '내 보물은… 바다에…' },
+  { k: 'mushboss', weak: 'fire', sk: [['split', 0, '포자 분열', 3], ['heal', 10, '포자 비', 0.06]], n: '거대 버섯왕', a: '숲이 자라는 소리를 들어라!', h: '포자가 퍼진다!', d: '시들어… 간다…' },
+  { k: 'steelboss', weak: 'bolt', sk: [['guard', 8, '강철 덮개'], ['meteor', 10, '증기 포탄', 0.025]], n: '강철 거인', a: '분쇄 시작!', h: '과열! 과열!', d: '작동… 정지…' },
+  { k: 'admiralboss', weak: 'fire', sk: [['blink', 7, '안개 걸음', 60], ['freeze', 10, '망령의 손']], n: '망령 제독', a: '이 배는 침몰하지 않는다!', h: '선원들이여, 깨어나라!', d: '드디어… 항구에…' },
+  { k: 'gateboss', weak: 'ice', sk: [['lava', 8, '지옥불'], ['summon', 11, '지옥견 풀기', 'hound']], n: '지옥 문지기', a: '문은 열렸다!', h: '불길을 더 높여라!', d: '문이… 닫힌다…' },
+  { k: 'thunderboss', weak: 'wind', sk: [['storm', 8, '먹구름', 0.5], ['meteor', 9, '벼락', 0.03]], n: '천둥 거인', a: '하늘이 울린다!', h: '번개가 나를 부른다!', d: '천둥이… 그친다…' },
+  { k: 'shadowboss', weak: 'bolt', sk: [['blink', 6, '그림자 걸음', 80], ['raise', 10, '그림자 부르기']], n: '그림자 군주', a: '빛은 여기까지다.', h: '어둠이 짙어진다!', d: '빛이… 눈부시다…' },
+  { k: 'vampboss', weak: 'fire', sk: [['heal', 8, '피의 향연', 0.07], ['summon', 10, '박쥐 떼', 'bat']], n: '흡혈 백작', a: '오늘 밤 성벽의 피를 마시리라.', h: '피가… 끓는다!', d: '새벽이… 왔는가…' },
+  { k: 'voidboss', weak: 'wind', sk: [['ward', 10, '공허의 막', 0.5], ['blink', 8, '틈 건너기', 70]], n: '공허의 눈', a: '보인다… 너희의 끝이.', h: '틈이 넓어진다!', d: '눈이… 감긴다…' },
+  { k: 'archboss', weak: 'bolt', sk: [['heal', 9, '타락한 빛', 0.07], ['storm', 11, '날개 바람', 0.5]], n: '타락 대천사', a: '심판의 시간이다.', h: '빛이 나를 버렸어도!', d: '용서… 받을 수…' },
+  { k: 'dragonboss', weak: 'ice', sk: [['meteor', 8, '용의 숨결', 0.03], ['dash', 11, '날개 돌진', 2.8]], n: '고대 흑룡', a: '천 년 만의 먹잇감이로군.', h: '비늘이 타오른다!', d: '내가… 지다니…' },
+  { k: 'kingboss', weak: '', sk: [['summon', 10, '군단 소환', 'royal'], ['meteor', 9, '마왕의 불', 0.03], ['ward', 14, '어둠의 막', 0.5]], n: '마왕', a: '마지막 성벽이라… 부숴 주마.', h: '이제야 재미있어지는군!', d: '성벽이… 이겼다…' },
 ];
-function regionIdx() { if (!G) return 0; return G.mode === 'raid' ? Math.max(0, BOSSES.indexOf(raidBoss())) : G.mode === 'night' ? 2 : G.mode === 'rush' ? Math.max(0, (G.bn || 1) - 1) % 5 : G.mode === 'tower' ? Math.floor(((G.floor || 1) - 1) / 5) % 5 : G.mode === 'daily' ? Math.floor(Date.now() / 86400000) % 5 : ((G.st || 1) - 1) % 5; }
+// 지역 이름(지역 0~4 는 옛 다섯)
+const REGION_NAME = ['수정 동굴', '무너진 성문', '망자의 묘지', '얼음 협곡', '용암 대장간', '독안개 늪', '모래 무덤', '하늘 섬', '해적 항구', '버섯 숲', '태엽 공장', '유령선', '지옥문', '천둥 봉우리', '그림자 숲', '피의 성', '공허 틈', '천공 신전', '용의 둥지', '마왕성'];
+// 앞에서부터 그림(보스 움직임 + 싸움터)이 다 들어온 지역 수 — 6개 이상이면 「5스테이지마다 새 지역」, 아니면 옛 방식(스테이지마다 다섯 지역 돌기)
+function regionsReady() { let n = 0; for (let i = 0; i < BOSSES.length; i++) { if (!SHEET[BOSSES[i].k]) break; if (i && typeof IMG !== 'undefined' && IMG && !IMG['bg_r' + i]) break; n++; } return Math.max(1, n); }
+function regionIdx() { if (!G) return 0; return G.mode === 'raid' ? Math.max(0, BOSSES.indexOf(raidBoss())) : G.mode === 'night' ? 2 : G.mode === 'rush' ? Math.max(0, (G.bn || 1) - 1) % 5 : G.mode === 'tower' ? Math.floor(((G.floor || 1) - 1) / 5) % 5 : G.mode === 'daily' ? Math.floor(Date.now() / 86400000) % 5 : (regionsReady() >= 6 ? Math.floor(((G.st || 1) - 1) / 5) % regionsReady() : ((G.st || 1) - 1) % 5); }
 // [12-19 로드맵 R84] 지역 규칙(스테이지 판 · 지역은 스테이지마다 돌아감): 판마다 무엇이 다른지 한 줄로 — 같은 판 되풀이 느낌을 줄임 · 근거: 궁수의 전설 챕터 특성 · 운빨존많겜 맵 규칙(옛 기록) · 값은 시험값(로봇 관문이 막으면 고침)
 const REGION_RULE = [
   { n: '수정 빛', d: '치명 +10% · 몹도 단단해요', ic: 'k_star', crit: 0.10, hp: 1.12 },
@@ -286,6 +307,21 @@ const REGION_RULE = [
   { n: '망자의 밤', d: '몹 체력 +10% · 금화 +20%', ic: 'ic_crown', hp: 1.1, gold: 1.2 },
   { n: '얼음 길', d: '몹이 느리지만 단단해요', ic: 'fx_i_ice', sp: 0.9, hp: 1.25 },
   { n: '불 바닥', d: '10초마다 용암 · 몹도 성벽도 뜨거워요', ic: 'fx_i_fire', lava: 0.04, lavaWall: 0.02 },
+  { n: '독안개', d: '몹이 천천히 나아요 · 불이 답', ic: 'fx_i_fire', regen: 0.01 },
+  { n: '모래바람', d: '몹이 빨라요 · 금화 +20%', ic: 'ic_skull', sp: 1.1, gold: 1.2 },
+  { n: '높은 하늘', d: '나는 몹이 많아요', ic: 'fx_i_bolt', fly: 1 },
+  { n: '대포 소리', d: '몹이 단단해요 · 금화 +30%', ic: 'ic_crown', hp: 1.15, gold: 1.3 },
+  { n: '포자 비', d: '쪼개지는 몹이 많아요', ic: 'k_star', hp: 1.05 },
+  { n: '증기', d: '몹이 느리지만 아주 단단해요', ic: 'fx_i_ice', sp: 0.88, hp: 1.3 },
+  { n: '물안개', d: '몹이 가끔 흐려져요', ic: 'ic_skull', hp: 1.1 },
+  { n: '지옥불', d: '10초마다 불 · 몹도 성벽도 뜨거워요', ic: 'fx_i_fire', lava: 0.05, lavaWall: 0.02 },
+  { n: '먹구름', d: '치명 +10% · 몹이 빨라요', ic: 'fx_i_bolt', crit: 0.1, sp: 1.12 },
+  { n: '그림자', d: '몹 체력 +15% · 금화 +20%', ic: 'ic_crown', hp: 1.15, gold: 1.2 },
+  { n: '붉은 달', d: '몹이 천천히 나아요 · 빨라요', ic: 'ic_skull', regen: 0.01, sp: 1.08 },
+  { n: '공허', d: '몹이 단단해요', ic: 'k_star', hp: 1.25 },
+  { n: '빛의 신전', d: '치명 +15% · 몹이 아주 단단해요', ic: 'k_star', crit: 0.15, hp: 1.3 },
+  { n: '용의 숨', d: '10초마다 불 · 금화 +30%', ic: 'fx_i_fire', lava: 0.05, lavaWall: 0.025, gold: 1.3 },
+  { n: '마왕의 땅', d: '몹이 빠르고 단단해요', ic: 'ic_crown', sp: 1.1, hp: 1.2 },
 ];
 function regionRule() { return G && G.mode === 'stage' ? REGION_RULE[regionIdx()] : null; }
 function bossOf() { const B = BOSSES[regionIdx()]; return SHEET[B.k] ? B : BOSSES[0]; }
@@ -382,7 +418,7 @@ function doSum() {
 }
 // 로봇 손: 종이 차면 한 방 · 합칠 수 있으면 합침 · 빈 칸이면 용병 소환 · 아니면 강화(사람이 하는 순서를 흉내)
 function botStep() { doSum(); autoMerge(); if (G.slots.includes(null) ? !doMerc() : true) { if (!(G.slots.includes(null) && G.gold < NUM.mercCost(G.mercN || 0))) doUp(); } }
-const sfx = (k) => { if (!HEADLESS && typeof playSfx === 'function') playSfx(k); };
+const sfx = (k) => { if (!HEADLESS && !(G && G.home) && typeof playSfx === 'function') playSfx(k); };   // [12-20] 첫 화면 성벽 싸움은 소리 끔
 function mercStep(dt, st, live) {
   for (const m of G.mercs) {
     m.pop = Math.max(0, m.pop - dt);
@@ -456,12 +492,44 @@ const MOBK = {
   imp:    { hp: 0.45, sp: 1.35, h: 33, name: '불꽃 임프', fly: 26, zig: 34, st: 3 },  // 좌우로 흔들며 날아옴(조준 어려움) · 12-18 22:2x 잰 값: 0.55/46 폭 → 스테이지 4 로봇 2판 더 짐 → 0.45/34
   rock:   { hp: 2.4,  sp: 0.55, h: 50, name: '바위 거인', armor: 0.6, st: 4 },      // 단단함: 번개 말고는 60%만 · 번개는 140% · 체력 3.0 → 2.4(위와 같은 까닭)
   rider:  { hp: 1.3,  sp: 1.2,  h: 46, name: '해골 늑대 기수', charge: [334, 2.8, 1.0], st: 5 },   // 가까이 오면 돌진
+  // [12-20 R9] 지역 6~20 새 몹 30(지역마다 2 · reg = 처음 나오는 지역 · 그림이 들어와야 나옴) · 새 특성 7: 폭발 boom · 치유 heal · 재생 regen · 순간이동 blink · 땅속 burrow · 보호막 ward · 소환 summon
+  //   boom [성벽 피해 배수, 죽을 때 주변 몹 피해 비율] · heal [반경, 주기, 비율] · regen 초당 비율 · blink [주기, 거리] · burrow [땅속 초, 위 초] · ward [반경, 받는 피해 배수] · summon [주기, 종류, 수]
+  toad:      { hp: 1.0, sp: 0.95, h: 36, name: '독 두꺼비', boom: [4, 0.25], reg: 5 },
+  shaman:    { hp: 0.9, sp: 0.85, h: 42, name: '늪 주술사', heal: [95, 3.0, 0.12], reg: 5 },
+  mummy:     { hp: 1.6, sp: 0.8, h: 44, name: '미라', regen: 0.04, reg: 6 },
+  worm:      { hp: 1.2, sp: 1.0, h: 40, name: '모래 벌레', burrow: [2.6, 1.6], reg: 6 },
+  harpy:     { hp: 0.6, sp: 1.3, h: 36, name: '하피', fly: 28, charge: [320, 2.4, 0.9], reg: 7 },
+  wisp:      { hp: 0.7, sp: 1.0, h: 34, name: '바람 정령', fly: 20, blink: [3.2, 70], reg: 7 },
+  gunner:    { hp: 0.9, sp: 0.85, h: 40, name: '해골 포수', range: 180, reg: 8 },
+  keg:       { hp: 0.8, sp: 1.1, h: 38, name: '화약통 해골', boom: [5, 0.35], reg: 8 },
+  shroom:    { hp: 1.2, sp: 0.95, h: 34, name: '버섯 꼬마', split: 3, reg: 9 },
+  spore:     { hp: 0.9, sp: 0.85, h: 42, name: '포자 마녀', heal: [100, 2.8, 0.1], reg: 9 },
+  clock:     { hp: 2.0, sp: 0.7, h: 44, name: '태엽 병사', armor: 0.6, reg: 10 },
+  bomber:    { hp: 0.9, sp: 1.15, h: 38, name: '자폭 로봇', boom: [5, 0.3], reg: 10 },
+  sailor:    { hp: 0.9, sp: 1.0, h: 40, name: '유령 선원', phase: [3.6, 1.4], fly: 8, reg: 11 },
+  anchor:    { hp: 2.2, sp: 0.75, h: 50, name: '닻 거인', charge: [330, 3.0, 1.0], reg: 11 },
+  hound:     { hp: 0.9, sp: 1.5, h: 36, name: '지옥견', charge: [300, 2.2, 0.8], reg: 12 },
+  summoner:  { hp: 1.0, sp: 0.8, h: 42, name: '악마 소환사', summon: [5.0, 'imp', 2], reg: 12 },
+  spark:     { hp: 0.6, sp: 1.2, h: 32, name: '번개 정령', fly: 22, blink: [2.8, 60], reg: 13 },
+  thrower:   { hp: 1.4, sp: 0.75, h: 48, name: '거인 투석병', range: 190, reg: 13 },
+  assassin:  { hp: 0.8, sp: 1.25, h: 40, name: '그림자 자객', phase: [3.0, 1.2], blink: [4.0, 60], reg: 14 },
+  wolfman:   { hp: 1.7, sp: 1.05, h: 46, name: '늑대인간', regen: 0.05, reg: 14 },
+  vampire:   { hp: 1.0, sp: 1.0, h: 42, name: '흡혈귀 귀족', fly: 18, heal: [90, 3.2, 0.1], reg: 15 },
+  bloodknight: { hp: 1.8, sp: 0.85, h: 46, name: '혈기사', ward: [90, 0.6], reg: 15 },
+  tentacle:  { hp: 1.3, sp: 0.95, h: 44, name: '공허 촉수', burrow: [2.2, 1.8], reg: 16 },
+  voidpriest: { hp: 1.0, sp: 0.8, h: 42, name: '공허 사제', summon: [5.5, 'tentacle', 1], reg: 16 },
+  angel:     { hp: 0.9, sp: 1.05, h: 40, name: '타락 천사', fly: 24, heal: [100, 3.0, 0.1], reg: 17 },
+  paladin:   { hp: 2.0, sp: 0.8, h: 46, name: '타락 성기사', guard: 0.5, ward: [80, 0.7], reg: 17 },
+  drake:     { hp: 0.8, sp: 1.25, h: 36, name: '새끼 용', fly: 24, boom: [4, 0.3], reg: 18 },
+  dragonkin: { hp: 2.2, sp: 0.85, h: 48, name: '용인 전사', armor: 0.65, reg: 18 },
+  royal:     { hp: 2.2, sp: 0.85, h: 48, name: '마왕 근위병', guard: 0.5, armor: 0.75, reg: 19 },
+  hexer:     { hp: 1.0, sp: 0.85, h: 42, name: '저주술사', ward: [100, 0.55], heal: [100, 3.5, 0.08], reg: 19 },
 };
 // 처음 나올 때 띠 다음 줄 = 약점 한 줄(새 · 숨은 기능은 처음 한 번 안내)
-const MOB_TIP = { shield: '앞 화살 · 칼은 반만 · 레이저로', bat: '빠르고 약함 · 번개 연쇄로', ghost: '가끔 투명 · 기다렸다 쏘기', orc: '가까이 오면 돌진 · 얼음으로', mage: '멀리서 쏨 · 먼저 잡기', spider: '죽으면 새끼 2마리 · 폭발로', imp: '좌우로 흔들림 · 꿰뚫는 화살로', rock: '아주 단단함 · 번개에 약함', rider: '가까이 오면 돌진 · 얼음으로' };
+const MOB_TIP = { shield: '앞 화살 · 칼은 반만 · 레이저로', bat: '빠르고 약함 · 번개 연쇄로', ghost: '가끔 투명 · 기다렸다 쏘기', orc: '가까이 오면 돌진 · 얼음으로', mage: '멀리서 쏨 · 먼저 잡기', spider: '죽으면 새끼 2마리 · 폭발로', imp: '좌우로 흔들림 · 꿰뚫는 화살로', rock: '아주 단단함 · 번개에 약함', rider: '가까이 오면 돌진 · 얼음으로', toad: '성벽에 닿으면 터짐 · 먼저 잡기', shaman: '주변 몹을 고침 · 먼저 잡기', mummy: '천천히 나음 · 한 번에 세게', worm: '땅속에선 안 맞음 · 나올 때 쏘기', harpy: '날다 급강하 · 얼음으로', wisp: '앞으로 순간이동 · 번개 연쇄로', gunner: '멀리서 쏨 · 먼저 잡기', keg: '성벽에 닿으면 크게 터짐', shroom: '죽으면 셋으로 · 폭발로', spore: '주변 몹을 고침 · 먼저 잡기', clock: '아주 단단함 · 번개에 약함', bomber: '성벽에 닿으면 크게 터짐', sailor: '가끔 흐려짐 · 기다렸다 쏘기', anchor: '가까이 오면 돌진 · 얼음으로', hound: '아주 빠른 돌진 · 얼음으로', summoner: '임프를 부름 · 먼저 잡기', spark: '앞으로 순간이동 · 번개 연쇄로', thrower: '멀리서 큰 돌 · 먼저 잡기', assassin: '흐려지고 순간이동 · 넓게 쏘기', wolfman: '빨리 나음 · 한 번에 세게', vampire: '날면서 고침 · 먼저 잡기', bloodknight: '곁의 몹을 지킴 · 먼저 잡기', tentacle: '땅속에선 안 맞음 · 나올 때 쏘기', voidpriest: '촉수를 부름 · 먼저 잡기', angel: '날면서 고침 · 먼저 잡기', paladin: '앞은 반만 · 곁을 지킴 · 레이저로', drake: '날다가 성벽에 터짐', dragonkin: '아주 단단함 · 번개에 약함', royal: '앞은 반만 · 단단함 · 번개로', hexer: '곁을 지키고 고침 · 먼저 잡기' };
 // 파동마다 나오는 몹(새 몹은 그 파동에서 처음 · 이름 알림) — [종류, 무게]
 const MOB_ST = () => G && G.mode === 'tower' ? 1 + Math.floor((G.floor || 1) / 2) : G && (G.mode === 'daily' || G.mode === 'night' || G.mode === 'rush' || G.mode === 'raid') ? (META.dst || 1) : (META.stage || 1);   // 새 몹이 나오는 스테이지 기준(도전 모드는 깬 가장 높은 스테이지 · 12-18 22:3x 밤의 추격에 새 몹이 한꺼번에 들어와 관문 ⑯이 막음)
-const WAVE_MIX = w => [['mob', 6], ...(w >= 2 ? [['shield', 2]] : []), ...(w >= 3 ? [['bat', 3]] : []), ...(w >= 4 ? [['orc', 2]] : []), ...(w >= 6 ? [['ghost', 2]] : []), ...(w >= 7 ? [['mage', 2]] : []), ...(w >= 3 && MOB_ST() >= MOBK.spider.st ? [['spider', 2]] : []), ...(w >= 4 && MOB_ST() >= MOBK.imp.st ? [['imp', 2]] : []), ...(w >= 5 && MOB_ST() >= MOBK.rock.st ? [['rock', 1.5]] : []), ...(w >= 4 && MOB_ST() >= MOBK.rider.st ? [['rider', 1.5]] : [])].filter(([k]) => k === 'mob' || SHEET[k]);
+const WAVE_MIX = w => [['mob', 6], ...(w >= 2 ? [['shield', 2]] : []), ...(w >= 3 ? [['bat', 3]] : []), ...(w >= 4 ? [['orc', 2]] : []), ...(w >= 6 ? [['ghost', 2]] : []), ...(w >= 7 ? [['mage', 2]] : []), ...(w >= 3 && MOB_ST() >= MOBK.spider.st ? [['spider', 2]] : []), ...(w >= 4 && MOB_ST() >= MOBK.imp.st ? [['imp', 2]] : []), ...(w >= 5 && MOB_ST() >= MOBK.rock.st ? [['rock', 1.5]] : []), ...(w >= 4 && MOB_ST() >= MOBK.rider.st ? [['rider', 1.5]] : []), ...Object.entries(MOBK).filter(([k, K]) => K.reg != null && w >= 2 && (regionIdx() === K.reg || MOB_ST() > K.reg * 5 + 5)).map(([k, K]) => [k, regionIdx() === K.reg ? (w >= 4 ? 3 : 2) : 0.6])].filter(([k]) => k === 'mob' || SHEET[k]);   // [12-20 R9] 새 몹: 제 지역에서 많이 · 지난 지역 몹은 가끔
 function pickKind(w) { if (G && G.mode === 'daily' && G.rule.kind && SHEET[G.rule.kind] && rnd() < 0.7) return G.rule.kind; { const TR = towerRule(); if (TR && TR.kind && SHEET[TR.kind] && rnd() < 0.6) return TR.kind; } const L = WAVE_MIX(w); let r = rnd() * L.reduce((a, b) => a + b[1], 0); for (const [k, q] of L) { r -= q; if (r <= 0) return k; } return 'mob'; }
 
 function spawnMob(boss, kind) {
@@ -643,7 +711,7 @@ function update(dtReal) {
     if (!G.boss && G.t > 1 && G.state === 'play') { G.wave = 3; spawnMob(true); G.boss.x = W / 2; G.boss.dmgMul = NUM.raidDmg;  G.spawnLeft = NUM.waveMobs(4); G.spawnT = 0; G.waveT = NUM.waveLen; pushBanner({ txt: '주간 레이드!', icon: 'ic_skull', t: 0, next: '60초 동안 최대한 많이' }); }
     if (G.boss && !G.raidCal && G.t >= 9 && (G.raidPh || 1) === 1) { G.raidCal = 1; const done = G.boss.max - G.boss.hp; if (done > 0) { G.boss.max = Math.round(Math.max(done * 1.3, done / (G.t - 1) * NUM.raidBar)); G.boss.hp = G.boss.max - done; } }   // 첫 8초 동안 넣은 피해로 한 단계 크기를 맞춤(스테이지마다 초당 피해가 10배 넘게 달라서 · 점수는 넣은 피해 그대로)
     if (G.boss) { G.log.raidDmg = Math.round((G.raidSum || 0) + G.boss.max - Math.max(0, G.boss.hp)); G.log.raidPh = G.raidPh || 1; if (G.boss.hp > 0 && G.waveT <= 0) { G.waveT = NUM.waveLen; G.spawnLeft += NUM.waveMobs(Math.min(6, 3 + Math.floor(G.t / 20))); } }
-    if (G.state === 'play' && G.boss && G.t >= NUM.raidT + 1) { G.state = 'win'; G.mobs.forEach(m => { if (m.hp > 0 && !m.boss) { m.hp = 0; m.state = 'die'; m.a.play('die', false, true); } }); sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; pushBanner({ txt: '시간 끝! · ' + (G.raidPh || 1) + '단계', icon: 'ic_crown', t: 0 }); if (META.onEnd) META.onEnd('win'); }
+    if (G.state === 'play' && G.boss && G.t >= NUM.raidT + 1) { G.state = 'win'; G.mobs.forEach(m => { if (m.hp > 0 && !m.boss) { m.hp = 0; m.state = 'die'; m.a.play('die', false, true); } }); sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; pushBanner({ txt: '시간 끝! · ' + (G.raidPh || 1) + '단계', icon: 'ic_crown', t: 0 }); if (META.onEnd && !G.home) META.onEnd('win'); }
   } else if (G.mode === 'rush') {   // 보스 러시: 보스가 쉬지 않고 옴 · 잡으면 3.5초 쉼(성벽 25% 회복) → 더 센 보스 · 호위 몹이 파동마다 따라옴
     if (G.boss && G.boss.hp <= 0 && !G.bdead) { G.bdead = 1; G.bk++; G.restT = 3.5; G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.25); pushBanner({ txt: '보스 ' + G.bk + ' 처치!', icon: 'ic_crown', t: 0 }); }
     if ((!G.boss || G.bdead) && G.state === 'play') { G.restT -= dt; if (G.restT <= 0) { G.bn = G.bk + 1; G.bdead = 0; G.wave = Math.min(9, 2 + G.bn); spawnMob(true); G.boss.x = W / 2; G.spawnLeft = NUM.waveMobs(G.wave); G.spawnT = 0; G.waveT = NUM.waveLen; G.berserk = G.bn >= 3; pushBanner({ txt: G.bn + '번째 보스!', icon: 'ic_skull', t: 0 }); bossSay(bossOf().n, RUSH_SAY[(G.bn - 1) % RUSH_SAY.length]); } }
@@ -652,7 +720,7 @@ function update(dtReal) {
     const ph = Math.floor(G.t / 15); if (ph > (G.nph || 0)) { G.nph = ph; if (G.t < NUM.nightLen) pushBanner({ txt: '밤이 짙어진다 · ' + ph + '단계', icon: 'ic_skull', t: 0 }); }
     G.wave = Math.min(9, 1 + Math.floor(G.t / 10)); G.spawnT -= dt;
     if (G.t < NUM.nightLen && G.spawnT <= 0) { spawnMob(false, pickKind(G.wave)); G.spawnT = NUM.nightGap / (1 + 0.15 * ph); }
-    if (G.t >= NUM.nightLen && G.state === 'play') { G.state = 'win'; G.mobs.forEach(m => { if (m.hp > 0) { m.hp = 0; m.state = 'die'; m.a.play('die', false, true); } }); sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; pushBanner({ txt: '새벽이 왔다!', icon: 'ic_crown', t: 0 }); if (META.onEnd) META.onEnd('win'); }
+    if (G.t >= NUM.nightLen && G.state === 'play') { G.state = 'win'; G.mobs.forEach(m => { if (m.hp > 0) { m.hp = 0; m.state = 'die'; m.a.play('die', false, true); } }); sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; pushBanner({ txt: '새벽이 왔다!', icon: 'ic_crown', t: 0 }); if (META.onEnd && !G.home) META.onEnd('win'); }
   } else   if (G.mode === 'tower') {   // 무한 탑: 층마다 파동 3 → 다 잡으면 다음 층(성벽 20% 회복) · 5층마다 마지막 파동에 정예
     if (G.fw >= NUM.towerWaves && G.spawnLeft <= 0 && !G.mobs.some(m => m.hp > 0 && m.state !== 'die') && G.state === 'play') { G.floor++; G.fw = 0; G.waveT = 1.2; G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.2); G.log.floor = G.floor; { const TR = towerRule(); pushBanner(TR ? { txt: G.floor + '층 · ' + TR.n, icon: TR.ic, t: 0, next: TR.d } : { txt: '탑 ' + G.floor + '층', icon: 'ic_crown', t: 0 }); } }
     if (G.fw < NUM.towerWaves && G.waveT <= 0) { G.fw++; G.wave = Math.min(9, G.floor + G.fw - 1); G.waveT = NUM.waveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(9, 1 + G.floor)) * ((towerRule() || {}).cnt || 1))); G.spawnT = 0;
@@ -752,7 +820,7 @@ function update(dtReal) {
     else if (h.cast === 'whirl') castWhirl(st.whirl, st.atk);
     else if (h.cast === 'basic' && near) { sfx('swing'); const ang = Math.atan2(near.y - near.h * 0.5 - (h.y - 60), near.x - h.x); G.shots.push({ k: 'basic', x: h.x, y: h.y - 60, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, dmg: st.atk, t: 0 }); }
   }
-  if (G.wall <= 0 && G.state === 'play') { G.wall = 0; G.state = 'lose'; sfx('lose'); if (!HEADLESS && G.mercs && G.mercs.length) { const vm = G.mercs[Math.floor(Math.random() * G.mercs.length)]; setTimeout(() => sfx('vo_' + vm.id + '_lose'), 900); } h.a.play('die', false, true); if (META.onEnd) META.onEnd('lose'); }
+  if (G.wall <= 0 && G.state === 'play') { G.wall = 0; G.state = 'lose'; sfx('lose'); if (!HEADLESS && G.mercs && G.mercs.length) { const vm = G.mercs[Math.floor(Math.random() * G.mercs.length)]; setTimeout(() => sfx('vo_' + vm.id + '_lose'), 900); } h.a.play('die', false, true); if (META.onEnd && !G.home) META.onEnd('lose'); }
 
   // 탄
   for (const w of G.whirls || []) { w.t += dt; w.y += w.vy * dt; if (w.y < TOP_Y && w.vy < 0) { if (--w.back > 0) w.vy = -w.vy; else w.dead = true; } if (w.y > WALL_Y && w.vy > 0) w.vy = -w.vy; const R = 46 * w.big;
@@ -808,7 +876,7 @@ function update(dtReal) {
 
   stepAnims(dt, false);
   G.log.wallMin = Math.min(G.log.wallMin, G.wall / G.wallMax);
-  if (G.wave >= (G.mode === 'stage' ? NUM.stWaves : 10) && G.boss && G.boss.hp <= 0 && !G.mobs.some(m => m.hp > 0) && G.state === 'play') { if (G.bossT) G.log.bossT = G.bossT; G.state = 'win'; sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; if (META.onEnd) META.onEnd('win'); }
+  if (G.wave >= (G.mode === 'stage' ? NUM.stWaves : 10) && G.boss && G.boss.hp <= 0 && !G.mobs.some(m => m.hp > 0) && G.state === 'play') { if (G.bossT) G.log.bossT = G.bossT; G.state = 'win'; sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; if (META.onEnd && !G.home) META.onEnd('win'); }
 }
 
 function heroHit() {

@@ -284,8 +284,29 @@ const BOSSES = [
   { k: 'lichboss', weak: 'fire', sk: ['raise', 7, '망자 소환'], n: '리치 왕', a: '망자들이여, 일어나라!', h: '내 영혼은 죽지 않는다!', d: '잠들… 수 없다니…' },
   { k: 'frostboss', weak: 'fire', sk: ['freeze', 10, '얼음 숨결'], n: '서리 거인', a: '모두 얼어붙어라!', h: '추위가… 더 깊어진다!', d: '녹는다… 내 겨울이…' },
   { k: 'lavaboss', weak: 'ice', sk: ['lava', 8, '용암 분출'], n: '용암 골렘', a: '모두 불타 버려라!', h: '불길이 솟는다!', d: '불이… 꺼진다…' },
+  // [12-20 R7 · R8] 지역 6~20 보스(그림이 들어오면 그 지역부터 열림 · 그림 없으면 앞 5지역만 돌아감) · 기술 2개씩(종류: 치유 · 소환 · 순간이동 · 폭풍 · 운석 · 돌진 · 분열 · 보호막 + 옛 넷)
+  //   근거(오늘 조사): 아처로2 챕터마다 50스테이지 · 10스테이지마다 보스 / 더 타워 보스 = 보통 몹 체력 20배 · 30% 빠르기 · 10파동마다 / 터렛 디펜스 몹 19종을 파동마다 하나씩 열고 「죽으면 3마리」 · 「초당 치유」 · 「순간이동 회피」
+  { k: 'hydraboss', weak: 'fire', sk: [['heal', 9, '늪의 재생', 0.08], ['summon', 11, '두꺼비 부르기', 'toad']], n: '늪 여왕 히드라', a: '늪이 너희를 삼킨다!', h: '머리가… 다시 자란다!', d: '늪이… 마른다…' },
+  { k: 'pharaohboss', weak: 'wind', sk: [['blink', 8, '모래 숨기', 70], ['summon', 10, '미라 깨우기', 'mummy']], n: '해골 파라오', a: '내 무덤을 밟은 자, 저주받으리!', h: '모래 폭풍이여!', d: '영원한… 잠으로…' },
+  { k: 'griffonboss', weak: 'bolt', sk: [['storm', 9, '폭풍 날개', 0.5], ['dash', 12, '급강하', 2.6]], n: '폭풍 그리폰', a: '하늘은 내 것이다!', h: '바람아, 찢어라!', d: '날개가… 꺾였다…' },
+  { k: 'captainboss', weak: 'ice', sk: [['meteor', 8, '대포 일제 사격', 0.025], ['summon', 12, '선원 집합', 'gunner']], n: '해골 선장', a: '닻을 올려라! 저 성을 털자!', h: '모두 대포 앞으로!', d: '내 보물은… 바다에…' },
+  { k: 'mushboss', weak: 'fire', sk: [['split', 0, '포자 분열', 3], ['heal', 10, '포자 비', 0.06]], n: '거대 버섯왕', a: '숲이 자라는 소리를 들어라!', h: '포자가 퍼진다!', d: '시들어… 간다…' },
+  { k: 'steelboss', weak: 'bolt', sk: [['guard', 8, '강철 덮개'], ['meteor', 10, '증기 포탄', 0.025]], n: '강철 거인', a: '분쇄 시작!', h: '과열! 과열!', d: '작동… 정지…' },
+  { k: 'admiralboss', weak: 'fire', sk: [['blink', 7, '안개 걸음', 60], ['freeze', 10, '망령의 손']], n: '망령 제독', a: '이 배는 침몰하지 않는다!', h: '선원들이여, 깨어나라!', d: '드디어… 항구에…' },
+  { k: 'gateboss', weak: 'ice', sk: [['lava', 8, '지옥불'], ['summon', 11, '지옥견 풀기', 'hound']], n: '지옥 문지기', a: '문은 열렸다!', h: '불길을 더 높여라!', d: '문이… 닫힌다…' },
+  { k: 'thunderboss', weak: 'wind', sk: [['storm', 8, '먹구름', 0.5], ['meteor', 9, '벼락', 0.03]], n: '천둥 거인', a: '하늘이 울린다!', h: '번개가 나를 부른다!', d: '천둥이… 그친다…' },
+  { k: 'shadowboss', weak: 'bolt', sk: [['blink', 6, '그림자 걸음', 80], ['raise', 10, '그림자 부르기']], n: '그림자 군주', a: '빛은 여기까지다.', h: '어둠이 짙어진다!', d: '빛이… 눈부시다…' },
+  { k: 'vampboss', weak: 'fire', sk: [['heal', 8, '피의 향연', 0.07], ['summon', 10, '박쥐 떼', 'bat']], n: '흡혈 백작', a: '오늘 밤 성벽의 피를 마시리라.', h: '피가… 끓는다!', d: '새벽이… 왔는가…' },
+  { k: 'voidboss', weak: 'wind', sk: [['ward', 10, '공허의 막', 0.5], ['blink', 8, '틈 건너기', 70]], n: '공허의 눈', a: '보인다… 너희의 끝이.', h: '틈이 넓어진다!', d: '눈이… 감긴다…' },
+  { k: 'archboss', weak: 'bolt', sk: [['heal', 9, '타락한 빛', 0.07], ['storm', 11, '날개 바람', 0.5]], n: '타락 대천사', a: '심판의 시간이다.', h: '빛이 나를 버렸어도!', d: '용서… 받을 수…' },
+  { k: 'dragonboss', weak: 'ice', sk: [['meteor', 8, '용의 숨결', 0.03], ['dash', 11, '날개 돌진', 2.8]], n: '고대 흑룡', a: '천 년 만의 먹잇감이로군.', h: '비늘이 타오른다!', d: '내가… 지다니…' },
+  { k: 'kingboss', weak: '', sk: [['summon', 10, '군단 소환', 'royal'], ['meteor', 9, '마왕의 불', 0.03], ['ward', 14, '어둠의 막', 0.5]], n: '마왕', a: '마지막 성벽이라… 부숴 주마.', h: '이제야 재미있어지는군!', d: '성벽이… 이겼다…' },
 ];
-function regionIdx() { if (!G) return 0; return G.mode === 'raid' ? Math.max(0, BOSSES.indexOf(raidBoss())) : G.mode === 'night' ? 2 : G.mode === 'rush' ? Math.max(0, (G.bn || 1) - 1) % 5 : G.mode === 'tower' ? Math.floor(((G.floor || 1) - 1) / 5) % 5 : G.mode === 'daily' ? Math.floor(Date.now() / 86400000) % 5 : ((G.st || 1) - 1) % 5; }
+// 지역 이름(지역 0~4 는 옛 다섯)
+const REGION_NAME = ['수정 동굴', '무너진 성문', '망자의 묘지', '얼음 협곡', '용암 대장간', '독안개 늪', '모래 무덤', '하늘 섬', '해적 항구', '버섯 숲', '태엽 공장', '유령선', '지옥문', '천둥 봉우리', '그림자 숲', '피의 성', '공허 틈', '천공 신전', '용의 둥지', '마왕성'];
+// 앞에서부터 그림(보스 움직임 + 싸움터)이 다 들어온 지역 수 — 6개 이상이면 「5스테이지마다 새 지역」, 아니면 옛 방식(스테이지마다 다섯 지역 돌기)
+function regionsReady() { let n = 0; for (let i = 0; i < BOSSES.length; i++) { if (!SHEET[BOSSES[i].k]) break; if (i && typeof IMG !== 'undefined' && IMG && !IMG['bg_r' + i]) break; n++; } return Math.max(1, n); }
+function regionIdx() { if (!G) return 0; return G.mode === 'raid' ? Math.max(0, BOSSES.indexOf(raidBoss())) : G.mode === 'night' ? 2 : G.mode === 'rush' ? Math.max(0, (G.bn || 1) - 1) % 5 : G.mode === 'tower' ? Math.floor(((G.floor || 1) - 1) / 5) % 5 : G.mode === 'daily' ? Math.floor(Date.now() / 86400000) % 5 : (regionsReady() >= 6 ? Math.floor(((G.st || 1) - 1) / 5) % regionsReady() : ((G.st || 1) - 1) % 5); }
 // [12-19 로드맵 R84] 지역 규칙(스테이지 판 · 지역은 스테이지마다 돌아감): 판마다 무엇이 다른지 한 줄로 — 같은 판 되풀이 느낌을 줄임 · 근거: 궁수의 전설 챕터 특성 · 운빨존많겜 맵 규칙(옛 기록) · 값은 시험값(로봇 관문이 막으면 고침)
 const REGION_RULE = [
   { n: '수정 빛', d: '치명 +10% · 몹도 단단해요', ic: 'k_star', crit: 0.10, hp: 1.12 },
@@ -293,6 +314,21 @@ const REGION_RULE = [
   { n: '망자의 밤', d: '몹 체력 +10% · 금화 +20%', ic: 'ic_crown', hp: 1.1, gold: 1.2 },
   { n: '얼음 길', d: '몹이 느리지만 단단해요', ic: 'fx_i_ice', sp: 0.9, hp: 1.25 },
   { n: '불 바닥', d: '10초마다 용암 · 몹도 성벽도 뜨거워요', ic: 'fx_i_fire', lava: 0.04, lavaWall: 0.02 },
+  { n: '독안개', d: '몹이 천천히 나아요 · 불이 답', ic: 'fx_i_fire', regen: 0.01 },
+  { n: '모래바람', d: '몹이 빨라요 · 금화 +20%', ic: 'ic_skull', sp: 1.1, gold: 1.2 },
+  { n: '높은 하늘', d: '나는 몹이 많아요', ic: 'fx_i_bolt', fly: 1 },
+  { n: '대포 소리', d: '몹이 단단해요 · 금화 +30%', ic: 'ic_crown', hp: 1.15, gold: 1.3 },
+  { n: '포자 비', d: '쪼개지는 몹이 많아요', ic: 'k_star', hp: 1.05 },
+  { n: '증기', d: '몹이 느리지만 아주 단단해요', ic: 'fx_i_ice', sp: 0.88, hp: 1.3 },
+  { n: '물안개', d: '몹이 가끔 흐려져요', ic: 'ic_skull', hp: 1.1 },
+  { n: '지옥불', d: '10초마다 불 · 몹도 성벽도 뜨거워요', ic: 'fx_i_fire', lava: 0.05, lavaWall: 0.02 },
+  { n: '먹구름', d: '치명 +10% · 몹이 빨라요', ic: 'fx_i_bolt', crit: 0.1, sp: 1.12 },
+  { n: '그림자', d: '몹 체력 +15% · 금화 +20%', ic: 'ic_crown', hp: 1.15, gold: 1.2 },
+  { n: '붉은 달', d: '몹이 천천히 나아요 · 빨라요', ic: 'ic_skull', regen: 0.01, sp: 1.08 },
+  { n: '공허', d: '몹이 단단해요', ic: 'k_star', hp: 1.25 },
+  { n: '빛의 신전', d: '치명 +15% · 몹이 아주 단단해요', ic: 'k_star', crit: 0.15, hp: 1.3 },
+  { n: '용의 숨', d: '10초마다 불 · 금화 +30%', ic: 'fx_i_fire', lava: 0.05, lavaWall: 0.025, gold: 1.3 },
+  { n: '마왕의 땅', d: '몹이 빠르고 단단해요', ic: 'ic_crown', sp: 1.1, hp: 1.2 },
 ];
 function regionRule() { return G && G.mode === 'stage' ? REGION_RULE[regionIdx()] : null; }
 function bossOf() { const B = BOSSES[regionIdx()]; return SHEET[B.k] ? B : BOSSES[0]; }
@@ -389,7 +425,7 @@ function doSum() {
 }
 // 로봇 손: 종이 차면 한 방 · 합칠 수 있으면 합침 · 빈 칸이면 용병 소환 · 아니면 강화(사람이 하는 순서를 흉내)
 function botStep() { doSum(); autoMerge(); if (G.slots.includes(null) ? !doMerc() : true) { if (!(G.slots.includes(null) && G.gold < NUM.mercCost(G.mercN || 0))) doUp(); } }
-const sfx = (k) => { if (!HEADLESS && typeof playSfx === 'function') playSfx(k); };
+const sfx = (k) => { if (!HEADLESS && !(G && G.home) && typeof playSfx === 'function') playSfx(k); };   // [12-20] 첫 화면 성벽 싸움은 소리 끔
 function mercStep(dt, st, live) {
   for (const m of G.mercs) {
     m.pop = Math.max(0, m.pop - dt);
@@ -463,12 +499,44 @@ const MOBK = {
   imp:    { hp: 0.45, sp: 1.35, h: 33, name: '불꽃 임프', fly: 26, zig: 34, st: 3 },  // 좌우로 흔들며 날아옴(조준 어려움) · 12-18 22:2x 잰 값: 0.55/46 폭 → 스테이지 4 로봇 2판 더 짐 → 0.45/34
   rock:   { hp: 2.4,  sp: 0.55, h: 50, name: '바위 거인', armor: 0.6, st: 4 },      // 단단함: 번개 말고는 60%만 · 번개는 140% · 체력 3.0 → 2.4(위와 같은 까닭)
   rider:  { hp: 1.3,  sp: 1.2,  h: 46, name: '해골 늑대 기수', charge: [334, 2.8, 1.0], st: 5 },   // 가까이 오면 돌진
+  // [12-20 R9] 지역 6~20 새 몹 30(지역마다 2 · reg = 처음 나오는 지역 · 그림이 들어와야 나옴) · 새 특성 7: 폭발 boom · 치유 heal · 재생 regen · 순간이동 blink · 땅속 burrow · 보호막 ward · 소환 summon
+  //   boom [성벽 피해 배수, 죽을 때 주변 몹 피해 비율] · heal [반경, 주기, 비율] · regen 초당 비율 · blink [주기, 거리] · burrow [땅속 초, 위 초] · ward [반경, 받는 피해 배수] · summon [주기, 종류, 수]
+  toad:      { hp: 1.0, sp: 0.95, h: 36, name: '독 두꺼비', boom: [4, 0.25], reg: 5 },
+  shaman:    { hp: 0.9, sp: 0.85, h: 42, name: '늪 주술사', heal: [95, 3.0, 0.12], reg: 5 },
+  mummy:     { hp: 1.6, sp: 0.8, h: 44, name: '미라', regen: 0.04, reg: 6 },
+  worm:      { hp: 1.2, sp: 1.0, h: 40, name: '모래 벌레', burrow: [2.6, 1.6], reg: 6 },
+  harpy:     { hp: 0.6, sp: 1.3, h: 36, name: '하피', fly: 28, charge: [320, 2.4, 0.9], reg: 7 },
+  wisp:      { hp: 0.7, sp: 1.0, h: 34, name: '바람 정령', fly: 20, blink: [3.2, 70], reg: 7 },
+  gunner:    { hp: 0.9, sp: 0.85, h: 40, name: '해골 포수', range: 180, reg: 8 },
+  keg:       { hp: 0.8, sp: 1.1, h: 38, name: '화약통 해골', boom: [5, 0.35], reg: 8 },
+  shroom:    { hp: 1.2, sp: 0.95, h: 34, name: '버섯 꼬마', split: 3, reg: 9 },
+  spore:     { hp: 0.9, sp: 0.85, h: 42, name: '포자 마녀', heal: [100, 2.8, 0.1], reg: 9 },
+  clock:     { hp: 2.0, sp: 0.7, h: 44, name: '태엽 병사', armor: 0.6, reg: 10 },
+  bomber:    { hp: 0.9, sp: 1.15, h: 38, name: '자폭 로봇', boom: [5, 0.3], reg: 10 },
+  sailor:    { hp: 0.9, sp: 1.0, h: 40, name: '유령 선원', phase: [3.6, 1.4], fly: 8, reg: 11 },
+  anchor:    { hp: 2.2, sp: 0.75, h: 50, name: '닻 거인', charge: [330, 3.0, 1.0], reg: 11 },
+  hound:     { hp: 0.9, sp: 1.5, h: 36, name: '지옥견', charge: [300, 2.2, 0.8], reg: 12 },
+  summoner:  { hp: 1.0, sp: 0.8, h: 42, name: '악마 소환사', summon: [5.0, 'imp', 2], reg: 12 },
+  spark:     { hp: 0.6, sp: 1.2, h: 32, name: '번개 정령', fly: 22, blink: [2.8, 60], reg: 13 },
+  thrower:   { hp: 1.4, sp: 0.75, h: 48, name: '거인 투석병', range: 190, reg: 13 },
+  assassin:  { hp: 0.8, sp: 1.25, h: 40, name: '그림자 자객', phase: [3.0, 1.2], blink: [4.0, 60], reg: 14 },
+  wolfman:   { hp: 1.7, sp: 1.05, h: 46, name: '늑대인간', regen: 0.05, reg: 14 },
+  vampire:   { hp: 1.0, sp: 1.0, h: 42, name: '흡혈귀 귀족', fly: 18, heal: [90, 3.2, 0.1], reg: 15 },
+  bloodknight: { hp: 1.8, sp: 0.85, h: 46, name: '혈기사', ward: [90, 0.6], reg: 15 },
+  tentacle:  { hp: 1.3, sp: 0.95, h: 44, name: '공허 촉수', burrow: [2.2, 1.8], reg: 16 },
+  voidpriest: { hp: 1.0, sp: 0.8, h: 42, name: '공허 사제', summon: [5.5, 'tentacle', 1], reg: 16 },
+  angel:     { hp: 0.9, sp: 1.05, h: 40, name: '타락 천사', fly: 24, heal: [100, 3.0, 0.1], reg: 17 },
+  paladin:   { hp: 2.0, sp: 0.8, h: 46, name: '타락 성기사', guard: 0.5, ward: [80, 0.7], reg: 17 },
+  drake:     { hp: 0.8, sp: 1.25, h: 36, name: '새끼 용', fly: 24, boom: [4, 0.3], reg: 18 },
+  dragonkin: { hp: 2.2, sp: 0.85, h: 48, name: '용인 전사', armor: 0.65, reg: 18 },
+  royal:     { hp: 2.2, sp: 0.85, h: 48, name: '마왕 근위병', guard: 0.5, armor: 0.75, reg: 19 },
+  hexer:     { hp: 1.0, sp: 0.85, h: 42, name: '저주술사', ward: [100, 0.55], heal: [100, 3.5, 0.08], reg: 19 },
 };
 // 처음 나올 때 띠 다음 줄 = 약점 한 줄(새 · 숨은 기능은 처음 한 번 안내)
-const MOB_TIP = { shield: '앞 화살 · 칼은 반만 · 레이저로', bat: '빠르고 약함 · 번개 연쇄로', ghost: '가끔 투명 · 기다렸다 쏘기', orc: '가까이 오면 돌진 · 얼음으로', mage: '멀리서 쏨 · 먼저 잡기', spider: '죽으면 새끼 2마리 · 폭발로', imp: '좌우로 흔들림 · 꿰뚫는 화살로', rock: '아주 단단함 · 번개에 약함', rider: '가까이 오면 돌진 · 얼음으로' };
+const MOB_TIP = { shield: '앞 화살 · 칼은 반만 · 레이저로', bat: '빠르고 약함 · 번개 연쇄로', ghost: '가끔 투명 · 기다렸다 쏘기', orc: '가까이 오면 돌진 · 얼음으로', mage: '멀리서 쏨 · 먼저 잡기', spider: '죽으면 새끼 2마리 · 폭발로', imp: '좌우로 흔들림 · 꿰뚫는 화살로', rock: '아주 단단함 · 번개에 약함', rider: '가까이 오면 돌진 · 얼음으로', toad: '성벽에 닿으면 터짐 · 먼저 잡기', shaman: '주변 몹을 고침 · 먼저 잡기', mummy: '천천히 나음 · 한 번에 세게', worm: '땅속에선 안 맞음 · 나올 때 쏘기', harpy: '날다 급강하 · 얼음으로', wisp: '앞으로 순간이동 · 번개 연쇄로', gunner: '멀리서 쏨 · 먼저 잡기', keg: '성벽에 닿으면 크게 터짐', shroom: '죽으면 셋으로 · 폭발로', spore: '주변 몹을 고침 · 먼저 잡기', clock: '아주 단단함 · 번개에 약함', bomber: '성벽에 닿으면 크게 터짐', sailor: '가끔 흐려짐 · 기다렸다 쏘기', anchor: '가까이 오면 돌진 · 얼음으로', hound: '아주 빠른 돌진 · 얼음으로', summoner: '임프를 부름 · 먼저 잡기', spark: '앞으로 순간이동 · 번개 연쇄로', thrower: '멀리서 큰 돌 · 먼저 잡기', assassin: '흐려지고 순간이동 · 넓게 쏘기', wolfman: '빨리 나음 · 한 번에 세게', vampire: '날면서 고침 · 먼저 잡기', bloodknight: '곁의 몹을 지킴 · 먼저 잡기', tentacle: '땅속에선 안 맞음 · 나올 때 쏘기', voidpriest: '촉수를 부름 · 먼저 잡기', angel: '날면서 고침 · 먼저 잡기', paladin: '앞은 반만 · 곁을 지킴 · 레이저로', drake: '날다가 성벽에 터짐', dragonkin: '아주 단단함 · 번개에 약함', royal: '앞은 반만 · 단단함 · 번개로', hexer: '곁을 지키고 고침 · 먼저 잡기' };
 // 파동마다 나오는 몹(새 몹은 그 파동에서 처음 · 이름 알림) — [종류, 무게]
 const MOB_ST = () => G && G.mode === 'tower' ? 1 + Math.floor((G.floor || 1) / 2) : G && (G.mode === 'daily' || G.mode === 'night' || G.mode === 'rush' || G.mode === 'raid') ? (META.dst || 1) : (META.stage || 1);   // 새 몹이 나오는 스테이지 기준(도전 모드는 깬 가장 높은 스테이지 · 12-18 22:3x 밤의 추격에 새 몹이 한꺼번에 들어와 관문 ⑯이 막음)
-const WAVE_MIX = w => [['mob', 6], ...(w >= 2 ? [['shield', 2]] : []), ...(w >= 3 ? [['bat', 3]] : []), ...(w >= 4 ? [['orc', 2]] : []), ...(w >= 6 ? [['ghost', 2]] : []), ...(w >= 7 ? [['mage', 2]] : []), ...(w >= 3 && MOB_ST() >= MOBK.spider.st ? [['spider', 2]] : []), ...(w >= 4 && MOB_ST() >= MOBK.imp.st ? [['imp', 2]] : []), ...(w >= 5 && MOB_ST() >= MOBK.rock.st ? [['rock', 1.5]] : []), ...(w >= 4 && MOB_ST() >= MOBK.rider.st ? [['rider', 1.5]] : [])].filter(([k]) => k === 'mob' || SHEET[k]);
+const WAVE_MIX = w => [['mob', 6], ...(w >= 2 ? [['shield', 2]] : []), ...(w >= 3 ? [['bat', 3]] : []), ...(w >= 4 ? [['orc', 2]] : []), ...(w >= 6 ? [['ghost', 2]] : []), ...(w >= 7 ? [['mage', 2]] : []), ...(w >= 3 && MOB_ST() >= MOBK.spider.st ? [['spider', 2]] : []), ...(w >= 4 && MOB_ST() >= MOBK.imp.st ? [['imp', 2]] : []), ...(w >= 5 && MOB_ST() >= MOBK.rock.st ? [['rock', 1.5]] : []), ...(w >= 4 && MOB_ST() >= MOBK.rider.st ? [['rider', 1.5]] : []), ...Object.entries(MOBK).filter(([k, K]) => K.reg != null && w >= 2 && (regionIdx() === K.reg || MOB_ST() > K.reg * 5 + 5)).map(([k, K]) => [k, regionIdx() === K.reg ? (w >= 4 ? 3 : 2) : 0.6])].filter(([k]) => k === 'mob' || SHEET[k]);   // [12-20 R9] 새 몹: 제 지역에서 많이 · 지난 지역 몹은 가끔
 function pickKind(w) { if (G && G.mode === 'daily' && G.rule.kind && SHEET[G.rule.kind] && rnd() < 0.7) return G.rule.kind; { const TR = towerRule(); if (TR && TR.kind && SHEET[TR.kind] && rnd() < 0.6) return TR.kind; } const L = WAVE_MIX(w); let r = rnd() * L.reduce((a, b) => a + b[1], 0); for (const [k, q] of L) { r -= q; if (r <= 0) return k; } return 'mob'; }
 
 function spawnMob(boss, kind) {
@@ -650,7 +718,7 @@ function update(dtReal) {
     if (!G.boss && G.t > 1 && G.state === 'play') { G.wave = 3; spawnMob(true); G.boss.x = W / 2; G.boss.dmgMul = NUM.raidDmg;  G.spawnLeft = NUM.waveMobs(4); G.spawnT = 0; G.waveT = NUM.waveLen; pushBanner({ txt: '주간 레이드!', icon: 'ic_skull', t: 0, next: '60초 동안 최대한 많이' }); }
     if (G.boss && !G.raidCal && G.t >= 9 && (G.raidPh || 1) === 1) { G.raidCal = 1; const done = G.boss.max - G.boss.hp; if (done > 0) { G.boss.max = Math.round(Math.max(done * 1.3, done / (G.t - 1) * NUM.raidBar)); G.boss.hp = G.boss.max - done; } }   // 첫 8초 동안 넣은 피해로 한 단계 크기를 맞춤(스테이지마다 초당 피해가 10배 넘게 달라서 · 점수는 넣은 피해 그대로)
     if (G.boss) { G.log.raidDmg = Math.round((G.raidSum || 0) + G.boss.max - Math.max(0, G.boss.hp)); G.log.raidPh = G.raidPh || 1; if (G.boss.hp > 0 && G.waveT <= 0) { G.waveT = NUM.waveLen; G.spawnLeft += NUM.waveMobs(Math.min(6, 3 + Math.floor(G.t / 20))); } }
-    if (G.state === 'play' && G.boss && G.t >= NUM.raidT + 1) { G.state = 'win'; G.mobs.forEach(m => { if (m.hp > 0 && !m.boss) { m.hp = 0; m.state = 'die'; m.a.play('die', false, true); } }); sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; pushBanner({ txt: '시간 끝! · ' + (G.raidPh || 1) + '단계', icon: 'ic_crown', t: 0 }); if (META.onEnd) META.onEnd('win'); }
+    if (G.state === 'play' && G.boss && G.t >= NUM.raidT + 1) { G.state = 'win'; G.mobs.forEach(m => { if (m.hp > 0 && !m.boss) { m.hp = 0; m.state = 'die'; m.a.play('die', false, true); } }); sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; pushBanner({ txt: '시간 끝! · ' + (G.raidPh || 1) + '단계', icon: 'ic_crown', t: 0 }); if (META.onEnd && !G.home) META.onEnd('win'); }
   } else if (G.mode === 'rush') {   // 보스 러시: 보스가 쉬지 않고 옴 · 잡으면 3.5초 쉼(성벽 25% 회복) → 더 센 보스 · 호위 몹이 파동마다 따라옴
     if (G.boss && G.boss.hp <= 0 && !G.bdead) { G.bdead = 1; G.bk++; G.restT = 3.5; G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.25); pushBanner({ txt: '보스 ' + G.bk + ' 처치!', icon: 'ic_crown', t: 0 }); }
     if ((!G.boss || G.bdead) && G.state === 'play') { G.restT -= dt; if (G.restT <= 0) { G.bn = G.bk + 1; G.bdead = 0; G.wave = Math.min(9, 2 + G.bn); spawnMob(true); G.boss.x = W / 2; G.spawnLeft = NUM.waveMobs(G.wave); G.spawnT = 0; G.waveT = NUM.waveLen; G.berserk = G.bn >= 3; pushBanner({ txt: G.bn + '번째 보스!', icon: 'ic_skull', t: 0 }); bossSay(bossOf().n, RUSH_SAY[(G.bn - 1) % RUSH_SAY.length]); } }
@@ -659,7 +727,7 @@ function update(dtReal) {
     const ph = Math.floor(G.t / 15); if (ph > (G.nph || 0)) { G.nph = ph; if (G.t < NUM.nightLen) pushBanner({ txt: '밤이 짙어진다 · ' + ph + '단계', icon: 'ic_skull', t: 0 }); }
     G.wave = Math.min(9, 1 + Math.floor(G.t / 10)); G.spawnT -= dt;
     if (G.t < NUM.nightLen && G.spawnT <= 0) { spawnMob(false, pickKind(G.wave)); G.spawnT = NUM.nightGap / (1 + 0.15 * ph); }
-    if (G.t >= NUM.nightLen && G.state === 'play') { G.state = 'win'; G.mobs.forEach(m => { if (m.hp > 0) { m.hp = 0; m.state = 'die'; m.a.play('die', false, true); } }); sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; pushBanner({ txt: '새벽이 왔다!', icon: 'ic_crown', t: 0 }); if (META.onEnd) META.onEnd('win'); }
+    if (G.t >= NUM.nightLen && G.state === 'play') { G.state = 'win'; G.mobs.forEach(m => { if (m.hp > 0) { m.hp = 0; m.state = 'die'; m.a.play('die', false, true); } }); sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; pushBanner({ txt: '새벽이 왔다!', icon: 'ic_crown', t: 0 }); if (META.onEnd && !G.home) META.onEnd('win'); }
   } else   if (G.mode === 'tower') {   // 무한 탑: 층마다 파동 3 → 다 잡으면 다음 층(성벽 20% 회복) · 5층마다 마지막 파동에 정예
     if (G.fw >= NUM.towerWaves && G.spawnLeft <= 0 && !G.mobs.some(m => m.hp > 0 && m.state !== 'die') && G.state === 'play') { G.floor++; G.fw = 0; G.waveT = 1.2; G.wall = Math.min(G.wallMax, G.wall + G.wallMax * 0.2); G.log.floor = G.floor; { const TR = towerRule(); pushBanner(TR ? { txt: G.floor + '층 · ' + TR.n, icon: TR.ic, t: 0, next: TR.d } : { txt: '탑 ' + G.floor + '층', icon: 'ic_crown', t: 0 }); } }
     if (G.fw < NUM.towerWaves && G.waveT <= 0) { G.fw++; G.wave = Math.min(9, G.floor + G.fw - 1); G.waveT = NUM.waveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(9, 1 + G.floor)) * ((towerRule() || {}).cnt || 1))); G.spawnT = 0;
@@ -759,7 +827,7 @@ function update(dtReal) {
     else if (h.cast === 'whirl') castWhirl(st.whirl, st.atk);
     else if (h.cast === 'basic' && near) { sfx('swing'); const ang = Math.atan2(near.y - near.h * 0.5 - (h.y - 60), near.x - h.x); G.shots.push({ k: 'basic', x: h.x, y: h.y - 60, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, dmg: st.atk, t: 0 }); }
   }
-  if (G.wall <= 0 && G.state === 'play') { G.wall = 0; G.state = 'lose'; sfx('lose'); if (!HEADLESS && G.mercs && G.mercs.length) { const vm = G.mercs[Math.floor(Math.random() * G.mercs.length)]; setTimeout(() => sfx('vo_' + vm.id + '_lose'), 900); } h.a.play('die', false, true); if (META.onEnd) META.onEnd('lose'); }
+  if (G.wall <= 0 && G.state === 'play') { G.wall = 0; G.state = 'lose'; sfx('lose'); if (!HEADLESS && G.mercs && G.mercs.length) { const vm = G.mercs[Math.floor(Math.random() * G.mercs.length)]; setTimeout(() => sfx('vo_' + vm.id + '_lose'), 900); } h.a.play('die', false, true); if (META.onEnd && !G.home) META.onEnd('lose'); }
 
   // 탄
   for (const w of G.whirls || []) { w.t += dt; w.y += w.vy * dt; if (w.y < TOP_Y && w.vy < 0) { if (--w.back > 0) w.vy = -w.vy; else w.dead = true; } if (w.y > WALL_Y && w.vy > 0) w.vy = -w.vy; const R = 46 * w.big;
@@ -815,7 +883,7 @@ function update(dtReal) {
 
   stepAnims(dt, false);
   G.log.wallMin = Math.min(G.log.wallMin, G.wall / G.wallMax);
-  if (G.wave >= (G.mode === 'stage' ? NUM.stWaves : 10) && G.boss && G.boss.hp <= 0 && !G.mobs.some(m => m.hp > 0) && G.state === 'play') { if (G.bossT) G.log.bossT = G.bossT; G.state = 'win'; sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; if (META.onEnd) META.onEnd('win'); }
+  if (G.wave >= (G.mode === 'stage' ? NUM.stWaves : 10) && G.boss && G.boss.hp <= 0 && !G.mobs.some(m => m.hp > 0) && G.state === 'play') { if (G.bossT) G.log.bossT = G.bossT; G.state = 'win'; sfx('win'); G.log.clearT = G.t; G.log.clearReal = G.real; if (META.onEnd && !G.home) META.onEnd('win'); }
 }
 
 function heroHit() {
@@ -1359,6 +1427,7 @@ function render() {
     { const yy = Math.max(TOP_Y + 6, n.y - 26 * p), side = yy < 350 ? W / 2 - (W / 2 - 104) / WS : W / 2 - (W / 2 - 34) / WS; const xx = Math.max(side, Math.min(W - side, n.x)); let y2 = yy; for (let k = 0; k < 4 && placed.some(q => Math.abs(q[0] - xx) < 44 && Math.abs(q[1] - y2) < 20); k++) y2 += 21; placed.push([xx, y2]); text(fmt(n.v), xx, y2, sz, c[0], c[1]); } ctx.globalAlpha = 1;
   }
   ctx.restore();
+  if (G.home) return;   // [12-20] 첫 화면 성벽: 싸움터만(위 줄 · 카드 · 결과는 대기실이 그림)
 
   // 밤의 추격: 시간이 갈수록 가장자리부터 밤이 짙어짐(최대 0.42 · 가운데는 밝게 남겨 몹이 보이게)
   if (G.mode === 'night') { const k = 0.12 + Math.min(1, G.t / NUM.nightLen) * 0.48, rg = ctx.createRadialGradient(W / 2, HH * 0.55, 120, W / 2, HH * 0.55, HH * 0.75); rg.addColorStop(0, 'rgba(8,10,40,' + (k * 0.25) + ')'); rg.addColorStop(1, 'rgba(8,10,40,' + k + ')'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, HH); }
@@ -1681,6 +1750,7 @@ window.__T = { step(sec, fps = 30) { if (SHOW.on) { for (let i = 0; i < sec * fp
 loadSave(); if (MODE_LOBBY_OK()) applyMeta(); else { META.mercs = []; META.onEnd = null; }
 newGame();   // 불러오기는 boot.js 의 bootStart(불러오기 화면 → 표지 → 대기실 · 시험 · 사진 땐 바로)
 
+const HI_BOX = {"archer":[0.009,0.992,0.014,0.99],"axe":[0.011,0.991,0.017,0.986],"blade":[0.011,0.991,0.014,0.988],"dragon":[0.01,0.991,0.016,0.988],"dwarf":[0.01,0.991,0.012,0.991],"falcon":[0.01,0.99,0.017,0.986],"fire":[0.01,0.993,0.014,0.987],"frost":[0.01,0.992,0.012,0.989],"goblin":[0.012,0.991,0.017,0.986],"golem":[0.012,0.99,0.016,0.986],"icequeen":[0.011,0.991,0.015,0.988],"lancer":[0.011,0.991,0.017,0.987],"monk":[0.011,0.991,0.016,0.987],"phoenix":[0.011,0.99,0.014,0.989],"snow":[0.011,0.99,0.016,0.986],"storm":[0.011,0.99,0.015,0.988]};   // [12-20] 도구 tools/mk_hibox.py 가 씀(용병 큰 그림의 실제 자리: 위 · 아래 · 왼 · 오른 비율)
 const RIB_MID = 0.45;   // 띠 그림(ui_ribbon)에서 보라 띠 가운데 높이(그림 재서 얻음) — 띠 위 글씨는 여기에
 const lobbyM = w => (SHEET[w] && SHEET[w].lobby ? 'lobby' : 'idle');   // 로비 = 앞을 보고 숨 쉬는 동작(12-18 드리미나 영상) · 없으면 싸움 서기
 // ---------- 바깥 화면(로비): 홈 · 용병 · 장비 · 강화 · 소환 — 그림은 전부 드리미나 그림을 놓기만 함 ----------
@@ -1696,7 +1766,7 @@ const SOCBTN = () => ({ x: W - 64, y: 54, w: 56, h: 56 });
 const TAB_OPEN = { up: 2, summon: 2, gear: 3, social: 5 };
 const tabLocked = k => TAB_OPEN[k] && Math.max(SAVE.stage || 1, SAVE.best || 0) < TAB_OPEN[k] && !(SAVE.rb > 0);
 // [12-19 로드맵 R26 · 근거: AFK 저니 · 레전드 오브 머쉬룸 = 돌아오면 「자는 동안 얻은 것」 창부터(돌아온 보람)] 돌아옴 창 + 빠른 사냥(R25)
-function openReturn(auto) { const g = idleGold(NOW()), mins = Math.floor((Date.now() - (SAVE.idleT || Date.now())) / 60000); if (auto && (mins < 10 || g <= 0)) return; LOB.ret = { t: 0, g, mins, kills: Math.floor(mins * (3 + (SAVE.best || 1) * 0.6)), come: mins >= COME_MIN && (SAVE.best || 0) >= 3 && !(SAVE.comeAt > (SAVE.idleT || 0)) }; }
+function openReturn(auto) { if (auto && homeWall()) return; const g = idleGold(NOW()), mins = Math.floor((Date.now() - (SAVE.idleT || Date.now())) / 60000); if (auto && (mins < 10 || g <= 0)) return; LOB.ret = { t: 0, g, mins, kills: Math.floor(mins * (3 + (SAVE.best || 1) * 0.6)), come: mins >= COME_MIN && (SAVE.best || 0) >= 3 && !(SAVE.comeAt > (SAVE.idleT || 0)) }; }
 // [12-19 로드맵 R83] 돌아온 용사 선물: 3일 넘게 안 들어오면 한 번(방치 금화는 8시간에서 멈춰 오래 쉰 손님이 손해 · 근거: 궁수의 전설 · AFK 저니 복귀 보상, 옛 기록 · 3일은 추정)
 const COME_MIN = 3 * 24 * 60, COME_REW = [['gem', 300], ['gbox', 2]];
 const RET_CX = () => (LOB.ret && LOB.ret.come ? 76 : 0), RET_W = () => ({ x: 40, y: HH / 2 - 230 - RET_CX() / 2, w: W - 80, h: 430 + RET_CX() }), RET_ADOK = () => !!(LOB.ret && LOB.ret.g > 0 && !LOB.ret.come && typeof adLeft === 'function' && adLeft('idle2x') > 0), RET_OK = () => { const p = RET_W(); return { x: p.x + 30, y: p.y + 262 + RET_CX(), w: RET_ADOK() ? (p.w - 70) / 2 : p.w - 60, h: 60 }; }, RET_AD = () => { const p = RET_W(), o = RET_OK(); return { x: o.x + o.w + 10, y: o.y, w: o.w, h: 60 }; }, RET_Q = () => { const p = RET_W(); return { x: p.x + 30, y: p.y + 330 + RET_CX(), w: p.w - 60, h: 60 }; };
@@ -1768,6 +1838,7 @@ function drawChal() {
 }
 
 function lobbyStep(dt) {
+  if (LOB.tab === 'home' && homeWall() && !LOB.result) { if (!G || !G.home || ((G.state === 'win' || G.state === 'lose') && G.endT > 1.2)) startHome(); else update(dt); if (LOB.bossA) LOB.bossA.step(dt); }   // [12-20] 첫 화면 성벽 싸움
   if (!LOB.wkS && typeof wkSettle === 'function' && MODE_LOBBY_OK()) { LOB.wkS = 1; setTimeout(wkSettle, 1500); }
   if (MODE_LOBBY_OK() && typeof liveLoad === 'function' && Date.now() - (LIVE.at || 0) > 600000 && !LOB.liveBusy) { LOB.liveBusy = 1; liveLoad().finally(() => { LOB.liveBusy = 0; LIVE.at = Date.now(); }); }   // [R37] 10분마다 서버 설정
   if (LIVE.notice && LIVE.notice.id && SAVE.noticeSeen !== LIVE.notice.id && !LOB.panel && (LOB.t || 0) > 2) { SAVE.noticeSeen = LIVE.notice.id; toast(String(LIVE.notice.txt || '').slice(0, 60)); playSfx('u_ping'); saveNow(); }   // 운영 알림 한 번   // [R38] 지난 주 순위 보상(대기실 들어올 때 한 번)
@@ -1810,13 +1881,14 @@ function drawPrologue() {
 }
 function renderLobby() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const BG = IMG['lobby_' + LOB.tab + '_bg'];   // 화면마다 전용 무대(정본 시안에서 UI 를 걷어 낸 드리미나 그림 · 싸움 배경 재활용 금지)
+  if (LOB.tab === 'home' && homeWall()) { if (!G || !G.home) startHome(); render(); }
+  const BG = LOB.tab === 'home' && homeWall() ? IMG.lobby_wall_bg : IMG['lobby_' + LOB.tab + '_bg'];   // 화면마다 전용 무대(정본 시안에서 UI 를 걷어 낸 드리미나 그림 · 싸움 배경 재활용 금지)
   ctx.filter = 'blur(14px) brightness(0.5)'; if (BG) ctx.drawImage(BG, -40, -40, innerWidth + 80, innerHeight + 80); ctx.filter = 'none';
   ctx.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * OX, DPR * OY);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HH); ctx.clip();
   if (BG) { const k = Math.max(W / BG.width, HH / BG.height), bw = BG.width * k, bh = BG.height * k; ctx.drawImage(BG, (W - bw) / 2, HH - bh, bw, bh); }   // 아래(바닥 · 단상)를 맞춰 붙임
   pill(0, 'ui_coin', SAVE.gold); pill(0, 'ic_gem', SAVE.gem);
-  ({ home: lobHome, merc: lobMerc, gear: lobGear, up: lobUp, summon: lobSummon, social: lobSocial })[LOB.tab]();
+  ({ home: homeWall() ? lobHomeWall : lobHome, merc: lobMerc, gear: lobGear, up: lobUp, summon: lobSummon, social: lobSocial })[LOB.tab]();
   if (LOB.tab === 'merc' && !LOB.panel) { const b = COMBOBTN(), z = SAVE.comboSeen ? 1 : 1 + 0.05 * Math.sin(LOB.t * 5); ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(z, z); imgC('s_ring', 0, 0, b.w, b.h); imgC('k_star', 0, 0, b.w * 0.6, b.w * 0.6); ctx.restore(); if (!SAVE.comboSeen) redDot(b.x + b.w - 6, b.y + 6); }   // 조합 도감 단추(별)
   if (LOB.tab === 'merc' && !LOB.panel && typeof dexDot === 'function' && dexDot()) { const b = COMBOBTN(); redDot(b.x + b.w - 8, b.y + 8); }
   if (LOB.tab === 'merc' && !LOB.panel) { const b = DEX2BTN(); imgC('s_ring', b.x + b.w / 2, b.y + b.h / 2, b.w, b.h); imgC('ic_quest', b.x + b.w / 2, b.y + b.h / 2 - 2, b.w * 0.56, b.w * 0.56); text('도감', b.x + b.w / 2, b.y + b.h + 6, 12, '#c9f0ff', '#14104a'); if (dexDot2()) redDot(b.x + b.w - 8, b.y + 8); }   // [R23] 모음 보상 받을 것
@@ -1876,6 +1948,30 @@ function lobHome() {
   ctx.save(); ctx.translate(gx, gy); ctx.scale(z, z); imgC('s_gem', 0, 0, 134, 134); ctx.restore();   // 시안 보석 단추(글씨 없음 · 숨 쉬듯 커졌다 작아짐)
 }
 const startBtn = () => ({ x: 95, y: HH - 232, w: 260, h: 132 });
+// [12-20 11시 대표님 「구성 틀에서 못 벗어남」] 첫 화면 = 살아 있는 성벽(design/화면/첫화면_성벽.md)
+//   내 팀이 성벽 위에서 지난 스테이지 몹을 막는 진짜 싸움(소리 · 보상 없음) · 길 끝에 보스가 서 있고 누르면 도전 · 방치 보상 = 성벽 아래 보물 더미
+//   고정 ③(화면마다 전용 그림 · 싸움 배경 재활용 금지) 때문에 전용 「성벽 전경」 그림이 오기 전엔 주소에 ?home=wall 일 때만 켬
+const homeWall = () => qget('home') === 'wall' || !!IMG.lobby_wall_bg;
+function startHome() { const keep = META.stage, mode = META.mode; applyMeta(); META.mode = 'stage'; META.stage = Math.max(1, (SAVE.stage || 1) - 1); newGame(); G.home = true; G.auto = true; G.wallMax *= 6; G.wall = G.wallMax; META.stage = keep; META.mode = mode; LOB.bossA = null; }
+const HB = () => { const fy = (TOP_Y - 8) * WS; return { x: W / 2 - 70, y: fy - 104, w: 140, h: 104, fy, py: fy + 2 }; };   // 길 끝 보스(발 = 돌길 시작)
+const HPILE = () => { const s = 64 + 16 * Math.min(2, Math.floor((Date.now() - (SAVE.idleT || Date.now())) / 3600e3 / 3)); return { x: W - s - 54, y: HH - TABH - s - 18, w: s + 40, h: s + 18, s }; };   // 성벽 오른쪽 끝(왼쪽 끝은 도전 탑)
+function lobHomeWall() {
+  if (!G || !G.home) startHome();
+  img('s_portrait', 8 * SX, 10 * SX, 70 * SX, 74 * SX); imgC('s_face', 43 * SX, 42 * SX, 54 * SX, 54 * SX);
+  img('s_namebar', 70 * SX, 14 * SX, 102 * SX, 23 * SX); imgC('ic_power', 86 * SX, 25.5 * SX, 24, 24); fitText(fmt(power()), 128 * SX, 26 * SX, 16, 70, '#fff6a0', '#0d0a2a', 'center');
+  // 길 끝 보스: 그 스테이지 지역 보스가 서서 기다림 · 아래 양피지 = 「보스 도전 · 스테이지 N」
+  const B = HB(), bk = (BOSSES[((SAVE.stage || 1) - 1) % 5] || BOSSES[0]).k; if (!LOB.bossA || LOB.bossA.who !== bk) { LOB.bossA = new Anim(bk); LOB.bossA.play('idle'); }
+  ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', W / 2, B.fy - 50, 220, 170, 0.28 + 0.1 * Math.sin(LOB.t * 3)); ctx.globalCompositeOperation = 'source-over';
+  drawAnim(LOB.bossA, W / 2, B.fy, 104, false);
+  { const z = 1 + 0.04 * Math.sin(LOB.t * 4); ctx.save(); ctx.translate(W / 2, B.py + 24); ctx.scale(z, z); img('s_parch', -110, -24, 220, 48); fitText('보스 도전 · 스테이지 ' + (SAVE.stage || 1), 0, 1, 17, 190, '#3a1650', '#f4e6c8', 'center'); ctx.restore(); }
+  // 성벽 아래 보물 더미(방치 보상): 쌓인 시간만큼 커짐 · 위에 금화 숫자 · 누르면 받기 창
+  { const P = HPILE(), g = idleGold(NOW()); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', P.x + P.w / 2, P.y + P.h / 2, P.w * 1.8, P.h * 1.6, g > 0 ? 0.3 + 0.12 * Math.sin(LOB.t * 4) : 0.1); ctx.globalCompositeOperation = 'source-over';
+    imgC('ic_chest', P.x + P.w / 2, P.y + P.h / 2 + 4, P.s, P.s); imgC('fx_p_coin', P.x + 18, P.y + 6, 24, 24); fitText(fmt(g), P.x + 32, P.y + 7, 16, P.w, '#ffe680', '#14104a', 'left'); }
+  drawSideBtns();
+  { const b = TOWERBTN(); img('s_ring', b.x, b.y, b.w, b.w); imgC('ic_skull', b.x + b.w / 2, b.y + b.w / 2, b.w * 0.56, b.w * 0.56); }
+  window.__LAY = [{ n: '보스', r: { x: B.x, y: B.y, w: B.w, h: B.h } }, { n: '보스 도전 글', r: { x: W / 2 - 110, y: B.py, w: 220, h: 48 } }, { n: '보물 더미', r: HPILE() }, { n: '전투력', r: { x: 70 * SX, y: 14 * SX, w: 102 * SX, h: 23 * SX } },
+    ...Object.keys(SIDE_ORDER).filter(k => k !== 'idle').map(k => { const b = sideRect(k); return { n: '단추 ' + SIDE_INFO[k][1], r: { x: b.x, y: b.y, w: b.w, h: b.h + 4 } }; })];
+}
 // --- 용병 방: 위 = 고른 용병 크게(움직임 · 능력치 점 · 팀 · 레벨업) / 아래 = 속성 줄 × 등급 칸 4×4 (12-18 · design/화면/용병.md)
 const MEL = ['fire', 'ice', 'bolt', 'wind'], MEL_COL = { fire: '#ff9a6b', ice: '#8fe3ff', bolt: '#ffe36b', wind: '#9dffb0' };
 function mercGrid() { const cell = Math.max(58, Math.min(94, Math.floor((HH - 130 - 400) / 4))), gap = 5, head = 46, w = head + 4 * cell + 3 * gap; const x0 = Math.round((W - w) / 2) + head, y0 = HH - 128 - 4 * cell - 3 * gap; return { cell, gap, x0, y0 }; }
@@ -1991,28 +2087,29 @@ function equipBest() { let n = 0; for (const sl of GSL) { const best = SAVE.bag.
 //   칸 12개(드리미나 아이콘) · 뽑기 단추를 누르면 칸 위로 빛이 돌다 느려져 멈춤(틱 소리) · 멈춘 칸 +1 · 10번마다 내가 고르는 확정 칸 · 환생은 작은 단추
 const TG = i => { const top = HH - 548, cw = 100, gx = (W - 4 * cw) / 2; return { x: gx + (i % 4) * cw + 4, y: top + Math.floor(i / 4) * 104, w: cw - 8, h: 96 }; };
 const TBTN = () => ({ x: W / 2 - 130, y: HH - 204, w: 260, h: 86 });
-const TRB = cy => ({ x: 232, y: cy + 14, w: 192, h: 46 });   // [12-20] 영웅 훈련 단추(재능 판 안)
+const UPP = () => { const gt = TG(0).y, top = 60, h = Math.min(190, gt - 10 - top); return { x: 12, y: Math.max(top, gt - 10 - h), w: W - 104, h }; };   // [12-20] 모루 판 = 칸 위 빈자리(오른쪽은 환생 · 유물 단추)
+const TRB = () => { const P = UPP(); return { x: P.x + 16, y: P.y + P.h - 58, w: P.w - 32, h: 46 }; };   // 영웅 훈련 단추(판 아래쪽 넓게)
 const RBBTN = { x: W - 78, y: 66, w: 64, h: 64 };
 const RELBTN = { x: W - 78, y: 168, w: 64, h: 64 };   // [R16] 유물 창 단추(환생 문 아래)
 function talShown(i) { const sp = LOB.spin; return talLv(i) - (sp && sp.res === i && sp.t < sp.dur ? 1 : 0); }
 function lobUp() {
   if (!LOB.hero) { LOB.hero = new Anim('hero'); LOB.hero.play(lobbyM('hero')); }
   talLv(0); SAVE.seen = SAVE.seen || {}; const sp = LOB.spin, sel = LOB.tsel != null ? LOB.tsel : 0, T = TALENTS[sel];
-  img('ui_ribbon', 36, 62, 324, 96); imgC('ic_anvil', 198, 62 + 96 * RIB_MID, 40, 40);   // [12-19] 제목 = 모루 그림
   { const r = RELBTN; img('ui_round', r.x, r.y, r.w, r.h); imgC('fx_p_star', r.x + r.w / 2, r.y + r.h / 2 - 2, 40, 40); text('유물', r.x + r.w / 2, r.y + r.h + 8, 13, '#c9f0ff', '#14104a'); if (SAVE.newRelic != null) redDot(r.x + r.w - 8, r.y + 8, 18); }
   { const r = RBBTN; img('ui_round', r.x, r.y, r.w, r.h); imgC('ic_portal', r.x + r.w / 2, r.y + r.h / 2 - 2, 44, 44); if (rbGain() >= 30 && (SAVE.stage || 1) >= (SAVE.best || 0) - 1) redDot(r.x + r.w - 8, r.y + 8, 20); }   // 환생할 만할 때(돌 30개 이상 · 최고 기록 근처에서 막힘) 빨간 점
-  // 영웅(화로 앞) + 고른 재능 카드
-  const midY = HH - 560; if (IMG.shadow) img('shadow', 70, midY - 10, 110, 24, 0.6);
-  drawAnim(LOB.hero, 125, midY, Math.min(150, midY - 170), false);
-  { const cx = 330, cy = (170 + midY) / 2, lv = talShown(sel), mx = T[3]; img('ui_panel', 220, cy - 70, 216, 140); imgC('tl_' + T[1], 262, cy - 22, 62, 62);
-    text(T[0], 300, cy - 34, 17, '#ffffff', '#14104a', 'left');
+  // [12-20 10:5x 대표님 「틀을 못 벗어나」 · 폰 360×640 에서 판이 칸을 덮고 영웅이 벽에 떠 있음] 띠 · 작은 영웅 뺌 → 칸 위 빈자리에 맞춘 넓은 모루 판
+  { const P = UPP(), x0 = P.x, y0 = P.y, lv = talShown(sel), mx = T[3], big = Math.min(96, P.h - 70);
+    img('ui_panel', P.x, P.y, P.w, P.h); { const F = FXA.ult; if (F) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; fxa('ult', F.loop ? LOB.t * 12 : (LOB.t * 0.7) % 1, x0 + 18 + big / 2, y0 + 14 + big / 2, big * 1.9, big * 1.9, 0.4); ctx.restore(); } }   // 고른 재능 뒤 기운(움직이는 판)
+    imgC('tl_' + T[1], x0 + 18 + big / 2, y0 + 14 + big / 2, big, big);
+    const tx = x0 + 30 + big; fitText(T[0], tx, y0 + 44, 22, P.w - big - 44, '#ffffff', '#14104a', 'left');
     if (TRAIN_I.includes(sel)) {   // [12-20 R67] 영웅 훈련: 레벨 · 지금 효과 · 훈련 단추(금화)
-      const k = sel === 0 ? 'atkLv' : 'wallLv', L = SAVE[k] || 0, c = heroUpCost(L), ok = SAVE.gold >= c, B = TRB(cy); text('레벨 ' + L + ' · +' + fmt((Math.pow(1.1, L) - 1) * 100) + '%', 300, cy - 8, 15, '#fff6a0', '#14104a', 'left');
-      if (ok) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', B.x + B.w / 2, B.y + B.h / 2, 220, 90, 0.25 + 0.1 * Math.sin(LOB.t * 5)); ctx.globalCompositeOperation = 'source-over'; }
-      img(ok ? 'ui_tab_on' : 'ui_tab', B.x, B.y, B.w, B.h, ok ? 1 : 0.75); imgC('fx_p_coin', B.x + 26, B.y + B.h / 2, 24, 24); text(fmt(c), B.x + 44, B.y + B.h / 2 + 1, 17, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'left'); text('훈련', B.x + B.w - 34, B.y + B.h / 2 + 1, 16, '#ffffff', '#14104a');
+      const k = sel === 0 ? 'atkLv' : 'wallLv', L = SAVE[k] || 0, c = heroUpCost(L), ok = SAVE.gold >= c, B = TRB(); fitText('레벨 ' + L + ' · 지금 +' + fmt((Math.pow(1.1, L) - 1) * 100) + '%', tx, y0 + 76, 16, P.w - big - 44, '#fff6a0', '#14104a', 'left');
+      if (ok) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', B.x + B.w / 2, B.y + B.h / 2, B.w * 1.15, B.h * 2, 0.25 + 0.1 * Math.sin(LOB.t * 5)); ctx.globalCompositeOperation = 'source-over'; }
+      img(ok ? 'ui_tab_on' : 'ui_tab', B.x, B.y, B.w, B.h, ok ? 1 : 0.75); text('훈련 +1', B.x + B.w * 0.3, B.y + B.h / 2 + 1, 18, '#ffffff', '#14104a'); imgC('fx_p_coin', B.x + B.w * 0.6, B.y + B.h / 2, 24, 24); text(fmt(c), B.x + B.w * 0.6 + 16, B.y + B.h / 2 + 1, 18, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'left');
       if (LOB.trainFx && LOB.t - LOB.trainFx < 0.8) text('+1', B.x + B.w / 2, B.y - 8 - (LOB.t - LOB.trainFx) * 40, 24, '#9dffb0', '#14104a'); }
-    else { text(lv + ' / ' + mx, 300, cy - 8, 15, '#fff6a0', '#14104a', 'left');
-    const per = parseFloat(T[2]), sg = per > 0 ? '+' : '-', tot = v => sg + Math.abs(per * v).toFixed(0) + '%'; if (lv >= mx) text(tot(lv), cx, cy + 34, 20, '#9dffb0', '#14104a'); else { text(tot(lv), cx - 50, cy + 34, 16, '#ffffff', '#14104a'); imgC('ic_ff', cx - 4, cy + 34, 18, 18); text(tot(lv + 1), cx + 46, cy + 34, 18, '#9dffb0', '#14104a'); } } }   // 지금 → 다음(화살 그림)   // 지금 · 다음(기호 화살표 대신 글 · 관문 ⑦)
+    else { fitText(lv + ' / ' + mx, tx, y0 + 76, 16, 120, '#fff6a0', '#14104a', 'left');
+      const per = parseFloat(T[2]), sg = per > 0 ? '+' : '-', tot = v => sg + Math.abs(per * v).toFixed(0) + '%', ry = Math.min(y0 + P.h - 26, y0 + 110); if (lv >= mx) text(tot(lv), tx + 60, ry, 20, '#9dffb0', '#14104a'); else { text('지금 ' + tot(lv), tx + 40, ry, 16, '#ffffff', '#14104a'); imgC('ic_ff', tx + 100, ry, 18, 18); text('다음 ' + tot(lv + 1), tx + 160, ry, 17, '#9dffb0', '#14104a'); } }
+    window.__UPLAY = [{ n: '모루 판', r: P }, ...TALENTS.map((t, i) => ({ n: '재능 칸 ' + i, r: TG(i) })), { n: '확정 줄', r: { x: 40, y: HH - 240, w: W - 80, h: 38 } }, { n: '뽑기 단추', r: TBTN() }, { n: '환생', r: RBBTN }, { n: '유물', r: { x: RELBTN.x, y: RELBTN.y, w: RELBTN.w, h: RELBTN.h + 16 } }]; }
   // 칸 12개
   TALENTS.forEach((t, i) => { const r = TG(i), open = talOpen(i), lv = talShown(i), hi = sp && sp.cur === i, pick = (SAVE.tal.pity || 0) >= 10 && open && lv < t[3] && !TRAIN_I.includes(i);
     img(hi || sel === i ? 'ui_tab_on' : 'ui_card', r.x, r.y, r.w, r.h, open ? 1 : 0.55);
@@ -2023,12 +2120,12 @@ function lobUp() {
     if (pick && !sp) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + r.h / 2, 120, 120, 0.3 + 0.3 * Math.sin(LOB.t * 6)); ctx.globalCompositeOperation = 'source-over'; }
     if (sp && sp.res === i && sp.t >= sp.dur && sp.t < sp.dur + 0.9) text('+1', r.x + r.w / 2, r.y + 10 - (sp.t - sp.dur) * 40, 26, '#9dffb0', '#14104a'); });
   // 확정 칸 막대(10번마다 고르기)
-  { const p = Math.min(10, SAVE.tal.pity || 0), y = HH - 236; img('ui_prog', 60, y - 4, W - 120, 34); barFill(60, y - 6, W - 120, 38, p / 10, 'hue-rotate(40deg)'); imgC('ic_star', 50, y + 13, 28, 28); text(p + '/10', W / 2, y + 13, 13, '#ffffff', '#14104a'); }
+  { const p = Math.min(10, SAVE.tal.pity || 0), y = HH - 236; img('ui_prog', 60, y - 4, W - 120, 34); barFill(60, y - 6, W - 120, 38, p / 10, 'hue-rotate(40deg)'); imgC('ic_star', 50, y + 13, 28, 28); text(p >= 10 ? '다음 뽑기 = 고르기' : '고르기까지 ' + (10 - p) + '번', W / 2, y + 13, 13, '#ffffff', '#14104a'); }
   // 뽑기 단추
   { const B = TBTN(), c = talCost(), ok = SAVE.gold >= c && !sp, z = ok ? 1 + 0.03 * Math.sin(LOB.t * 5) : 1;
     if (ok) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', B.x + B.w / 2, B.y + B.h / 2, 300, 150, 0.35); ctx.globalCompositeOperation = 'source-over'; }
     ctx.save(); ctx.translate(B.x + B.w / 2, B.y + B.h / 2); ctx.scale(z, z); img(ok ? 'ui_tab_on' : 'ui_tab', -B.w / 2, -B.h / 2, B.w, B.h, ok ? 1 : 0.7);
-    imgC((SAVE.tal.pity || 0) >= 10 ? 'ic_star' : 'ic_anvil', -50, 0, 44, 44); imgC('fx_p_coin', 0, 0, 26, 26); text(fmt(c), 46, 1, 19, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'left'); ctx.restore(); }
+    imgC((SAVE.tal.pity || 0) >= 10 ? 'ic_star' : 'ic_anvil', -86, 0, 40, 40); text('재능 뽑기', -22, 1, 18, '#ffffff', '#14104a'); imgC('fx_p_coin', 36, 0, 24, 24); text(fmt(c), 52, 1, 18, ok ? '#ffe680' : '#b9b3d9', '#14104a', 'left'); ctx.restore(); }
   if (!SAVE.seen.upHint && !sp) { const B = TBTN(), bob = Math.sin(LOB.t * 5) * 8; imgC('ic_combo', B.x + B.w - 10, B.y + B.h + 10 + bob, 44, 44); }
 }
 function upSpinStep(dt) {   // 빛이 열린 칸을 돌다 느려지며 결과 칸에 멈춤
@@ -2038,26 +2135,38 @@ function upSpinStep(dt) {   // 빛이 열린 칸을 돌다 느려지며 결과 �
 }
 // --- 소환: 제단 · 용병 소환 · 장비 상자 · 확률표 · 천장
 // --- 소환: 위 탭(용병 · 장비) · 진열대(전설 4명 차례로) · 천장 막대 · 1회/10회 · 확률 보기(용병 하나하나 % · 법) (design/화면/소환.md)
-const SUMTAB = i => ({ x: 40 + i * 190, y: 72, w: 180, h: 50 });
 function sbtn(k) { const base = HH - 128 - 92; return k.endsWith('10') ? { x: 232, y: base, w: 204, h: 84 } : { x: 14, y: base, w: 204, h: 84 }; }
 const SPROB = () => ({ x: 18, y: HH - 128 - 92 - 78, w: 58, h: 58 });
 function sumKind() { return LOB.sumTab === 'gear' ? 'gear' : 'merc'; }
+// [12-20 10:3x 대표님 「천둥 드워프 뿔이 띠에 닿음 · 위치 이상 · 틀을 못 벗어나」] 소환 = 받침대 무대: 띠 · 판 없음
+//   캐릭터 발 = 받침대 윗면(무대 그림 0.605) · 머리 = 위 줄 아래 · 이름은 받침대 앞면에 새김 · 전설 확정 줄은 위 · 고르기는 왼쪽 메달(글씨 있음)
+const SUM_PED = () => HH * 0.605, SUM_TOP = () => 112;
+const SUMTAB = i => ({ x: 12, y: 112 + i * 92, w: 64, h: 64 });
+function sumLay() { const ped = SUM_PED(), top = SUM_TOP() + 8, h = Math.min(300, ped - top - 6); return { ped, h, head: ped - h, name: { x: W / 2 - 120, y: ped + HH * 0.035, w: 240, h: 30 }, desc: { x: W / 2 - 130, y: ped + HH * 0.035 + 32, w: 260, h: 24 }, pity: { x: 92, y: 66, w: W - 184, h: 34 } }; }
 function lobSummon() {
-  const K = sumKind(), py = HH * 0.37;
-  [['merc', 'ic_merc'], ['gear', 'ic_chest']].forEach(([k, ic], i) => { const r = SUMTAB(i), on = K === k; img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h); imgC(ic, r.x + r.w / 2, r.y + r.h / 2, on ? 40 : 34, on ? 40 : 34, on ? 1 : 0.55); });   // [12-19] 탭 = 그림
+  const K = sumKind(), L0 = sumLay(), py = HH * 0.43;
+  [['merc', 'ic_merc', '용병'], ['gear', 'ic_chest', '장비']].forEach(([k, ic, nm], i) => { const r = SUMTAB(i), on = K === k;
+    if (on) { ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', r.x + r.w / 2, r.y + r.h / 2, r.w * 1.8, r.h * 1.8, 0.35); ctx.globalCompositeOperation = 'source-over'; }
+    img('s_ring', r.x, r.y, r.w, r.h, on ? 1 : 0.6); imgC(ic, r.x + r.w / 2, r.y + r.h / 2, r.w * 0.58, r.w * 0.58, on ? 1 : 0.5); text(nm, r.x + r.w / 2, r.y + r.h + 9, 14, on ? '#fff6a0' : '#b9b3d9', '#14104a'); });
   ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', W / 2, py, 280 + 24 * Math.sin(LOB.t * 2), 280, 0.42); ctx.globalCompositeOperation = 'source-over';
+  const lay = [];
   if (K === 'merc') {
-    const L = Object.keys(MERCS).filter(k => MERCS[k].grade === 3), i = Math.floor(LOB.t / 2.5) % L.length, id = L[i], f = (LOB.t % 2.5) / 2.5;
-    const a = f < 0.12 ? f / 0.12 : f > 0.88 ? (1 - f) / 0.12 : 1; ctx.globalAlpha = a; mercPic(id, W / 2, py + 110, Math.min(250, HH * 0.28)); ctx.globalAlpha = 1;
-    img('ui_ribbon', 70, 130, 310, 64); imgC('ic_crown', 112, 162, 30, 30); fitText(MERCS[id].name, W / 2 + 10, 162, 18, 200, '#ffe680', '#3a1650', 'center');
-    imgC(EL_IC[ELEM[id]], W / 2 - 104, py + 132, 22, 22); fitText(MERCS[id].d, W / 2 + 10, py + 132, 15, 200, MEL_COL[ELEM[id]], '#14104a', 'center');
-    const by = py + 162, p = Math.min(1, SAVE.pity / PITY); img('ui_prog', 60, by - 2, W - 120, 34); barFill(60, by - 4, W - 120, 38, p, p >= 1 ? 'hue-rotate(-60deg)' : 'hue-rotate(40deg)'); imgC('ic_crown', 52, by + 15, 30, 30); text(SAVE.pity + '/' + PITY, W / 2, by + 15, 14, '#ffffff', '#14104a');   // 전설 확정(천장) 막대 = 그림
+    const L = Object.keys(MERCS).filter(k => MERCS[k].grade === 3), i = LOB.sumPick != null ? LOB.sumPick % L.length : Math.floor(LOB.t / 2.5) % L.length, id = L[i], f = (LOB.t % 2.5) / 2.5;
+    const a = LOB.sumPick != null ? 1 : f < 0.12 ? f / 0.12 : f > 0.88 ? (1 - f) / 0.12 : 1; ctx.globalAlpha = a; mercPic(id, W / 2, L0.ped + 2, L0.h / 1.12); ctx.globalAlpha = 1;
+    { const hi = IMG['hi_' + id]; if (hi) { const s2 = L0.h / hi.height, ww = hi.width * s2; lay.push({ n: MERCS[id].name + ' 그림', r: { x: W / 2 - ww / 2, y: L0.ped + 2 - hi.height * s2 * 1.015, w: ww, h: hi.height * s2 * 1.015 } }); } }
+    const N = L0.name, D = L0.desc; imgC('ic_crown', N.x + 8, N.y + N.h / 2, 26, 26); fitText(MERCS[id].name, W / 2 + 10, N.y + N.h / 2, 22, N.w - 30, '#ffe680', '#1a0f2e', 'center');   // 받침대 앞면에 새긴 이름
+    imgC(EL_IC[ELEM[id]], D.x + 14, D.y + D.h / 2, 22, 22); fitText(MERCS[id].d, W / 2 + 12, D.y + D.h / 2, 15, D.w - 34, MEL_COL[ELEM[id]], '#14104a', 'center');
+    lay.push({ n: '이름', r: N }, { n: '설명', r: D });
+    const P = L0.pity, p = Math.min(1, SAVE.pity / PITY); img('ui_prog', P.x, P.y, P.w, P.h); barFill(P.x, P.y - 2, P.w, P.h + 4, p, p >= 1 ? 'hue-rotate(-60deg)' : 'hue-rotate(40deg)'); imgC('ic_crown', P.x - 4, P.y + P.h / 2, 30, 30); text('전설까지 ' + Math.max(0, PITY - SAVE.pity) + '번', W / 2, P.y + P.h / 2, 14, '#ffffff', '#14104a');   // 천장: 남은 수를 말로
+    lay.push({ n: '전설 줄', r: P });
   } else {
-    const ic = ['g_fire_w', 'g_ice_a', 'g_bolt_r', 'g_fire_n', 'g_ice_w', 'g_bolt_a'][Math.floor(LOB.t / 1.6) % 6]; imgC('ic_chest', W / 2, py + 30, 200, 200); imgC(ic, W / 2, py - 70 + 8 * Math.sin(LOB.t * 3), 110, 110);
-    
+    const ic = ['g_fire_w', 'g_ice_a', 'g_bolt_r', 'g_fire_n', 'g_ice_w', 'g_bolt_a'][Math.floor(LOB.t / 1.6) % 6]; imgC('ic_chest', W / 2, L0.ped - 70, 180, 180); imgC(ic, W / 2, L0.ped - 190 + 8 * Math.sin(LOB.t * 3), 100, 100);
+    fitText('장비 상자', W / 2, L0.name.y + L0.name.h / 2, 22, 200, '#ffe680', '#1a0f2e', 'center'); fitText('무기 · 갑옷 · 반지 · 목걸이', W / 2, L0.desc.y + L0.desc.h / 2, 15, 260, '#c9f0ff', '#14104a', 'center');
+    lay.push({ n: '상자', r: { x: W / 2 - 90, y: L0.ped - 250, w: 180, h: 250 } }, { n: '이름', r: L0.name }, { n: '설명', r: L0.desc });
   }
+  window.__SUMLAY = lay.concat([0, 1].map(i => ({ n: '고르기 ' + i, r: { x: SUMTAB(i).x, y: SUMTAB(i).y, w: SUMTAB(i).w, h: SUMTAB(i).h + 18 } })), [{ n: '1번 단추', r: sbtn('x1') }, { n: '10번 단추', r: sbtn('x10') }, { n: '확률', r: SPROB() }]);
   const c1 = K === 'merc' ? COST.merc1 : COST.gear1, c10 = K === 'merc' ? COST.merc10 : COST.gear10;
-  [[sbtn('x1'), '1회', c1], [sbtn('x10'), '10회', c10]].forEach(([b, n, c]) => { const ok = SAVE.gem >= c; img(n === '10회' ? 'ui_tab_on' : 'ui_tab', b.x, b.y, b.w, b.h, ok ? 1 : 0.55); imgC(K === 'merc' ? 'ic_portal' : 'ic_chest', b.x + b.w / 2 - 22, b.y + 28, 30, 30); text(n === '10회' ? '10' : '1', b.x + b.w / 2 + 16, b.y + 28, 24, '#ffffff'); imgC('ic_gem', b.x + b.w / 2 - 30, b.y + 58, 26, 26); text(fmt(c), b.x + b.w / 2 + 12, b.y + 59, 16, ok ? '#ffe680' : '#b9b3d9');
+  [[sbtn('x1'), '1회', c1], [sbtn('x10'), '10회', c10]].forEach(([b, n, c]) => { const ok = SAVE.gem >= c; img(n === '10회' ? 'ui_tab_on' : 'ui_tab', b.x, b.y, b.w, b.h, ok ? 1 : 0.55); text(n === '10회' ? '10번 소환' : '1번 소환', b.x + b.w / 2, b.y + 28, 19, '#ffffff', '#14104a');; imgC('ic_gem', b.x + b.w / 2 - 30, b.y + 58, 26, 26); text(fmt(c), b.x + b.w / 2 + 12, b.y + 59, 16, ok ? '#ffe680' : '#b9b3d9');
     if (n === '10회') { img('ui_tab', b.x + b.w - 78, b.y - 16, 84, 30); text('-10%', b.x + b.w - 36, b.y - 1, 14, '#ffe680', '#14104a'); } });
   { const r = SPROB(); img('s_ring', r.x, r.y, r.w, r.w); imgC('ic_stats', r.x + r.w / 2, r.y + r.w / 2, r.w * 0.56, r.w * 0.56); text('확률', r.x + r.w / 2, r.y + r.w + 6, 13, '#c9f0ff', '#14104a'); }   // [12-19 13:13 「% 단추 코드 같음」] 시안 둥근 테(시안 소환 화면 왼쪽 아래 「i」 단추 자리)   // 확률 = 통계 그림 + %
   text('시험판 · 결제 없음', W / 2, HH - 134, 13, '#b9b3d9', '#14104a');
@@ -2128,6 +2237,14 @@ function tapLobby(x, y) {
   if (LOB.offer) { tapOffer(x, y); return; }
   if (LOB.panel) { tapPanel(x, y); return; }
   for (let i = 0; i < TABS.length; i++) if (inRect(x, y, TABR(i))) { const k = TABS[i][0]; if (tabLocked(k)) { toast('스테이지 ' + TAB_OPEN[k] + '에서 열려요'); return; } const fresh = SAVE.seen && !SAVE.seen['tab_' + k] && k !== 'home'; LOB.tab = k; if (SAVE.seen) SAVE.seen['tab_' + k] = 1; playSfx(fresh ? 'u_unlock' : 'u_tab'); return; }
+  if (LOB.tab === 'home' && homeWall()) {
+    if (inRect(x, y, { x: 0, y: 0, w: 190 * SX, h: 90 * SX })) { LOB.panel = 'set'; return; }
+    if (tapSideBtn(x, y)) return;
+    { const B = HB(); if (inRect(x, y, { x: B.x - 20, y: B.y, w: B.w + 40, h: B.h + 56 })) { startBattle(); return; } }
+    if (inRect(x, y, HPILE())) { openReturn(false); playSfx('u_tab'); return; }
+    { const b = TOWERBTN(); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.w + 20 })) { if ((SAVE.best || 0) >= 2) LOB.chal = true; else toast('스테이지 2를 깨면 열려요'); return; } }
+    return;
+  }
   if (LOB.tab === 'home') {
     if (inRect(x, y, SOCBTN())) { if (tabLocked('social')) toast('스테이지 ' + TAB_OPEN.social + '에서 열려요'); else LOB.tab = 'social'; return; }   // [12-19] 길드 단추 누르기(빠져 있던 것)
     if (inRect(x, y, { x: 0, y: 0, w: 190 * SX, h: 90 * SX })) { LOB.panel = 'set'; return; }   // 초상 · 이름 막대 = 설정
@@ -2154,7 +2271,7 @@ function tapLobby(x, y) {
     if (inRect(x, y, RELBTN)) { LOB.panel = 'relic'; SAVE.newRelic = null; saveNow(); playSfx('tap'); return; }
     if (inRect(x, y, RBBTN)) {   // 환생: 되돌리기 어려운 일이라 두 번 눌러야 함
       LOB.panel = 'rb'; playSfx('tap'); return; }   // [R86] 두 번 누르기 대신 환생 창(얻는 것 · 잃는 것을 보고 고름)
-    { const sel = LOB.tsel != null ? LOB.tsel : 0, midY = HH - 560; if (TRAIN_I.includes(sel) && inRect(x, y, TRB((170 + midY) / 2))) { const k = sel === 0 ? 'atkLv' : 'wallLv';
+    { const sel = LOB.tsel != null ? LOB.tsel : 0; if (TRAIN_I.includes(sel) && inRect(x, y, TRB())) { const k = sel === 0 ? 'atkLv' : 'wallLv';
         if (!upHero(k)) { toast('금화가 모자람 · 전투에서 모아 오세요'); return; } LOB.trainFx = LOB.t; playSfx('u_equip'); return; } }   // [12-20 R67] 영웅 훈련
     for (let i = 0; i < TALENTS.length; i++) if (inRect(x, y, TG(i))) {
       if ((SAVE.tal.pity || 0) >= 10 && talOpen(i) && !TRAIN_I.includes(i)) { const c = talCost(); if (SAVE.gold < c) { toast('금화가 모자람 · 전투에서 모아 오세요'); return; } const r = talRoll(i); if (r >= 0) { LOB.spin = { t: 0, dur: 0.3, acc: 0, k: 0, cur: r, res: r, open: [r] }; } return; }
@@ -2168,6 +2285,7 @@ function tapLobby(x, y) {
   } else if (LOB.tab === 'social') { tapSocial(x, y);
   } else if (LOB.tab === 'summon') {
     [['merc'], ['gear']].forEach(([k], i) => { if (inRect(x, y, SUMTAB(i))) { LOB.sumTab = k; sfx('tap'); } });
+    if (sumKind() === 'merc' && y > sumLay().head && y < sumLay().ped && x > W / 2 - 110 && x < W / 2 + 110) { const n = Object.keys(MERCS).filter(k => MERCS[k].grade === 3).length, cur = LOB.sumPick != null ? LOB.sumPick : Math.floor(LOB.t / 2.5) % n; LOB.sumPick = (cur + 1) % n; sfx('tap'); }   // 캐릭터를 누르면 다음 전설
     if (inRect(x, y, SPROB())) { LOB.prob = true; LOB.ptab = sumKind() === 'merc' ? 0 : 1; return; }
     const K = sumKind(), f = K === 'merc' ? pullMerc : pullGear, nm = K === 'merc' ? '용병' : '장비 상자';
     [[1, 'x1'], [10, 'x10']].forEach(([n, k]) => { if (inRect(x, y, sbtn(k))) { SAVE.seenSumTip = 1; const r = f(n); if (r) { LOB.result = { title: nm + ' ' + n + '회', items: r, t: 0, again: { f, n, c: K === 'merc' ? (n === 10 ? COST.merc10 : COST.merc1) : (n === 10 ? COST.gear10 : COST.gear1) } }; playSfx(sumSnd(r.map(it => ({ g: it.g || it.grade || 0 })))); } else toast('보석이 모자람'); } });
@@ -2255,7 +2373,7 @@ function sideDot(k) {   // 받을 것이 있으면 빨간 점
   return false;
 }
 function drawSideBtns() {
-  for (const k of Object.keys(SIDE_ORDER)) {
+  for (const k of Object.keys(SIDE_ORDER)) { if (k === 'idle' && typeof homeWall === 'function' && homeWall() && LOB.tab === 'home') continue;   // 성벽 첫 화면: 방치 보상은 보물 더미가 맡음
     const b = sideRect(k), s = b.w, [ic, nm] = SIDE_INFO[k]; const ig = k === 'idle' ? idleGold(NOW()) : 0;
     const bob = (k === 'idle' && ig > 0) || sideDot(k) ? 1 + 0.04 * Math.sin(LOB.t * 5) : 1; ctx.save(); ctx.translate(b.x + s / 2, b.y + s / 2); ctx.scale(bob, bob); imgC(SIDE_ART[k], 0, 0, s, s); ctx.restore();   // 받을 것이 있으면 단추가 콩닥
     if (k === 'idle' && ig > 0) fitText(fmt(ig), b.x + s / 2, b.y + s + 8, 13, s + 10, '#ffe680', '#14104a', 'center');   // [12-19] 이름 글씨 없앰 · 쌓인 금화 숫자만
@@ -2334,7 +2452,7 @@ function drawPanel() {
     { const tb = QTABS(); [['day', '오늘'], ['week', '주간'], ['ach', '업적']].forEach(([q, nm], i) => { const r = tb[i], on = (LOB.qtab || 'day') === q; img(on ? 'tab_on' : 'tab_off', r.x, r.y, r.w, r.h); text(nm, r.x + r.w / 2, r.y + r.h / 2 + 1, 16, on ? '#fff6a0' : '#ffffff', '#14104a'); if (!on && ((q === 'ach' && achDot()) || (q === 'week' && QUESTS_W.some(w => S.w[w.k] >= w.need && !S.w.got[w.k])))) redDot(r.x + r.w - 8, r.y + 8); }); }
     if (LOB.qtab === 'ach') { achRows().slice(0, Math.floor((h - 150) / 62)).forEach((A, i) => { const r = { x: PANEL.x + 18, y: PANEL.y + 140 + i * 62, w: PANEL.w - 36, h: 56 }; rowBox(r, A.ok); imgC(A.ic, r.x + 30, r.y + r.h / 2, 40, 40);
         fitText(A.nm + ' ' + (A.max ? '완료' : fmt(A.need)), r.x + 60, r.y + 18, 15, 170, '#ffffff', '#14104a', 'left'); if (!A.max) { barArt(r.x + 58, r.y + 30, 170, 20, Math.min(1, A.v / A.need)); text(fmt(Math.min(A.v, A.need)) + '/' + fmt(A.need), r.x + 143, r.y + 40, 12, '#ffffff', '#0d0a2a'); }
-        const bx = r.x + r.w - 60, by = r.y + r.h / 2; if (A.max) stamp(bx + 20, by, 36); else { imgC('ic_gem', bx, by, 24, 24); text(String(A.gem), bx + 26, by, 15, A.ok ? '#ffe680' : '#c9c3e9', '#14104a'); if (A.ok) { const z = 1 + 0.08 * Math.sin(LOB.t * 6); ctx.save(); ctx.translate(bx + 10, by); ctx.scale(z, z); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', 0, 0, 80, 60, 0.35); ctx.restore(); } } }); }
+        const bx = r.x + r.w - 60, by = r.y + r.h / 2; if (A.max) stamp(bx + 20, by, 36); else { text(String(A.gem), bx + 2, by, 16, A.ok ? '#ffe680' : '#c9c3e9', '#14104a', 'right'); imgC('ic_gem', bx + 24, by, 28, 28); if (A.ok) { const z = 1 + 0.08 * Math.sin(LOB.t * 6); ctx.save(); ctx.translate(bx + 10, by); ctx.scale(z, z); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', 0, 0, 80, 60, 0.35); ctx.restore(); } } }); }
     else
     { const wk = LOB.qtab === 'week', L = wk ? QUESTS_W : QUESTS, C = wk ? S.w : S.q, top = wk ? 140 : 196;
       if (!wk) { const pt = actPts(S), bx = PANEL.x + 40, bw = PANEL.w - 110; barArt(bx, PANEL.y + 136, bw, 24, pt / 100); text('활동 ' + pt, bx + 10, PANEL.y + 148, 13, '#ffffff', '#0d0a2a', 'left');   // 활동 점수 · 상자 셋
@@ -2430,7 +2548,7 @@ function tapPanel(x, y) {
     const lv = Math.min(PASS_N, S.pass.xp); for (const { i, y: ry } of passRows()) { if (inRect(x, y, PL_FREE(ry)) && i < lv && !S.pass.got[i]) { S.pass.got[i] = 1; toast(give(passRew(i)) + ' 받음'); playSfx('u_claim'); saveNow(); } else if (inRect(x, y, PL_GOLD(ry))) toast('골드 패스를 열면 받아요'); }
   }
 }
-function tapSideBtn(x, y) { for (const k of Object.keys(SIDE_ORDER)) { const b = sideRect(k); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.h + 18 })) {
+function tapSideBtn(x, y) { for (const k of Object.keys(SIDE_ORDER)) { if (k === 'idle' && typeof homeWall === 'function' && homeWall() && LOB.tab === 'home') continue; const b = sideRect(k); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.h + 18 })) {
   if (k === 'idle') { openReturn(false); return true; }   // [12-19] 방치 단추 = 돌아옴 창(받기 · 빠른 사냥)
   LOB.panel = k; playSfx(k === 'mail' ? 'u_mail' : 'tap'); return true; } } return false; }
 
