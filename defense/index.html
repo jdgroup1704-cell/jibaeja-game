@@ -480,7 +480,7 @@ const WALL_Y = 606, TOP_Y = 200;   // [12-19] 몹 출발 150 → 200(돌길 끝 
 // [12-19 대표님 「몬스터가 배경 그림 위를 그냥 밟고 옴」] 지역 배경마다 돌길을 재서(그림 900×1600 → 싸움터 450×800 · 격자 사진으로 잼) 걷는 몹은 돌길 안에서만 걷게 함
 //   [위쪽(y150) 가운데 · 반폭, 아래쪽(y600) 가운데 · 반폭] · 0 수정 폐허 · 1 보랏빛 성문 · 2 해골 묘지 · 3 얼음 탑 · 4 골렘 굴 · 박쥐(나는 몹)와 보스는 빼고
 const ROAD = [[222, 55, 228, 140], [225, 55, 222, 125], [228, 36, 222, 110], [235, 50, 230, 120], [225, 36, 230, 105]];
-function roadAt(y) { const R = ROAD[regionIdx()] || ROAD[0]; const k = Math.max(0, Math.min(1, (y - 150) / 450)); return [R[0] + (R[2] - R[0]) * k, R[1] + (R[3] - R[1]) * k]; }
+function roadAt(y) { const R = G && G.home && typeof IMG !== 'undefined' && IMG.lobby_home_wall ? [228, 7, 228, 56] : (ROAD[regionIdx()] || ROAD[0]); const k = Math.max(0, Math.min(1, (y - 150) / 450)); return [R[0] + (R[2] - R[0]) * k, R[1] + (R[3] - R[1]) * k]; }
 // 나는 몹(박쥐 · 임프)은 길 밖 하늘도 날 수 있음 · 임프는 좌우로 흔들림 · 걷는 몹은 길 안
 function onRoad(m) { if (m.boss) return; if (m.K && m.K.fly) { if (m.K.zig) { if (m.x0 == null) { m.x0 = m.x; m.ph = rnd() * 6.28; } m.x = Math.max(60, Math.min(W - 60, m.x0 + Math.sin(G.t * 2.4 + m.ph) * m.K.zig)); } return; } const [c, hw] = roadAt(m.y); const e = Math.max(8, hw - 0.22 * m.h); if (m.u == null) m.u = Math.max(-1, Math.min(1, (m.x - c) / e)); let off = m.u * e; if (m.K && m.K.zig) { if (m.ph == null) m.ph = rnd() * 6.28; off = Math.max(-e, Math.min(e, off + Math.sin(G.t * 2.4 + m.ph) * m.K.zig)); } m.x = c + off; }
 const mobHp = w => (G && G.mode === 'daily') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, w - 1) * Math.pow(NUM.stageHpUp, (META.dst || 1) - 1) * G.rule.hp * NUM.dailyHp : (G && G.mode === 'rush') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, Math.min(9, w) - 1) * 0.6 : (G && G.mode === 'night') ? NUM.mobHp0 * Math.pow(NUM.nightUp, G.t / 10) : (G && G.mode === 'tower') ? NUM.mobHp0 * Math.pow(NUM.towerUp, G.floor - 1) * Math.pow(1.08, (G.fw || 1) - 1) : NUM.mobHp0 * NUM.stHpMul / NUM.stCrowdHp * Math.pow(NUM.mobHpUp, Math.min(10, w) - 1) * Math.pow(NUM.stageHpUp, (META.stage || 1) - 1) * Math.pow(NUM.stHpEarly, Math.min(NUM.stEarlyTo, META.stage || 1) - 1) * (((META.stage || 1) >= 2 && (META.stage || 1) <= 6) ? NUM.stEarlyBump : 1);   // 스테이지가 오를수록 몹 체력 ×1.22(시험용)
@@ -1302,7 +1302,7 @@ addEventListener('resize', fit);
 
 const IMG = {};
 const UI1219 = ['k_pause','k_ff','k_auto','k_bell','k_anvil','k_portal','k_chest','k_mail','k_gear','k_swords','k_shield','k_ring','k_neck','k_star','k_lock','k_skull','card_blue','card_red','card_purple','ban_red','ban_boss','ban_win','ban_lose','ban_blue','btn_gold','btn_red','btn_navy','btn_wing','btn_gray','bar_coin','bar_gem','bar_blue','bar_red','pnl_tall','tab_on','tab_off','slot_blue','slot_purple','slot_orange','slot_gold','frame_navy','frame_stone'].map(k => k + '.webp');   // [12-19 12:2x] 시드림 5.0 프로 UI 6판(72크레딧 · 대표님 「응」) — design/ui_kit/prompts_1219.json
-const ART = [...UI1219, ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
+const ART = [...UI1219, ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_home_wall.webp', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
   .concat([0, 1, 2, 3].map(i => 'frame_' + i + '.webp')).concat([...Array(12).keys()].map(i => 'eq_' + i + '.webp')).concat(['archer', 'fire', 'frost', 'dwarf'].map(n => 'merc_' + n + '.webp'))
   .concat(CARDS.map(c => c.ic + '.webp'));
 for (const k of Object.keys(FXA)) ART.push('fxa_' + k + '.webp');
@@ -1362,7 +1362,8 @@ const BTN = {   // [12-19 새 틀] 시안 자리: 멈춤 왼쪽 위 · 배속 ·
 
 fit();
 // 지역 바뀜([생각-294] · 12-18 22:0x): 스테이지 이름 5곳마다 전용 싸움터(드리미나 · 같은 구도 · 테마만 바꿈) · 그림이 없으면 기본 bg
-function regionBg() { if (typeof G === 'undefined' || !G) return 'bg'; const r = regionIdx(); const k = r ? 'bg_r' + r : 'bg'; return IMG[k] ? k : 'bg'; }
+function regionBg() { if (typeof G === 'undefined' || !G) return 'bg'; if (G.home && IMG.lobby_home_wall) return 'lobby_home_wall';   // [12-20] 첫 화면 성벽 전용 그림(드리미나 · 고정 ③)
+  const r = regionIdx(); const k = r ? 'bg_r' + r : 'bg'; return IMG[k] ? k : 'bg'; }
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 바깥(폰이 9:16 보다 길 때): 배경 그림을 크게 흐리게 깔아 빈칸을 없앰
@@ -1370,7 +1371,7 @@ function render() {
   ctx.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * OX, DPR * OY);
   let sx = 0, sy = 0; if (G.shake > 0) { sx = (Math.random() - 0.5) * 10 * G.shake / 0.3; sy = (Math.random() - 0.5) * 10 * G.shake / 0.3; }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HH); ctx.clip(); ctx.translate(W / 2 + sx, sy); ctx.scale(WS, WS); ctx.translate(-W / 2, 0);   // 싸움터: 화면 높이에 맞춰 같은 비율로 키움
-  ctx.filter = 'saturate(0.5) brightness(0.72) contrast(1.08)'; img(regionBg(), 0, 0, W, H); ctx.filter = 'none';   // [12-19 땡땡 마법사에서 배움] 배경은 누르고(채도 · 밝기 ↓) 캐릭터 · 스킬만 튀게 — 유료 게임의 「대비」
+  ctx.filter = G.home ? 'none' : 'saturate(0.5) brightness(0.72) contrast(1.08)'; img(regionBg(), 0, 0, W, H); ctx.filter = 'none';   // [12-19 땡땡 마법사에서 배움] 배경은 누르고(채도 · 밝기 ↓) 캐릭터 · 스킬만 튀게 — 유료 게임의 「대비」
 
   // 몹 · 영웅(아래에 있는 것이 앞)
   const list = G.mobs.slice().sort((a, b) => a.y - b.y);
@@ -1974,10 +1975,13 @@ const startBtn = () => ({ x: 95, y: HH - 232, w: 260, h: 132 });
 // [12-20 11시 대표님 「구성 틀에서 못 벗어남」] 첫 화면 = 살아 있는 성벽(design/화면/첫화면_성벽.md)
 //   내 팀이 성벽 위에서 지난 스테이지 몹을 막는 진짜 싸움(소리 · 보상 없음) · 길 끝에 보스가 서 있고 누르면 도전 · 방치 보상 = 성벽 아래 보물 더미
 //   고정 ③(화면마다 전용 그림 · 싸움 배경 재활용 금지) 때문에 전용 「성벽 전경」 그림이 오기 전엔 주소에 ?home=wall 일 때만 켬
-const homeWall = () => qget('home') === 'wall' || !!IMG.lobby_wall_bg;
-function startHome() { const keep = META.stage, mode = META.mode; applyMeta(); META.mode = 'stage'; META.stage = Math.max(1, (SAVE.stage || 1) - 1); newGame(); G.home = true; G.auto = true; G.wallMax *= 6; G.wall = G.wallMax; META.stage = keep; META.mode = mode; LOB.bossA = null; }
+const homeWall = () => qget('home') === 'wall' || !!IMG.lobby_home_wall;
+const HOME_MX = [58, 144, 306, 384];   // 성벽 전경 그림의 보라 받침 네 자리(첫 화면 사진에서 잼 · 싸움터 450×800 기준)
+function startHome() { const keep = META.stage, mode = META.mode; applyMeta(); META.mode = 'stage'; META.stage = Math.max(1, (SAVE.stage || 1) - 1); newGame(); G.home = true; G.auto = true; G.wallMax *= 6; G.wall = G.wallMax; if (IMG.lobby_home_wall) for (const m of G.mercs || []) m.x = HOME_MX[m.slot] != null ? HOME_MX[m.slot] : m.x; META.stage = keep; META.mode = mode; LOB.bossA = null; }
 const HB = () => { const fy = (TOP_Y + 34) * WS; return { x: W / 2 - 70, y: fy - 104, w: 140, h: 104, fy, py: fy - 104 - 54 }; };   // 길 끝 보스(발 = 돌길 시작 조금 아래) · 글은 머리 위(12-20 11:07 「글이 몹을 가림 · 머리 위쪽」)
-const HPILE = () => { const s = 64 + 16 * Math.min(2, Math.floor((Date.now() - (SAVE.idleT || Date.now())) / 3600e3 / 3)); return { x: W - s - 54, y: HH - TABH - s - 18, w: s + 40, h: s + 18, s }; };   // 성벽 오른쪽 끝(왼쪽 끝은 도전 탑)
+const HFX = x => W / 2 + (x - W / 2) * WS, HFY = y => y * WS;   // 싸움터 좌표 → 화면
+const HPILE = () => { const s = 64 + 16 * Math.min(2, Math.floor((Date.now() - (SAVE.idleT || Date.now())) / 3600e3 / 3)); return IMG.lobby_home_wall ? { x: HFX(70) - (s + 40) / 2, y: HFY(560) - s - 18, w: s + 40, h: s + 18, s } : { x: W - s - 54, y: HH - TABH - s - 18, w: s + 40, h: s + 18, s }; };   // 성벽 그림이 있으면 성벽 앞 왼쪽 풀밭(받침 자리를 비움)
+const HTOWER = () => IMG.lobby_home_wall ? { x: HFX(382) - 30, y: HFY(500) - 30, w: 60, h: 60 } : TOWERBTN();   // 도전 탑 = 오른쪽 풀밭
 function lobHomeWall() {
   if (!G || !G.home) startHome();
   img('s_portrait', 8 * SX, 10 * SX, 70 * SX, 74 * SX); imgC('s_face', 43 * SX, 42 * SX, 54 * SX, 54 * SX);
@@ -1991,8 +1995,8 @@ function lobHomeWall() {
   { const P = HPILE(), g = idleGold(NOW()); ctx.globalCompositeOperation = 'lighter'; imgC('fx_boom', P.x + P.w / 2, P.y + P.h / 2, P.w * 1.8, P.h * 1.6, g > 0 ? 0.3 + 0.12 * Math.sin(LOB.t * 4) : 0.1); ctx.globalCompositeOperation = 'source-over';
     imgC('ic_chest', P.x + P.w / 2, P.y + P.h / 2 + 4, P.s, P.s); imgC('fx_p_coin', P.x + 18, P.y + 6, 24, 24); fitText(fmt(g), P.x + 32, P.y + 7, 16, P.w, '#ffe680', '#14104a', 'left'); }
   drawSideBtns();
-  { const b = TOWERBTN(); img('s_ring', b.x, b.y, b.w, b.w); imgC('ic_skull', b.x + b.w / 2, b.y + b.w / 2, b.w * 0.56, b.w * 0.56); }
-  window.__LAY = [{ n: '보스', r: { x: B.x, y: B.y, w: B.w, h: B.h } }, { n: '보스 도전 글', r: { x: W / 2 - 110, y: B.py, w: 220, h: 48 } }, { n: '보물 더미', r: HPILE() }, { n: '전투력', r: { x: 70 * SX, y: 14 * SX, w: 102 * SX, h: 23 * SX } },
+  { const b = HTOWER(); img('s_ring', b.x, b.y, b.w, b.w); imgC('ic_skull', b.x + b.w / 2, b.y + b.w / 2, b.w * 0.56, b.w * 0.56); text('도전 탑', b.x + b.w / 2, b.y + b.w + 9, 13, '#c9f0ff', '#14104a'); }
+  window.__LAY = [{ n: '보스', r: { x: B.x, y: B.y, w: B.w, h: B.h } }, { n: '보스 도전 글', r: { x: W / 2 - 110, y: B.py, w: 220, h: 48 } }, { n: '보물 더미', r: HPILE() }, { n: '도전 탑', r: (b => ({ x: b.x, y: b.y, w: b.w, h: b.h + 18 }))(HTOWER()) }, { n: '전투력', r: { x: 70 * SX, y: 14 * SX, w: 102 * SX, h: 23 * SX } },
     ...Object.keys(SIDE_ORDER).filter(k => k !== 'idle').map(k => { const b = sideRect(k); return { n: '단추 ' + SIDE_INFO[k][1], r: { x: b.x, y: b.y, w: b.w, h: b.h + 4 } }; })];
 }
 // --- 용병 방: 위 = 고른 용병 크게(움직임 · 능력치 점 · 팀 · 레벨업) / 아래 = 속성 줄 × 등급 칸 4×4 (12-18 · design/화면/용병.md)
@@ -2265,7 +2269,7 @@ function tapLobby(x, y) {
     if (tapSideBtn(x, y)) return;
     { const B = HB(); if (inRect(x, y, { x: B.x - 20, y: B.y, w: B.w + 40, h: B.h + 56 })) { startBattle(); return; } }
     if (inRect(x, y, HPILE())) { openReturn(false); playSfx('u_tab'); return; }
-    { const b = TOWERBTN(); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.w + 20 })) { if ((SAVE.best || 0) >= 2) LOB.chal = true; else toast('스테이지 2를 깨면 열려요'); return; } }
+    { const b = HTOWER(); if (inRect(x, y, { x: b.x, y: b.y, w: b.w, h: b.w + 20 })) { if ((SAVE.best || 0) >= 2) LOB.chal = true; else toast('스테이지 2를 깨면 열려요'); return; } }
     return;
   }
   if (LOB.tab === 'home') {
@@ -2322,7 +2326,8 @@ function tapLobby(x, y) {
 const SIDE_ORDER = { mail: [0, 0], daily: [0, 1], quest: [0, 2], idle: [1, 0], shop: [1, 1], pass: [1, 2] };
 const SIDE_INFO = { mail: ['ic_mail', '우편'], daily: ['ic_daily', '출석'], quest: ['ic_quest', '임무'], idle: ['ic_chest', '방치 보상'], shop: ['ic_gift', '상점'], pass: ['ic_pass', '패스'] };
 const SIDE_ART = { mail: 's_sb_mail', daily: 's_sb_cal', quest: 's_sb_quest', idle: 's_sb_chest', shop: 's_sb_gift', pass: 's_sb_scroll' };   // [12-19 시안 단추 조각]
-function sideRect(k) { const [c, r] = SIDE_ORDER[k]; const top = 112, s = 62, step = Math.min(74, Math.max(66, (HH - 250 - 200 - top - s) / 2));   // 12-18 19:4x: 작은 폰(693)에서 단추가 29px 로 작아지던 것 → 56px 고정 · 용병을 안쪽(±108)으로 옮겨 자리 냄
+function sideRect(k) { const [c, r] = SIDE_ORDER[k]; if (typeof homeWall === 'function' && homeWall() && LOB.tab === 'home') { const s2 = 56; return { x: c ? W - 8 - s2 : 8, y: 96 + r * 70, w: s2, h: s2 }; }   // [12-20] 성벽 첫 화면: 쿠키런 키우기처럼 작게 붙여 싸움터를 넓게(62 → 56 · 360×640 에서 누르는 곳 44.8px)
+  const top = 112, s = 62, step = Math.min(74, Math.max(66, (HH - 250 - 200 - top - s) / 2));   // 12-18 19:4x: 작은 폰(693)에서 단추가 29px 로 작아지던 것 → 56px 고정 · 용병을 안쪽(±108)으로 옮겨 자리 냄
   return { x: c ? W - 11 - s : 11, y: top + r * step, w: s, h: s }; }
 const DAILY_REW = [['gold', 300], ['gem', 50], ['gold', 600], ['gem', 80], ['gold', 1000], ['gem', 120], ['gem', 300]];
 // [12-19 로드맵 R24] 임무 3 → 오늘 6 + 주간 6 + 활동 상자 3 — 근거(옛 기록 · 추정): AFK 아레나 · 궁수의 전설 일일 임무 = 6~10개 + 활동 점수 상자, 주간 임무로 「이번 주에 또 올 이유」
