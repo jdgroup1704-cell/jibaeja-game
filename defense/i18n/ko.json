@@ -6,6 +6,8 @@
 "&& ptStep(dt));   /* [12-20 ② 사람 시험판] 질문 중엔 게임 멈춤 */ if (!FX && SND.ctx) bgm(MODE ===",
 "(2배)",
 ").map(p => (/[가-힣]/.test(p) && tr1(p)) || p).join(",
+"); /* [12-21 14시] pk_dwarfcelb 도 용병 판으로 알아봄(팀에 없으면 표지 뒤에 받음 · 첫 받기 43.7MB 막힘) */ if (typeof MERCS !==",
+"); s = Math.max(m.stage || 1, m.best || 1); team = m.team || []; } catch (e) {} const R = Math.max(2, Math.floor((s - 1) / 5) + 1);   /* [12-21 15시] 원본 화질 판(칸 360)으로 커져 표지 전엔 지역 1~2 만(3 지역부터는 표지 뒤에 받음) */  const bg = /^bg_r(\\d+)\\./.exec(f); if (bg) return +bg[1] <= R; const bc = /^bg_cel(\\d+)\\./.exec(f); if (bc) return +bc[1] - 1 <= R; const who = f.replace(/^pk_/,",
 "10번 단추",
 "10번 돌리면 다음 한 번은 원하는 재능을 고름",
 "10번 소환",

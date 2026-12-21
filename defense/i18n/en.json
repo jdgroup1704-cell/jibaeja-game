@@ -1375,5 +1375,7 @@
 "얼음 {n}/{n}": "Ice {n}/{n}",
 "번개 {n}/{n}": "Lightning {n}/{n}",
 "바람 {n}/{n}": "Wind {n}/{n}",
-"피해 {n}": "Damage {n}"
+"피해 {n}": "Damage {n}",
+"); /* [12-21 14시] pk_dwarfcelb 도 용병 판으로 알아봄(팀에 없으면 표지 뒤에 받음 · 첫 받기 43.7MB 막힘) */ if (typeof MERCS !==": "",
+"); s = Math.max(m.stage || 1, m.best || 1); team = m.team || []; } catch (e) {} const R = Math.max(2, Math.floor((s - 1) / 5) + 1);   /* [12-21 15시] 원본 화질 판(칸 360)으로 커져 표지 전엔 지역 1~2 만(3 지역부터는 표지 뒤에 받음) */  const bg = /^bg_r(\\d+)\\./.exec(f); if (bg) return +bg[1] <= R; const bc = /^bg_cel(\\d+)\\./.exec(f); if (bc) return +bc[1] - 1 <= R; const who = f.replace(/^pk_/,": ""
 }
