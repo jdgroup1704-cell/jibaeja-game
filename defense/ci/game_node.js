@@ -44,13 +44,13 @@ const NUM = {
   critP: 0.15, critX: 2,   // 치명타(조사: 같은 종류 게임 대부분 10~20% · 2배)
   eliteHpMul: 25,           // 5파동 정예 = 그 파동 몹 25배(조사: 10파동 판에서 5파동 중간 보스)
   mobGold: 15,   // 몹이 줄어든 만큼 한 마리 금화를 올려 강화 · 소환 횟수를 그대로(10→15)
-  dailyHp: 1.12,   // [12-19] 몹이 돌길에 모여 범위 공격이 잘 맞게 된 만큼 올림(관문 ⑱ · 1.0 → 규칙 3개 성벽 86~89%)   // 오늘의 한 판(12-18 · 시험값 · 허락 전): 규칙 체력 배율에 곱하는 공통 값 · 목표(로봇 궁수 1명 · 규칙 5개 × 4판): 규칙마다 이긴 판 2판 이상 · 규칙마다 성벽 최저 평균 85% 이하(규칙이 실제로 위협) · 규칙 장치가 실제로 일어남
+  dailyHp: 1.2,   // [12-19] 몹이 돌길에 모여 범위 공격이 잘 맞게 된 만큼 올림(관문 ⑱ · 1.0 → 규칙 3개 성벽 86~89%)   // 오늘의 한 판(12-18 · 시험값 · 허락 전): 규칙 체력 배율에 곱하는 공통 값 · 목표(로봇 궁수 1명 · 규칙 5개 × 4판): 규칙마다 이긴 판 2판 이상 · 규칙마다 성벽 최저 평균 85% 이하(규칙이 실제로 위협) · 규칙 장치가 실제로 일어남
   rushBoss: 30, rushUp: 2.2, rushSpd: 2.5, rushDmg: 3.5,   // 보스 러시(12-18 · 시험값 · 허락 전): 첫 보스 체력 = 몹 기본 × 30 · 다음 보스마다 ×2.2 · 보스 2.5배 빠르게 · 성벽 피해 ×3.5(보스마다 +20%) · 목표(로봇 궁수 1명) 평균 3~7마리 · 0마리 판 0 · 12 넘는 판 0 · 잰 값: 1.5배 → 16마리 319초(너무 쉬움) · 지금 값 → 6마리 약 2분
-  nightUp: 1.8, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19 R75 기술 맞춤 뒤 끝까지 100% → 1.85 = 19% → 1.8] [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
+  nightUp: 1.9, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19 R75 기술 맞춤 뒤 끝까지 100% → 1.85 = 19% → 1.8] [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
   towerUp: 1.6, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
   // [12-19 새 싸움 틀] 스테이지 = 한 전투 90~120초: 1막(1~5) → 정예 습격(6) → 2막(7~11 · 위기 사건 1개) → 보스(12 · 3단계 · 40초 넘으면 분노) · 성벽 20% 아래 = 결사의 종
   //   조사: 웨이브 생존은 「살아남을지 모르는 정점」을 쌓아야 짜릿(bugnet) · 큰 놈 예고가 「아차」 긴장(Siege of Centauri) · 5파동 보스 앞 2초 멈춤 + 경고(가챠 디펜스 개발기) · 럭키 디펜스 지옥 = 더 센 보스 무작위
-  stHpMul: 1.7, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
+  stHpMul: 1.85, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
     // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
   dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
@@ -63,7 +63,7 @@ const NUM = {
   stageHpUp: 1.42,          // 스테이지마다 몹 체력 배수(12-19 1.55 → 1.42 · 스릴 관문 · 성장 로봇이 한계 스테이지에서 떨리게)
   // 동작 시간(게임 박자) — 그림 판 길이와 떼어 둠: 그림을 새로 만들어도 밸런스가 안 바뀌게(12-18 판 값 그대로)
   cleaveN: 2, cleaveR: 62, cleaveK: 0.5,   // 칼바람 퍼짐(몇 마리 · 거리 · 피해 몫)
-  T: { mobSpeed: 32, bossSpeed: 40, heroSpeed: 200, mobAtk: 1.1, bossAtk: 1.6, mobHit: 0.28, bossHit: 0.3, mobRoar: 1.2, bossRoar: 1.6, heroSkill: 0.8, heroHit: 0.45, heroAtk: 0.5, die: 0.6 },   // [12-21 20시 대표님 「슬로우 같고 부자연스럽다」] 옛 값 = 원본 영상 길이 그대로(맞으면 1.75초 굳음 · 쓰러짐 3.6초 · 한 번 때리기 3초) → 게임 박자
+  T: { mobSpeed: 26, bossSpeed: 36, heroSpeed: 200, mobAtk: 1.1, bossAtk: 1.6, mobHit: 0.28, bossHit: 0.3, mobRoar: 1.2, bossRoar: 1.6, heroSkill: 0.8, heroHit: 0.45, heroAtk: 0.5, die: 0.6 },   // [12-21 20시 대표님 「슬로우 같고 부자연스럽다」] 옛 값 = 원본 영상 길이 그대로(맞으면 1.75초 굳음 · 쓰러짐 3.6초 · 한 번 때리기 3초) → 게임 박자
   atkK: 0.24, bossAtkK: 1.6 / 3.6,   // 때리는 박자가 빨라진 만큼 한 번 피해를 줄임(초당 피해 같음)
 };
 // 그림 판을 정해진 시간(sec)에 맞춰 돌리는 빠르기
@@ -612,6 +612,7 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
   if (m.boss && HIT_EL[kind] && HIT_EL[kind] === bossOf().weak) { dmg *= NUM.weakX; col = 'crit'; if (G.log) G.log.weakHit = (G.log.weakHit || 0) + 1; }   // 약점
   if (m.hp <= 0) return;
   const CN = G.cards || {}, crit = rnd() < NUM.critP + (META.critAdd || 0) + ((regionRule() || {}).crit || 0) + 0.06 * (CN.crit || 0) + 0.15 * (CN.legCrit || 0); const d = Math.round(dmg * (0.9 + rnd() * 0.2) * (crit ? NUM.critX + (META.critDmg || 0) + 0.4 * (CN.evoCL || 0) + 0.5 * (CN.legCrit || 0) : 1)); if (crit) col = 'crit';
+  { const el = HIT_EL[kind] || (kind === 'merc' && G.hEl) || (kind === 'laser' ? 'laser' : 'cut'); m.el = el; if (el === 'fire') m.burnT = 2.6; else if (el === 'bolt') m.shockT = 0.42; else if (el === 'wind') m.windT = 0.5; else if (el === 'laser') m.lasT = 0.4; }   // [12-21 21:12 대표님 「땡땡 마법사는 특색 맞게 하던데」] 맞은 속성이 몸에 남음(불 = 달아오름 · 얼음 = 얼어붙음 · 번개 = 감전) — 그림만 · 피해는 그대로
   m.hp -= d; m.flash = 0.07; m.sq = 0.16; m.kx = (Math.random() < 0.5 ? -1 : 1) * (m.boss ? 1 : 5); if (!m.boss && !m.elite && m.state === 'walk' && m.y > TOP_Y) m.y -= 1.2; G.log.dmg[kind] = (G.log.dmg[kind] || 0) + d; G.dacc = (G.dacc || 0) + d;   // [12-19 살아 있게] 맞으면 찌그러짐 + 살짝 밀림
   m.hits = (m.hits || 0) + 1; m.hitT = G.t; if (kind !== 'sum' && kind !== 'judg') { hitSnd(crit); feelLog('hit', kind); } feelHit(m, d, crit, kind); if (m.fh == null) m.fh = G.t;   // 몇 대 · 몇 초 버텼나(12-18 「몹이 너무 빨리 죽음」 재는 값)
   const showN = m.boss || crit || (kind !== 'sum' && kind !== 'judg') || rnd() < 0.3;   // 한 방 때는 숫자를 30%만(화면이 숫자로 덮이지 않게 · 치명타 · 보스는 늘 보임)
@@ -633,7 +634,10 @@ function bossSkill(m, B, K2) { const t = K2[0]; G.log.bsk = (G.log.bsk || 0) + 1
   else if (t === 'dash') m.dashT = 1.2;
   else if (t === 'split') for (let j = 0; j < (K2[3] || 3); j++) (G.spawnQ = G.spawnQ || []).push({ kind: 'mob', x: m.x + (j - 1) * 30, y: m.y + 10, hp: m.max * 0.04 });
   else if (t === 'ward') G.wardAll = 4; }
+function upFx(k, x, y, life) { if (G.fx.filter(f => f.k === k && f.t < f.life * 0.6).length < 5) addFx(k, x, y, 1, life); }   // [12-21 21시 「스킬 특색」] 카드 스킬은 땅에서 솟는 물건처럼(얼음 수정 · 불기둥 · 번개 꽃) · 한 번에 5개까지
 function kill(m) {
+  if (!m.boss) { const e = m.el || 'cut', k = 0.45 + 0.55 * farQ(m.y); m.dEl = e; const r1 = Math.abs(m.x * 7.31 + m.y * 3.7) % 1, r2 = Math.abs(m.x * 2.77 + m.y * 5.1) % 1, sd = r1 < 0.5 ? -1 : 1; m.dvx = sd * (e === 'ice' ? 0 : e === 'wind' ? 30 : e === 'laser' ? 12 : 60 + r2 * 70) * k; m.dvh = (e === 'ice' ? 0 : e === 'wind' ? 85 : e === 'fire' ? 34 : e === 'laser' ? 10 : 46 + r1 * 26) * k; m.drot = sd * (e === 'wind' ? 9 : e === 'ice' || e === 'fire' ? 0 : 1.1);   // 칼 · 화살 = 튕겨 나감 / 회오리 = 떠올라 빙글 / 얼음 = 그 자리에서 깨짐 / 불 = 타서 재 / 번개 = 까맣게 번쩍
+    if (e === 'ice') { addFx('frost', m.x, m.y - m.h * 0.35, 64, 0.4); m.dieFast = 1; } else if (e === 'bolt') addFx('iBolt', m.x, m.y - m.h * 0.3, 56, 0.3); else if (e === 'fire') addFx('iFire', m.x, m.y - m.h * 0.35, 60, 0.35); }
   m.hp = 0; m.state = 'die'; m.a.play('die', false, true, fitRate(m.who, 'die', m.boss ? 1.3 : NUM.T.die)); m.dieL = m.boss ? 1.3 : NUM.T.die; G.kills++; if (!m.boss) { const KK = G.log.kk || (G.log.kk = {}); KK[m.kind] = (KK[m.kind] || 0) + 1; }
   if (m.K && m.K.boom && !m.boomed) { m.boomed = 1; addFx('boom', m.x, m.y - m.h * 0.4, 110, 0.4); for (const o of G.mobs) if (o !== m && o.hp > 0 && o.state !== 'die' && Math.hypot(o.x - m.x, o.y - m.y) < 70) { o.hp -= m.max * m.K.boom[1]; if (o.hp <= 0) (G.boomQ = G.boomQ || []).push(o); } G.log.booms = (G.log.booms || 0) + 1; }   // [12-20] 먼저 잡으면 둘레 몹이 다침
   if (m.K && m.K.split && !m.small && G.state === 'play') for (let j = 0; j < m.K.split; j++) (G.spawnQ = G.spawnQ || []).push({ kind: m.kind, x: m.x + (j ? 18 : -18), y: m.y, hp: m.max * 0.22 });   // 독거미: 새끼 2마리
@@ -810,18 +814,18 @@ function update(dtReal) {
 
   // 몹
   for (const m of G.mobs) {
-    m.hitCd -= dt; m.flash -= dt; m.slowT -= dt; if (m.sq > 0) m.sq -= dt;
-    if (m.state === 'die') { m.dieT += dt; continue; }
+    m.hitCd -= dt; m.flash -= dt; m.slowT -= dt; if (m.burnT > 0) m.burnT -= dt; if (m.shockT > 0) m.shockT -= dt; if (m.windT > 0) m.windT -= dt; if (m.lasT > 0) m.lasT -= dt; if (m.healFx > 0) m.healFx -= dt; if (m.upFx > 0) m.upFx -= dt; if (m.sumFx > 0) m.sumFx -= dt; if (m.sq > 0) m.sq -= dt;
+    if (m.state === 'die') { m.dieT += dt; if (m.dvx && m.dieT < 0.5) m.x += m.dvx * dt; continue; }
     if (m.state !== 'walk' && m.K && !m.K.fly && !m.K.zig) onRoad(m);   // [12-21 17시] 밀려나 · 멈춰 있을 때도 길 안
     if (G.berserk && !m.berserk && m.state === 'walk' && m.y > TOP_Y) { m.berserk = true; m.state = 'roar'; m.a.play('skill', false, true, fitRate(m.who, 'skill', m.boss ? NUM.T.bossRoar : NUM.T.mobRoar)); }
     const sp = m.speed * (m.berserk ? 1.35 : 1) * (m.dashT > 0 ? 2.6 : 1) * (m.slowT > 0 && !m.elite ? 0.6 : 1);   // 정예는 느려지지 않음(12-19 · 얼음에 묶여 성벽까지 못 오던 것)
     const K = m.K || {};
     // [12-20 R9] 새 특성 7: 재생 · 치유 · 순간이동 · 땅속 · 소환(폭발은 성벽 닿을 때 · 죽을 때 / 보호막은 hurt)
-    if (K.regen && m.hp > 0 && m.hp < m.max) { const h0 = m.hp; m.hp = Math.min(m.max, m.hp + m.max * K.regen * dt); G.log.regen = (G.log.regen || 0) + (m.hp - h0); }
-    if (K.heal) { m.healT = (m.healT == null ? K.heal[1] * 0.5 : m.healT) - dt; if (m.healT <= 0) { m.healT = K.heal[1]; let n = 0; for (const o of G.mobs) if (o !== m && !o.boss && o.hp > 0 && o.state !== 'die' && o.hp < o.max && Math.hypot(o.x - m.x, o.y - m.y) < K.heal[0]) { o.hp = Math.min(o.max, o.hp + o.max * K.heal[2]); n++; addFx('spark', o.x, o.y - o.h * 0.5, 40, 0.3); } if (n) G.log.heals = (G.log.heals || 0) + n; } }
-    if (K.blink && m.state === 'walk') { m.blT = (m.blT == null ? K.blink[0] : m.blT) - dt; if (m.blT <= 0) { m.blT = K.blink[0]; addFx('spark', m.x, m.y - m.h * 0.5, 50, 0.3); m.y = Math.min(WALL_Y - 30, m.y + K.blink[1]); addFx('spark', m.x, m.y - m.h * 0.5, 50, 0.3); G.log.blinks = (G.log.blinks || 0) + 1; } }
+    if (K.regen && m.hp > 0 && m.hp < m.max) { const h0 = m.hp; m.hp = Math.min(m.max, m.hp + m.max * K.regen * dt); if (!(m.upFx > 0) && ((G.t + m.x) % 2.2) < dt) m.upFx = 0.7; G.log.regen = (G.log.regen || 0) + (m.hp - h0); }
+    if (K.heal) { m.healT = (m.healT == null ? K.heal[1] * 0.5 : m.healT) - dt; if (m.healT <= 0) { m.healT = K.heal[1]; m.healFx = 0.9; let n = 0; for (const o of G.mobs) if (o !== m && !o.boss && o.hp > 0 && o.state !== 'die' && o.hp < o.max && Math.hypot(o.x - m.x, o.y - m.y) < K.heal[0]) { o.upFx = 0.7; o.hp = Math.min(o.max, o.hp + o.max * K.heal[2]); n++; addFx('spark', o.x, o.y - o.h * 0.5, 40, 0.3); } if (n) G.log.heals = (G.log.heals || 0) + n; } }
+    if (K.blink && m.state === 'walk') { m.blT = (m.blT == null ? K.blink[0] : m.blT) - dt; if (m.blT <= 0) { m.blT = K.blink[0]; addFx('iMag', m.x, m.y - m.h * 0.3, 54, 0.35); m.y = Math.min(WALL_Y - 30, m.y + K.blink[1]); addFx('iMag', m.x, m.y - m.h * 0.3, 54, 0.35); G.log.blinks = (G.log.blinks || 0) + 1; } }
     if (K.burrow) { const ph = (G.t + (m.x % 5)) % (K.burrow[0] + K.burrow[1]); m.under = m.state === 'walk' && ph < K.burrow[0]; }
-    if (K.summon && m.y > TOP_Y && G.state === 'play') { m.smT = (m.smT == null ? K.summon[0] * 0.6 : m.smT) - dt; if (m.smT <= 0) { m.smT = K.summon[0]; if (SHEET[K.summon[1]] && G.mobs.length < 40) { for (let j = 0; j < K.summon[2]; j++) (G.spawnQ = G.spawnQ || []).push({ kind: K.summon[1], x: m.x + (j ? 22 : -22), y: m.y + 6, hp: m.max * 0.35 }); G.log.summons = (G.log.summons || 0) + 1; } } }
+    if (K.summon && m.y > TOP_Y && G.state === 'play') { m.smT = (m.smT == null ? K.summon[0] * 0.6 : m.smT) - dt; if (m.smT <= 0) { m.smT = K.summon[0]; m.sumFx = 0.9; if (SHEET[K.summon[1]] && G.mobs.length < 40) { for (let j = 0; j < K.summon[2]; j++) (G.spawnQ = G.spawnQ || []).push({ kind: K.summon[1], x: m.x + (j ? 22 : -22), y: m.y + 6, hp: m.max * 0.35 }); G.log.summons = (G.log.summons || 0) + 1; } } }
     // [12-20 R8] 보스 기술: 한 개(옛 다섯) 또는 여러 개 · 기술마다 따로 시간 · 종류 12(옛 4 + 치유 · 소환 · 순간이동 · 폭풍 · 운석 · 돌진 · 분열 · 보호막)
     if (m.boss && m.hp > 0 && m.state !== 'die') { const B = BOSSES.find(b => b.k === m.kind); if (B && B.sk) { const SK = Array.isArray(B.sk[0]) ? B.sk : [B.sk]; m.bskA = m.bskA || SK.map(k => k[1] * 0.35); if (m.guardT > 0) m.guardT -= dt; if (m.dashT > 0) m.dashT -= dt;
       SK.forEach((K2, si) => { if (K2[0] === 'split') { if (!m.splitDone && m.hp < m.max * 0.5) { m.splitDone = 1; bossSkill(m, B, K2); } return; } m.bskA[si] -= dt; if (m.bskA[si] <= 0) { m.bskA[si] = K2[1]; bossSkill(m, B, K2); } }); } }
@@ -898,7 +902,7 @@ function update(dtReal) {
     for (const m of G.mobs) {
       if (m.hp <= 0 || (s.hit && s.hit.has(m))) continue;
       if (Math.abs(m.x - s.x) < m.h * 0.35 && s.y < m.y && s.y > m.y - m.h) {
-        hurt(m, s.dmg, s.src || (s.k === 'ice' ? 'ice' : 'basic'), s.k === 'ice' ? 'ice' : 'white'); if (s.slow) m.slowT = 1.5; if (s.k === 'basic') { let left = NUM.cleaveN; for (const o of G.mobs) { if (left <= 0) break; if (o === m || o.hp <= 0 || o.state === 'die' || Math.abs(o.x - m.x) > NUM.cleaveR || Math.abs(o.y - m.y) > NUM.cleaveR * 0.8) continue; left--; hurt(o, s.dmg * NUM.cleaveK, 'basic', 'white'); addFx('spark', o.x, o.y - o.h * 0.5, 34, 0.2); } }   // [12-21 20시 「타격감 없음」] 칼바람이 곁의 몹 둘까지 같이 벰
+        if (s.k === 'ice' && s.pierce && !s.up) { s.up = 1; upFx('upIce', m.x, m.y + 4, 0.75); } G.hEl = s.k === 'ice' ? 'ice' : null; hurt(m, s.dmg, s.src || (s.k === 'ice' ? 'ice' : 'basic'), s.k === 'ice' ? 'ice' : 'white'); G.hEl = null; if (s.slow) m.slowT = 1.5; if (s.k === 'basic') { let left = NUM.cleaveN; for (const o of G.mobs) { if (left <= 0) break; if (o === m || o.hp <= 0 || o.state === 'die' || Math.abs(o.x - m.x) > NUM.cleaveR || Math.abs(o.y - m.y) > NUM.cleaveR * 0.8) continue; left--; hurt(o, s.dmg * NUM.cleaveK, 'basic', 'white'); addFx('spark', o.x, o.y - o.h * 0.5, 34, 0.2); } }   // [12-21 20시 「타격감 없음」] 칼바람이 곁의 몹 둘까지 같이 벰
         addFx(s.k === 'ice' ? 'frost' : 'spark', s.x, s.y, s.k === 'ice' ? 60 : 40, 0.22); addFx(s.k === 'ice' ? 'hitI' : s.k === 'arrow' ? 'hitA' : 'hitS', s.x, s.y, s.k === 'ice' ? 54 : 44, 0.25); if (s.hit) { s.hit.add(m); if (--s.pierce > 0) break; } s.dead = true; break;
       }
     }
@@ -924,11 +928,11 @@ function update(dtReal) {
   // 효과(번개는 내려친 순간 피해)
   for (const f of G.fx) {
     f.t += dt;
-    if (f.k === 'orb' && !f.done) { if (f.m.hp > 0) { f.tx = f.m.x; f.ty = f.m.y - f.m.h * 0.4; } if (f.t >= f.life) { f.done = true; f.t = f.life; addFx('boom', f.tx, f.ty, f.r * 1.05 * f.big, 0.4); G.shake = Math.max(G.shake || 0, 0.06); if (f.heal && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * f.heal); if (f.sun) castLaser({ beams: 3, dmg: 1.2 }, f.sun); for (const o of G.mobs) if (o.hp > 0 && Math.hypot(o.x - f.tx, o.y - (f.ty + f.m.h * 0.4)) < f.r) hurt(o, f.dmg * (o.slowT > 0 ? f.steam : 1), f.met ? 'meteor' : 'merc', 'pink'); } }
+    if (f.k === 'orb' && !f.done) { if (f.m.hp > 0) { f.tx = f.m.x; f.ty = f.m.y - f.m.h * 0.4; } if (f.t >= f.life) { f.done = true; f.t = f.life; addFx('boom', f.tx, f.ty, f.r * 1.05 * f.big, 0.4); if (f.met) upFx('upFire', f.tx, f.ty + f.m.h * 0.4, 0.6); G.shake = Math.max(G.shake || 0, 0.06); if (f.heal && G.state === 'play') G.wall = Math.min(G.wallMax, G.wall + G.wallMax * f.heal); if (f.sun) castLaser({ beams: 3, dmg: 1.2 }, f.sun); G.hEl = 'fire'; for (const o of G.mobs) if (o.hp > 0 && Math.hypot(o.x - f.tx, o.y - (f.ty + f.m.h * 0.4)) < f.r) hurt(o, f.dmg * (o.slowT > 0 ? f.steam : 1), f.met ? 'meteor' : 'merc', 'pink'); G.hEl = null; } }
     if (f.k === 'bolt' && !f.done && f.t >= 0.05) {
       // [12-19 R89] 영웅 번개(16)가 작은 몹을 한 방에 죽여 고정 ②(한 방 15% 이하)에 걸리던 것 → 보스 · 정예가 아니면 한 번에 몹 체력 45% 까지만, 남는 힘은 가장 가까운 다른 몹으로 튐(넘침 번개)
-      f.done = true; if (f.m.hp > 0) { f.x = f.m.x; f.y = f.m.y - f.m.h * 0.3; let d = f.dmg; if (!f.src && !f.m.boss && !f.m.elite && f.m.max) { const cap = f.m.max * NUM.boltCap; if (d > cap && (f.over || 0) < 2) { const nb = G.mobs.filter(o => o.hp > 0 && o !== f.m && o.state !== 'die').sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0]; if (nb) G.fx.push({ k: 'bolt', x: nb.x, y: nb.y - nb.h * 0.3, s: 0.7, life: 0.26, t: -0.05, m: nb, dmg: d - cap, chain: 0, done: false, over: (f.over || 0) + 1, from: { x: f.x, y: f.y } }); } d = Math.min(d, cap); } hurt(f.m, d, f.src || 'bolt', 'gold'); }
-      addFx('boom', f.x, f.y, 56, 0.25);
+      f.done = true; if (f.m.hp > 0) { f.x = f.m.x; f.y = f.m.y - f.m.h * 0.3; let d = f.dmg; if (!f.src && !f.m.boss && !f.m.elite && f.m.max) { const cap = f.m.max * NUM.boltCap; if (d > cap && (f.over || 0) < 2) { const nb = G.mobs.filter(o => o.hp > 0 && o !== f.m && o.state !== 'die').sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0]; if (nb) G.fx.push({ k: 'bolt', x: nb.x, y: nb.y - nb.h * 0.3, s: 0.7, life: 0.26, t: -0.05, m: nb, dmg: d - cap, chain: 0, done: false, over: (f.over || 0) + 1, from: { x: f.x, y: f.y } }); } d = Math.min(d, cap); } G.hEl = 'bolt'; hurt(f.m, d, f.src || 'bolt', 'gold'); G.hEl = null; }
+      addFx('boom', f.x, f.y, 56, 0.25); if (!f.src && !f.over) upFx('upBolt', f.x, f.y + f.m.h * 0.3, 0.38);
       if (f.chain) { const nb = G.mobs.filter(o => o.hp > 0 && o !== f.m).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y)).slice(0, f.chain); nb.forEach((o, i) => G.fx.push({ k: 'bolt', x: o.x, y: o.y - o.h * 0.3, s: 0.8, life: 0.28, t: -0.06 * (i + 1), m: o, dmg: f.dmg * 0.6, chain: 0, done: false, src: f.src, from: { x: f.x, y: f.y } })); }   // 연쇄 = 앞 몹에서 다음 몹으로 튐
     }
   }
