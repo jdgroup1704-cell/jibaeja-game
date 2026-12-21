@@ -15,7 +15,7 @@ function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483
 // 바깥 화면(뽑기 · 장비 · 강화)이 넣는 값 — 바깥 화면이 없으면(로봇) 1배
 const META = { atkMul: 1, wallMul: 1, critAdd: 0, goldMul: 1, stage: 1, mercs: [] };
 const NUM = {
-  raidT: 60, raidHpX: 1, raidDmg: 1, raidUp: 2, raidBar: 90,   // [R19] 주간 레이드: 60초 · 보스 한 단계 체력 = 그 스테이지 보스 · 쓰러뜨리면 다음 단계(× 1.6) · 보스가 성벽에 주는 피해 × 0.45(시험값 · 로봇 관문 gate_raid.js)
+  raidT: 60, raidHpX: 0.85, raidDmg: 1, raidUp: 2, raidBar: 90,   // [R19] 주간 레이드: 60초 · 보스 한 단계 체력 = 그 스테이지 보스 · 쓰러뜨리면 다음 단계(× 1.6) · 보스가 성벽에 주는 피해 × 0.45(시험값 · 로봇 관문 gate_raid.js)
   legP: 0.15,   // [R13] 전설 카드가 나올 확률(스테이지 8부터 · 판마다 하나 · 시험값)
   wallHp: 6000,             // 성벽 체력
   heroAtk: 1500,            // 기본 공격력
@@ -24,7 +24,7 @@ const NUM = {
                                  // 근거(오늘 조사): 킹덤 러시 가장 약한 고블린 24 체력 vs 첫 궁수탑 한 발 4~6 · 3단 7~11 → 4~5대 / 1~2레벨 탑 기준
     // 파동마다 몹 체력 배수
   mobDmg: 150,               // 몹이 성벽을 한 번 칠 때
-  bossHpMul: 16,            // 보스 체력 = 10파동 몹 체력 × 이 값
+  bossHpMul: 22,            // 보스 체력 = 10파동 몹 체력 × 이 값
   bossDmg: 420,
   waveLen: 2.0,             // 파동 하나 길이(초)
   waveMobs: w => Math.round((4 + 1.5 * w) * HK()), hordeK: 1.6,     // 파동마다 나오는 몹 수(12-18 16:4x 6+2w → 4+1.5w · 한 판 173 → 130마리 · 대신 단단하게)
@@ -44,13 +44,13 @@ const NUM = {
   critP: 0.15, critX: 2,   // 치명타(조사: 같은 종류 게임 대부분 10~20% · 2배)
   eliteHpMul: 25,           // 5파동 정예 = 그 파동 몹 25배(조사: 10파동 판에서 5파동 중간 보스)
   mobGold: 15,   // 몹이 줄어든 만큼 한 마리 금화를 올려 강화 · 소환 횟수를 그대로(10→15)
-  dailyHp: 0.92,   // [12-19] 몹이 돌길에 모여 범위 공격이 잘 맞게 된 만큼 올림(관문 ⑱ · 1.0 → 규칙 3개 성벽 86~89%)   // 오늘의 한 판(12-18 · 시험값 · 허락 전): 규칙 체력 배율에 곱하는 공통 값 · 목표(로봇 궁수 1명 · 규칙 5개 × 4판): 규칙마다 이긴 판 2판 이상 · 규칙마다 성벽 최저 평균 85% 이하(규칙이 실제로 위협) · 규칙 장치가 실제로 일어남
+  dailyHp: 1.12,   // [12-19] 몹이 돌길에 모여 범위 공격이 잘 맞게 된 만큼 올림(관문 ⑱ · 1.0 → 규칙 3개 성벽 86~89%)   // 오늘의 한 판(12-18 · 시험값 · 허락 전): 규칙 체력 배율에 곱하는 공통 값 · 목표(로봇 궁수 1명 · 규칙 5개 × 4판): 규칙마다 이긴 판 2판 이상 · 규칙마다 성벽 최저 평균 85% 이하(규칙이 실제로 위협) · 규칙 장치가 실제로 일어남
   rushBoss: 30, rushUp: 2.2, rushSpd: 2.5, rushDmg: 3.5,   // 보스 러시(12-18 · 시험값 · 허락 전): 첫 보스 체력 = 몹 기본 × 30 · 다음 보스마다 ×2.2 · 보스 2.5배 빠르게 · 성벽 피해 ×3.5(보스마다 +20%) · 목표(로봇 궁수 1명) 평균 3~7마리 · 0마리 판 0 · 12 넘는 판 0 · 잰 값: 1.5배 → 16마리 319초(너무 쉬움) · 지금 값 → 6마리 약 2분
-  nightUp: 1.67, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19 R75 기술 맞춤 뒤 끝까지 100% → 1.85 = 19% → 1.8] [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
+  nightUp: 1.8, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19 R75 기술 맞춤 뒤 끝까지 100% → 1.85 = 19% → 1.8] [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
   towerUp: 1.6, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
   // [12-19 새 싸움 틀] 스테이지 = 한 전투 90~120초: 1막(1~5) → 정예 습격(6) → 2막(7~11 · 위기 사건 1개) → 보스(12 · 3단계 · 40초 넘으면 분노) · 성벽 20% 아래 = 결사의 종
   //   조사: 웨이브 생존은 「살아남을지 모르는 정점」을 쌓아야 짜릿(bugnet) · 큰 놈 예고가 「아차」 긴장(Siege of Centauri) · 5파동 보스 앞 2초 멈춤 + 경고(가챠 디펜스 개발기) · 럭키 디펜스 지옥 = 더 센 보스 무작위
-  stHpMul: 1.36, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
+  stHpMul: 1.7, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
     // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
   dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
@@ -58,11 +58,13 @@ const NUM = {
   stXp: 0.38,   // 스테이지 판이 90~120초로 길어져 카드가 10장 → 처치당 경험치 ×0.38 로 고정값 ①(한 판 3~6장) 지킴
   stCrowd: 1.5, stCrowdHp: 1.1,   // [12-19 땡땡 마법사] 몹 떼: 파동마다 몹 수 배수 · 그만큼 한 마리 체력 나눔
   reachY: 300,   // 스테이지 사정거리(이 줄보다 아래 온 몹만 맞음 · 몹 출발 200 · 성벽 606)
-  stWaves: 12, stWaveLen: 6.0, stEliteW: 6, stCrisisW: [8, 10], crisisLen: 10, bossEnrage: 40,
+  stWaves: 12, stWaveLen: 7.2, stEliteW: 6, stCrisisW: [8, 10], crisisLen: 10, bossEnrage: 40,
   nextWin: 3, nextLose: 5,   // [12-19] 이긴 뒤 3초 · 진 뒤 5초 결과를 보여 주고 저절로 다음 판(조사: Idle Kingdom Defense 자동 진행 + 반복 · Blade Idle 반복 모드 · 「졌을 때는 잠깐 멈춰야」 이용자 글)
   stageHpUp: 1.42,          // 스테이지마다 몹 체력 배수(12-19 1.55 → 1.42 · 스릴 관문 · 성장 로봇이 한계 스테이지에서 떨리게)
   // 동작 시간(게임 박자) — 그림 판 길이와 떼어 둠: 그림을 새로 만들어도 밸런스가 안 바뀌게(12-18 판 값 그대로)
-  T: { mobSpeed: 35.6, bossSpeed: 42.7, heroSpeed: 108, mobAtk: 3.0, bossAtk: 3.6, mobHit: 1.75, bossHit: 1.75, mobRoar: 3.0, bossRoar: 3.4, heroSkill: 4.1 / 3.0, heroHit: 1.5 },
+  cleaveN: 2, cleaveR: 62, cleaveK: 0.5,   // 칼바람 퍼짐(몇 마리 · 거리 · 피해 몫)
+  T: { mobSpeed: 32, bossSpeed: 40, heroSpeed: 200, mobAtk: 1.1, bossAtk: 1.6, mobHit: 0.28, bossHit: 0.3, mobRoar: 1.2, bossRoar: 1.6, heroSkill: 0.8, heroHit: 0.45, heroAtk: 0.5, die: 0.6 },   // [12-21 20시 대표님 「슬로우 같고 부자연스럽다」] 옛 값 = 원본 영상 길이 그대로(맞으면 1.75초 굳음 · 쓰러짐 3.6초 · 한 번 때리기 3초) → 게임 박자
+  atkK: 0.24, bossAtkK: 1.6 / 3.6,   // 때리는 박자가 빨라진 만큼 한 번 피해를 줄임(초당 피해 같음)
 };
 // 그림 판을 정해진 시간(sec)에 맞춰 돌리는 빠르기
 const fitRate = (who, m, sec) => { const s = SHEET[who][m]; return s ? (s.n / s.fps) / sec : 1; };
@@ -92,7 +94,7 @@ const CARDS = [
   { id: 'whirl', name: '회오리', ic: 'fx_i_tornado', col: 'blue', d: '회오리가 길을 거슬러 올라가며 친다', max: 3 },
   { id: 'whirl2', name: '쌍회오리', ic: 'fx_swind', col: 'blue', d: '회오리 +1개', need: 'whirl', max: 2 },
   { id: 'whirl3', name: '밀어내기', ic: 'fx_p_cloud', col: 'blue', d: '맞은 몹을 뒤로 밀어냄 · 피해 +30%', need: 'whirl', max: 2 },
-  { id: 'aegis', name: '성벽 수호', ic: 'fx_p_shield', col: 'gold', d: '8초마다 성벽 1.5% 회복 · 성벽 앞 충격파', max: 3 },
+  { id: 'aegis', name: '성벽 수호', ic: 'fx_p_shield', col: 'gold', d: '8초마다 성벽 2.6% 회복 · 성벽 앞 충격파', max: 3 },
   { id: 'aegis2', name: '축복', ic: 'fx_p_heart', col: 'gold', d: '회복 +1% · 회복할 때 금화', need: 'aegis', max: 2 },
   { id: 'evoM', name: '종말의 비', ic: 'fx_i_fire', col: 'evo', d: '진화 · 유성 10개가 화면을 덮는다', req: n => n('meteor') >= 2 && n('meteor2') >= 1, max: 1 },
   { id: 'evoW', name: '대폭풍', ic: 'fx_i_tornado', col: 'evo', d: '진화 · 회오리 2배 크기 · 2번 왕복', req: n => n('whirl') >= 2 && n('whirl3') >= 1, max: 1 },
@@ -250,7 +252,7 @@ const DAILY = [
   { id: 'giant', n: '거인의 날', d: '몹이 두 배 단단해요 · 수는 반', hp: 1.6, cnt: 0.5, sp: 0.85, gold: 1.6 },
   { id: 'bats', n: '박쥐 떼', d: '박쥐가 하늘을 덮어요 · 빠르고 많아요', hp: 2.1, cnt: 1.8, sp: 1.2, gold: 1, kind: 'bat' },
   { id: 'rush', n: '빠른 밤', d: '모두 1.8배 빨라요', hp: 1.4, cnt: 1, sp: 1.8, gold: 1.2 },
-  { id: 'shield', n: '방패의 벽', d: '방패 해골이 줄지어 와요 · 레이저 · 번개가 답', hp: 1.9, cnt: 1, sp: 1, gold: 1.3, kind: 'shield' },
+  { id: 'shield', n: '방패의 벽', d: '방패 해골이 줄지어 와요 · 레이저 · 번개가 답', hp: 1.55, cnt: 1, sp: 1, gold: 1.3, kind: 'shield' },
   { id: 'gold', n: '금화 비', d: '처치 금화 두 배 · 몹도 단단해요', hp: 2.4, cnt: 1, sp: 1, gold: 2 },
 ];
 // [12-20 R19 시련의 탑] 3층부터 층마다 규칙 하나(근거: 궁수의 전설 「시련」 · 서바이버.io 「끝없는 길」 층마다 조건 · 우리 무한 탑이 15층 근처에서 같은 판이 되풀이돼 지루함) · 정예 층(5의 배수)은 규칙 없음
@@ -428,7 +430,7 @@ function mercStep(dt, st, live) {
     if (m.a.done) m.a.play('idle');
     if (m.cd <= 0 && live.length) {
       const D = MERCS[m.id]; m.cd = D.cd * ((G.syn || {}).cd || 1) * (G.crisis && G.crisis.k === 'fog' ? 1.6 : 1) * (G.fury > 0 ? NUM.furyCd : 1); m.fireT = 0.3; m.shots = (m.shots || 0) + 1; m.sk = m.shots % 5 === 0 && SHEET[m.id] && SHEET[m.id].skill; const mo = m.sk ? 'skill' : 'attack';
-      if (SHEET[m.id] && SHEET[m.id][mo]) { const A = SHEET[m.id][mo]; m.a.play(mo, false, true, Math.max(1, (A.n / A.fps) / (D.cd * (m.sk ? 1.6 : 0.85)))); if (m.sk) m.fireT = 0.5; }
+      if (SHEET[m.id] && SHEET[m.id][mo]) { const A = SHEET[m.id][mo]; m.a.play(mo, false, true, (A.n / A.fps) / Math.min(m.sk ? 0.9 : 0.55, D.cd * (m.sk ? 1.6 : 0.85))); if (m.sk) m.fireT = 0.5; }
     }
     if (m.fireT >= 0) { m.fireT -= dt; if (m.fireT < 0) { if (live.length) mercFire(m, st, live); else { m.shots = Math.max(0, (m.shots || 1) - 1); m.cd = Math.min(m.cd, 0.25); } } }   // 휘두르는 사이 과녁이 사라지면 허공에 쏘지 않고 곧 다시 노림
   }
@@ -455,13 +457,13 @@ function stats() {
     // [12-19 R75 G-c 관문이 찾음] 같은 저장 비교: 레이저 100% · 유성 95% · 번개 52% · 얼음 67% · 회오리 73% → 레이저 증폭 60→50% · 얼음 2.8→3.2 · 꽁꽁 30→45% · 번개 대기 2.2→1.9 · 뇌우 피해 +25% · 회오리 0.6→0.75
     //   2차(피해 나눠 재기): 새벽 종이 어느 길이든 피해의 40~48% · 유성 5% · 회오리 1% = 카드가 거의 상관없음 → 종 2.5→1.8 · 얼음 4.4 · 번개 9 · 유성 2.6→6.5 · 회오리 →2.2
     //   3차(한 판 속 보기): 레이저 한 줄이 몹 여럿을 꿰뚫어 번개 피해의 6배 → 번개 16 · 기본 1번 튐 · 얼음 6 · 유성 9 · 회오리 4
-    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2.1 * (1 + 0.5 * n('laser3')) * (n('evoLP') ? 1.6 : 1), cd: 2.4 } : null,
+    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2 * (1 + 0.5 * n('laser3')) * (n('evoLP') ? 1.6 : 1), cd: 2.4 } : null,
     ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 6.0 * (1 + 0.45 * n('ice3')), slow: n('evoIG') ? 0.85 : (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
-    bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 1 + 2 * n('bolt2'), dmg: 16 * (1 + 0.25 * n('bolt3')), cd: 1.9 * (n('evoBF') ? 0.6 : 1) } : null,
+    bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 1 + 2 * n('bolt2'), dmg: 12.5 * (1 + 0.25 * n('bolt3')), cd: 1.9 * (n('evoBF') ? 0.6 : 1) } : null,
     judg: n('evoL') ? { cd: 5 } : null,
     meteor: n('meteor') ? { n: (2 + 2 * n('meteor2') + (n('meteor') - 1)) * (n('evoM') ? 2.5 : 1), dmg: 9 * (1 + 0.5 * n('meteor3')), r: 66 * (1 + 0.2 * n('meteor3')) * (n('evoMP') ? 1.5 : 1), cd: 3.0, steam: n('fuseS') ? 2 : 1, heal: n('fuseMA') ? 0.003 : 0, sun: n('fuseLM') ? 1 : 0 } : null,
-    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 4 * (1 + 0.3 * n('whirl3')) * (n('fuseMW') ? 1.8 : 1), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: (n('evoW') ? 2 : 1) + (n('evoWG') ? 1 : 0), cd: 4.0, zap: n('fuseT') ? 1 : 0, slow: n('fuseIW') ? 1 : 0 } : null,
-    aegis: n('aegis') ? { pulse: 4 * (1 + 0.4 * (n('aegis') - 1)), heal: 0.015 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 * (n('evoAF') ? 0.6 : 1), zap: n('fuseBA') ? 1 : 0, frost: n('fuseIA') ? 1 : 0 } : null,
+    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 6.8 * (1 + 0.3 * n('whirl3')) * (n('fuseMW') ? 1.8 : 1), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: (n('evoW') ? 2 : 1) + (n('evoWG') ? 1 : 0), cd: 4.0, zap: n('fuseT') ? 1 : 0, slow: n('fuseIW') ? 1 : 0 } : null,
+    aegis: n('aegis') ? { pulse: 8 * (1 + 0.4 * (n('aegis') - 1)), heal: 0.026 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 * (n('evoAF') ? 0.6 : 1), zap: n('fuseBA') ? 1 : 0, frost: n('fuseIA') ? 1 : 0 } : null,
     healHit: n('fuseP') ? 0.0015 : 0,
   };
   for (const k of ['laser', 'ice', 'bolt', 'meteor', 'whirl']) if (S[k]) S[k].dmg *= 1 + ((G.reso || {})[SKILL_ELEM[k]] || 0);   // 속성 공명이 영웅 스킬에도
@@ -474,13 +476,20 @@ function stats() {
 const CAM = (() => { const a = String(qget('cam') || '').split(',').map(Number); return { f: a[0] > 0 ? a[0] : 0.7575, s: a[1] > 0 ? a[1] : 1.2, l: a[2] > 0 ? a[2] : 1 }; })();
 const WALL_Y = 606, TOP_Y = Math.round(WALL_Y - 406 * CAM.l);   // [12-19] 몹 출발 150 → 200(돌길 끝 다리 · 제목 띠 · 파동 띠 · 왼쪽 단추에서 떨어지게) · 성벽까지 걸리는 시간은 같게 빠르기를 456/406 만큼 줄임
 // [12-19 대표님 「몬스터가 배경 그림 위를 그냥 밟고 옴」] 지역 배경마다 돌길을 재서(그림 900×1600 → 싸움터 450×800 · 격자 사진으로 잼) 걷는 몹은 돌길 안에서만 걷게 함
-//   [위쪽(y150) 가운데 · 반폭, 아래쪽(y600) 가운데 · 반폭] · 0 수정 폐허 · 1 보랏빛 성문 · 2 해골 묘지 · 3 얼음 탑 · 4 골렘 굴 · 박쥐(나는 몹)와 보스는 빼고
+//   [12-21 17시] 두 점 직선 → 높이 아홉 곳의 꺾은 줄(새 배경은 멀수록 길이 좁아져 직선 둘로는 풀밭 · 물 위를 걸음)
 // [12-20 15:0x] 넓은 들판으로 몹이 퍼지자(화살 · 범위 기술이 한 번에 맞히는 몹이 줄어) 밤의 추격 끝까지 38% → 0% · 오늘의 한 판 이김 ↓ → 옛 난이도로 되돌림: nightUp 1.8 → 1.67(끝까지 44% · 옛 38%) · dailyHp 1.2 → 0.92 · 박쥐 떼는 날아서 길 넓이와 상관없으니 hp 1.6 → 2.1(옛 실제 체력 1.6×1.2 ≈ 2.1×0.92 유지) · 같은 관문 · 같은 목표로 확인
-const ROAD = [[225, 160, 225, 190], [225, 135, 225, 186], [225, 165, 225, 195], [225, 150, 225, 182], [225, 155, 225, 188], [225, 150, 225, 190], [225, 150, 225, 195], [225, 145, 225, 182], [225, 160, 225, 192], [225, 150, 225, 195], [225, 155, 225, 186], [225, 160, 225, 195]];   /* [12-21] 지역 11 증기 공장 90% · 지역 12 물안개 해안 95% · 지역 9 유령 항구 92% · 지역 10 포자 숲 95% */   // [12-21] 지역 7 모래 무덤(성벽 앞 95%) · 지역 8 하늘 섬(구름 빼고 82%) · [12-20 23시] 지역 6 독안개 늪 · 그림에서 잰 성벽 앞 92% · 위 69%   // [12-20 14:5x] 싸움 맵 5개 넓은 들판으로 다시 그림(14:54 「왜 폭을 제한으로 두냐」) · 그림에서 잰 폭 81~90% · 몹 걷는 폭 성벽 앞 81~87%
+const ROAD = [[[160,164,158,134,114,90,60,18,6],[262,280,303,320,333,357,412,440,446]],[[91,78,61,46,31,16,6,6,6],[365,380,392,407,419,433,444,444,444]],[[100,94,84,74,58,53,46,24,12],[346,353,361,368,376,403,414,424,438]],[[105,106,106,95,82,74,72,70,46],[342,344,346,353,366,380,402,430,446]],[[153,114,112,78,62,60,50,40,28],[303,343,378,398,399,400,398,394,390]],[[148,126,112,94,75,57,40,20,8],[307,324,346,363,378,400,418,432,442]],[[194,169,147,123,103,83,61,39,16],[262,282,306,328,348,370,391,413,435]],[[191,172,153,134,114,91,67,43,25],[259,278,301,325,346,369,394,417,435]],[[168,152,131,107,83,60,35,15,10],[279,300,324,347,367,390,414,434,440]],[[183,160,137,116,96,68,52,30,20],[272,298,320,347,366,384,400,412,412]],[[188,170,148,124,102,80,56,32,12],[265,288,305,328,350,370,392,416,438]],[[92,76,68,34,16,9,8,6,6],[340,372,388,408,425,438,440,442,444]]];   // [12-21 17시] 지역마다 [왼쪽 끝 9개, 오른쪽 끝 9개] · 높이 200~600 을 50칸마다 · 정본 design/길_정본.json · 도구 tools/mk_road.py · 관문 tools/gate_road.js(몹 발이 길 안)
 // [12-20 14:5x] 첫 화면 넓은 광장(그림에서 잰 광장 폭: 성벽 앞 82% · 위 70%) → 몹 걷는 폭 위 69% · 성벽 앞 84%(관문 ≥80%)
-function roadAt(y) { const R = G && G.home && typeof IMG !== 'undefined' && IMG.lobby_home_wall ? [225, 155, 225, 190] : (ROAD[regionIdx()] || ROAD[0]); const k = Math.max(0, Math.min(1, (y - 150) / 450)); return [R[0] + (R[2] - R[0]) * k, R[1] + (R[3] - R[1]) * k]; }
+function roadAt(y) { const HR = G && G.home && typeof IMG !== 'undefined' && IMG.lobby_home_wall ? [229, 112, 225, 196] : null; if (HR) { const k = Math.max(0, Math.min(1, (y - 150) / 450)); return [HR[0] + (HR[2] - HR[0]) * k, HR[1] + (HR[3] - HR[1]) * k]; }
+  if (regionIdx() === 1 && y < 200 && !(G && G.home)) { const k = Math.max(0, (y - 104) / 96), l = 192 + (91 - 192) * k, r = 262 + (365 - 262) * k; return [(l + r) / 2, (r - l) / 2]; }
+  const R = ROAD[regionIdx()] || ROAD[0], q = Math.max(0, Math.min(8, (y - 200) / 50)), i = Math.min(7, Math.floor(q)), k = q - i, l = R[0][i] + (R[0][i + 1] - R[0][i]) * k, r = R[1][i] + (R[1][i + 1] - R[1][i]) * k; return [(l + r) / 2, (r - l) / 2]; }
+// [12-21 17시] 멀리 있는 몹은 작게(길이 멀수록 좁아지는 새 배경과 같은 원근) — 그림만 · 싸움 계산의 키는 그대로
+const FAR = { k0: 0.28, v0: 0.36, big: 0.72 };   // [12-21 20:28 대표님 「탑 게임은 멀리서 오는 것 같은데 우리는 왜 이래 · 시간도 충분하고」] 조사(붐 캐슬 · 에버캐슬 실제 화면을 잼): 몹 키 화면의 4~5% · 성벽까지 30초 넘음 / 옛 우리: 8.5% · 10.5초 · 길은 끝에서 4분의 1로 좁아지는데 몹은 60%
+const farQ = y => Math.max(0, Math.min(1, (y - topY()) / (600 - topY())));
+const farK = m => (FAR.k0 + (1 - FAR.k0) * farQ(m.y)) * (m.boss ? 1.05 : FAR.big);   // 배경 길이 좁아지는 만큼 똑같이 작아짐
+const topY = () => (typeof G !== 'undefined' && G && !G.home && regionIdx() === 1) ? 112 : TOP_Y;   // 지역 2 는 돌문 밑에서 나옴
 // 나는 몹(박쥐 · 임프)은 길 밖 하늘도 날 수 있음 · 임프는 좌우로 흔들림 · 걷는 몹은 길 안
-function onRoad(m) { if (m.boss) return; if (m.K && m.K.fly) { if (m.K.zig) { if (m.x0 == null) { m.x0 = m.x; m.ph = rnd() * 6.28; } m.x = Math.max(60, Math.min(W - 60, m.x0 + Math.sin(G.t * 2.4 + m.ph) * m.K.zig)); } return; } const [c, hw] = roadAt(m.y); const e = Math.max(8, hw - 0.22 * m.h); if (m.u == null) m.u = Math.max(-1, Math.min(1, (m.x - c) / e)); let off = m.u * e; if (m.K && m.K.zig) { if (m.ph == null) m.ph = rnd() * 6.28; off = Math.max(-e, Math.min(e, off + Math.sin(G.t * 2.4 + m.ph) * m.K.zig)); } m.x = c + off; }
+function onRoad(m) { if (m.boss) return; if (m.K && m.K.fly) { if (m.K.zig) { if (m.x0 == null) { m.x0 = m.x; m.ph = rnd() * 6.28; } m.x = Math.max(60, Math.min(W - 60, m.x0 + Math.sin(G.t * 2.4 + m.ph) * m.K.zig)); } return; } const [c, hw] = roadAt(m.y); const e = Math.max(4, hw - 0.27 * m.h * farK(m)); if (m.u == null) m.u = Math.max(-1, Math.min(1, (m.x - c) / e)); let off = m.u * e; if (m.K && m.K.zig) { if (m.ph == null) m.ph = rnd() * 6.28; off = Math.max(-e, Math.min(e, off + Math.sin(G.t * 2.4 + m.ph) * m.K.zig)); } m.x = c + off; }
 if (typeof location !== 'undefined') { const q = /[?&]horde=([\d.]+)/.exec(location.search); if (q) NUM.hordeK = +q[1]; }   // 구도 시험: ?horde=1.6
 const HK = () => { if (typeof G === 'undefined' || !G || G.mode !== 'stage') return 1; const st = G.st || META.stage || 1; return 1 + ((NUM.hordeK || 1) - 1) * Math.max(0, Math.min(1, (st - 1) / 4)); };   // 첫 스테이지는 옛 떼 · 5스테이지부터 1.6배(처음 10분은 지지 않게 · 모바일 잔존 조사)   // 떼 배율은 본 스테이지에만(모드들은 저마다 잰 난이도 그대로)
 const mobHp = w => mobHp1(w) / HK();   // [12-20 구도 시험] 떼 배율: 수 × K · 한 마리 체력 ÷ K(전체 체력은 같게)
@@ -545,7 +554,7 @@ function spawnMob(boss, kind) {
   const sh = SHEET[kind];
   const m = {
     boss, kind, who: kind, a: new Anim(kind), K,
-    x: boss ? W / 2 : 95 + rnd() * 260, y: TOP_Y - (boss ? 30 : rnd() * 20), u: boss ? 0 : (rnd() * 2 - 1) * 0.92,
+    x: boss ? W / 2 : 95 + rnd() * 260, y: topY() - (boss ? 4 : rnd() * 8), u: boss ? 0 : (rnd() * 2 - 1) * 0.92,
     h: boss ? 112 : K.h, hp: 0, max: 0, state: 'walk', atkT: 0, hitCd: 0, flash: 0, slowT: 0, dieT: 0, roared: false, berserk: false,
   };
   m.max = m.hp = boss ? (G.mode === 'raid' ? mobHp(10) * NUM.bossHpMul * NUM.raidHpX : G.mode === 'rush' ? NUM.mobHp0 * NUM.rushBoss * Math.pow(NUM.rushUp, G.bn - 1) : mobHp(10) * NUM.bossHpMul) : mobHp(G.wave) * K.hp;
@@ -575,15 +584,16 @@ const wallMul = () => (G.crisis && G.crisis.k === 'crack' ? 2 : 1);
 // 근거(오늘 조사): 스마시 브라더스 = 피해에 비례해 멈춤 · 멈춘 동안 옆으로 떨림 / 하데스 = 칠 때마다 30~50ms / 손맛 안내서 = 4~8프레임 · 20프레임 넘으면 고장처럼 보임
 // 방치형은 1초에 수십 번 맞으므로: 보통 맞음 = 맞은 몹만 3프레임(그림만) · 화면 전체 멈춤 = 큰 한 방에만(간격 0.5초) · 느린 화면 0.3초 = 2.5초에 한 번까지
 const HOME_MAX = 16;   // [12-21] 첫 화면 싸움 몹 상한(05:40 사진: 몹 떼가 화면을 덮음)
-const FEEL = { mobStop: [3, 5], glob: { big: 3, msk: 5, elite: 5, boss: 6 }, gapGlob: 0.5, slowBig: 0.3, gapSlow: 4, vib: { big: 18, msk: 30, elite: 35, boss: [60, 40, 120], wall: 25 }, vibGap: 0.25, vibBigGap: 1.2, mobGap: 0.1, sndGap: 0.07, bigCut: 0.25 };   // FEEL_LINE
+const FEEL = { mobStop: [3, 5], glob: { big: 3, msk: 5, elite: 5, boss: 6 }, gapGlob: 0.5, slowBig: 0.3, gapSlow: 25, vib: { big: 18, msk: 30, elite: 35, boss: [60, 40, 120], wall: 25 }, vibGap: 0.25, vibBigGap: 1.2, mobGap: 0.1, sndGap: 0.07, bigCut: 0.25 };   // FEEL_LINE
 const FR = 1 / 60;
 function feelLog(k, v) { if (!G.log) return; const L = G.log.feel || (G.log.feel = []); if (L.length < 20000) L.push([+(G.real || 0).toFixed(4), k, v]); }
 function hitStop(fr, why) { if (G.home && why !== 'tap') return; if ((G.real || 0) - (G.hsLast == null ? -9 : G.hsLast) < FEEL.gapGlob && fr < 6) { feelLog('stop_skip', why); return; } G.hsLast = G.real || 0; G.hs = Math.max(G.hs || 0, fr * FR); feelLog('stop', [fr, why]); }
 function slowMo(sec, why) { if (G.home) return; if ((G.real || 0) - (G.smLast == null ? -9 : G.smLast) < FEEL.gapSlow) { feelLog('slow_skip', why); return; } G.smLast = G.real || 0; G.slowFx = sec; G.slow = Math.max(G.slow || 0, (!HEADLESS || globalThis.__FEELREAL) ? sec : 0); feelLog('slow', [sec, why]); }
 function feelBuzz(p, why) { if (G.home && why !== 'tap') return; if (why !== 'boss' && (G.real || 0) - (G.vbLast == null ? -9 : G.vbLast) < FEEL.vibGap) { feelLog('vib_skip', why); return; } G.vbLast = G.real || 0; feelLog('vib', [p, why]); if (typeof buzz === 'function') buzz(p); }
-function hitSnd(big) { if ((G.real || 0) - (G.sndLast == null ? -9 : G.sndLast) < FEEL.sndGap) { feelLog('snd_skip', 0); return; } G.sndLast = G.real || 0;   // 소리 3겹: 때림(쇳소리) · 몸(둔탁) · 꼬리(울림) — 0 · 8 · 35ms
+// [12-21 18시] 길이 좁아져 여럿이 한꺼번에 맞으면 소리가 한 번만 나 심심하던 것 → 몰아 맞을 땐 바로 뒤에 한 번 더(퍽퍽)
+function hitSnd(big) { let ec = 0; const gp = (G.real || 0) - (G.sndLast == null ? -9 : G.sndLast); if (gp < FEEL.sndGap) { if (G.sndEcho === G.sndLast) { feelLog('snd_skip', 0); return; } G.sndEcho = G.sndLast; ec = FEEL.sndGap + 0.03 - gp; } else G.sndLast = G.real || 0;   // 소리 3겹: 때림(쇳소리) · 몸(둔탁) · 꼬리(울림) — 0 · 8 · 35ms
   const L = big ? [['hl_atk', 0], ['hl_cbody', 0.008], ['hl_ctail', 0.035]] : [['hl_atk', 0], ['hl_body', 0.008], ['hl_tail', 0.035]];   // SND_LINE
-  for (const [k, w] of L) sfxAt(k, w); feelLog('snd', L.map(x => x[0] + '@' + x[1])); }
+  for (const [k, w] of L) sfxAt(k, w + ec); feelLog('snd', L.map(x => x[0] + '@' + (x[1] + ec).toFixed(3))); }
 function feelHit(m, d, crit, kind) {
   const big = crit && (m.boss || m.elite || d >= m.max * FEEL.bigCut || kind === 'tap');
   if (!(m.hs > 0) && (G.real || 0) >= (m.hsNext || 0)) { const f = crit ? FEEL.mobStop[1] : FEEL.mobStop[0]; m.hs = f * FR; m.hsNext = (G.real || 0) + m.hs + FEEL.mobGap; m.flash = Math.max(m.flash || 0, m.hs + 0.03); feelLog('mob', [f, kind]); }   // 멈춘 동안 또 맞아도 늘리지 않음(계속 맞는 몹이 굳어 보이지 않게) · 풀린 뒤 0.1초는 쉼
@@ -602,7 +612,7 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
   if (m.boss && HIT_EL[kind] && HIT_EL[kind] === bossOf().weak) { dmg *= NUM.weakX; col = 'crit'; if (G.log) G.log.weakHit = (G.log.weakHit || 0) + 1; }   // 약점
   if (m.hp <= 0) return;
   const CN = G.cards || {}, crit = rnd() < NUM.critP + (META.critAdd || 0) + ((regionRule() || {}).crit || 0) + 0.06 * (CN.crit || 0) + 0.15 * (CN.legCrit || 0); const d = Math.round(dmg * (0.9 + rnd() * 0.2) * (crit ? NUM.critX + (META.critDmg || 0) + 0.4 * (CN.evoCL || 0) + 0.5 * (CN.legCrit || 0) : 1)); if (crit) col = 'crit';
-  m.hp -= d; m.flash = 0.08; m.sq = 0.16; if (!m.boss && !m.elite && m.state === 'walk' && m.y > TOP_Y) m.y -= 1.2; G.log.dmg[kind] = (G.log.dmg[kind] || 0) + d; G.dacc = (G.dacc || 0) + d;   // [12-19 살아 있게] 맞으면 찌그러짐 + 살짝 밀림
+  m.hp -= d; m.flash = 0.07; m.sq = 0.16; m.kx = (Math.random() < 0.5 ? -1 : 1) * (m.boss ? 1 : 5); if (!m.boss && !m.elite && m.state === 'walk' && m.y > TOP_Y) m.y -= 1.2; G.log.dmg[kind] = (G.log.dmg[kind] || 0) + d; G.dacc = (G.dacc || 0) + d;   // [12-19 살아 있게] 맞으면 찌그러짐 + 살짝 밀림
   m.hits = (m.hits || 0) + 1; m.hitT = G.t; if (kind !== 'sum' && kind !== 'judg') { hitSnd(crit); feelLog('hit', kind); } feelHit(m, d, crit, kind); if (m.fh == null) m.fh = G.t;   // 몇 대 · 몇 초 버텼나(12-18 「몹이 너무 빨리 죽음」 재는 값)
   const showN = m.boss || crit || (kind !== 'sum' && kind !== 'judg') || rnd() < 0.3;   // 한 방 때는 숫자를 30%만(화면이 숫자로 덮이지 않게 · 치명타 · 보스는 늘 보임)
   if (showN && !(m.numT > G.t - 0.25)) { m.numT = G.t; addNum(m.x + (rnd() - 0.5) * 20, m.y - m.h * 0.9, d, col, crit || m.boss); }   // 같은 몹 숫자는 0.25초에 하나만
@@ -624,7 +634,7 @@ function bossSkill(m, B, K2) { const t = K2[0]; G.log.bsk = (G.log.bsk || 0) + 1
   else if (t === 'split') for (let j = 0; j < (K2[3] || 3); j++) (G.spawnQ = G.spawnQ || []).push({ kind: 'mob', x: m.x + (j - 1) * 30, y: m.y + 10, hp: m.max * 0.04 });
   else if (t === 'ward') G.wardAll = 4; }
 function kill(m) {
-  m.hp = 0; m.state = 'die'; m.a.play('die', false, true); G.kills++; if (!m.boss) { const KK = G.log.kk || (G.log.kk = {}); KK[m.kind] = (KK[m.kind] || 0) + 1; }
+  m.hp = 0; m.state = 'die'; m.a.play('die', false, true, fitRate(m.who, 'die', m.boss ? 1.3 : NUM.T.die)); m.dieL = m.boss ? 1.3 : NUM.T.die; G.kills++; if (!m.boss) { const KK = G.log.kk || (G.log.kk = {}); KK[m.kind] = (KK[m.kind] || 0) + 1; }
   if (m.K && m.K.boom && !m.boomed) { m.boomed = 1; addFx('boom', m.x, m.y - m.h * 0.4, 110, 0.4); for (const o of G.mobs) if (o !== m && o.hp > 0 && o.state !== 'die' && Math.hypot(o.x - m.x, o.y - m.y) < 70) { o.hp -= m.max * m.K.boom[1]; if (o.hp <= 0) (G.boomQ = G.boomQ || []).push(o); } G.log.booms = (G.log.booms || 0) + 1; }   // [12-20] 먼저 잡으면 둘레 몹이 다침
   if (m.K && m.K.split && !m.small && G.state === 'play') for (let j = 0; j < m.K.split; j++) (G.spawnQ = G.spawnQ || []).push({ kind: m.kind, x: m.x + (j ? 18 : -18), y: m.y, hp: m.max * 0.22 });   // 독거미: 새끼 2마리
   if (m.boss) { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.d); sfx('vo_' + m.kind + '_d'); } if (m.elite && G.mode === 'tower') bossSay('탑 지기', '더 높이… 올 수 있겠나?');
@@ -637,11 +647,12 @@ function kill(m) {
   else if (rnd() < 0.25) addFx('boom', m.x, m.y - m.h * 0.4, 70, 0.35);
 }
 
+function numCap() { const B = G.nums.filter(n => n.big); for (let i = 0; i < B.length - 4; i++) B[i].big = false; }   // [12-21 18시] 합쳐진 숫자도 큰 숫자 4개 제한을 거치게
 function addNum(x, y, v, col, big) {   // 가까이 막 뜬 같은 색 숫자는 하나로 합침(겹쳐 안 읽힘 → 12-18 19:19)
   const o = G.nums.find(n => n.t < 0.35 && Math.abs(n.x - x) < 52 && Math.abs(n.y - y) < 30);   // [12-19 「숫자가 겹쳐 보여」] 색이 달라도 가까우면 하나로(큰 쪽 색)
-  if (o) { if (v > o.v) o.col = col; o.v += v; o.big = o.big || big; o.t = Math.min(o.t, 0.08); return; }
+  if (o) { if (v > o.v) o.col = col; o.v += v; o.big = o.big || big; o.t = Math.min(o.t, 0.08); numCap(); return; }
   for (let k = 0; k < 4 && G.nums.some(n => n.t < 0.6 && Math.abs(n.x - x) < 56 && Math.abs(n.y - y) < 24); k++) y -= 24;   // 아직 떠 있는 숫자와 겹치면 위로 비킴
-  G.nums.push({ x, y, v, col, big, t: 0 }); if (G.nums.length > 8) G.nums.shift(); { const B = G.nums.filter(n => n.big); for (let i = 0; i < B.length - 4; i++) B[i].big = false; } }   // [12-21 깔끔함] 큰 숫자는 한 화면 4개까지(오래된 것부터 작게)
+  G.nums.push({ x, y, v, col, big, t: 0 }); if (G.nums.length > 10) G.nums.shift(); numCap(); }   // [12-21 깔끔함] 큰 숫자는 한 화면 4개까지(오래된 것부터 작게)
 function addFx(k, x, y, s, life, rot = 0) { G.fx.push({ k, x, y, s, life, t: 0, rot }); }
 
 // ---------- 카드 고르기 ----------
@@ -699,7 +710,7 @@ function castLaser(L, atk, big, nBig = 40, dBig = 4) {
     if (m) { const j = i < tg.length ? 0 : (rnd() - 0.5) * 26; tx = m.x + j; ty = m.y - m.h * 0.5 + j * 0.5; } else { tx = W / 2; ty = TOP_Y; }
     const ox = big ? (rnd() - 0.5) * W * 0.5 : 0;
     const ang = Math.atan2(ty - hy, tx - (hx + ox)); const sn = Math.sin(ang); const len = sn < -0.05 ? Math.min(1100, (hy - (TOP_Y - 24)) / -sn) : 1100;   // 12-18 19:19 대표님 사진: 광선이 화면 위 바깥까지 → 싸움터 꼭대기에서 끝남(몹은 그 위에 없음 · 피해 범위 같음)
-    G.beams.push({ x: hx + ox, y: hy, ang, a0: ang, sweep: big ? (rnd() - 0.5) * 0.08 : 0, len, t: big ? -i * 0.004 : 0, life: big ? 1.2 : 0.45, w: big ? 18 + rnd() * 10 : 30, hit: new Set(), dmg: (big ? dBig : L.dmg) * atk, kind: big ? (nBig === 40 ? 'sum' : 'judg') : 'laser' });
+    G.beams.push({ x: hx + ox, y: hy, ang, a0: ang, sweep: big ? (rnd() - 0.5) * 0.08 : 0, len, t: big ? -i * 0.004 : 0, life: big ? 0.7 : 0.32, w: big ? 18 + rnd() * 10 : 30, hit: new Set(), dmg: (big ? dBig : L.dmg) * atk, kind: big ? (nBig === 40 ? 'sum' : 'judg') : 'laser' });
   }
 }
 function castIce(I, atk) {
@@ -801,6 +812,7 @@ function update(dtReal) {
   for (const m of G.mobs) {
     m.hitCd -= dt; m.flash -= dt; m.slowT -= dt; if (m.sq > 0) m.sq -= dt;
     if (m.state === 'die') { m.dieT += dt; continue; }
+    if (m.state !== 'walk' && m.K && !m.K.fly && !m.K.zig) onRoad(m);   // [12-21 17시] 밀려나 · 멈춰 있을 때도 길 안
     if (G.berserk && !m.berserk && m.state === 'walk' && m.y > TOP_Y) { m.berserk = true; m.state = 'roar'; m.a.play('skill', false, true, fitRate(m.who, 'skill', m.boss ? NUM.T.bossRoar : NUM.T.mobRoar)); }
     const sp = m.speed * (m.berserk ? 1.35 : 1) * (m.dashT > 0 ? 2.6 : 1) * (m.slowT > 0 && !m.elite ? 0.6 : 1);   // 정예는 느려지지 않음(12-19 · 얼음에 묶여 성벽까지 못 오던 것)
     const K = m.K || {};
@@ -815,30 +827,30 @@ function update(dtReal) {
       SK.forEach((K2, si) => { if (K2[0] === 'split') { if (!m.splitDone && m.hp < m.max * 0.5) { m.splitDone = 1; bossSkill(m, B, K2); } return; } m.bskA[si] -= dt; if (m.bskA[si] <= 0) { m.bskA[si] = K2[1]; bossSkill(m, B, K2); } }); } }
     if (K.phase) { const ph = (G.t + (m.x % 7)) % K.phase[0]; m.phased = m.state === 'walk' && ph < K.phase[1]; }
     let spx = sp; if (K.charge && m.state === 'walk') { if (!m.charged && m.y > K.charge[0]) { m.charged = G.t; addFx('spark', m.x, m.y - m.h * 0.3, 60, 0.3); sfx('hit'); } if (m.charged && G.t - m.charged < K.charge[2]) spx = sp * K.charge[1]; }
-    const stopY = K.range ? WALL_Y - K.range : 0;
+    const stopY = K.range ? WALL_Y - K.range + (m.u || 0) * 26 + ((m.id0 = m.id0 == null ? (m.x * 7) % 1 : m.id0) - 0.5) * 34 : 0;   // [12-21 20시] 멀리서 쏘는 몹이 한 줄로 자로 잰 듯 서던 것 → 앞뒤로 흩어짐
     if (m.state === 'walk') {
       m.a.rate = (spx / m.speed) * m.baseRate;
       if (K.range && m.y >= stopY) { m.state = 'atk'; m.a.play('attack', false, true, fitRate(m.who, 'attack', NUM.T.mobAtk)); m.atkT = 0; continue; }
-      m.y += spx * dt; m.y -= sp * dt;   // 빨라지면 발도 그만큼 빨리
-      m.y += sp * dt; if (m.a.m !== 'run') m.a.play('run');
+      { const ps = FAR.v0 + (1 - FAR.v0) * farQ(m.y), st0 = spx * dt * ps; m.y += st0; m.wph = (m.wph == null ? Math.random() : m.wph) + st0 / Math.max(6, 0.62 * m.h * 1.8 * farK(m)); }   // [12-21 20시] 걸음 바퀴 = 나아간 거리 ÷ (그림 키의 62%) · 미끄러짐 없음
+      if (m.a.m !== 'run') m.a.play('run');
       onRoad(m);   // 돌길 안에서만(불꽃 임프 좌우 흔들림도 길 안에서)
       if (m.y >= WALL_Y - (m.boss ? 8 : rnd() * 10)) { m.state = 'atk'; m.a.play('attack', false, true, fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk)); m.atkT = 0; }
     } else if (m.state === 'hit') { if (m.a.done) { m.state = 'walk'; m.a.play('run'); } }
     else if (m.state === 'roar') { if (m.a.done) { m.state = m.y >= WALL_Y - 10 ? 'atk' : 'walk'; m.a.play(m.state === 'atk' ? 'attack' : 'run', m.state !== 'atk', true, m.state === 'atk' ? fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk) : m.baseRate); } }
     else if (m.state === 'atk') {
       if (K.range) { if (m.a.p > 0.55 && !m.dealt) { m.dealt = true; G.mshots.push({ x: m.x, y: m.y - m.h * 0.7, x0: m.x, y0: m.y - m.h * 0.7, ty: WALL_Y + 4, t: 0 }); sfx('m_' + m.kind); addFx('spark', m.x, m.y - m.h * 0.7, 46, 0.2); } if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', NUM.T.mobAtk)); } continue; }
-      if (m.a.p > 0.55 && !m.dealt) { if (!m.boss) sfx('m_' + m.kind); m.dealt = true; G.wall -= (m.boss ? NUM.bossDmg * (G.mode === 'rush' ? NUM.rushDmg * (1 + 0.2 * (G.bn - 1)) : 1) * (m.dmgMul || 1) : NUM.mobDmg * (m.elite ? NUM.eliteDmg : 1)) * wallMul(); if (m.boss) { G.shake = 0.25; addFx('boom', m.x, WALL_Y + 10, 120, 0.4); feelBuzz(FEEL.vib.wall, 'wall'); } heroHit(); }
+      if (m.a.p > 0.55 && !m.dealt) { if (!m.boss) sfx('m_' + m.kind); m.dealt = true; G.wall -= (m.boss ? NUM.bossDmg * (G.mode === 'rush' ? NUM.rushDmg * (1 + 0.2 * (G.bn - 1)) : 1) * (m.dmgMul || 1) * NUM.bossAtkK : NUM.mobDmg * NUM.atkK * (m.elite ? NUM.eliteDmg : 1)) * wallMul(); if (m.boss) { G.shake = 0.25; addFx('boom', m.x, WALL_Y + 10, 120, 0.4); feelBuzz(FEEL.vib.wall, 'wall'); } heroHit(); }
       if (m.K && m.K.boom && m.dealt && !m.boomed && m.hp > 0 && !m.boss) { G.wall -= NUM.mobDmg * (m.K.boom[0] - 1) * wallMul(); G.shake = 0.3; addFx('boom', m.x, WALL_Y, 150, 0.5); G.log.wallBooms = (G.log.wallBooms || 0) + 1; m.boomed = 1; kill(m); continue; }   // [12-20] 성벽에 닿으면 크게 터짐
       if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk)); }
     }
     if (m.boss && !m.roared && m.hp < m.max * 0.5 && m.state !== 'die') { { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.h); sfx('vo_' + m.kind + '_h'); } m.roared = true; m.state = 'roar'; m.a.play('skill', false, true, fitRate(m.who, 'skill', NUM.T.bossRoar)); for (let i = 0; i < 6; i++) spawnMob(false).y = m.y - 20 - rnd() * 40; }
   }
-  for (const q of G.mshots) { q.t += dt; q.y += 260 * dt; if (q.y >= q.ty && !q.done) { q.done = true; G.wall -= NUM.mobDmg * wallMul(); addFx('spark', q.x, q.ty, 50, 0.35); addFx('msplash', q.x, q.ty - 10, 70, 0.4); heroHit(); } }   // 주술사 해골불: 성벽에 맞으면 보통 몹 한 번 치기만큼
+  for (const q of G.mshots) { q.t += dt; q.y += 260 * dt; if (q.y >= q.ty && !q.done) { q.done = true; G.wall -= NUM.mobDmg * NUM.atkK * wallMul(); addFx('spark', q.x, q.ty, 50, 0.35); addFx('msplash', q.x, q.ty - 10, 70, 0.4); heroHit(); } }   // 주술사 해골불: 성벽에 맞으면 보통 몹 한 번 치기만큼
   G.mshots = G.mshots.filter(q => !q.done);
   if (G.boomQ && G.boomQ.length) for (const o of G.boomQ.splice(0)) if (o.state !== 'die') kill(o);   // 폭발에 쓰러진 몹
   if (G.wardAll > 0) G.wardAll -= dt;
   if (G.spawnQ && G.spawnQ.length) { for (const q of G.spawnQ.splice(0)) { const c = spawnMob(false, q.kind); c.small = 1; c.h *= 0.6; c.x = Math.max(70, Math.min(W - 70, q.x)); c.y = q.y; c.u = null; c.max = c.hp = q.hp; c.speed *= 1.25; c.baseRate *= 1.25 / 0.6; G.log.splits = (G.log.splits || 0) + 1; } }
-  G.mobs = G.mobs.filter(m => !(m.state === 'die' && m.a.done && m.dieT > m.a.dur + 0.35));
+  G.mobs = G.mobs.filter(m => !(m.state === 'die' && (m.dieL || m.a.done) && m.dieT > (m.dieL || m.a.dur) + 0.35));
   G.log.maxOnScreen = Math.max(G.log.maxOnScreen, G.mobs.length);
 
   // 영웅
@@ -862,7 +874,7 @@ function update(dtReal) {
   if (free && G.skillQ.length && live.length) { const k = G.skillQ.shift(); heroCast(k); if (k === 'sum') { G.shake = 0.35; G.slow = Math.max(G.slow, 0.15); } else G.cd[k] = st[k].cd * st.cdMul; }
   else if (free && live.length && !(h.a.m === 'attack' && !h.a.done)) {
     h.atkT -= dt;
-    if (h.atkT <= 0) { h.atkT = 1 / st.aspd; h.cast = 'basic'; h.fired = false; const A = SHEET.hero.attack || SHEET.hero.idle; const d = A.n / A.fps; h.a.play('attack', false, true, Math.max(1, d * st.aspd)); }
+    if (h.atkT <= 0) { { const A0 = SHEET.hero.attack || SHEET.hero.idle, d0 = A0.n / A0.fps, w0 = 1 / st.aspd; h.atkT = Math.max(0.05, w0 + Math.min(d0, w0) - Math.min(NUM.T.heroAtk, w0)); } h.cast = 'basic'; h.fired = false; const A = SHEET.hero.attack || SHEET.hero.idle; const d = A.n / A.fps; h.a.play('attack', false, true, d / Math.min(NUM.T.heroAtk, 1 / st.aspd)); }
   }
   if ((h.a.m === 'skill' || h.a.m === 'attack') && !h.fired && h.a.p >= (h.a.m === 'skill' ? 0.72 : 0.40)) {
     h.fired = true;
@@ -878,7 +890,7 @@ function update(dtReal) {
   if (G.wall <= 0 && G.state === 'play') { G.wall = 0; G.state = 'lose'; sfx('lose'); if (!HEADLESS && G.mercs && G.mercs.length) { const vm = G.mercs[Math.floor(Math.random() * G.mercs.length)]; setTimeout(() => sfx('vo_' + vm.id + '_lose'), 900); } h.a.play('die', false, true); if (META.onEnd && !G.home) META.onEnd('lose'); }
 
   // 탄
-  for (const w of G.whirls || []) { w.t += dt; w.y += w.vy * dt; if (w.y < TOP_Y && w.vy < 0) { if (--w.back > 0) w.vy = -w.vy; else w.dead = true; } if (w.y > WALL_Y && w.vy > 0) w.vy = -w.vy; const R = 46 * w.big;
+  for (const w of G.whirls || []) { w.t += dt; w.y += w.vy * dt; { const [c, hw] = roadAt(w.y); if (w.u == null) w.u = (w.x - W / 2) / 190; w.x = c + w.u * hw; }   /* [12-21 18시] 길이 좁아지면 회오리도 모임(길 밖에서 헛돌던 것) */ if (w.y < TOP_Y && w.vy < 0) { if (--w.back > 0) w.vy = -w.vy; else w.dead = true; } if (w.y > WALL_Y && w.vy > 0) w.vy = -w.vy; const R = 46 * w.big;
     for (const o of G.mobs) { if (o.hp <= 0 || o.state === 'die') continue; if (Math.abs(o.x - w.x) < R && Math.abs((o.y - o.h * 0.4) - w.y) < R) { const last = w.hit.get(o) || -9; if (w.t - last > 0.5) { w.hit.set(o, w.t); hurt(o, w.dmg, 'whirl', 'white'); if (w.slow) o.slowT = Math.max(o.slowT || 0, 1.2); if (w.push && !o.boss) o.y = Math.max(TOP_Y, o.y - w.push); if (w.zap && rnd() < 0.25) castBolt({ hits: 1, chain: 2, dmg: 2 }, w.dmg / 1.1, null, { x: w.x, y: w.y }); } } } }
   G.whirls = (G.whirls || []).filter(w => !w.dead);
   for (const s of G.shots) {
@@ -886,7 +898,7 @@ function update(dtReal) {
     for (const m of G.mobs) {
       if (m.hp <= 0 || (s.hit && s.hit.has(m))) continue;
       if (Math.abs(m.x - s.x) < m.h * 0.35 && s.y < m.y && s.y > m.y - m.h) {
-        hurt(m, s.dmg, s.src || (s.k === 'ice' ? 'ice' : 'basic'), s.k === 'ice' ? 'ice' : 'white'); if (s.slow) m.slowT = 1.5;
+        hurt(m, s.dmg, s.src || (s.k === 'ice' ? 'ice' : 'basic'), s.k === 'ice' ? 'ice' : 'white'); if (s.slow) m.slowT = 1.5; if (s.k === 'basic') { let left = NUM.cleaveN; for (const o of G.mobs) { if (left <= 0) break; if (o === m || o.hp <= 0 || o.state === 'die' || Math.abs(o.x - m.x) > NUM.cleaveR || Math.abs(o.y - m.y) > NUM.cleaveR * 0.8) continue; left--; hurt(o, s.dmg * NUM.cleaveK, 'basic', 'white'); addFx('spark', o.x, o.y - o.h * 0.5, 34, 0.2); } }   // [12-21 20시 「타격감 없음」] 칼바람이 곁의 몹 둘까지 같이 벰
         addFx(s.k === 'ice' ? 'frost' : 'spark', s.x, s.y, s.k === 'ice' ? 60 : 40, 0.22); addFx(s.k === 'ice' ? 'hitI' : s.k === 'arrow' ? 'hitA' : 'hitS', s.x, s.y, s.k === 'ice' ? 54 : 44, 0.25); if (s.hit) { s.hit.add(m); if (--s.pierce > 0) break; } s.dead = true; break;
       }
     }

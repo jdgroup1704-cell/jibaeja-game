@@ -30,7 +30,7 @@
 "60초 동안 최대한 많이": "",
 "8시간 모이면 알려요": "",
 "8초 뒤 저절로 하나를 열어요": "",
-"8초마다 성벽 1.5% 회복 · 성벽 앞 충격파": "",
+"8초마다 성벽 2.6% 회복 · 성벽 앞 충격파": "",
 "90초 버티기 · 갈수록 밤이 짙어져요": "",
 "· 10번": "",
 "· 눌러 보기": "",
@@ -1372,5 +1372,7 @@
 "바람 {n}/{n}": "風 {n}/{n}",
 "피해 {n}": "傷害 {n}",
 "); /* [12-21 14시] pk_dwarfcelb 도 용병 판으로 알아봄(팀에 없으면 표지 뒤에 받음 · 첫 받기 43.7MB 막힘) */ if (typeof MERCS !==": "",
-"); s = Math.max(m.stage || 1, m.best || 1); team = m.team || []; } catch (e) {} const R = Math.max(2, Math.floor((s - 1) / 5) + 1);   /* [12-21 15시] 원본 화질 판(칸 360)으로 커져 표지 전엔 지역 1~2 만(3 지역부터는 표지 뒤에 받음) */  const bg = /^bg_r(\\d+)\\./.exec(f); if (bg) return +bg[1] <= R; const bc = /^bg_cel(\\d+)\\./.exec(f); if (bc) return +bc[1] - 1 <= R; const who = f.replace(/^pk_/,": ""
+"); s = Math.max(m.stage || 1, m.best || 1); team = m.team || []; } catch (e) {} const R = Math.max(2, Math.floor((s - 1) / 5) + 1);   /* [12-21 15시] 원본 화질 판(칸 360)으로 커져 표지 전엔 지역 1~2 만(3 지역부터는 표지 뒤에 받음) */  const bg = /^bg_r(\\d+)\\./.exec(f); if (bg) return +bg[1] <= R; const bc = /^bg_cel(\\d+)\\./.exec(f); if (bc) return +bc[1] - 1 <= R; const who = f.replace(/^pk_/,": "",
+"보스 도전": "",
+"; x.drawImage(i, 0, s.py, w, h, 0, 0, c.width, c.height); }   /* [12-21 20시] 몹은 화면에 그려지는 크기(가까이 약 200픽셀)로 한 번만 곱게 줄여 둠 — 기억 자리 5분의 2 · 그리기 빠름 */ c.src =": ""
 }
