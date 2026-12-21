@@ -50,20 +50,20 @@ const NUM = {
   towerUp: 1.6, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
   // [12-19 새 싸움 틀] 스테이지 = 한 전투 90~120초: 1막(1~5) → 정예 습격(6) → 2막(7~11 · 위기 사건 1개) → 보스(12 · 3단계 · 40초 넘으면 분노) · 성벽 20% 아래 = 결사의 종
   //   조사: 웨이브 생존은 「살아남을지 모르는 정점」을 쌓아야 짜릿(bugnet) · 큰 놈 예고가 「아차」 긴장(Siege of Centauri) · 5파동 보스 앞 2초 멈춤 + 경고(가챠 디펜스 개발기) · 럭키 디펜스 지옥 = 더 센 보스 무작위
-  stHpMul: 1.85, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
+  stHpMul: 1.5, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
     // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
   dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
   eliteDmg: 5,   // 정예가 성벽을 한 번 칠 때 보통 몹의 몇 배
   stXp: 0.38,   // 스테이지 판이 90~120초로 길어져 카드가 10장 → 처치당 경험치 ×0.38 로 고정값 ①(한 판 3~6장) 지킴
-  stCrowd: 1.5, stCrowdHp: 1.1,   // [12-19 땡땡 마법사] 몹 떼: 파동마다 몹 수 배수 · 그만큼 한 마리 체력 나눔
-  reachY: 300,   // 스테이지 사정거리(이 줄보다 아래 온 몹만 맞음 · 몹 출발 200 · 성벽 606)
+  stCrowd: 1.3, stCrowdHp: 1.1,   // [12-19 땡땡 마법사] 몹 떼: 파동마다 몹 수 배수 · 그만큼 한 마리 체력 나눔
+  reachY: 405,   // 스테이지 사정거리(이 줄보다 아래 온 몹만 맞음 · 몹 출발 200 · 성벽 606)
   stWaves: 12, stWaveLen: 7.2, stEliteW: 6, stCrisisW: [8, 10], crisisLen: 10, bossEnrage: 40,
   nextWin: 3, nextLose: 5,   // [12-19] 이긴 뒤 3초 · 진 뒤 5초 결과를 보여 주고 저절로 다음 판(조사: Idle Kingdom Defense 자동 진행 + 반복 · Blade Idle 반복 모드 · 「졌을 때는 잠깐 멈춰야」 이용자 글)
   stageHpUp: 1.42,          // 스테이지마다 몹 체력 배수(12-19 1.55 → 1.42 · 스릴 관문 · 성장 로봇이 한계 스테이지에서 떨리게)
   // 동작 시간(게임 박자) — 그림 판 길이와 떼어 둠: 그림을 새로 만들어도 밸런스가 안 바뀌게(12-18 판 값 그대로)
   cleaveN: 2, cleaveR: 62, cleaveK: 0.5,   // 칼바람 퍼짐(몇 마리 · 거리 · 피해 몫)
-  T: { mobSpeed: 26, bossSpeed: 36, heroSpeed: 200, mobAtk: 1.1, bossAtk: 1.6, mobHit: 0.28, bossHit: 0.3, mobRoar: 1.2, bossRoar: 1.6, heroSkill: 0.8, heroHit: 0.45, heroAtk: 0.5, die: 0.6 },   // [12-21 20시 대표님 「슬로우 같고 부자연스럽다」] 옛 값 = 원본 영상 길이 그대로(맞으면 1.75초 굳음 · 쓰러짐 3.6초 · 한 번 때리기 3초) → 게임 박자
+  T: { mobSpeed: 26, bossSpeed: 36, heroSpeed: 200, mobAtk: 1.1, bossAtk: 1.6, mobHit: 0.28, bossHit: 0.3, mobRoar: 1.2, bossRoar: 1.6, heroSkill: 0.8, heroHit: 0.45, heroAtk: 0.5, die: 0.52 },   // [12-21 20시 대표님 「슬로우 같고 부자연스럽다」] 옛 값 = 원본 영상 길이 그대로(맞으면 1.75초 굳음 · 쓰러짐 3.6초 · 한 번 때리기 3초) → 게임 박자
   atkK: 0.24, bossAtkK: 1.6 / 3.6,   // 때리는 박자가 빨라진 만큼 한 번 피해를 줄임(초당 피해 같음)
 };
 // 그림 판을 정해진 시간(sec)에 맞춰 돌리는 빠르기
@@ -182,7 +182,17 @@ function newGame() {
   (META.mercs || []).slice(0, 2).forEach((mc, i) => { const k = i === 0 ? 0 : 3; G.slots[k] = makeMerc(mc.id, k, 1, mc.lv); });
   if (META.helper && MERCS[META.helper.id] && (!META.mode || META.mode === 'stage')) { const k = G.slots.indexOf(null); if (k >= 0) { G.slots[k] = makeMerc(META.helper.id, k, 1, META.helper.lv || 1); G.slots[k].helper = 1; G.helpName = META.helper.name; } META.helper = null; }   // [R79] 친구 도움 용병(다음 스테이지 한 판)
   syncMercs();
-  G.reward = null;
+  G.reward = null; if (G.mode === 'stage' && !PM.off) preMarch();
+}
+// [12-22] 재 보니 스테이지를 시작하고 17~20초 동안 맞는 몹이 하나도 없었음(멀리서 걸어오는 걸 구경만 · 12-21 23:09 대표님 「이 게임 보자마자 나였으면 지웠다」)
+//   → 그 걸어오는 시간을 싸움이 열리기 전에 미리 넘김: 문을 열면 떼가 이미 길을 메우고 있고 2초 안에 첫 타격 · 조금 뒤 다음 떼가 이어짐(결과는 전과 같고 기다림만 빠짐) · 관문 gate_first_hit.js
+const PM = { on: false, off: false };
+function preMarch() {
+  PM.on = true; const g0 = G.gold, a0 = G.auto; G.auto = true;
+  for (let i = 0; i < 30 * 24; i++) { update(1 / 30); if (G.mobs.some(m => m.hp > 0 && m.y > reachY() - 26)) break; }
+  PM.on = false; const T = G.t; G.t = 0; G.real = 0; G.auto = a0; G.gold = g0; G.bell = 0; G.banner = null; G.bq = []; G.bark = null; G.barkCd = 0; G.say = null; G.fx = []; G.nums = []; G.shake = 0; G.slow = 0;
+  for (const k in G) if (/T$|Last$|^t[A-Z]/.test(k) && typeof G[k] === 'number' && G[k] > 0 && Math.abs(G[k] - T) < 1e-6) G[k] = 0;
+  for (const m of G.mobs) { m.born = -1; if (m.hitT != null) m.hitT = null; }
 }
 // ---------- 용병 4명 (시험용 숫자 · 허락 전) ----------
 // 조사(12-18): 용병쾅쾅단 · 매직 디펜스 · 서바이벌 랜덤 디펜스 = 뽑은 동료가 성벽 옆에서 자동으로 함께 싸움
@@ -250,7 +260,7 @@ function comboOn(C, ids) {
 // 잰 값(12-18 21:0x · 로봇 궁수 1명 4판): 거인 2.4 → 1/4 이김(보스도 단단해져서) · 1.7 → 2/4 · 성벽 최저 42% → 1.6 · 빠른 밤 1.2/1.6 → 성벽 96%(안 무서움) → 1.4/1.8 = 71% · 방패 1.5 → 92% → 1.9 = 67% · 금화 1.8 → 93% → 2.1 = 75%
 const DAILY = [
   { id: 'giant', n: '거인의 날', d: '몹이 두 배 단단해요 · 수는 반', hp: 1.6, cnt: 0.5, sp: 0.85, gold: 1.6 },
-  { id: 'bats', n: '박쥐 떼', d: '박쥐가 하늘을 덮어요 · 빠르고 많아요', hp: 2.1, cnt: 1.8, sp: 1.2, gold: 1, kind: 'bat' },
+  { id: 'bats', n: '박쥐 떼', d: '박쥐가 하늘을 덮어요 · 빠르고 많아요', hp: 1.7, cnt: 1.8, sp: 1.2, gold: 1, kind: 'bat' },
   { id: 'rush', n: '빠른 밤', d: '모두 1.8배 빨라요', hp: 1.4, cnt: 1, sp: 1.8, gold: 1.2 },
   { id: 'shield', n: '방패의 벽', d: '방패 해골이 줄지어 와요 · 레이저 · 번개가 답', hp: 1.55, cnt: 1, sp: 1, gold: 1.3, kind: 'shield' },
   { id: 'gold', n: '금화 비', d: '처치 금화 두 배 · 몹도 단단해요', hp: 2.4, cnt: 1, sp: 1, gold: 2 },
@@ -402,7 +412,7 @@ function castAegis(S, atk) { if (!S || G.state !== 'play') return; const h = G.w
 // 판 안 합성: a 를 b 위로(같은 용병 · 같은 별) → b 별 +1 · a 칸 비움
 function canMerge(a, b) { return a && b && a !== b && a.id === b.id && a.star === b.star && b.star < 5; }
 function mergeMerc(a, b) {
-  if (!canMerge(a, b)) return false; if (typeof tipDone === 'function') tipDone('merge'); G.slots[a.slot] = null; b.star++; b.pop = 0.7; b.cd = Math.min(b.cd, 0.3); syncMercs();
+  if (!canMerge(a, b)) return false; if (typeof tipDone === 'function') tipDone('merge'); G.mg = { x0: a.x, y0: a.y, a: a.a, id: a.id, x1: b.x, y1: b.y, t0: G.real || 0, star: b.star + 1 }; G.slots[a.slot] = null; b.star++; b.pop = 0.7; b.cd = Math.min(b.cd, 0.3); syncMercs();
   addFx('boom', b.x, b.y - 40, 170, 0.55); addFx('spark', b.x, b.y - 70, 90, 0.7); if (typeof buzz === 'function') buzz(25); G.shake = Math.max(G.shake, 0.15); G.log.merges = (G.log.merges || 0) + 1; sfx('merge'); return true;
 }
 // [12-19 대표님 「1성 · 2성 있으면 자리가 없어서 합성도 못 하고」] 칸이 막혔을 때 빠져나갈 길: 팔기(돌려받기 50%) · 약한 용병 바꾸기 · 자동이면 저절로 합치기
@@ -420,7 +430,7 @@ function doSum() {
 }
 // 로봇 손: 종이 차면 한 방 · 합칠 수 있으면 합침 · 빈 칸이면 용병 소환 · 아니면 강화(사람이 하는 순서를 흉내)
 function botStep() { doSum(); autoMerge(); if (G.slots.includes(null) ? !doMerc() : true) { if (!(G.slots.includes(null) && G.gold < NUM.mercCost(G.mercN || 0))) doUp(); } }
-const sfx = (k) => { if (!HEADLESS && !(G && G.home) && typeof playSfx === 'function') playSfx(k); };
+const sfx = (k) => { if (!HEADLESS && !PM.on && !(G && G.home) && typeof playSfx === 'function') playSfx(k); };
 const sfxAt = (k, w) => { if (!HEADLESS && !(G && G.home) && typeof playSfx === 'function') playSfx(k, w); };   // [12-21 손맛] 겹 소리(늦게 울림)   // [12-20] 첫 화면 성벽 싸움은 소리 끔
 function mercStep(dt, st, live) {
   for (const m of G.mercs) {
@@ -484,7 +494,7 @@ function roadAt(y) { const HR = G && G.home && typeof IMG !== 'undefined' && IMG
   if (regionIdx() === 1 && y < 200 && !(G && G.home)) { const k = Math.max(0, (y - 104) / 96), l = 192 + (91 - 192) * k, r = 262 + (365 - 262) * k; return [(l + r) / 2, (r - l) / 2]; }
   const R = ROAD[regionIdx()] || ROAD[0], q = Math.max(0, Math.min(8, (y - 200) / 50)), i = Math.min(7, Math.floor(q)), k = q - i, l = R[0][i] + (R[0][i + 1] - R[0][i]) * k, r = R[1][i] + (R[1][i + 1] - R[1][i]) * k; return [(l + r) / 2, (r - l) / 2]; }
 // [12-21 17시] 멀리 있는 몹은 작게(길이 멀수록 좁아지는 새 배경과 같은 원근) — 그림만 · 싸움 계산의 키는 그대로
-const FAR = { k0: 0.28, v0: 0.36, big: 0.72 };   // [12-21 20:28 대표님 「탑 게임은 멀리서 오는 것 같은데 우리는 왜 이래 · 시간도 충분하고」] 조사(붐 캐슬 · 에버캐슬 실제 화면을 잼): 몹 키 화면의 4~5% · 성벽까지 30초 넘음 / 옛 우리: 8.5% · 10.5초 · 길은 끝에서 4분의 1로 좁아지는데 몹은 60%
+const FAR = { k0: 0.38, v0: 0.36, big: 1.36 };   // [12-21 20:28 대표님 「탑 게임은 멀리서 오는 것 같은데 우리는 왜 이래 · 시간도 충분하고」] 조사(붐 캐슬 · 에버캐슬 실제 화면을 잼): 몹 키 화면의 4~5% · 성벽까지 30초 넘음 / 옛 우리: 8.5% · 10.5초 · 길은 끝에서 4분의 1로 좁아지는데 몹은 60%
 const farQ = y => Math.max(0, Math.min(1, (y - topY()) / (600 - topY())));
 const farK = m => (FAR.k0 + (1 - FAR.k0) * farQ(m.y)) * (m.boss ? 1.05 : FAR.big);   // 배경 길이 좁아지는 만큼 똑같이 작아짐
 const topY = () => (typeof G !== 'undefined' && G && !G.home && regionIdx() === 1) ? 112 : TOP_Y;   // 지역 2 는 돌문 밑에서 나옴
@@ -583,7 +593,7 @@ const wallMul = () => (G.crisis && G.crisis.k === 'crack' ? 2 : 1);
 // ---------- [12-21 손맛] 정본 design/화면/손맛.md · 관문 tools/gate_feel.js ----------
 // 근거(오늘 조사): 스마시 브라더스 = 피해에 비례해 멈춤 · 멈춘 동안 옆으로 떨림 / 하데스 = 칠 때마다 30~50ms / 손맛 안내서 = 4~8프레임 · 20프레임 넘으면 고장처럼 보임
 // 방치형은 1초에 수십 번 맞으므로: 보통 맞음 = 맞은 몹만 3프레임(그림만) · 화면 전체 멈춤 = 큰 한 방에만(간격 0.5초) · 느린 화면 0.3초 = 2.5초에 한 번까지
-const HOME_MAX = 16;   // [12-21] 첫 화면 싸움 몹 상한(05:40 사진: 몹 떼가 화면을 덮음)
+const HOME_MAX = 9;   // [12-21] 첫 화면 싸움 몹 상한(05:40 사진: 몹 떼가 화면을 덮음)
 const FEEL = { mobStop: [3, 5], glob: { big: 3, msk: 5, elite: 5, boss: 6 }, gapGlob: 0.5, slowBig: 0.3, gapSlow: 25, vib: { big: 18, msk: 30, elite: 35, boss: [60, 40, 120], wall: 25 }, vibGap: 0.25, vibBigGap: 1.2, mobGap: 0.1, sndGap: 0.07, bigCut: 0.25 };   // FEEL_LINE
 const FR = 1 / 60;
 function feelLog(k, v) { if (!G.log) return; const L = G.log.feel || (G.log.feel = []); if (L.length < 20000) L.push([+(G.real || 0).toFixed(4), k, v]); }
@@ -601,6 +611,7 @@ function feelHit(m, d, crit, kind) {
   if (big) { hitStop(FEEL.glob.big, kind === 'tap' ? 'tap' : 'big'); if (kind === 'tap' || m.boss || m.elite || (G.real || 0) - (G.vbLast == null ? -9 : G.vbLast) >= FEEL.vibBigGap) feelBuzz(FEEL.vib.big, kind === 'tap' ? 'tap' : 'big'); slowMo(FEEL.slowBig, 'big'); }
 }
 function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.__DMG[kind] = (globalThis.__DMG[kind] || 0) + Math.min(dmg, Math.max(0, m.hp));   // 로봇 측정용(어느 기술이 얼마나 때렸나)
+  if (G.mode === 'stage' && !G.home && kind !== 'sum' && kind !== 'judg' && m.y < reachY() - 60) return;   // [12-21 23:07 대표님 「너무 작은 거 아니냐」] 번지는 스킬이 아직 먼 몹까지 때려 저 위에서 싸움이 끝나던 것 → 가까이 온 몹만 맞음
   if (m.guardT > 0) dmg *= 0.5;   // 성문 기사 방패 태세
   if (m.K && m.K.armor) dmg *= /bolt|thunder/.test(kind || '') ? 1.4 : m.K.armor;   // 바위 거인: 번개에 약함
   if (m.K && m.K.guard && (kind === 'merc' || kind === 'basic') && m.state === 'walk') dmg *= m.K.guard;   // 방패 해골: 앞에서 오는 화살 · 칼은 반만(번개 · 얼음 · 레이저는 그대로 → 스킬 고르는 이유)
@@ -635,7 +646,7 @@ function bossSkill(m, B, K2) { const t = K2[0]; G.log.bsk = (G.log.bsk || 0) + 1
   else if (t === 'split') for (let j = 0; j < (K2[3] || 3); j++) (G.spawnQ = G.spawnQ || []).push({ kind: 'mob', x: m.x + (j - 1) * 30, y: m.y + 10, hp: m.max * 0.04 });
   else if (t === 'ward') G.wardAll = 4; }
 function upFx(k, x, y, life) { if (G.fx.filter(f => f.k === k && f.t < f.life * 0.6).length < 5) addFx(k, x, y, 1, life); }   // [12-21 21시 「스킬 특색」] 카드 스킬은 땅에서 솟는 물건처럼(얼음 수정 · 불기둥 · 번개 꽃) · 한 번에 5개까지
-function kill(m) {
+function kill(m) { if (G.home) { (G.fly = G.fly || []).push({ x: m.x, y: m.y - 20, t0: G.real || 0 }); if (G.fly.length > 12) G.fly.shift(); }   /* 첫 화면 자동 사냥: 금화가 상자로 날아감 */
   if (!m.boss) { const e = m.el || 'cut', k = 0.45 + 0.55 * farQ(m.y); m.dEl = e; const r1 = Math.abs(m.x * 7.31 + m.y * 3.7) % 1, r2 = Math.abs(m.x * 2.77 + m.y * 5.1) % 1, sd = r1 < 0.5 ? -1 : 1; m.dvx = sd * (e === 'ice' ? 0 : e === 'wind' ? 30 : e === 'laser' ? 12 : 60 + r2 * 70) * k; m.dvh = (e === 'ice' ? 0 : e === 'wind' ? 85 : e === 'fire' ? 34 : e === 'laser' ? 10 : 46 + r1 * 26) * k; m.drot = sd * (e === 'wind' ? 9 : e === 'ice' || e === 'fire' ? 0 : 1.1);   // 칼 · 화살 = 튕겨 나감 / 회오리 = 떠올라 빙글 / 얼음 = 그 자리에서 깨짐 / 불 = 타서 재 / 번개 = 까맣게 번쩍
     if (e === 'ice') { addFx('frost', m.x, m.y - m.h * 0.35, 64, 0.4); m.dieFast = 1; } else if (e === 'bolt') addFx('iBolt', m.x, m.y - m.h * 0.3, 56, 0.3); else if (e === 'fire') addFx('iFire', m.x, m.y - m.h * 0.35, 60, 0.35); }
   m.hp = 0; m.state = 'die'; m.a.play('die', false, true, fitRate(m.who, 'die', m.boss ? 1.3 : NUM.T.die)); m.dieL = m.boss ? 1.3 : NUM.T.die; G.kills++; if (!m.boss) { const KK = G.log.kk || (G.log.kk = {}); KK[m.kind] = (KK[m.kind] || 0) + 1; }
@@ -757,7 +768,7 @@ function update(dtReal) {
   G.t += dt; G.shake = Math.max(0, G.shake - dtReal);
   const st = stats();
 
-  if (G.auto && G.state === 'play') { G.amT = (G.amT || 0) - dt; if (G.amT <= 0) { G.amT = 0.6; autoMerge(); } }   // 자동 = 카드 + 합치기
+  if (G.auto && G.state === 'play') { G.amT = (G.amT || 0) - dt; if (G.amT <= 0) { G.amT = 0.6; if (canAnyMerge()) { G.amW = (G.amW || 0) + 1; if (G.amW >= 3) { G.amW = 0; autoMerge(); } } } }   // 자동 = 카드 + 합치기
   if (G.state === 'play' && ((G.lv === 0 && G.t >= 1.0) || (G.lv > 0 && G.xp >= NUM.xpNeed(G.lv) && G.t - G.pickAt >= NUM.cardGap))) openPick();   // 첫 카드는 싸움 시작 1초에 바로(시작 스킬 고르기) · 그다음은 처치 + 5초 간격
   // 파동
   G.waveT -= dt;
@@ -835,7 +846,7 @@ function update(dtReal) {
     if (m.state === 'walk') {
       m.a.rate = (spx / m.speed) * m.baseRate;
       if (K.range && m.y >= stopY) { m.state = 'atk'; m.a.play('attack', false, true, fitRate(m.who, 'attack', NUM.T.mobAtk)); m.atkT = 0; continue; }
-      { const ps = FAR.v0 + (1 - FAR.v0) * farQ(m.y), st0 = spx * dt * ps; m.y += st0; m.wph = (m.wph == null ? Math.random() : m.wph) + st0 / Math.max(6, 0.62 * m.h * 1.8 * farK(m)); }   // [12-21 20시] 걸음 바퀴 = 나아간 거리 ÷ (그림 키의 62%) · 미끄러짐 없음
+      { const ps = FAR.v0 + (1 - FAR.v0) * farQ(m.y), st0 = spx * dt * ps; m.y += st0; m.wph = (m.wph == null ? Math.random() : m.wph) + st0 / Math.max(6, 0.32 * m.h * 1.8 * farK(m)); }   // [12-21 20시] 걸음 바퀴 = 나아간 거리 ÷ (그림 키의 40% · 몹을 키우며 62 → 40, 굼떠 보이지 않게) · 미끄러짐 없음
       if (m.a.m !== 'run') m.a.play('run');
       onRoad(m);   // 돌길 안에서만(불꽃 임프 좌우 흔들림도 길 안에서)
       if (m.y >= WALL_Y - (m.boss ? 8 : rnd() * 10)) { m.state = 'atk'; m.a.play('attack', false, true, fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk)); m.atkT = 0; }
@@ -854,7 +865,7 @@ function update(dtReal) {
   if (G.boomQ && G.boomQ.length) for (const o of G.boomQ.splice(0)) if (o.state !== 'die') kill(o);   // 폭발에 쓰러진 몹
   if (G.wardAll > 0) G.wardAll -= dt;
   if (G.spawnQ && G.spawnQ.length) { for (const q of G.spawnQ.splice(0)) { const c = spawnMob(false, q.kind); c.small = 1; c.h *= 0.6; c.x = Math.max(70, Math.min(W - 70, q.x)); c.y = q.y; c.u = null; c.max = c.hp = q.hp; c.speed *= 1.25; c.baseRate *= 1.25 / 0.6; G.log.splits = (G.log.splits || 0) + 1; } }
-  G.mobs = G.mobs.filter(m => !(m.state === 'die' && (m.dieL || m.a.done) && m.dieT > (m.dieL || m.a.dur) + 0.35));
+  G.mobs = G.mobs.filter(m => !(m.state === 'die' && (m.dieL || m.a.done) && m.dieT > (m.dieL || m.a.dur) + 0.18));
   G.log.maxOnScreen = Math.max(G.log.maxOnScreen, G.mobs.length);
 
   // 영웅
@@ -941,7 +952,7 @@ function update(dtReal) {
   for (const n of G.nums) n.t += dtReal; G.nums = G.nums.filter(n => n.t < 0.9);
   if (G.barkCd > 0) G.barkCd -= dtReal; if (G.bark) { G.bark.t += dtReal; if (G.bark.t > 1.6 || (G.bark.m !== G.hero && !(G.mercs || []).includes(G.bark.m))) G.bark = null; }
   if (G.say && !G.bossIntro) { G.say.t += dtReal; if (G.say.t > 2.6) G.say = null; }
-  if (G.bossIntro) { G.bossIntro.t += dtReal; if (G.bossIntro.t > 1.6) { const B = BOSSES.find(b => b.k === G.bossIntro.k); G.bossIntro = null; if (B && B.a) { bossSay(B.n, B.a); sfx('vo_' + B.k + '_a'); } } }   // [12-19 22시] 등장 대사(있던 글인데 쓰이지 않던 것) + 목소리
+  if (G.bossIntro) { G.bossIntro.t += dtReal; if (G.bossIntro.t > 2) { const B = BOSSES.find(b => b.k === G.bossIntro.k); G.bossIntro = null; if (B && B.a) { bossSay(B.n, B.a); sfx('vo_' + B.k + '_a'); } } }   // [12-19 22시] 등장 대사(있던 글인데 쓰이지 않던 것) + 목소리
   if (G.banner) { G.banner.t += dtReal * ((G.bq && G.bq.length) ? 1.4 : 1); if (G.banner.t > 2.2) G.banner = G.banner.next ? { txt: G.banner.next, icon: G.banner.nextIc || 'ic_combo', t: 0 } : ((G.bq && G.bq.shift()) || null); }
   G.comboT -= dt; if (G.comboT <= 0) G.combo = 0;
 
