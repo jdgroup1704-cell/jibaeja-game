@@ -35,7 +35,7 @@ const NUM = {
   bellNeed: 35,             // 새벽 종: 처치 35마리면 가득 → 눌러서 화면 덮는 한 방(기획서 「내 생각」 · 시험용)
   mercCost: n => 60 + 30 * n,   // 싸움 중 용병 소환 값(쓸 때마다 오름 · 러쉬 로얄 · 운빨존많겜식 · 시험용)
   ostarMul: 1.5,            // [12-19] 바깥 별 승급(로비 · 조각): 별마다 용병 힘 ×1.3(시험값)
-  starMul: 1.8,             // 판 안 합성: 같은 용병 같은 별 2명 → 별 +1 · 힘 ×1.8(둘 합 2배보다 조금 적게 · 러쉬 로얄과 같은 「칸을 얻고 힘을 조금 잃음」)
+  starMul: 1.45,             // 판 안 합성: 같은 용병 같은 별 2명 → 별 +1 · 힘 ×1.8(둘 합 2배보다 조금 적게 · 러쉬 로얄과 같은 「칸을 얻고 힘을 조금 잃음」)
   reso: { 2: 0.2, 3: 0.5 }, // 속성 공명: 성벽에 같은 속성 2명 +20% · 3명 이상 +50%(그 속성 용병 + 영웅 스킬)   // 소환 값: 쓸 때마다 오름(시험용 · 허락 전) — 한 판에 2~3번 터지는 「한 방」으로
   luckP: [0.45, 0.40, 0.15],   // 운빨 한 방: 꽝 · 2성 · 3성(R33 확률 공개 — 여기만 고치면 창 · 누리집이 따라감)
   sumDmg: 1.8,                // 소환 빛줄기 한 줄 피해 = 공격력 × 이 값(시험용)
@@ -44,10 +44,10 @@ const NUM = {
   critP: 0.15, critX: 2,   // 치명타(조사: 같은 종류 게임 대부분 10~20% · 2배)
   eliteHpMul: 25,           // 5파동 정예 = 그 파동 몹 25배(조사: 10파동 판에서 5파동 중간 보스)
   mobGold: 15,   // 몹이 줄어든 만큼 한 마리 금화를 올려 강화 · 소환 횟수를 그대로(10→15)
-  dailyHp: 1.2,   // [12-19] 몹이 돌길에 모여 범위 공격이 잘 맞게 된 만큼 올림(관문 ⑱ · 1.0 → 규칙 3개 성벽 86~89%)   // 오늘의 한 판(12-18 · 시험값 · 허락 전): 규칙 체력 배율에 곱하는 공통 값 · 목표(로봇 궁수 1명 · 규칙 5개 × 4판): 규칙마다 이긴 판 2판 이상 · 규칙마다 성벽 최저 평균 85% 이하(규칙이 실제로 위협) · 규칙 장치가 실제로 일어남
+  dailyHp: 1.38,   // [12-19] 몹이 돌길에 모여 범위 공격이 잘 맞게 된 만큼 올림(관문 ⑱ · 1.0 → 규칙 3개 성벽 86~89%)   // 오늘의 한 판(12-18 · 시험값 · 허락 전): 규칙 체력 배율에 곱하는 공통 값 · 목표(로봇 궁수 1명 · 규칙 5개 × 4판): 규칙마다 이긴 판 2판 이상 · 규칙마다 성벽 최저 평균 85% 이하(규칙이 실제로 위협) · 규칙 장치가 실제로 일어남
   rushBoss: 30, rushUp: 2.2, rushSpd: 2.5, rushDmg: 3.5,   // 보스 러시(12-18 · 시험값 · 허락 전): 첫 보스 체력 = 몹 기본 × 30 · 다음 보스마다 ×2.2 · 보스 2.5배 빠르게 · 성벽 피해 ×3.5(보스마다 +20%) · 목표(로봇 궁수 1명) 평균 3~7마리 · 0마리 판 0 · 12 넘는 판 0 · 잰 값: 1.5배 → 16마리 319초(너무 쉬움) · 지금 값 → 6마리 약 2분
-  nightUp: 1.9, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19 R75 기술 맞춤 뒤 끝까지 100% → 1.85 = 19% → 1.8] [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
-  towerUp: 1.6, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
+  nightUp: 2.1, nightLen: 90, nightGap: 0.42, nightSpd: 0.32,   // [12-19 R75 기술 맞춤 뒤 끝까지 100% → 1.85 = 19% → 1.8] [12-19] 돌길에 모인 몹 때문에 1.6 → 끝까지 88%(관문 ⑯ 막힘) → 1.7 = 평균 84초 · 끝까지 25%(8판) → 16판으로 늘려 다시 재니 1.7 = 13% · 1.67 = 평균 86초 · 끝까지 31% · 밤의 추격(12-18 · 시험값 · 허락 전): 10초마다 몹 체력 ×1.6 · 15초마다 몹 +32% 빠르게 · 90초 버티면 새벽 · 로봇: 1.25 → 100% 버팀(너무 쉬움) · 1.6/0.32/0.42 → 평균 85.9초 · 끝까지 38% · 관문 tools/gate_night.js
+  towerUp: 1.77, towerWaves: 3,   // 무한 탑(12-18 · 시험값 · 대표님 허락 전): 층마다 몹 체력 ×1.6(로봇: 1.2 → 41층 · 1.35 → 22 · 1.45 → 17 · 1.55 → 13.5) · 한 층 = 파동 3 · 목표(로봇 궁수 1명) 평균 6~15층 · 1층 쓰러짐 0 · 40층 넘는 판 0
   // [12-19 새 싸움 틀] 스테이지 = 한 전투 90~120초: 1막(1~5) → 정예 습격(6) → 2막(7~11 · 위기 사건 1개) → 보스(12 · 3단계 · 40초 넘으면 분노) · 성벽 20% 아래 = 결사의 종
   //   조사: 웨이브 생존은 「살아남을지 모르는 정점」을 쌓아야 짜릿(bugnet) · 큰 놈 예고가 「아차」 긴장(Siege of Centauri) · 5파동 보스 앞 2초 멈춤 + 경고(가챠 디펜스 개발기) · 럭키 디펜스 지옥 = 더 센 보스 무작위
   stHpMul: 1.5, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
@@ -56,6 +56,9 @@ const NUM = {
   dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
   eliteDmg: 5,   // 정예가 성벽을 한 번 칠 때 보통 몹의 몇 배
   stXp: 0.38,   // 스테이지 판이 90~120초로 길어져 카드가 10장 → 처치당 경험치 ×0.38 로 고정값 ①(한 판 3~6장) 지킴
+  glM: 0.74, faM: 0.34,   // [12-22] 모래시계 · 빠른 손이 용병에게도 듦(공격력 카드 길만 세던 것 · 길마다 이김 차이 줄임)
+  icePw: 1.8, boltPw: 1.6, whPw: 1.7, evLP: 0.3, judgPw: 0.6,   // [12-22] 진화가 늘어 레이저 길만 83% · 얼음 42%(탄탄함 관문 G-c) → 2단계부터 길마다 세기를 고르게
+  st1Gold: 390, st1Hp: 1.35, st1Late: 0.8, st1Boss: 0.3, st1Mob: 0.55,   // [12-22] 첫 판은 맞는 소리가 1초에 0.87번뿐(손맛 관문) → 몹을 더 보내면 쌓여서 짐(30판에 16번 이김) → 금화를 주고 시작해 용병이 처음부터 여럿 쏘게
   stCrowd: 1.3, stCrowdHp: 1.1,   // [12-19 땡땡 마법사] 몹 떼: 파동마다 몹 수 배수 · 그만큼 한 마리 체력 나눔
   reachY: 405,   // 스테이지 사정거리(이 줄보다 아래 온 몹만 맞음 · 몹 출발 200 · 성벽 606)
   stWaves: 12, stWaveLen: 7.2, stEliteW: 6, stCrisisW: [8, 10], crisisLen: 10, bossEnrage: 40,
@@ -78,11 +81,11 @@ const CARDS = [
   { id: 'ice', name: '얼음 화살', ic: 'ic_05', col: 'blue', d: '얼음 화살 6발 발사', max: 3 },
   { id: 'ice2', name: '화살비', ic: 'ic_06', col: 'blue', d: '얼음 화살 +4발', need: 'ice', max: 3 },
   { id: 'ice3', name: '꽁꽁 얼음', ic: 'ic_07', col: 'blue', d: '맞은 적 느려짐 · 피해 +45%', need: 'ice', max: 2 },
-  { id: 'glass', name: '모래시계', ic: 'ic_08', col: 'blue', d: '모든 스킬 대기 -25%', max: 3 },
+  { id: 'glass', name: '모래시계', ic: 'ic_08', col: 'blue', d: '모든 스킬 대기 -25% · 용병도 빨라짐', max: 3 },
   { id: 'bolt', name: '번개', ic: 'ic_09', col: 'gold', d: '번개 3번 내리침', max: 3 },
   { id: 'bolt2', name: '연쇄 번개', ic: 'ic_10', col: 'gold', d: '번개가 2명에게 튐', need: 'bolt', max: 2 },
   { id: 'bolt3', name: '뇌우', ic: 'ic_11', col: 'gold', d: '번개 +3번 · 피해 +25%', need: 'bolt', max: 3 },
-  { id: 'fast', name: '빠른 손', ic: 'ic_12', col: 'gold', d: '공격 속도 +35%', max: 4 },
+  { id: 'fast', name: '빠른 손', ic: 'ic_12', col: 'gold', d: '공격 속도 +35% · 용병도 빨라짐', max: 4 },
   // 진화 카드(조사: 서바이버류 「진화」 · 카드 합치기) — 기본 스킬 2단계 + 짝 카드 1장이면 나옴
   { id: 'evoL', name: '빛의 심판', ic: 'ic_03', col: 'evo', d: '진화 · 5초마다 빛줄기 24줄이 화면을 덮는다', req: n => n('laser') >= 2 && n('laser2') >= 1, max: 1 },
   { id: 'evoI', name: '눈보라', ic: 'ic_06', col: 'evo', d: '진화 · 얼음 화살 2배 · 맞으면 모두 느려짐', req: n => n('ice') >= 2 && n('ice2') >= 1, max: 1 },
@@ -102,7 +105,7 @@ const CARDS = [
   { id: 'fuseS', name: '증기 폭발', ic: 'fx_i_ice', col: 'evo', d: '합체 · 느려진 몹에 유성 피해 2배', req: n => n('meteor') >= 2 && n('ice') >= 2, max: 1 },
   { id: 'fuseT', name: '번개 폭풍', ic: 'fx_i_bolt', col: 'evo', d: '합체 · 회오리가 번개를 뿌린다', req: n => n('whirl') >= 2 && n('bolt') >= 2, max: 1 },
   // [12-19 R72 2차] 무기 + 짝 패시브 진화 6 · 두 줄기 합체 8 → 진화 · 합체 모두 20쌍
-  { id: 'evoLP', name: '분광 레이저', ic: 'ic_02', col: 'evo', d: '진화 · 레이저 피해 +60%', req: n => n('laser') >= 2 && n('pow') >= 2, max: 1 },
+  { id: 'evoLP', name: '분광 레이저', ic: 'ic_02', col: 'evo', d: '진화 · 레이저 피해 +30%', req: n => n('laser') >= 2 && n('pow') >= 2, max: 1 },
   { id: 'evoIG', name: '시간 정지', ic: 'ic_08', col: 'evo', d: '진화 · 얼음 맞은 몹이 거의 멈춤', req: n => n('ice') >= 2 && n('glass') >= 1, max: 1 },
   { id: 'evoBF', name: '번개 손', ic: 'ic_12', col: 'evo', d: '진화 · 번개 대기 -40%', req: n => n('bolt') >= 2 && n('fast') >= 2, max: 1 },
   { id: 'evoMP', name: '혜성', ic: 'fx_sfire', col: 'evo', d: '진화 · 유성 범위 +50%', req: n => n('meteor') >= 2 && n('pow') >= 2, max: 1 },
@@ -178,8 +181,9 @@ function newGame() {
   };
   G.hero.a.play('idle');
   // 용병(바깥 화면에서 팀에 넣은 것): 성벽 위 양옆 자리에 서서 같이 싸움
-  G.slots = [null, null, null, null]; G.reso = {}; G.bell = 0; G.mercN = 0;   // 팀 용병(최대 2명)은 1성으로 바깥쪽 칸에 서서 시작
-  (META.mercs || []).slice(0, 2).forEach((mc, i) => { const k = i === 0 ? 0 : 3; G.slots[k] = makeMerc(mc.id, k, 1, mc.lv); });
+  if (G.mode === 'stage' && (META.stage || 1) === 1 && !PM.off) G.gold = NUM.st1Gold;
+  G.slots = Array(PM.off ? 4 : MERC_X.length).fill(null);   /* 첫 화면(자동 사냥)은 그림의 금 고리 네 자리 */ G.reso = {}; G.bell = 0; G.mercN = 0;   // 팀 용병(최대 2명)은 1성으로 바깥쪽 칸에 서서 시작
+  (META.mercs || []).slice(0, 2).forEach((mc, i) => { const k = i === 0 ? 0 : G.slots.length - 1; G.slots[k] = makeMerc(mc.id, k, 1, mc.lv); });
   if (META.helper && MERCS[META.helper.id] && (!META.mode || META.mode === 'stage')) { const k = G.slots.indexOf(null); if (k >= 0) { G.slots[k] = makeMerc(META.helper.id, k, 1, META.helper.lv || 1); G.slots[k].helper = 1; G.helpName = META.helper.name; } META.helper = null; }   // [R79] 친구 도움 용병(다음 스테이지 한 판)
   syncMercs();
   G.reward = null; if (G.mode === 'stage' && !PM.off) preMarch();
@@ -214,11 +218,12 @@ const MERCS = {   // 속성 4 × 등급 4 = 16명(12-18 · 새 12명 수치는 �
   phoenix: { name: '불사조 무희', grade: 3, kind: 'fire', cd: 2.8, dmg: 3.6, r: 80, tg: 3, d: '불깃털 3곳 폭발' },
   icequeen: { name: '얼음 여왕', grade: 3, kind: 'frost', cd: 2.6, dmg: 2.2, n: 7, pierce: 2, slow: 0.55, d: '얼음 7발 · 크게 느려짐' },
 };
-const MERC_X = [74, 142, 308, 376];   // 성벽 칸 4개(양쪽 2칸씩 · 가운데는 영웅) — 싸움터가 1.25배까지 커져도 안 잘리는 자리
+const MERC_X = [76, 113, 150, 300, 337, 374], MERC_Y = [664, 620, 664, 664, 620, 664];   // [12-22 02:38 대표님 「공간이 너무 좁고 답답하다」] 4칸 → 6칸(실제로 본 값: 러쉬 로얄 15칸 · 운빨존많겜 넓은 판) · 앞줄 둘 · 뒷줄 하나 세모꼴(긴 폰은 가로로 더 커져서 45~405 만 보임 → 그 안에)
+//   옛 자리:   // 성벽 칸 4개(양쪽 2칸씩 · 가운데는 영웅) — 싸움터가 1.25배까지 커져도 안 잘리는 자리
 const ELEM = { archer: 'wind', falcon: 'wind', blade: 'wind', storm: 'wind', axe: 'fire', fire: 'fire', dragon: 'fire', phoenix: 'fire', snow: 'ice', lancer: 'ice', frost: 'ice', icequeen: 'ice', goblin: 'bolt', monk: 'bolt', golem: 'bolt', dwarf: 'bolt' };   // 용병 속성 · 영웅 스킬 속성: 레이저 = 불 · 얼음 화살 = 얼음 · 번개 = 번개
 const ELEM_NAME = { fire: '불', ice: '얼음', bolt: '번개', wind: '바람' };
 const SKILL_ELEM = { laser: 'fire', ice: 'ice', bolt: 'bolt', judg: 'fire', sum: null, meteor: 'fire', whirl: 'wind' };
-function makeMerc(id, slot, star = 1, lv = 1) { const m = { id, lv, star, ost: (META.mstar || {})[id] || 1, slot, x: MERC_X[slot], y: 652, a: new Anim(id), cd: 0.5 + rnd() * 0.6, fireT: -1, pop: 0 }; m.a.play('idle'); m.a.t = rnd() * 2; return m; }
+function makeMerc(id, slot, star = 1, lv = 1) { const m = { id, lv, star, ost: (META.mstar || {})[id] || 1, slot, x: MERC_X[slot], y: MERC_Y[slot], a: new Anim(id), cd: 0.5 + rnd() * 0.6, fireT: -1, pop: 0 }; m.a.play('idle'); m.a.t = rnd() * 2; return m; }
 // 이름 붙은 조합 12개(12-18 19:19 대표님 「응」 · 수치는 시험값) — 성벽에 둘이 같이 서면 띠 + 효과
 const COMBOS = [
   { n: '용과 불사조', need: ['dragon', 'phoenix'], fx: { fireR: 1.25 }, d: '불 폭발 범위 +25%' },
@@ -349,7 +354,7 @@ function syncCombos() {
   const ids = [...new Set(G.mercs.map(m => m.id))], on = COMBOS.filter(C => comboOn(C, ids)), S = {};
   for (const C of on) for (const [k, v] of Object.entries(C.fx)) S[k] = (k === 'chain' || k === 'arrowN' || k === 'iceSlow' || k === 'icePierce') ? (S[k] || 0) + v : (S[k] || 1) * v;
   const before = new Set(G.combos || []); G.combos = on.map(C => C.n); G.syn = S;
-  const fresh = on.filter(C => !before.has(C.n)); if (fresh.length && G.t > 0) { pushBanner({ txt: '조합 · ' + fresh[0].n, icon: 'ic_combo', t: 0 }); sfx('u_combo'); G.log.combos = (G.log.combos || 0) + 1; }
+  const fresh = on.filter(C => !before.has(C.n)); if (fresh.length && G.t > 0) { pushBanner({ txt: '조합 · ' + fresh[0].n, sub: fresh[0].d, icon: 'ic_combo', t: 0 }); sfx('u_combo'); G.log.combos = (G.log.combos || 0) + 1; }
 }
 function syncMercs() { G.mercs = G.slots.filter(Boolean); const c = {}; for (const m of G.mercs) { const e = ELEM[m.id]; c[e] = (c[e] || 0) + 1; } const r = {}; for (const [e, n] of Object.entries(c)) r[e] = n >= 3 ? NUM.reso[3] : n >= 2 ? NUM.reso[2] : 0;
   for (const e of Object.keys(r)) if (r[e] > (G.reso[e] || 0) && e !== 'wind' && G.t > 0) { pushBanner({ txt: ELEM_NAME[e] + (r[e] >= NUM.reso[3] ? ' 대공명!' : ' 공명!'), icon: 'ic_combo', t: 0 }); G.log.reso = (G.log.reso || 0) + 1; }
@@ -357,8 +362,8 @@ function syncMercs() { G.mercs = G.slots.filter(Boolean); const c = {}; for (con
 function mercLvOf(id) { const t = (META.mercs || []).find(x => x.id === id); return t ? t.lv : 1; }
 function deck() { const d = (META.deck && META.deck.length) ? META.deck : (META.mercs || []).map(x => x.id); return d.length ? d : ['archer']; }
 // 싸움 중 용병 소환: 빈 칸에 덱에서 무작위 1성
-function doMerc() {
-  if (G.state !== 'play') return false; const c = NUM.mercCost(G.mercN || 0); const i = G.slots.indexOf(null);
+function doMerc(at) {
+  if (G.state !== 'play') return false; const c = NUM.mercCost(G.mercN || 0); const i = at != null && at >= 0 && !G.slots[at] ? at : G.slots.indexOf(null);
   if (G.gold < c || i < 0) return false; G.gold -= c; G.mercN = (G.mercN || 0) + 1;
   const D = deck(); const id = D[Math.floor(rnd() * D.length)]; const m = makeMerc(id, i, 1, mercLvOf(id)); m.pop = 0.5; G.slots[i] = m; syncMercs();
   addFx('spark', m.x, m.y - 40, 120, 0.5); G.log.summons = (G.log.summons || 0) + 1; sfx('summon'); sfx('vo_' + id + '_in'); return true;
@@ -399,7 +404,7 @@ function mercSkill(m) {
   const t = live.reduce((a, b) => (b.y > a.y ? b : a)), e = ELEM[m.id] || 'wind', U = MSKU[m.id] || {}, R = 120 * (U.R || 1), dmg = (m.pot || 50) * 3.2 * MSK[e][1] * (U.x || 1);
   for (const o of live) if (Math.hypot(o.x - t.x, o.y - t.y) < R) { hurt(o, dmg, 'merc', e === 'ice' ? 'ice' : 'white'); if (e === 'ice') o.slowT = Math.max(o.slowT || 0, 2.5); }
   if (U.f) U.f(m, t, live, dmg);   // [R12] 용병마다 고유 기술(바탕 범위 공격 + 그 용병만의 덤)
-  addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (MSKU[m.id] && MSKU[m.id].n ? MSKU[m.id].n + '!' : (BARKS[e] || BARKS.wind)[0]), true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); sfx('vo_' + m.id + '_sk'); hitStop(FEEL.glob.msk, 'msk'); feelBuzz(FEEL.vib.msk, 'msk'); slowMo(FEEL.slowBig, 'msk'); return true;
+  addFx('msk', t.x, t.y - t.h * 0.4, 230, 0.6); G.fx[G.fx.length - 1].ic = MSK[e][0]; G.shake = Math.max(G.shake || 0, 0.2); bark(m, (MSKU[m.id] && MSKU[m.id].n ? MSKU[m.id].n + '!' : (BARKS[e] || BARKS.wind)[0]), true); G.log.msk = (G.log.msk || 0) + 1; sfx('msk'); sfx('vo_' + m.id + '_sk'); hitStop(FEEL.glob.msk, 'msk'); feelBuzz(FEEL.vib.msk, 'msk'); slowMo(FEEL.slowBig, 'msk'); if (m.star >= 5 && !m.dbl) { m.dbl = 1; m.en = 100; mercSkill(m); m.dbl = 0; } return true;
 }
 function castMeteor(S, atk) { if (!S) return; const live = G.mobs.filter(o => o.hp > 0 && o.state !== 'die' && o.y > TOP_Y); if (!live.length) return; sfx('laser');
   for (let j = 0; j < Math.round(S.n); j++) { const t = live[Math.floor(rnd() * live.length)]; G.fx.push({ k: 'orb', x0: t.x + (rnd() - 0.5) * 120, y0: -40, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.09, life: 0.5, r: S.r, big: 1.3, dmg: S.dmg * atk, steam: S.steam, done: false, met: 1, heal: S.heal, sun: (S.sun && j === 0) ? atk : 0 }); } }
@@ -410,6 +415,10 @@ function castAegis(S, atk) { if (!S || G.state !== 'play') return; const h = G.w
   if (S.zap) castBolt({ hits: 6, chain: 1, dmg: 3 }, atk, null, { x: G.hero.x, y: G.hero.y - 60 });
   if (S.frost) for (const o of G.mobs) if (o.hp > 0 && o.state !== 'die') o.slowT = Math.max(o.slowT || 0, 1.5); }
 // 판 안 합성: a 를 b 위로(같은 용병 · 같은 별) → b 별 +1 · a 칸 비움
+// [12-22 02:38 대표님 「별이 오르면 뭐 더 좋아져야 되는 것도 있어야 되는 거 아니야?」] 별마다 눈에 보이는 새 능력 하나씩(전엔 힘 숫자만 1.8배) — 힘은 1.8 → 1.45배로 내려 전체 세기는 그대로
+const SHOT_NM = { arrow: '화살', fire: '불덩이', frost: '얼음 화살', thunder: '번개' };
+const starShots = m => (m.star >= 2 ? 1 : 0) + (m.star >= 4 ? 1 : 0);   // 2성 · 4성: 한 번에 하나 더
+function starPerk(m, s) { const N = SHOT_NM[MERCS[m.id].kind] || '공격'; return s === 2 ? N + ' 1개 더!' : s === 3 ? '기술이 2배 빨리 차요!' : s === 4 ? N + ' 또 1개 더!' : '기술을 두 번 써요!'; }
 function canMerge(a, b) { return a && b && a !== b && a.id === b.id && a.star === b.star && b.star < 5; }
 function mergeMerc(a, b) {
   if (!canMerge(a, b)) return false; if (typeof tipDone === 'function') tipDone('merge'); G.mg = { x0: a.x, y0: a.y, a: a.a, id: a.id, x1: b.x, y1: b.y, t0: G.real || 0, star: b.star + 1 }; G.slots[a.slot] = null; b.star++; b.pop = 0.7; b.cd = Math.min(b.cd, 0.3); syncMercs();
@@ -422,6 +431,14 @@ function sellMerc(m) { if (!m || G.slots[m.slot] !== m || G.state !== 'play') re
 function canAnyMerge() { for (const b of G.slots) for (const a of G.slots) if (canMerge(a, b)) return true; return false; }
 function weakMerc() { return G.slots.filter(Boolean).sort((a, b) => a.star - b.star || MERCS[a.id].grade - MERCS[b.id].grade)[0]; }
 function replaceWeak() { const w = weakMerc(); if (!w || G.slots.includes(null)) return false; const c = NUM.mercCost(G.mercN || 0) - sellVal(w); if (G.gold < c) return false; G.gold += sellVal(w); G.slots[w.slot] = null; return doMerc(); }
+// [12-22 02:38 대표님 「바꾸는데 누가 뭘로 바뀌는지 · 첫 번째가 바뀌는지 두 번째가 바뀌는지 모르겠고」] 바꾸기 = 싸움을 멈추고 내가 고른 용병이 나가고 새 용병이 들어옴(같은 용병은 안 나옴) · 나간 용병 → 온 용병을 자리 위에 보여 줌
+const swapCost = m => Math.max(0, NUM.mercCost(G.mercN || 0) - sellVal(m));
+function swapOpen() { if (G.state !== 'play' || G.slots.includes(null)) return false; if (!G.slots.some(m => G.gold >= swapCost(m))) return false; if (!G.nx) { const c = deck().filter(k => !G.slots.every(m => m.id === k && m.star === 1)); G.nx = (c.length ? c : deck())[Math.floor(rnd() * (c.length || deck().length))]; } const ws = G.slots.filter(m => !(m.id === G.nx && m.star === 1)).sort((a, b) => a.star - b.star || (a.lv || 1) - (b.lv || 1)); const have = [...new Set(G.slots.map(m => m.id))], C = COMBOS.find(C => !comboOn(C, have) && comboOn(C, [...have, G.nx])) || null, mate = C ? G.slots.filter(m => (C.need || []).includes(m.id) || (C.el || []).includes(ELEM[m.id])) : [], twin = G.slots.filter(m => m.id === G.nx && m.star === 1);
+  const free = ws.filter(m => !mate.includes(m)); G.swap = { t: 0, weak: free[0] || ws[0] || weakMerc(), id: G.nx, a: new Anim(G.nx), C, mate, twin }; return true; }   // 올 용병을 먼저 정해 보여 줌(닫았다 다시 열어도 같은 용병)
+function swapDo(m) {
+  if (!m || G.slots[m.slot] !== m || G.gold < swapCost(m)) return false; G.gold -= swapCost(m); G.mercN = (G.mercN || 0) + 1; const id = G.nx || deck()[0]; G.nx = null;
+  const n = makeMerc(id, m.slot, 1, mercLvOf(id)); n.pop = 0.7; G.slots[m.slot] = n; syncMercs(); G.swap = null; G.sw = { t0: G.real || 0, x: n.x, y: n.y, a: m.a, from: MERCS[m.id].name, to: MERCS[id].name, slot: m.slot }; addFx('spark', n.x, n.y - 40, 120, 0.5); G.log.swaps = (G.log.swaps || 0) + 1; sfx('summon'); sfx('vo_' + id + '_in'); return true;
+}
 function autoMerge() { for (const b of G.slots) for (const a of G.slots) if (canMerge(a, b)) { mergeMerc(a, b); return true; } return false; }
 // 새벽 종: 가득 차면 화면 덮는 한 방
 function doSum() {
@@ -439,7 +456,7 @@ function mercStep(dt, st, live) {
     m.cd -= dt; m.a.step(dt);
     if (m.a.done) m.a.play('idle');
     if (m.cd <= 0 && live.length) {
-      const D = MERCS[m.id]; m.cd = D.cd * ((G.syn || {}).cd || 1) * (G.crisis && G.crisis.k === 'fog' ? 1.6 : 1) * (G.fury > 0 ? NUM.furyCd : 1); m.fireT = 0.3; m.shots = (m.shots || 0) + 1; m.sk = m.shots % 5 === 0 && SHEET[m.id] && SHEET[m.id].skill; const mo = m.sk ? 'skill' : 'attack';
+      const D = MERCS[m.id]; m.cd = D.cd * Math.pow(NUM.glM, G.cards.glass || 0) / (1 + NUM.faM * (G.cards.fast || 0)) * ((G.syn || {}).cd || 1) * (G.crisis && G.crisis.k === 'fog' ? 1.6 : 1) * (G.fury > 0 ? NUM.furyCd : 1); m.fireT = 0.3; m.shots = (m.shots || 0) + 1; m.sk = m.shots % 5 === 0 && SHEET[m.id] && SHEET[m.id].skill; const mo = m.sk ? 'skill' : 'attack';
       if (SHEET[m.id] && SHEET[m.id][mo]) { const A = SHEET[m.id][mo]; m.a.play(mo, false, true, (A.n / A.fps) / Math.min(m.sk ? 0.9 : 0.55, D.cd * (m.sk ? 1.6 : 0.85))); if (m.sk) m.fireT = 0.5; }
     }
     if (m.fireT >= 0) { m.fireT -= dt; if (m.fireT < 0) { if (live.length) mercFire(m, st, live); else { m.shots = Math.max(0, (m.shots || 1) - 1); m.cd = Math.min(m.cd, 0.25); } } }   // 휘두르는 사이 과녁이 사라지면 허공에 쏘지 않고 곧 다시 노림
@@ -447,15 +464,15 @@ function mercStep(dt, st, live) {
 }
 function mercFire(m, st, live) {
   const D = MERCS[m.id], Y0 = G.syn || {}, CM = G.cards || {}; const dmg = (1 + 0.2 * (CM.drill || 0) + 0.2 * (CM.evoDB || 0) + 0.5 * (CM.legArmy || 0)) * (Y0.all || 1) * (D.kind === 'arrow' ? Y0.arrowDmg || 1 : D.kind === 'thunder' ? Y0.boltDmg || 1 : 1) * (META.mercMul || 1) * ((META.elMul || {})[D.kind] || 1) * st.atk * D.dmg * (1 + 0.35 * (m.lv - 1)) * Math.pow(NUM.starMul, m.star - 1) * Math.pow(NUM.ostarMul, (m.ost || 1) - 1) * (1 + (G.reso[ELEM[m.id]] || 0)); const hy = m.y - 50;
-  m.en = Math.min(100, (m.en || 0) + (NUM.mskGain == null ? 5 : NUM.mskGain)); if (m.en >= 100 && G.auto) mercSkill(m);
+  const SX = starShots(m); m.en = Math.min(100, (m.en || 0) + (NUM.mskGain == null ? 5 : NUM.mskGain) * (m.star >= 3 ? 2 : 1)); if (m.en >= 100 && G.auto) mercSkill(m);
   if (Math.random() < 0.06) bark(m, (BARKS[ELEM[m.id]] || BARKS.wind)[Math.floor(Math.random() * 3)]);
   m.pot = dmg * (D.kind === 'arrow' ? (D.n || 1) + (Y0.arrowN || 0) : D.kind === 'thunder' ? (D.hits || 2) : D.kind === 'frost' ? 2 : (D.tg || 1)) / (D.cd * (Y0.cd || 1));   // 감독용: 이 용병이 한 마리에게 낼 수 있는 초당 피해
   const near = live.slice().sort((a, b) => b.y - a.y);
   const big = m.sk ? 1.35 : 1, Y = G.syn || {};   // 다섯 번째 공격 = 기술 동작(그림 · 효과만 크게 · 피해는 같음 — 숫자 안 바꿈)
-  if (D.kind === 'arrow') { const n = (D.n || 1) + (Y.arrowN || 0); for (let i = 0; i < n; i++) { const t = near[Math.min(i, near.length - 1)]; if (!t) break; const ang = Math.atan2(t.y - t.h * 0.5 - hy, t.x - m.x) + (i - (n - 1) / 2) * 0.06; G.shots.push({ k: 'arrow', x: m.x, y: hy, vx: Math.cos(ang) * 820, vy: Math.sin(ang) * 820, dmg, t: 0, src: 'merc', ...(D.pierce ? { pierce: D.pierce, hit: new Set() } : {}) }); } }
-  else if (D.kind === 'fire') { const r = (D.r || 70) * (Y.fireR || 1); for (let j = 0; j < (D.tg || 1); j++) { const t = near[Math.floor(rnd() * Math.min(4, near.length))]; if (!t) return; G.fx.push({ k: 'orb', x0: m.x, y0: m.y - 50, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.06, life: 0.34, r, big, dmg, steam: Y.steam || 1, done: false }); } }   // [12-19] 불 마법사가 불덩이를 던짐(쏜 사람 → 날아감 → 터짐)
-  else if (D.kind === 'frost') { const n = D.n || 5; for (let i = 0; i < n; i++) { const t = near[i % Math.max(1, Math.min(8, near.length))]; if (!t) break; const ang = Math.atan2(t.y - t.h * 0.5 - hy, t.x - m.x) + (i - (n - 1) / 2) * 0.05; G.shots.push({ k: 'ice', x: m.x, y: hy, vx: Math.cos(ang) * 640, vy: Math.sin(ang) * 640, dmg, slow: (D.slow || 0.4) + (Y.iceSlow || 0), t: 0, pierce: (D.pierce || 2) + (Y.icePierce || 0), hit: new Set(), src: 'merc' }); } }
-  else if (D.kind === 'thunder') { addFx('spark', m.x, m.y - 46, 64, 0.25); castBolt({ hits: D.hits || 2, chain: (D.chain || 4) + (Y.chain || 0), dmg: dmg / st.atk }, st.atk, 'merc', { x: m.x, y: m.y - 46 }); }
+  if (D.kind === 'arrow') { const n = (D.n || 1) + (Y.arrowN || 0) + SX; for (let i = 0; i < n; i++) { const t = near[Math.min(i, near.length - 1)]; if (!t) break; const ang = Math.atan2(t.y - t.h * 0.5 - hy, t.x - m.x) + (i - (n - 1) / 2) * 0.06; G.shots.push({ k: 'arrow', x: m.x, y: hy, vx: Math.cos(ang) * 820, vy: Math.sin(ang) * 820, dmg, t: 0, src: 'merc', ...(D.pierce ? { pierce: D.pierce, hit: new Set() } : {}) }); } }
+  else if (D.kind === 'fire') { const r = (D.r || 70) * (Y.fireR || 1); for (let j = 0; j < (D.tg || 1) + SX; j++) { const t = near[Math.floor(rnd() * Math.min(4, near.length))]; if (!t) return; G.fx.push({ k: 'orb', x0: m.x, y0: m.y - 50, m: t, tx: t.x, ty: t.y - t.h * 0.4, t: -j * 0.06, life: 0.34, r, big, dmg, steam: Y.steam || 1, done: false }); } }   // [12-19] 불 마법사가 불덩이를 던짐(쏜 사람 → 날아감 → 터짐)
+  else if (D.kind === 'frost') { const n = (D.n || 5) + SX * 2; for (let i = 0; i < n; i++) { const t = near[i % Math.max(1, Math.min(8, near.length))]; if (!t) break; const ang = Math.atan2(t.y - t.h * 0.5 - hy, t.x - m.x) + (i - (n - 1) / 2) * 0.05; G.shots.push({ k: 'ice', x: m.x, y: hy, vx: Math.cos(ang) * 640, vy: Math.sin(ang) * 640, dmg, slow: (D.slow || 0.4) + (Y.iceSlow || 0), t: 0, pierce: (D.pierce || 2) + (Y.icePierce || 0), hit: new Set(), src: 'merc' }); } }
+  else if (D.kind === 'thunder') { addFx('spark', m.x, m.y - 46, 64, 0.25); castBolt({ hits: (D.hits || 2) + SX, chain: (D.chain || 4) + (Y.chain || 0), dmg: dmg / st.atk }, st.atk, 'merc', { x: m.x, y: m.y - 46 }); }
   if (m.sk) addFx('spark', m.x, m.y - 60, 150, 0.45);
 }
 function stats() {
@@ -467,12 +484,12 @@ function stats() {
     // [12-19 R75 G-c 관문이 찾음] 같은 저장 비교: 레이저 100% · 유성 95% · 번개 52% · 얼음 67% · 회오리 73% → 레이저 증폭 60→50% · 얼음 2.8→3.2 · 꽁꽁 30→45% · 번개 대기 2.2→1.9 · 뇌우 피해 +25% · 회오리 0.6→0.75
     //   2차(피해 나눠 재기): 새벽 종이 어느 길이든 피해의 40~48% · 유성 5% · 회오리 1% = 카드가 거의 상관없음 → 종 2.5→1.8 · 얼음 4.4 · 번개 9 · 유성 2.6→6.5 · 회오리 →2.2
     //   3차(한 판 속 보기): 레이저 한 줄이 몹 여럿을 꿰뚫어 번개 피해의 6배 → 번개 16 · 기본 1번 튐 · 얼음 6 · 유성 9 · 회오리 4
-    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2 * (1 + 0.5 * n('laser3')) * (n('evoLP') ? 1.6 : 1), cd: 2.4 } : null,
-    ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 6.0 * (1 + 0.45 * n('ice3')), slow: n('evoIG') ? 0.85 : (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
-    bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 1 + 2 * n('bolt2'), dmg: 12.5 * (1 + 0.25 * n('bolt3')), cd: 1.9 * (n('evoBF') ? 0.6 : 1) } : null,
+    laser: n('laser') ? { beams: 3 * n('laser') + 3 * n('laser2'), dmg: 2 * (1 + 0.5 * n('laser3')) * (n('evoLP') ? 1 + NUM.evLP : 1), cd: 2.4 } : null,
+    ice: n('ice') ? { arrows: (6 + 3 * (n('ice') - 1) + 4 * n('ice2')) * (n('evoI') ? 2 : 1), dmg: 6.0 * (1 + 0.45 * n('ice3')) * (n('ice') >= 2 ? NUM.icePw : 1), slow: n('evoIG') ? 0.85 : (n('ice3') || n('evoI')) ? 0.4 : 0, cd: 2.0 } : null,   // 얼음 피해 1.3→2.8 · 번개 3.0→6.0 (시험용 · 허락 전: 레이저만 쓰이던 것 고침)
+    bolt: n('bolt') ? { hits: 3 + 2 * (n('bolt') - 1) + 3 * n('bolt3'), chain: n('evoB') ? 6 : 1 + 2 * n('bolt2'), dmg: 12.5 * (1 + 0.25 * n('bolt3')) * (n('bolt') >= 2 ? NUM.boltPw : 1), cd: 1.9 * (n('evoBF') ? 0.6 : 1) } : null,
     judg: n('evoL') ? { cd: 5 } : null,
     meteor: n('meteor') ? { n: (2 + 2 * n('meteor2') + (n('meteor') - 1)) * (n('evoM') ? 2.5 : 1), dmg: 9 * (1 + 0.5 * n('meteor3')), r: 66 * (1 + 0.2 * n('meteor3')) * (n('evoMP') ? 1.5 : 1), cd: 3.0, steam: n('fuseS') ? 2 : 1, heal: n('fuseMA') ? 0.003 : 0, sun: n('fuseLM') ? 1 : 0 } : null,
-    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 6.8 * (1 + 0.3 * n('whirl3')) * (n('fuseMW') ? 1.8 : 1), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: (n('evoW') ? 2 : 1) + (n('evoWG') ? 1 : 0), cd: 4.0, zap: n('fuseT') ? 1 : 0, slow: n('fuseIW') ? 1 : 0 } : null,
+    whirl: n('whirl') ? { n: 1 + n('whirl2') + (n('whirl') - 1) * 0.5, dmg: 6.8 * (1 + 0.3 * n('whirl3')) * (n('whirl') >= 2 ? NUM.whPw : 1) * (n('fuseMW') ? 1.8 : 1), push: n('whirl3') ? 12 : 0, big: n('evoW') ? 2 : 1, back: (n('evoW') ? 2 : 1) + (n('evoWG') ? 1 : 0), cd: 4.0, zap: n('fuseT') ? 1 : 0, slow: n('fuseIW') ? 1 : 0 } : null,
     aegis: n('aegis') ? { pulse: 8 * (1 + 0.4 * (n('aegis') - 1)), heal: 0.026 + 0.005 * (n('aegis') - 1) + 0.01 * n('aegis2'), gold: n('aegis2') ? 20 : 0, holy: n('evoA') ? 1.5 : 0, cd: 8.0 * (n('evoAF') ? 0.6 : 1), zap: n('fuseBA') ? 1 : 0, frost: n('fuseIA') ? 1 : 0 } : null,
     healHit: n('fuseP') ? 0.0015 : 0,
   };
@@ -503,7 +520,7 @@ function onRoad(m) { if (m.boss) return; if (m.K && m.K.fly) { if (m.K.zig) { if
 if (typeof location !== 'undefined') { const q = /[?&]horde=([\d.]+)/.exec(location.search); if (q) NUM.hordeK = +q[1]; }   // 구도 시험: ?horde=1.6
 const HK = () => { if (typeof G === 'undefined' || !G || G.mode !== 'stage') return 1; const st = G.st || META.stage || 1; return 1 + ((NUM.hordeK || 1) - 1) * Math.max(0, Math.min(1, (st - 1) / 4)); };   // 첫 스테이지는 옛 떼 · 5스테이지부터 1.6배(처음 10분은 지지 않게 · 모바일 잔존 조사)   // 떼 배율은 본 스테이지에만(모드들은 저마다 잰 난이도 그대로)
 const mobHp = w => mobHp1(w) / HK();   // [12-20 구도 시험] 떼 배율: 수 × K · 한 마리 체력 ÷ K(전체 체력은 같게)
-const mobHp1 = w => (G && G.mode === 'daily') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, w - 1) * Math.pow(NUM.stageHpUp, (META.dst || 1) - 1) * G.rule.hp * NUM.dailyHp : (G && G.mode === 'rush') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, Math.min(9, w) - 1) * 0.6 : (G && G.mode === 'night') ? NUM.mobHp0 * Math.pow(NUM.nightUp, G.t / 10) : (G && G.mode === 'tower') ? NUM.mobHp0 * Math.pow(NUM.towerUp, G.floor - 1) * Math.pow(1.08, (G.fw || 1) - 1) : NUM.mobHp0 * NUM.stHpMul / NUM.stCrowdHp * Math.pow(NUM.mobHpUp, Math.min(10, w) - 1) * Math.pow(NUM.stageHpUp, (META.stage || 1) - 1) * Math.pow(NUM.stHpEarly, Math.min(NUM.stEarlyTo, META.stage || 1) - 1) * (((META.stage || 1) >= 2 && (META.stage || 1) <= 6) ? NUM.stEarlyBump : 1);   // 스테이지가 오를수록 몹 체력 ×1.22(시험용)
+const mobHp1 = w => (G && G.mode === 'daily') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, w - 1) * Math.pow(NUM.stageHpUp, (META.dst || 1) - 1) * G.rule.hp * NUM.dailyHp : (G && G.mode === 'rush') ? NUM.mobHp0 * Math.pow(NUM.mobHpUp, Math.min(9, w) - 1) * 0.6 : (G && G.mode === 'night') ? NUM.mobHp0 * Math.pow(NUM.nightUp, G.t / 10) : (G && G.mode === 'tower') ? NUM.mobHp0 * Math.pow(NUM.towerUp, G.floor - 1) * Math.pow(1.08, (G.fw || 1) - 1) : NUM.mobHp0 * NUM.stHpMul / NUM.stCrowdHp * Math.pow(NUM.mobHpUp, Math.min(10, w) - 1) * Math.pow(NUM.stageHpUp, (META.stage || 1) - 1) * Math.pow(NUM.stHpEarly, Math.min(NUM.stEarlyTo, META.stage || 1) - 1) * (((META.stage || 1) >= 2 && (META.stage || 1) <= 6) ? NUM.stEarlyBump : 1) * ((META.stage || 1) === 1 ? NUM.st1Hp : 1);   // 스테이지가 오를수록 몹 체력 ×1.22(시험용)
 
 // 몹 종류(12-18 대표님 「몬스터 움직임 하나하나 디테일하게」 · 조사: 랜덤 다이스 · 운빨존많겜 · 킹덤 러시 = 파동마다 새 몹이 하나씩 · 몹마다 다른 대처법)
 //   hp · sp = 해골 병사 대비 배수(시험값 · 대표님 허락 전) · 성질: guard 앞막이(화살 반감) · fly 하늘(그림자만 땅) · phase 흐려짐(그동안 30%만 맞음) · charge 돌진 · range 멀리서 쏨
@@ -630,7 +647,7 @@ function hurt(m, dmg, kind, col) { if (HEADLESS && globalThis.__DMG) globalThis.
   if (showN && !(m.numT > G.t - 0.25)) { m.numT = G.t; addNum(m.x + (rnd() - 0.5) * 20, m.y - m.h * 0.9, d, col, crit || m.boss); }   // 같은 몹 숫자는 0.25초에 하나만
   if (m.hp <= 0 && m.boss && G.mode === 'raid') { G.raidSum = (G.raidSum || 0) + m.max; G.raidPh = (G.raidPh || 1) + 1; m.max = Math.round(m.max * NUM.raidUp); m.hp = m.max; pushBanner({ txt: '보스 ' + G.raidPh + '단계!', icon: 'ic_skull', t: 0, next: '더 단단해졌어요' }); sfx('b_' + m.kind + '_sk'); return; }   // [R19] 레이드 보스는 쓰러지지 않고 단계가 오름(넣은 피해 = 점수)
   if (m.hp <= 0) { kill(m); return; }
-  if (m.hitCd <= 0 && m.state === 'walk') { m.state = 'hit'; m.a.play('hit', false, true, fitRate(m.who, 'hit', m.boss ? NUM.T.bossHit : NUM.T.mobHit)); m.hitCd = m.boss ? 2.2 : m.elite ? 3.5 : 0.9; }   // 정예는 덜 움찔함(12-19 · 맞을 때마다 멈춰 성벽까지 못 옴)
+  if (m.hitCd <= 0 && m.state === 'walk') { m.state = 'hit'; m.hitAt = G.real || 0; m.a.play('hit', false, true, fitRate(m.who, 'hit', m.boss ? NUM.T.bossHit : NUM.T.mobHit)); m.hitCd = m.boss ? 2.2 : m.elite ? 3.5 : 0.9; }   // 정예는 덜 움찔함(12-19 · 맞을 때마다 멈춰 성벽까지 못 옴)
 }
 
 function bossSkill(m, B, K2) { const t = K2[0]; G.log.bsk = (G.log.bsk || 0) + 1; (G.log.bskK = G.log.bskK || {})[t] = ((G.log.bskK || {})[t] || 0) + 1; pushBanner({ txt: B.n + ' · ' + K2[2], icon: 'ic_skull', t: 0 }); sfx('b_' + m.kind + '_sk'); addFx('spark', m.x, m.y - m.h * 0.5, 120, 0.5);
@@ -683,6 +700,7 @@ function recommend(opts) {   // [생각-293] 추천 표시: 새 스킬 > 가진 
     else if (['laser', 'ice', 'bolt'].includes(c.id)) s = n ? 6 : 10;
     else if (c.need) s = 8 - n; else s = 5 - n;
     if (c.id === 'glass' && Object.keys(G.cards).filter(k => ['laser', 'ice', 'bolt'].includes(k)).length >= 2) s += 3;
+    if (c.col !== 'evo') { const r = recFor(c.id); if (r && recHave(r, c.id) >= recAll(r)) s += 6; }   // 이 카드로 진화가 완성되면 먼저 추천
     return s;
   };
   let b = 0; opts.forEach((c, i) => { if (sc(c) > sc(opts[b])) b = i; });
@@ -695,13 +713,19 @@ function openPick() {
   if (G.lv === 1) opts = [CARD.laser, CARD.ice, CARD.bolt];   // 첫 장은 큰 스킬 셋 중에서
   else {
     const evo = pool.filter(c => c.col === 'evo'); if (evo.length) { opts.push(evo[0]); pool.splice(pool.indexOf(evo[0]), 1); }   // 진화가 열리면 한 장은 꼭 보여 줌
+    if (!opts.length) { const ids = new Set(pool.map(c => c.id)); for (const r of recNear(6)) { const k = r.need.filter(([k, n]) => (G.cards[k] || 0) < n && ids.has(k)).sort((a, b) => (G.cards[b[0]] || 0) - (G.cards[a[0]] || 0))[0]; if (k) { const c = CARD[k[0]]; opts.push(c); pool.splice(pool.indexOf(c), 1); break; } } }   // [12-22] 진화가 60판 중 37%에서만 일어남(「조합이 없는 것 같다」) → 세 장 중 한 장은 가장 가까운 진화의 재료
     { const legs = CARDS.filter(c => c.leg && !G.cards[c.id] && !(NUM.noCards || []).includes(c.id)); if (G.mode === 'stage' && (META.stage || 1) >= 8 && !Object.keys(G.cards).some(k => CARD[k] && CARD[k].leg) && legs.length && rnd() < NUM.legP) opts.push(legs[Math.floor(rnd() * legs.length)]); }   // [R13] 전설 한 장(판마다 하나)
     while (opts.length < 3 && pool.length) { const i = Math.floor(rnd() * pool.length); opts.push(pool.splice(i, 1)[0]); }
   }
   G.pick = { opts, rec: recommend(opts), t: 0 }; G.state = 'pick';
 }
+// [12-22 02:38 대표님 「조합 이런 것도 없어갖고 뭔지 생기는지도 모르겠고」] 진화 · 합체 20여 가지가 있는데 화면에 안 보였음 → 재료를 표로 읽어 카드 아래와 싸움 왼쪽에 보여 줌
+const RECIPE = CARDS.filter(c => c.req && c.col === 'evo').map(c => ({ c, need: [...c.req.toString().matchAll(/n\('(\w+)'\)\s*>=\s*(\d+)/g)].map(x => [x[1], +x[2]]) })).filter(r => r.need.length > 1);
+const recHave = (r, add) => r.need.reduce((s, [k, n]) => s + Math.min(n, (G.cards[k] || 0) + (add === k ? 1 : 0)), 0), recAll = r => r.need.reduce((s, x) => s + x[1], 0);
+function recFor(id) { return RECIPE.filter(r => !G.cards[r.c.id] && r.need.some(x => x[0] === id && (G.cards[id] || 0) < x[1])).sort((a, b) => recHave(b, id) / recAll(b) - recHave(a, id) / recAll(a) || recAll(a) - recAll(b))[0]; }   // 이 카드를 집으면 가장 가까워지는 진화
+function recNear(n) { return RECIPE.filter(r => !G.cards[r.c.id] && recHave(r) > 0).sort((a, b) => recHave(b) / recAll(b) - recHave(a) / recAll(a)).slice(0, n); }
 function choose(i) { if (typeof tipDone === 'function') tipDone('pick');
-  const c = G.pick.opts[i]; G.cards[c.id] = (G.cards[c.id] || 0) + 1; G.log.picks.push(c.id); G.log.cards++;
+  const c = G.pick.opts[i]; G.cards[c.id] = (G.cards[c.id] || 0) + 1; G.log.picks.push(c.id); G.log.cards++; if (c.col === 'evo') G.evoFx = { t0: G.real || 0, c };
   if (c.id === 'laser' || c.id === 'ice' || c.id === 'bolt') G.cd[c.id] = Math.min(G.cd[c.id], 0.3);
   if (c.id === 'wallup' || c.id === 'legWall') { const f = c.id === 'legWall' ? 0.4 : 0.15; G.wallMax *= 1 + f; G.wall = Math.min(G.wallMax, G.wall + G.wallMax * f); }   // [R13] 성벽 카드
   G.pick = null; G.state = 'play';
@@ -753,6 +777,7 @@ function heroCast(kind) {
 // ---------- 한 걸음 ----------
 function update(dtReal) {
   G.real += dtReal;
+  if (G.swap) { G.swap.t += dtReal; return; }   // 누구를 바꿀지 고르는 동안 싸움 멈춤
   if (G.state === 'pick') {
     G.pick.t += dtReal;
     if (G.auto && G.pick.t > 0.7) choose(G.pick.rec);
@@ -802,7 +827,7 @@ function update(dtReal) {
   } else if (G.mode === 'stage') {   // [12-19 새 틀] 스테이지 한 전투
     if (G.wave < NUM.stWaves && G.waveT > 1.2 && G.spawnLeft <= 0 && !G.mobs.some(m => m.hp > 0 && m.state !== 'die')) G.waveT = 1.2;   // 다 잡으면 다음 파동을 앞당김(빈 시간 없음)
     if (G.wave < NUM.stWaves && G.waveT <= 0) {
-      G.wave++; G.waveT = NUM.stWaveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(10, G.wave)) * NUM.stCrowd)); G.spawnT = 0; if (G.wave !== NUM.stEliteW) sfx('u_wave');
+      G.wave++; G.waveT = NUM.stWaveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(10, G.wave)) * NUM.stCrowd * ((META.stage || 1) === 1 && G.wave >= 9 ? NUM.st1Late : 1))); G.spawnT = 0; if (G.wave !== NUM.stEliteW) sfx('u_wave');
       if (G.wave === NUM.stEliteW) { G.slow = Math.max(G.slow || 0, 0.6); pushBanner({ txt: '정예 습격!', icon: 'ic_skull', t: 0 }); sfx('elite'); for (let j = 0; j < 2; j++) { const e = spawnMob(false, SHEET.orc ? 'orc' : 'mob'); e.elite = true; e.h = 66; e.max = e.hp = Math.max(mobHp(6) * NUM.eliteHpMul * 0.6, dirHp(NUM.dirElite)); e.speed *= 0.9; e.x = W / 2 + (j ? 40 : -40); e.u = j ? 0.4 : -0.4; } }
       if (!G.crisisW) G.crisisW = NUM.stCrisisW[0] + Math.floor(rnd() * (NUM.stCrisisW[1] - NUM.stCrisisW[0] + 1));
       if (G.wave === G.crisisW) startCrisis();
@@ -823,6 +848,8 @@ function update(dtReal) {
   // [12-21 05:49 깔끔함] 첫 화면 싸움은 살아 있는 몹 HOME_MAX 마리까지만(장식 싸움 · 밸런스 관문 밖)
   if (G.spawnLeft > 0 && !(G.home && G.mobs.filter(o => o.hp > 0 && o.state !== 'die').length >= HOME_MAX)) { G.spawnT -= dt; if (G.spawnT <= 0) { { const k = pickKind(G.wave); if (k !== 'mob' && !G.seen[k]) { G.seen[k] = 1; pushBanner({ txt: '새 몬스터 · ' + MOBK[k].name, icon: 'ic_skull', t: 0 , next: MOB_TIP[k] }); } spawnMob(false, k); } G.spawnLeft--; G.spawnT = ((G.mode === 'stage' ? NUM.stWaveLen * 0.7 / NUM.stCrowd : NUM.waveLen * 0.8)) / NUM.waveMobs(Math.min(10, G.wave)); } }
 
+  // [12-22] 길 앞쪽이 비어 1.2초 넘게 때릴 몹이 없으면 뒤따르던 떼가 달려옴(첫 판 조용한 틈 6.5초 → 관문 gate_first_hit 「6초」)
+  if (G.mode === 'stage' && !G.home) G.quietT = G.mobs.some(o => o.hp > 0 && o.state !== 'die' && o.y > NUM.reachY) ? 0 : (G.quietT || 0) + dt;
   // 몹
   for (const m of G.mobs) {
     m.hitCd -= dt; m.flash -= dt; m.slowT -= dt; if (m.burnT > 0) m.burnT -= dt; if (m.shockT > 0) m.shockT -= dt; if (m.windT > 0) m.windT -= dt; if (m.lasT > 0) m.lasT -= dt; if (m.healFx > 0) m.healFx -= dt; if (m.upFx > 0) m.upFx -= dt; if (m.sumFx > 0) m.sumFx -= dt; if (m.sq > 0) m.sq -= dt;
@@ -846,15 +873,16 @@ function update(dtReal) {
     if (m.state === 'walk') {
       m.a.rate = (spx / m.speed) * m.baseRate;
       if (K.range && m.y >= stopY) { m.state = 'atk'; m.a.play('attack', false, true, fitRate(m.who, 'attack', NUM.T.mobAtk)); m.atkT = 0; continue; }
-      { const ps = FAR.v0 + (1 - FAR.v0) * farQ(m.y), st0 = spx * dt * ps; m.y += st0; m.wph = (m.wph == null ? Math.random() : m.wph) + st0 / Math.max(6, 0.32 * m.h * 1.8 * farK(m)); }   // [12-21 20시] 걸음 바퀴 = 나아간 거리 ÷ (그림 키의 40% · 몹을 키우며 62 → 40, 굼떠 보이지 않게) · 미끄러짐 없음
+      { const ps = FAR.v0 + (1 - FAR.v0) * farQ(m.y), st0 = spx * dt * ps * (G.quietT > 1.2 && m.y < NUM.reachY && !m.boss ? 2 : 1); m.y += st0; m.wph = (m.wph == null ? Math.random() : m.wph) + st0 / Math.max(6, 0.32 * m.h * 1.8 * farK(m)); }   // [12-21 20시] 걸음 바퀴 = 나아간 거리 ÷ (그림 키의 40% · 몹을 키우며 62 → 40, 굼떠 보이지 않게) · 미끄러짐 없음
       if (m.a.m !== 'run') m.a.play('run');
       onRoad(m);   // 돌길 안에서만(불꽃 임프 좌우 흔들림도 길 안에서)
       if (m.y >= WALL_Y - (m.boss ? 8 : rnd() * 10)) { m.state = 'atk'; m.a.play('attack', false, true, fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk)); m.atkT = 0; }
-    } else if (m.state === 'hit') { if (m.a.done) { m.state = 'walk'; m.a.play('run'); } }
+    } else if (m.state === 'hit') { if (m.a.done || (!m.boss && (G.real || 0) - (m.hitAt || 0) > 0.42)) {   // [12-22] 여러 발이 겹쳐 맞으면 0.7초까지 굳던 것 → 0.42초까지만
+      m.state = 'walk'; m.a.play('run'); } }
     else if (m.state === 'roar') { if (m.a.done) { m.state = m.y >= WALL_Y - 10 ? 'atk' : 'walk'; m.a.play(m.state === 'atk' ? 'attack' : 'run', m.state !== 'atk', true, m.state === 'atk' ? fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk) : m.baseRate); } }
     else if (m.state === 'atk') {
       if (K.range) { if (m.a.p > 0.55 && !m.dealt) { m.dealt = true; G.mshots.push({ x: m.x, y: m.y - m.h * 0.7, x0: m.x, y0: m.y - m.h * 0.7, ty: WALL_Y + 4, t: 0 }); sfx('m_' + m.kind); addFx('spark', m.x, m.y - m.h * 0.7, 46, 0.2); } if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', NUM.T.mobAtk)); } continue; }
-      if (m.a.p > 0.55 && !m.dealt) { if (!m.boss) sfx('m_' + m.kind); m.dealt = true; G.wall -= (m.boss ? NUM.bossDmg * (G.mode === 'rush' ? NUM.rushDmg * (1 + 0.2 * (G.bn - 1)) : 1) * (m.dmgMul || 1) * NUM.bossAtkK : NUM.mobDmg * NUM.atkK * (m.elite ? NUM.eliteDmg : 1)) * wallMul(); if (m.boss) { G.shake = 0.25; addFx('boom', m.x, WALL_Y + 10, 120, 0.4); feelBuzz(FEEL.vib.wall, 'wall'); } heroHit(); }
+      if (m.a.p > 0.55 && !m.dealt) { if (!m.boss) sfx('m_' + m.kind); m.dealt = true; G.wall -= (m.boss ? NUM.bossDmg * (G.mode === 'stage' && (META.stage || 1) === 1 ? NUM.st1Boss : 1) * (G.mode === 'rush' ? NUM.rushDmg * (1 + 0.2 * (G.bn - 1)) : 1) * (m.dmgMul || 1) * NUM.bossAtkK : NUM.mobDmg * NUM.atkK * (G.mode === 'stage' && (META.stage || 1) === 1 ? NUM.st1Mob : 1) * (m.elite ? NUM.eliteDmg : 1)) * wallMul(); if (m.boss) { G.shake = 0.25; addFx('boom', m.x, WALL_Y + 10, 120, 0.4); feelBuzz(FEEL.vib.wall, 'wall'); } heroHit(); }
       if (m.K && m.K.boom && m.dealt && !m.boomed && m.hp > 0 && !m.boss) { G.wall -= NUM.mobDmg * (m.K.boom[0] - 1) * wallMul(); G.shake = 0.3; addFx('boom', m.x, WALL_Y, 150, 0.5); G.log.wallBooms = (G.log.wallBooms || 0) + 1; m.boomed = 1; kill(m); continue; }   // [12-20] 성벽에 닿으면 크게 터짐
       if (m.a.done) { m.dealt = false; m.a.play('attack', false, true, fitRate(m.who, 'attack', m.boss ? NUM.T.bossAtk : NUM.T.mobAtk)); }
     }
@@ -872,7 +900,7 @@ function update(dtReal) {
   const h = G.hero; h.hitCd -= dt;
   const live = G.mobs.filter(m => m.hp > 0 && m.y > reachY());   // [12-19] 사정거리: 스테이지에선 몹이 길 가운데까지 와야 맞음(꼭대기에서 다 죽어 길이 텅 비던 것)
   const near = live.slice().sort((a, b) => b.y - a.y)[0];
-  const hx0 = 188; if (near && Math.abs(near.x - h.tx) > 40) h.tx = Math.max(hx0, Math.min(W - hx0, near.x));   // 영웅은 성벽 가운데(양쪽 칸 4개는 용병 자리)
+  const hx0 = 208; if (near && Math.abs(near.x - h.tx) > 40) h.tx = Math.max(hx0, Math.min(W - hx0, near.x));   // 영웅은 성벽 가운데(양쪽 칸 4개는 용병 자리)
   mercStep(dt, st, live);
   const busy = h.a.m === 'skill' || h.a.m === 'attack' || h.a.m === 'hit';
   if (h.a.m === 'die') { /* 쓰러짐 */ }
@@ -897,7 +925,7 @@ function update(dtReal) {
     else if (h.cast === 'ice') castIce(st.ice, st.atk);
     else if (h.cast === 'bolt') castBolt(st.bolt, st.atk);
     else if (h.cast === 'sum') { castLaser(st.laser || { beams: 0, dmg: 0 }, st.atk, true, 40, NUM.sumDmg); addFx('ult', h.x, h.y - 60, 420, 1.1); }   // 새벽 종 한 방: 금빛 충격파(드리미나 효과 영상)
-    else if (h.cast === 'judg') castLaser(st.laser, st.atk, true, 24, 3);
+    else if (h.cast === 'judg') castLaser(st.laser, st.atk, true, 24, 3 * NUM.judgPw);
     else if (h.cast === 'meteor') castMeteor(st.meteor, st.atk);
     else if (h.cast === 'whirl') castWhirl(st.whirl, st.atk);
     else if (h.cast === 'basic' && near) { sfx('swing'); const ang = Math.atan2(near.y - near.h * 0.5 - (h.y - 60), near.x - h.x); G.shots.push({ k: 'basic', x: h.x, y: h.y - 60, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, dmg: st.atk, t: 0 }); }
