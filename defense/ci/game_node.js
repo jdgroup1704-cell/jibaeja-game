@@ -57,14 +57,15 @@ const NUM = {
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
   dirElite: 4, dirRush: 1.0, dirBat: 0.6, dirBoss: 1.4,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
   eliteDmg: 5,   // 정예가 성벽을 한 번 칠 때 보통 몹의 몇 배
-  stXp: 0.38,   // 스테이지 판이 90~120초로 길어져 카드가 10장 → 처치당 경험치 ×0.38 로 고정값 ①(한 판 3~6장) 지킴
+  stXp: 0.19,   // 스테이지 판이 90~120초로 길어져 카드가 10장 → 처치당 경험치 ×0.38 로 고정값 ①(한 판 3~6장) 지킴
   glM: 0.74, faM: 0.34,   // [12-22] 모래시계 · 빠른 손이 용병에게도 듦(공격력 카드 길만 세던 것 · 길마다 이김 차이 줄임)
   icePw: 1.8, boltPw: 1.6, whPw: 1.7, evLP: 0.3, judgPw: 0.6,   // [12-22] 진화가 늘어 레이저 길만 83% · 얼음 42%(탄탄함 관문 G-c) → 2단계부터 길마다 세기를 고르게
   st1Gold: 390, st1Hp: 1.35, st1Late: 0.8, st1Boss: 0.3, st1Mob: 0.55,   // [12-22] 첫 판은 맞는 소리가 1초에 0.87번뿐(손맛 관문) → 몹을 더 보내면 쌓여서 짐(30판에 16번 이김) → 금화를 주고 시작해 용병이 처음부터 여럿 쏘게
   stCrowd: 1.3, stCrowdHp: 1.1,   // [12-19 땡땡 마법사] 몹 떼: 파동마다 몹 수 배수 · 그만큼 한 마리 체력 나눔
   reachY: 405,   // 스테이지 사정거리(이 줄보다 아래 온 몹만 맞음 · 몹 출발 200 · 성벽 606)
   // [12-22 16시 대표님 「몬스터가 오는 것도 스릴이 없다」 · 챗GPT와 숫자로 합의] 앞 60초에 성벽이 1~5%만 닳고 뒤에 몰려 있던 것 → 고비 셋(3 돌격대 · 6 방패 정예 · 9 위기) + 3초 전 예고 + 고비 뒤 숨 돌림 · 7파동부터 몹 수를 덜어 냄
-  surgeW: { 3: 3, 6: 1.5, 9: 0.5 }, surgePack: 8, surgeCalm: 0.5, surgeWarn: 3.2, lateMob: 0.55, stGold: 1.4,
+  surgeW: { 3: 3, 6: 1.5, 9: 0.5 }, surgePack: 8, surgeCalm: 0.5, surgeWarn: 3.2, lateMob: 0.55, stGold: 1.4,   // 집중 사격(몹 하나를 다 같이 때리기)은 재 보고 뺌: 잘 고르나 아무거나 고르나 성벽 닳음 38 · 39%p 로 같음
+ 
   stWaves: 12, stWaveLen: 7.2, stEliteW: 6, stCrisisW: [9, 9], crisisLen: 10, bossEnrage: 40,
   nextWin: 3, nextLose: 5,   // [12-19] 이긴 뒤 3초 · 진 뒤 5초 결과를 보여 주고 저절로 다음 판(조사: Idle Kingdom Defense 자동 진행 + 반복 · Blade Idle 반복 모드 · 「졌을 때는 잠깐 멈춰야」 이용자 글)
   stageHpUp: 1.42,          // 스테이지마다 몹 체력 배수(12-19 1.55 → 1.42 · 스릴 관문 · 성장 로봇이 한계 스테이지에서 떨리게)
@@ -734,11 +735,12 @@ function openPick() {
 }
 // [12-22 02:38 대표님 「조합 이런 것도 없어갖고 뭔지 생기는지도 모르겠고」] 진화 · 합체 20여 가지가 있는데 화면에 안 보였음 → 재료를 표로 읽어 카드 아래와 싸움 왼쪽에 보여 줌
 const RECIPE = CARDS.filter(c => c.req && c.col === 'evo').map(c => ({ c, need: [...c.req.toString().matchAll(/n\('(\w+)'\)\s*>=\s*(\d+)/g)].map(x => [x[1], +x[2]]) })).filter(r => r.need.length > 1);
-const recHave = (r, add) => r.need.reduce((s, [k, n]) => s + Math.min(n, (G.cards[k] || 0) + (add === k ? 1 : 0)), 0), recAll = r => r.need.reduce((s, x) => s + x[1], 0);
+const recHave = (r, add) => r.need.reduce((s, [k, n]) => s + Math.min(n, (G.cards[k] || 0) + (add === k ? cStep(CARD[k]) : 0)), 0), recAll = r => r.need.reduce((s, x) => s + x[1], 0);
 function recFor(id) { return RECIPE.filter(r => !G.cards[r.c.id] && r.need.some(x => x[0] === id && (G.cards[id] || 0) < x[1])).sort((a, b) => recHave(b, id) / recAll(b) - recHave(a, id) / recAll(a) || recAll(a) - recAll(b))[0]; }   // 이 카드를 집으면 가장 가까워지는 진화
 function recNear(n) { return RECIPE.filter(r => !G.cards[r.c.id] && recHave(r) > 0).sort((a, b) => recHave(b) / recAll(b) - recHave(a) / recAll(a)).slice(0, n); }
+const cStep = c => G.mode !== 'stage' || c.col === 'evo' || c.leg || !G.log.cards ? 1 : Math.max(1, Math.min(2, (c.max || 9) - (G.cards[c.id] || 0)));   // [12-22 챗GPT와 정함] 스테이지 판: 카드 횟수는 절반 · 한 장이 두 단계(고르느라 멈추는 때를 줄임 · 72판 잼: 처음 5판 100% · 그 뒤 83%)
 function choose(i) { if (typeof tipDone === 'function') tipDone('pick');
-  const c = G.pick.opts[i]; G.cards[c.id] = (G.cards[c.id] || 0) + 1; G.log.picks.push(c.id); G.log.cards++; if (c.col === 'evo') G.evoFx = { t0: G.real || 0, c };
+  const c = G.pick.opts[i]; G.cards[c.id] = (G.cards[c.id] || 0) + cStep(c); G.log.picks.push(c.id); G.log.cards++; if (c.col === 'evo') G.evoFx = { t0: G.real || 0, c };
   if (c.id === 'laser' || c.id === 'ice' || c.id === 'bolt') G.cd[c.id] = Math.min(G.cd[c.id], 0.3);
   if (c.id === 'wallup' || c.id === 'legWall') { const f = c.id === 'legWall' ? 0.4 : 0.15; G.wallMax *= 1 + f; G.wall = Math.min(G.wallMax, G.wall + G.wallMax * f); }   // [R13] 성벽 카드
   G.pick = null; G.state = 'play';
