@@ -55,7 +55,7 @@ const NUM = {
   stHpMul: 1.5, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
     // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
-  dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
+  dirElite: 4, dirRush: 1.0, dirBat: 0.6, dirBoss: 1.4,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
   eliteDmg: 5,   // 정예가 성벽을 한 번 칠 때 보통 몹의 몇 배
   stXp: 0.38,   // 스테이지 판이 90~120초로 길어져 카드가 10장 → 처치당 경험치 ×0.38 로 고정값 ①(한 판 3~6장) 지킴
   glM: 0.74, faM: 0.34,   // [12-22] 모래시계 · 빠른 손이 용병에게도 듦(공격력 카드 길만 세던 것 · 길마다 이김 차이 줄임)
@@ -63,7 +63,9 @@ const NUM = {
   st1Gold: 390, st1Hp: 1.35, st1Late: 0.8, st1Boss: 0.3, st1Mob: 0.55,   // [12-22] 첫 판은 맞는 소리가 1초에 0.87번뿐(손맛 관문) → 몹을 더 보내면 쌓여서 짐(30판에 16번 이김) → 금화를 주고 시작해 용병이 처음부터 여럿 쏘게
   stCrowd: 1.3, stCrowdHp: 1.1,   // [12-19 땡땡 마법사] 몹 떼: 파동마다 몹 수 배수 · 그만큼 한 마리 체력 나눔
   reachY: 405,   // 스테이지 사정거리(이 줄보다 아래 온 몹만 맞음 · 몹 출발 200 · 성벽 606)
-  stWaves: 12, stWaveLen: 7.2, stEliteW: 6, stCrisisW: [8, 10], crisisLen: 10, bossEnrage: 40,
+  // [12-22 16시 대표님 「몬스터가 오는 것도 스릴이 없다」 · 챗GPT와 숫자로 합의] 앞 60초에 성벽이 1~5%만 닳고 뒤에 몰려 있던 것 → 고비 셋(3 돌격대 · 6 방패 정예 · 9 위기) + 3초 전 예고 + 고비 뒤 숨 돌림 · 7파동부터 몹 수를 덜어 냄
+  surgeW: { 3: 3, 6: 1.5, 9: 0.5 }, surgePack: 8, surgeCalm: 0.5, surgeWarn: 3.2, lateMob: 0.55, stGold: 1.4,
+  stWaves: 12, stWaveLen: 7.2, stEliteW: 6, stCrisisW: [9, 9], crisisLen: 10, bossEnrage: 40,
   nextWin: 3, nextLose: 5,   // [12-19] 이긴 뒤 3초 · 진 뒤 5초 결과를 보여 주고 저절로 다음 판(조사: Idle Kingdom Defense 자동 진행 + 반복 · Blade Idle 반복 모드 · 「졌을 때는 잠깐 멈춰야」 이용자 글)
   stageHpUp: 1.42,          // 스테이지마다 몹 체력 배수(12-19 1.55 → 1.42 · 스릴 관문 · 성장 로봇이 한계 스테이지에서 떨리게)
   // 동작 시간(게임 박자) — 그림 판 길이와 떼어 둠: 그림을 새로 만들어도 밸런스가 안 바뀌게(12-18 판 값 그대로)
@@ -605,7 +607,13 @@ function spawnMob(boss, kind) {
 
 // [12-19] 위기 사건(판마다 하나 · 2막 8~10파동): 돌격대 · 성벽 균열 · 박쥐 떼 · 저주 안개 — 「아차」 순간
 const CRISIS = [['rush', '돌격대가 몰려온다!', 'ic_skull'], ['crack', '성벽 균열! 피해 2배', 'tl_1'], ['bats', '박쥐 떼가 하늘을 덮는다!', 'ic_skull'], ['fog', '저주 안개! 용병이 느려진다', 'tl_5']];
-function startCrisis() { sfx('warn_crisis'); barkAny(['조심해!', '뭔가 온다!', '버텨!']); const C = CRISIS[Math.floor(rnd() * CRISIS.length)]; G.crisis = { k: C[0], t: NUM.crisisLen }; G.log.crisis = C[0]; G.slow = Math.max(G.slow || 0, 0.5); G.shake = 0.3; pushBanner({ txt: C[1], icon: C[2], t: 0 }); sfx('bell');
+const CR_TIP = { rush: ['곧 돌격대!', '새벽 종을 아껴 두세요'], bats: ['곧 박쥐 떼!', '빨리 쏘는 용병이 좋아요'], crack: ['곧 성벽 균열!', '지금 금화를 다 쓰세요'], fog: ['곧 저주 안개!', '영웅 강화가 좋아요'] };
+function surgeTip(w) { return w === 3 ? ['곧 돌격대!', '빈칸을 채워 두세요'] : w === 6 ? ['곧 방패 정예!', '용병을 합쳐 두세요'] : CR_TIP[(G.crN || ['rush'])[0]] || CR_TIP.rush; }
+function surge(w) {   // 고비마다 다른 적: 3 = 빠른 돌격대 · 6 = 방패벽(정예와 함께) · 9 = 위기에 섞이는 돌격대
+  const n = Math.round(NUM.surgePack * (w === 3 ? 1 : w === 6 ? 0.8 : 0.7)), st1 = (META.stage || 1) === 1 ? 0.75 : 1; G.log.surge = (G.log.surge || 0) + 1;
+  if (w === 3) { G.slow = Math.max(G.slow || 0, 0.35); G.shake = 0.25; }
+  for (let j = 0; j < n; j++) { const k = w === 6 && SHEET.shield ? 'shield' : SHEET.rider && MOB_ST() >= 3 ? 'rider' : 'mob', m = spawnMob(false, k), v = w === 6 ? 1.35 : 2; m.u = -0.85 + 1.7 * j / Math.max(1, n - 1); m.y = TOP_Y - (j % 3) * 9; m.speed *= v; m.baseRate *= v; m.max = m.hp = Math.max(m.max, dirHp(NUM.surgeW[w]) * st1); } }
+function startCrisis() { sfx('warn_crisis'); barkAny(['조심해!', '뭔가 온다!', '버텨!']); const C = G.crN || CRISIS[Math.floor(rnd() * CRISIS.length)]; G.crN = null; G.crisis = { k: C[0], t: NUM.crisisLen }; G.log.crisis = C[0]; G.slow = Math.max(G.slow || 0, 0.5); G.shake = 0.3; pushBanner({ txt: C[1], icon: C[2], t: 0 }); sfx('bell');
   if (C[0] === 'rush') for (let j = 0; j < 8; j++) { const k = SHEET.rider && MOB_ST() >= 3 ? 'rider' : 'mob', m = spawnMob(false, k); m.u = -0.9 + j * 0.26; m.y = TOP_Y - j * 6; m.speed *= 1.7; m.baseRate *= 1.7; m.max = m.hp = Math.max(m.max * 0.7, dirHp(NUM.dirRush)); }
   if (C[0] === 'bats' && SHEET.bat) for (let j = 0; j < 10; j++) { const m = spawnMob(false, 'bat'); m.x = 70 + j * 31; m.y = TOP_Y - rnd() * 30; m.max = m.hp = Math.max(m.max * 0.6, dirHp(NUM.dirBat)); } }
 // [12-19] 감독(Left 4 Dead 의 AI 감독처럼): 우리 편이 너무 세서 성벽이 한 번도 안 맞는 판이 「다 이기거나 다 지는」 두 갈래였음(성장 로봇 st1~5 성벽 100%).
@@ -675,7 +683,7 @@ function kill(m) { if (G.home) { (G.fly = G.fly || []).push({ x: m.x, y: m.y - 2
   if (m.K && m.K.boom && !m.boomed) { m.boomed = 1; addFx('boom', m.x, m.y - m.h * 0.4, 110, 0.4); for (const o of G.mobs) if (o !== m && o.hp > 0 && o.state !== 'die' && Math.hypot(o.x - m.x, o.y - m.y) < 70) { o.hp -= m.max * m.K.boom[1]; if (o.hp <= 0) (G.boomQ = G.boomQ || []).push(o); } G.log.booms = (G.log.booms || 0) + 1; }   // [12-20] 먼저 잡으면 둘레 몹이 다침
   if (m.K && m.K.split && !m.small && G.state === 'play') for (let j = 0; j < m.K.split; j++) (G.spawnQ = G.spawnQ || []).push({ kind: m.kind, x: m.x + (j ? 18 : -18), y: m.y, hp: m.max * 0.22 });   // 독거미: 새끼 2마리
   if (m.boss) { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.d); sfx('vo_' + m.kind + '_d'); } if (m.elite && G.mode === 'tower') bossSay('탑 지기', '더 높이… 올 수 있겠나?');
-  sfx(m.boss ? 'b_' + m.kind + '_die' : 'md_' + m.kind); if (!m.boss && !m.elite) { (G.log.ttk = G.log.ttk || []).push([m.hits || 1, +(G.t - (m.fh == null ? G.t : m.fh)).toFixed(2)]); } G.gold += Math.round(((towerRule() || {}).gold || 1) * (1 + 0.2 * ((G.cards || {}).gmag || 0) + 0.2 * ((G.cards || {}).evoGM || 0) + 0.6 * ((G.cards || {}).legGold || 0)) * (META.goldHour || 1) * (m.boss ? 300 : m.elite ? 80 : NUM.mobGold / HK()) * (META.goldMul || 1) * (G.mode === 'daily' ? G.rule.gold : 1) * ((G.syn || {}).gold || 1));   // 재능 「금화 주머니」
+  sfx(m.boss ? 'b_' + m.kind + '_die' : 'md_' + m.kind); if (!m.boss && !m.elite) { (G.log.ttk = G.log.ttk || []).push([m.hits || 1, +(G.t - (m.fh == null ? G.t : m.fh)).toFixed(2)]); } G.gold += Math.round(((towerRule() || {}).gold || 1) * (1 + 0.2 * ((G.cards || {}).gmag || 0) + 0.2 * ((G.cards || {}).evoGM || 0) + 0.6 * ((G.cards || {}).legGold || 0)) * (META.goldHour || 1) * (m.boss ? 300 : m.elite ? 80 : NUM.mobGold / HK()) * (G.mode === 'stage' ? NUM.stGold : 1) * (META.goldMul || 1) * (G.mode === 'daily' ? G.rule.gold : 1) * ((G.syn || {}).gold || 1));   // 재능 「금화 주머니」
   G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.2; G.log.combo = Math.max(G.log.combo || 0, G.combo);
   if (!m.boss) addFx('coin', m.x, m.y - m.h * 0.6, 22, 0.6);
   if (!m.boss) { G.xp += (META.xpMul || 1) * (G.mode === 'stage' ? NUM.stXp / NUM.stCrowd : 1) / (m.elite ? 1 : HK()); G.bell = Math.min(NUM.bellNeed, G.bell + (m.elite ? 8 : 1 / HK()) * (META.bellMul || 1) * ((G.syn || {}).bell || 1) * (1 + 0.25 * ((G.cards || {}).bellc || 0) + 0.2 * ((G.cards || {}).evoBW || 0) + 0.6 * ((G.cards || {}).legBell || 0))); }   // 카드는 update 에서 간격을 보고 띄움 · 새벽 종 충전
@@ -830,9 +838,10 @@ function update(dtReal) {
     if (G.fw < NUM.towerWaves && G.waveT <= 0) { G.fw++; G.wave = Math.min(9, G.floor + G.fw - 1); G.waveT = NUM.waveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(9, 1 + G.floor)) * ((towerRule() || {}).cnt || 1))); G.spawnT = 0;
       if (G.floor % 5 === 0 && G.fw === NUM.towerWaves) { const e = spawnMob(false, SHEET.orc ? 'orc' : 'mob'); e.elite = true; e.h = 70; e.max = e.hp = mobHp(5) * NUM.eliteHpMul * 0.6; e.speed *= 70 / 38 * 0.7; e.x = W / 2; e.u = 0; pushBanner({ txt: '탑 지기 등장!', icon: 'ic_skull', t: 0 }); bossSay('탑 지기', '여기서부터는 못 지나간다!'); } }
   } else if (G.mode === 'stage') {   // [12-19 새 틀] 스테이지 한 전투
-    if (G.wave < NUM.stWaves && G.waveT > 1.2 && G.spawnLeft <= 0 && !G.mobs.some(m => m.hp > 0 && m.state !== 'die')) G.waveT = 1.2;   // 다 잡으면 다음 파동을 앞당김(빈 시간 없음)
+    if (G.wave < NUM.stWaves && G.waveT > 1.2 && G.spawnLeft <= 0 && !G.mobs.some(m => m.hp > 0 && m.state !== 'die')) G.waveT = NUM.surgeW[G.wave + 1] && G.warnW !== G.wave + 1 ? NUM.surgeWarn : 1.2;   // 다 잡으면 다음 파동을 앞당김(고비 앞에서는 예고 볼 틈)
+    if (NUM.surgeW[G.wave + 1] && G.warnW !== G.wave + 1 && G.waveT <= NUM.surgeWarn) { G.warnW = G.wave + 1; if (G.warnW === 9) G.crN = CRISIS[Math.floor(rnd() * CRISIS.length)]; const Q = surgeTip(G.warnW); pushBanner({ txt: Q[0], sub: Q[1], icon: 'ic_skull', t: 0 }); sfx('bell'); }
     if (G.wave < NUM.stWaves && G.waveT <= 0) {
-      G.wave++; G.waveT = NUM.stWaveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(10, G.wave)) * NUM.stCrowd * ((META.stage || 1) === 1 && G.wave >= 9 ? NUM.st1Late : 1))); G.spawnT = 0; if (G.wave !== NUM.stEliteW) sfx('u_wave');
+      G.wave++; G.waveT = NUM.stWaveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(10, G.wave)) * NUM.stCrowd * ((META.stage || 1) === 1 && G.wave >= 9 ? NUM.st1Late : 1) * (NUM.surgeW[G.wave - 1] ? NUM.surgeCalm : 1) * (G.wave >= 7 ? NUM.lateMob : 1))); G.spawnT = 0; if (G.wave !== NUM.stEliteW) sfx('u_wave'); if (NUM.surgeW[G.wave]) surge(G.wave);
       if (G.wave === NUM.stEliteW) { G.slow = Math.max(G.slow || 0, 0.6); pushBanner({ txt: '정예 습격!', icon: 'ic_skull', t: 0 }); sfx('elite'); for (let j = 0; j < 2; j++) { const e = spawnMob(false, SHEET.orc ? 'orc' : 'mob'); e.elite = true; e.h = 66; e.max = e.hp = Math.max(mobHp(6) * NUM.eliteHpMul * 0.6, dirHp(NUM.dirElite)); e.speed *= 0.9; e.x = W / 2 + (j ? 40 : -40); e.u = j ? 0.4 : -0.4; } }
       if (!G.crisisW) G.crisisW = NUM.stCrisisW[0] + Math.floor(rnd() * (NUM.stCrisisW[1] - NUM.stCrisisW[0] + 1));
       if (G.wave === G.crisisW) startCrisis();

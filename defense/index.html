@@ -62,7 +62,7 @@ const NUM = {
   stHpMul: 1.5, stHpEarly: 1.0, stEarlyTo: 7, stEarlyBump: 1.18,   // [12-19 R81] 동료 힘을 올린 뒤 초반이 다시 지루해져(스릴 ⑧ 24%) 2~6 스테이지만 몹 체력 ×1.12 — 뒤 스테이지에는 안 쌓임
     // 스테이지 판만: 몹 체력 배수 · 초반(2~7) 추가 성장 — 실제 손님(성장 로봇)이 초반에 성벽 100% 로 지루하게 이기던 것(12-19 스릴 관문)
   furyT: 12, furyCd: 0.45, furyHeal: 0.25,   // 결사의 종(성벽 20% 아래 한 번): 용병 분노 시간 · 쏘는 간격 배수 · 성벽 회복
-  dirElite: 8, dirRush: 1.0, dirBat: 0.6, dirBoss: 2.2,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
+  dirElite: 4, dirRush: 1.0, dirBat: 0.6, dirBoss: 1.4,   // 감독: 정예 한 마리 · 돌격대 한 마리 · 박쥐 · 보스가 「우리 편 가장 센 초당 피해 × 몇 초」는 버팀
   eliteDmg: 5,   // 정예가 성벽을 한 번 칠 때 보통 몹의 몇 배
   stXp: 0.38,   // 스테이지 판이 90~120초로 길어져 카드가 10장 → 처치당 경험치 ×0.38 로 고정값 ①(한 판 3~6장) 지킴
   glM: 0.74, faM: 0.34,   // [12-22] 모래시계 · 빠른 손이 용병에게도 듦(공격력 카드 길만 세던 것 · 길마다 이김 차이 줄임)
@@ -70,7 +70,9 @@ const NUM = {
   st1Gold: 390, st1Hp: 1.35, st1Late: 0.8, st1Boss: 0.3, st1Mob: 0.55,   // [12-22] 첫 판은 맞는 소리가 1초에 0.87번뿐(손맛 관문) → 몹을 더 보내면 쌓여서 짐(30판에 16번 이김) → 금화를 주고 시작해 용병이 처음부터 여럿 쏘게
   stCrowd: 1.3, stCrowdHp: 1.1,   // [12-19 땡땡 마법사] 몹 떼: 파동마다 몹 수 배수 · 그만큼 한 마리 체력 나눔
   reachY: 405,   // 스테이지 사정거리(이 줄보다 아래 온 몹만 맞음 · 몹 출발 200 · 성벽 606)
-  stWaves: 12, stWaveLen: 7.2, stEliteW: 6, stCrisisW: [8, 10], crisisLen: 10, bossEnrage: 40,
+  // [12-22 16시 대표님 「몬스터가 오는 것도 스릴이 없다」 · 챗GPT와 숫자로 합의] 앞 60초에 성벽이 1~5%만 닳고 뒤에 몰려 있던 것 → 고비 셋(3 돌격대 · 6 방패 정예 · 9 위기) + 3초 전 예고 + 고비 뒤 숨 돌림 · 7파동부터 몹 수를 덜어 냄
+  surgeW: { 3: 3, 6: 1.5, 9: 0.5 }, surgePack: 8, surgeCalm: 0.5, surgeWarn: 3.2, lateMob: 0.55, stGold: 1.4,
+  stWaves: 12, stWaveLen: 7.2, stEliteW: 6, stCrisisW: [9, 9], crisisLen: 10, bossEnrage: 40,
   nextWin: 3, nextLose: 5,   // [12-19] 이긴 뒤 3초 · 진 뒤 5초 결과를 보여 주고 저절로 다음 판(조사: Idle Kingdom Defense 자동 진행 + 반복 · Blade Idle 반복 모드 · 「졌을 때는 잠깐 멈춰야」 이용자 글)
   stageHpUp: 1.42,          // 스테이지마다 몹 체력 배수(12-19 1.55 → 1.42 · 스릴 관문 · 성장 로봇이 한계 스테이지에서 떨리게)
   // 동작 시간(게임 박자) — 그림 판 길이와 떼어 둠: 그림을 새로 만들어도 밸런스가 안 바뀌게(12-18 판 값 그대로)
@@ -612,7 +614,13 @@ function spawnMob(boss, kind) {
 
 // [12-19] 위기 사건(판마다 하나 · 2막 8~10파동): 돌격대 · 성벽 균열 · 박쥐 떼 · 저주 안개 — 「아차」 순간
 const CRISIS = [['rush', '돌격대가 몰려온다!', 'ic_skull'], ['crack', '성벽 균열! 피해 2배', 'tl_1'], ['bats', '박쥐 떼가 하늘을 덮는다!', 'ic_skull'], ['fog', '저주 안개! 용병이 느려진다', 'tl_5']];
-function startCrisis() { sfx('warn_crisis'); barkAny(['조심해!', '뭔가 온다!', '버텨!']); const C = CRISIS[Math.floor(rnd() * CRISIS.length)]; G.crisis = { k: C[0], t: NUM.crisisLen }; G.log.crisis = C[0]; G.slow = Math.max(G.slow || 0, 0.5); G.shake = 0.3; pushBanner({ txt: C[1], icon: C[2], t: 0 }); sfx('bell');
+const CR_TIP = { rush: ['곧 돌격대!', '새벽 종을 아껴 두세요'], bats: ['곧 박쥐 떼!', '빨리 쏘는 용병이 좋아요'], crack: ['곧 성벽 균열!', '지금 금화를 다 쓰세요'], fog: ['곧 저주 안개!', '영웅 강화가 좋아요'] };
+function surgeTip(w) { return w === 3 ? ['곧 돌격대!', '빈칸을 채워 두세요'] : w === 6 ? ['곧 방패 정예!', '용병을 합쳐 두세요'] : CR_TIP[(G.crN || ['rush'])[0]] || CR_TIP.rush; }
+function surge(w) {   // 고비마다 다른 적: 3 = 빠른 돌격대 · 6 = 방패벽(정예와 함께) · 9 = 위기에 섞이는 돌격대
+  const n = Math.round(NUM.surgePack * (w === 3 ? 1 : w === 6 ? 0.8 : 0.7)), st1 = (META.stage || 1) === 1 ? 0.75 : 1; G.log.surge = (G.log.surge || 0) + 1;
+  if (w === 3) { G.slow = Math.max(G.slow || 0, 0.35); G.shake = 0.25; }
+  for (let j = 0; j < n; j++) { const k = w === 6 && SHEET.shield ? 'shield' : SHEET.rider && MOB_ST() >= 3 ? 'rider' : 'mob', m = spawnMob(false, k), v = w === 6 ? 1.35 : 2; m.u = -0.85 + 1.7 * j / Math.max(1, n - 1); m.y = TOP_Y - (j % 3) * 9; m.speed *= v; m.baseRate *= v; m.max = m.hp = Math.max(m.max, dirHp(NUM.surgeW[w]) * st1); } }
+function startCrisis() { sfx('warn_crisis'); barkAny(['조심해!', '뭔가 온다!', '버텨!']); const C = G.crN || CRISIS[Math.floor(rnd() * CRISIS.length)]; G.crN = null; G.crisis = { k: C[0], t: NUM.crisisLen }; G.log.crisis = C[0]; G.slow = Math.max(G.slow || 0, 0.5); G.shake = 0.3; pushBanner({ txt: C[1], icon: C[2], t: 0 }); sfx('bell');
   if (C[0] === 'rush') for (let j = 0; j < 8; j++) { const k = SHEET.rider && MOB_ST() >= 3 ? 'rider' : 'mob', m = spawnMob(false, k); m.u = -0.9 + j * 0.26; m.y = TOP_Y - j * 6; m.speed *= 1.7; m.baseRate *= 1.7; m.max = m.hp = Math.max(m.max * 0.7, dirHp(NUM.dirRush)); }
   if (C[0] === 'bats' && SHEET.bat) for (let j = 0; j < 10; j++) { const m = spawnMob(false, 'bat'); m.x = 70 + j * 31; m.y = TOP_Y - rnd() * 30; m.max = m.hp = Math.max(m.max * 0.6, dirHp(NUM.dirBat)); } }
 // [12-19] 감독(Left 4 Dead 의 AI 감독처럼): 우리 편이 너무 세서 성벽이 한 번도 안 맞는 판이 「다 이기거나 다 지는」 두 갈래였음(성장 로봇 st1~5 성벽 100%).
@@ -682,7 +690,7 @@ function kill(m) { if (G.home) { (G.fly = G.fly || []).push({ x: m.x, y: m.y - 2
   if (m.K && m.K.boom && !m.boomed) { m.boomed = 1; addFx('boom', m.x, m.y - m.h * 0.4, 110, 0.4); for (const o of G.mobs) if (o !== m && o.hp > 0 && o.state !== 'die' && Math.hypot(o.x - m.x, o.y - m.y) < 70) { o.hp -= m.max * m.K.boom[1]; if (o.hp <= 0) (G.boomQ = G.boomQ || []).push(o); } G.log.booms = (G.log.booms || 0) + 1; }   // [12-20] 먼저 잡으면 둘레 몹이 다침
   if (m.K && m.K.split && !m.small && G.state === 'play') for (let j = 0; j < m.K.split; j++) (G.spawnQ = G.spawnQ || []).push({ kind: m.kind, x: m.x + (j ? 18 : -18), y: m.y, hp: m.max * 0.22 });   // 독거미: 새끼 2마리
   if (m.boss) { const B = BOSSES.find(b => b.k === m.kind) || BOSSES[0]; bossSay(B.n, B.d); sfx('vo_' + m.kind + '_d'); } if (m.elite && G.mode === 'tower') bossSay('탑 지기', '더 높이… 올 수 있겠나?');
-  sfx(m.boss ? 'b_' + m.kind + '_die' : 'md_' + m.kind); if (!m.boss && !m.elite) { (G.log.ttk = G.log.ttk || []).push([m.hits || 1, +(G.t - (m.fh == null ? G.t : m.fh)).toFixed(2)]); } G.gold += Math.round(((towerRule() || {}).gold || 1) * (1 + 0.2 * ((G.cards || {}).gmag || 0) + 0.2 * ((G.cards || {}).evoGM || 0) + 0.6 * ((G.cards || {}).legGold || 0)) * (META.goldHour || 1) * (m.boss ? 300 : m.elite ? 80 : NUM.mobGold / HK()) * (META.goldMul || 1) * (G.mode === 'daily' ? G.rule.gold : 1) * ((G.syn || {}).gold || 1));   // 재능 「금화 주머니」
+  sfx(m.boss ? 'b_' + m.kind + '_die' : 'md_' + m.kind); if (!m.boss && !m.elite) { (G.log.ttk = G.log.ttk || []).push([m.hits || 1, +(G.t - (m.fh == null ? G.t : m.fh)).toFixed(2)]); } G.gold += Math.round(((towerRule() || {}).gold || 1) * (1 + 0.2 * ((G.cards || {}).gmag || 0) + 0.2 * ((G.cards || {}).evoGM || 0) + 0.6 * ((G.cards || {}).legGold || 0)) * (META.goldHour || 1) * (m.boss ? 300 : m.elite ? 80 : NUM.mobGold / HK()) * (G.mode === 'stage' ? NUM.stGold : 1) * (META.goldMul || 1) * (G.mode === 'daily' ? G.rule.gold : 1) * ((G.syn || {}).gold || 1));   // 재능 「금화 주머니」
   G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 1.2; G.log.combo = Math.max(G.log.combo || 0, G.combo);
   if (!m.boss) addFx('coin', m.x, m.y - m.h * 0.6, 22, 0.6);
   if (!m.boss) { G.xp += (META.xpMul || 1) * (G.mode === 'stage' ? NUM.stXp / NUM.stCrowd : 1) / (m.elite ? 1 : HK()); G.bell = Math.min(NUM.bellNeed, G.bell + (m.elite ? 8 : 1 / HK()) * (META.bellMul || 1) * ((G.syn || {}).bell || 1) * (1 + 0.25 * ((G.cards || {}).bellc || 0) + 0.2 * ((G.cards || {}).evoBW || 0) + 0.6 * ((G.cards || {}).legBell || 0))); }   // 카드는 update 에서 간격을 보고 띄움 · 새벽 종 충전
@@ -837,9 +845,10 @@ function update(dtReal) {
     if (G.fw < NUM.towerWaves && G.waveT <= 0) { G.fw++; G.wave = Math.min(9, G.floor + G.fw - 1); G.waveT = NUM.waveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(9, 1 + G.floor)) * ((towerRule() || {}).cnt || 1))); G.spawnT = 0;
       if (G.floor % 5 === 0 && G.fw === NUM.towerWaves) { const e = spawnMob(false, SHEET.orc ? 'orc' : 'mob'); e.elite = true; e.h = 70; e.max = e.hp = mobHp(5) * NUM.eliteHpMul * 0.6; e.speed *= 70 / 38 * 0.7; e.x = W / 2; e.u = 0; pushBanner({ txt: '탑 지기 등장!', icon: 'ic_skull', t: 0 }); bossSay('탑 지기', '여기서부터는 못 지나간다!'); } }
   } else if (G.mode === 'stage') {   // [12-19 새 틀] 스테이지 한 전투
-    if (G.wave < NUM.stWaves && G.waveT > 1.2 && G.spawnLeft <= 0 && !G.mobs.some(m => m.hp > 0 && m.state !== 'die')) G.waveT = 1.2;   // 다 잡으면 다음 파동을 앞당김(빈 시간 없음)
+    if (G.wave < NUM.stWaves && G.waveT > 1.2 && G.spawnLeft <= 0 && !G.mobs.some(m => m.hp > 0 && m.state !== 'die')) G.waveT = NUM.surgeW[G.wave + 1] && G.warnW !== G.wave + 1 ? NUM.surgeWarn : 1.2;   // 다 잡으면 다음 파동을 앞당김(고비 앞에서는 예고 볼 틈)
+    if (NUM.surgeW[G.wave + 1] && G.warnW !== G.wave + 1 && G.waveT <= NUM.surgeWarn) { G.warnW = G.wave + 1; if (G.warnW === 9) G.crN = CRISIS[Math.floor(rnd() * CRISIS.length)]; const Q = surgeTip(G.warnW); pushBanner({ txt: Q[0], sub: Q[1], icon: 'ic_skull', t: 0 }); sfx('bell'); }
     if (G.wave < NUM.stWaves && G.waveT <= 0) {
-      G.wave++; G.waveT = NUM.stWaveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(10, G.wave)) * NUM.stCrowd * ((META.stage || 1) === 1 && G.wave >= 9 ? NUM.st1Late : 1))); G.spawnT = 0; if (G.wave !== NUM.stEliteW) sfx('u_wave');
+      G.wave++; G.waveT = NUM.stWaveLen; G.spawnLeft = Math.max(1, Math.round(NUM.waveMobs(Math.min(10, G.wave)) * NUM.stCrowd * ((META.stage || 1) === 1 && G.wave >= 9 ? NUM.st1Late : 1) * (NUM.surgeW[G.wave - 1] ? NUM.surgeCalm : 1) * (G.wave >= 7 ? NUM.lateMob : 1))); G.spawnT = 0; if (G.wave !== NUM.stEliteW) sfx('u_wave'); if (NUM.surgeW[G.wave]) surge(G.wave);
       if (G.wave === NUM.stEliteW) { G.slow = Math.max(G.slow || 0, 0.6); pushBanner({ txt: '정예 습격!', icon: 'ic_skull', t: 0 }); sfx('elite'); for (let j = 0; j < 2; j++) { const e = spawnMob(false, SHEET.orc ? 'orc' : 'mob'); e.elite = true; e.h = 66; e.max = e.hp = Math.max(mobHp(6) * NUM.eliteHpMul * 0.6, dirHp(NUM.dirElite)); e.speed *= 0.9; e.x = W / 2 + (j ? 40 : -40); e.u = j ? 0.4 : -0.4; } }
       if (!G.crisisW) G.crisisW = NUM.stCrisisW[0] + Math.floor(rnd() * (NUM.stCrisisW[1] - NUM.stCrisisW[0] + 1));
       if (G.wave === G.crisisW) startCrisis();
@@ -1417,7 +1426,7 @@ const HQM = { mob: 'mobcelm', shield: 'shieldcelm', orc: 'orccelm', mage: 'magec
   boss: 'bosscelm', knightboss: 'knightcelm', lichboss: 'lichcelm', frostboss: 'frostcelm', lavaboss: 'lavacelm', hydraboss: 'hydrahq', pharaohboss: 'pharaohhq', griffonboss: 'griffonhq', captainboss: 'captainhq', mushboss: 'mushhq', steelboss: 'steelhq', admiralboss: 'admiralhq', clock: 'clockcelm', bomber: 'bombercelm', sailor: 'sailorcelm', anchor: 'anchorcelm', gunner: 'gunnercelm', keg: 'kegcelm', shroom: 'shroomcelm', spore: 'sporecelm', toad: 'toadcelm', shaman: 'shamancelm', mummy: 'mummycelm', worm: 'wormcelm', harpy: 'harpycelm', wisp: 'wispcelm' }, HQZ = { bat: 1.1, orc: 1.35, boss: 1.15, knightboss: 1.32, lichboss: 1.32, frostboss: 1.32, lavaboss: 1.4, hydraboss: 1.15, pharaohboss: 1.15, griffonboss: 1.15, captainboss: 1.15, mushboss: 1.15, steelboss: 1.15, admiralboss: 1.15 };   // 그려지는 크기 배율(박쥐는 날개가 넓어 작게)
 if (HQ) { Object.assign(SHEET, HQSHEET); for (const k in HQM) if (!SHEET[k] && HQSHEET[HQM[k]]) SHEET[k] = HQSHEET[HQM[k]]; }   // [12-20 R9] 지역 몹 · 보스는 옛 판이 없고 고급 판만 있음 → 그 이름으로도 고급 판을 씀(판이 있어야 나옴)   // [hq 시험 전용] 고급 해골 걷기 판(관문 목록 밖 · 모든 동작이 갖춰지면 sheets.json 으로)
 const HQREF = new Set([...Object.values(HQM), ...Object.values(HQW), ...Object.values(HQB)]);   // [12-21 첫 받기 줄이기] 지금 그리는 고급 판만 받음(셀화로 바뀐 옛 *hq 판 8장 · 5MB 는 안 받음)
-const ART = [...UI1219, 'ui_win.webp', 'ui_title.webp', 'ui_btn_main.webp', 'ui_btn_sub.webp', 'ui_row.webp', 'ui_row_on.webp', 'hud_num.webp', 'hp_fill_g.webp', 'hp_fill_b.webp', 'bi_castle.webp', 'hud_pill.webp', 'hud_prog.webp', 'hud_small.webp', ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_wing3.webp', 'fx_wing5.webp', 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_heal.webp', 'fx_healup.webp', 'fx_dust.webp', 'fx_cr_quake.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_home_wall.webp', 'win_board.webp', 'hud_top.webp', 'hud_bot.webp', 'hud_toast.webp', 'hud_prog.webp', 'hud_big.webp', 'hud_small.webp', 'hud_pill.webp', 'hud_num.webp', ...['helm','anvil','bell','pause','ff','auto','clover','skull','castle','star','chest','swords','mail','gear','scroll','bolt'].map(k => 'bi_' + k + '.webp'), ...(HQ ? Object.entries(HQSHEET).filter(([k]) => HQREF.has(k)).flatMap(([k, v]) => ['run', 'hit', 'die', 'attack', 'idle'].filter(a => v[a]).map(a => v[a].py != null ? 'pk_' + k + '.webp' : k + '_' + a + '.webp')) : []), 'obj_mail.webp', 'obj_quest.webp', 'obj_daily.webp', 'obj_shop.webp', 'obj_idle.webp', 'obj_pass.webp', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_cel1.jpg', 'bg_cel2.jpg', 'bg_cel3.jpg', 'bg_cel4.jpg', 'bg_cel5.jpg', 'bg_cel6.jpg', 'bg_cel7.jpg', 'bg_cel8.jpg', 'bg_cel9.jpg', 'bg_cel10.jpg', 'bg_cel11.jpg', 'bg_cel12.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'bg_r5.jpg', 'bg_r6.jpg', 'bg_r7.jpg', 'bg_r8.jpg', 'bg_r9.jpg', 'bg_r10.jpg', 'bg_r11.jpg', 'amb_mist.jpg', 'amb_cloud.jpg', 'amb_steam.jpg', 'amb_sand.jpg', 'amb_ember.jpg', 'amb_snow.jpg', 'amb_spore.jpg', 'amb_spark.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
+const ART = [...UI1219, 'pop_spd.webp', 'pop_ad.webp', 'shop_month.jpg', 'shop_rec.jpg', 'shop_gem.jpg', 'shop_pack.jpg', 'ui_win.webp', 'ui_title.webp', 'ui_btn_main.webp', 'ui_btn_sub.webp', 'ui_row.webp', 'ui_row_on.webp', 'hud_num.webp', 'hp_fill_g.webp', 'hp_fill_b.webp', 'bi_castle.webp', 'hud_pill.webp', 'hud_prog.webp', 'hud_small.webp', ...Object.keys(MERCS).map(k => 'hi_' + k + '.webp'), 'fx_wing3.webp', 'fx_wing5.webp', 'fx_sarrow.webp', 'fx_sice.webp', 'fx_swind.webp', 'fx_sfire.webp', 'fx_sgold.webp', 'fx_i_spark.webp', 'fx_i_ice.webp', 'fx_i_star.webp', 'fx_i_fire.webp', 'fx_i_bolt.webp', 'fx_p_coin.webp', 'fx_p_gem.webp', 'fx_p_star.webp', 'fx_sr_0.webp', 'fx_sr_1.webp', 'fx_sr_2.webp', 'fx_sr_3.webp', 'fx_sr_4.webp', 'fx_sr_5.webp', 'fx_cr_frame.webp', 'fx_cr_bell.webp', 'fx_p_up.webp', 'fx_i_tornado.webp', 'fx_p_fire.webp', 'fx_p_cloud.webp', 'fx_p_shield.webp', 'fx_p_heart.webp', 'fx_heal.webp', 'fx_healup.webp', 'fx_dust.webp', 'fx_cr_quake.webp', 'fx_mskull.webp', 'fx_msplash.webp', 'fx_morb.webp', ...['portrait','namebar','coinbar','gembar','gear','sb_mail','sb_quest','sb_cal','sb_chest','sb_scroll','sb_gift','parch','gem','tabbar','ring','face'].map(k => 's_' + k + '.webp'), ...Array.from({ length: 12 }, (_, i) => 'tl_' + i + '.webp'), 'pro_1.jpg', 'pro_2.jpg', 'pro_3.jpg', 'pro_4.jpg', ...Object.keys(MERCS).map(k => 'front_' + k + '.webp'), 'ui_slot.webp', 'ic_star.webp', 'ic_bell.webp', 'lobby_home_bg.jpg', 'lobby_home_wall.webp', 'win_board.webp', 'hud_top.webp', 'hud_bot.webp', 'hud_toast.webp', 'hud_prog.webp', 'hud_big.webp', 'hud_small.webp', 'hud_pill.webp', 'hud_num.webp', ...['helm','anvil','bell','pause','ff','auto','clover','skull','castle','star','chest','swords','mail','gear','scroll','bolt'].map(k => 'bi_' + k + '.webp'), ...(HQ ? Object.entries(HQSHEET).filter(([k]) => HQREF.has(k)).flatMap(([k, v]) => ['run', 'hit', 'die', 'attack', 'idle'].filter(a => v[a]).map(a => v[a].py != null ? 'pk_' + k + '.webp' : k + '_' + a + '.webp')) : []), 'obj_mail.webp', 'obj_quest.webp', 'obj_daily.webp', 'obj_shop.webp', 'obj_idle.webp', 'obj_pass.webp', 'lobby_merc_bg.jpg', 'lobby_gear_bg.jpg', 'lobby_up_bg.jpg', 'lobby_summon_bg.jpg', 'lobby_shop_bg.jpg', 'lobby_social_bg.jpg', 'battle_bg2.jpg', 'ic_mail.webp', 'ic_quest.webp', 'ic_daily.webp', 'ic_gift.webp', 'ic_pass.webp', 'ic_power.webp', 'ui_panel.webp', 'ui_card.webp', 'ui_ribbon.webp', 'ui_jewel.webp', 'ui_tab.webp', 'ui_tab_on.webp', 'ui_round.webp', 'ui_prog.webp', 'g_fire_w.webp', 'g_fire_a.webp', 'g_fire_r.webp', 'g_fire_n.webp', 'g_ice_w.webp', 'g_ice_a.webp', 'g_ice_r.webp', 'g_ice_n.webp', 'g_bolt_w.webp', 'g_bolt_a.webp', 'g_bolt_r.webp', 'g_bolt_n.webp', 'bg.jpg', 'bg_cel1.jpg', 'bg_cel2.jpg', 'bg_cel3.jpg', 'bg_cel4.jpg', 'bg_cel5.jpg', 'bg_cel6.jpg', 'bg_cel7.jpg', 'bg_cel8.jpg', 'bg_cel9.jpg', 'bg_cel10.jpg', 'bg_cel11.jpg', 'bg_cel12.jpg', 'bg_r1.jpg', 'bg_r2.jpg', 'bg_r3.jpg', 'bg_r4.jpg', 'bg_r5.jpg', 'bg_r6.jpg', 'bg_r7.jpg', 'bg_r8.jpg', 'bg_r9.jpg', 'bg_r10.jpg', 'bg_r11.jpg', 'amb_mist.jpg', 'amb_cloud.jpg', 'amb_steam.jpg', 'amb_sand.jpg', 'amb_ember.jpg', 'amb_snow.jpg', 'amb_spore.jpg', 'amb_spark.jpg', 'fx_laser.webp', 'fx_ice.webp', 'fx_bolt.webp', 'fx_boom.webp', 'card.webp', 'ui_btn_blue.webp', 'ui_btn_purple.webp', 'ui_hex.webp', 'ui_bar.webp', 'ui_banner.webp', 'ui_coin.webp', 'portrait.webp', 'ic_pause.webp', 'ic_ff.webp', 'ic_auto.webp', 'ic_stats.webp', 'ic_badge.webp', 'ic_skull.webp', 'ic_crown.webp', 'ic_combo.webp', 'shadow.webp', 'altar.webp', 'hp_frame.webp', 'hp_fill.webp', 'ic_battle.webp', 'ic_merc.webp', 'ic_anvil.webp', 'ic_portal.webp', 'ic_gem.webp', 'ic_chest.webp', 'ic_chest_open.webp', 'ic_idle.webp']
   .concat([0, 1, 2, 3].map(i => 'frame_' + i + '.webp')).concat([...Array(12).keys()].map(i => 'eq_' + i + '.webp')).concat(['archer', 'fire', 'frost', 'dwarf'].map(n => 'merc_' + n + '.webp'))
   .concat(CARDS.map(c => c.ic + '.webp'));
 for (const k of Object.keys(FXA)) ART.push('fxa_' + k + '.webp');
@@ -1702,7 +1711,7 @@ function render() {
       const y = M.y1 - 126 - 14 * q, x = CLX(M.x1, 84), z = 1.5 - 0.5 * u; img('hud_pill', x - 84, y - 21, 168, 42, al); ctx.globalAlpha = al; for (let i = 0; i < M.star; i++) imgC('bi_star', x + (i - (M.star - 1) / 2) * 20, y - 30, 22 * z, 22 * z, al); fitText(M.star + '성 · ' + starPerk(M, M.star), x, y + 1, 14.5, 148, '#ffe680', '#0c0a14', 'center', al); ctx.globalAlpha = 1; } } }
   if (G.sw) { const S = G.sw, t = (G.real || 0) - S.t0; if (t > 2.2) G.sw = null; else { if (t < 0.6) drawAnim(S.a, S.x, S.y + 60 * (t / 0.6) * (t / 0.6), 72, false, 1 - t / 0.6); const al = t > 1.8 ? (2.2 - t) / 0.4 : 1, x = CLX(S.x, 94), y = S.y - 104 - 6 * Math.min(1, t * 4); img('hud_pill', x - 94, y - 22, 188, 44, al); ctx.globalAlpha = al; fitText(S.from + ' 나가고', x, y - 9, 11.5, 160, '#c9c3e9', '#0c0a14', 'center'); fitText(S.to + ' 왔어요!', x, y + 9, 14.5, 160, '#ffe680', '#0c0a14', 'center'); ctx.globalAlpha = 1; } }
   if (dragM) { ctx.globalAlpha = 0.85; drawAnim(dragM.a, G.drag.wx, G.drag.wy + 30, 70, false); ctx.globalAlpha = 1; }
-  if (G.sel && G.state === 'play' && G.slots[G.sel.slot] === G.sel) { const m = G.sel, bx = Math.max(6, Math.min(W - 86, m.x - 40)), by = m.y - 120; img('ui_tab_on', bx, by, 80, 38); imgC('fx_p_coin', bx + 18, by + 19, 18, 18); fitText('팔기 +' + fmt(sellVal(m)), bx + 48, by + 19, 12, 52, '#ffe680', '#14104a', 'center'); }   // 고른 용병 머리 위 「팔기」(칸 막힘을 푸는 길)
+  if (G.sel && G.state === 'play' && G.slots[G.sel.slot] === G.sel) { const m = G.sel, bx = CLX(m.x, 66) - 66, by = m.y - 134; img('btn_gold', bx, by, 132, 46); fitText('내보내기', bx + 42, by + 23, 14, 62, '#ffffff', '#5a3000', 'center'); imgC('fx_p_coin', bx + 84, by + 23, 17, 17); fitText('+' + fmt(sellVal(m)), bx + 107, by + 23, 13.5, 34, '#fff6a0', '#5a3000', 'center'); }   // 고른 용병 머리 위 「내보내기」(칸 막힘을 푸는 길)
   const h = G.hero; drawAnim(h.a, h.x, h.y, 80, h.a.m === 'run' && h.face < 0);   // 영웅은 빛 위에(효과가 영웅을 가리지 않게)
   BACKV = false;   // 뒷모습 끝(아래 그림 · 로비 장비 칸은 앞모습)
 
@@ -1751,10 +1760,11 @@ function render() {
   ctx.save(); ctx.translate(0, HH - H);
   const wr = Math.max(0, G.wall / G.wallMax);
   imgC(IMG.bi_castle ? 'bi_castle' : 'tl_1', 46, 690, 32, 31); img(IMG.hud_prog ? 'hud_prog' : 'ui_prog', 62, 678, 328, 24); fillImg(wr < 0.25 ? 'hp_fill' : 'hp_fill_g', 80, 685, 292, 10, wr); fitText(Math.ceil(wr * 100) + '%', W / 2, 690, 13, 80, wr < 0.25 ? '#ffb0b0' : '#ffffff', '#14104a', 'center');
-  { const S2 = BTN.sum, sc = NUM.mercCost(G.mercN || 0), full = G.slots && !G.slots.includes(null), mg = full && canAnyMerge(), w = full && !mg ? weakMerc() : null, cost = full ? (w ? swapCost(w) : 0) : sc, ok = mg || G.gold >= cost, cx = S2.x + S2.w / 2, cy = S2.y + S2.h / 2 - 2 - (HH - H);
+  { const S2 = BTN.sum, sc = NUM.mercCost(G.mercN || 0), full = G.slots && !G.slots.includes(null), mg = full && canAnyMerge(), w = full && !mg ? weakMerc() : null, cost = full ? (w ? swapCost(w) : 0) : sc, ok = mg || full || G.gold >= cost, cx = S2.x + S2.w / 2, cy = S2.y + S2.h / 2 - 2 - (HH - H);
     const pul = ok ? 1 + 0.03 * Math.sin(G.real * 6) : 1; img(IMG.hud_big ? 'hud_big' : 'ui_round', cx - 48 * pul, cy - 48 * pul, 96 * pul, 96 * pul, ok ? 1 : 0.7);   // [12-20] 보라 빛 고리 빼고 검은 쇠 큰 메달(가장 중요한 단추 하나만 크게)   // 둥근 소환 단추(빛 고리)
-    imgC(bic(mg ? 'ic_combo' : full ? 'ic_portal' : 'ic_merc'), cx, cy - 14, 40, 40, ok ? 1 : 0.5); fitText(mg ? '합치기' : full ? '바꾸기' : '소환', cx, cy + 14, 14, 62, '#ffffff', '#0c1c4a', 'center');
-    if (!mg) { img(IMG.hud_pill ? 'hud_pill' : 'ui_tab', cx - 36, cy + 23, 72, 25, 0.95); imgC('fx_p_coin', cx - 22, cy + 35.5, 15, 15); fitText(fmt(cost), cx + 8, cy + 36, 13.5, 42, ok ? '#f3d98a' : '#9a95b0', '#0c0a14', 'center'); } }
+    imgC(bic(mg ? 'ic_combo' : full ? 'ic_badge' : 'ic_merc'), cx, cy - 14, 40, 40, ok ? 1 : 0.5); fitText(mg ? '합치기' : full ? '자리 없음' : '소환', cx, cy + 14, 14, 64, '#ffffff', '#0c1c4a', 'center');
+    if (!mg && full) { img('hud_pill', cx - 40, cy + 23, 80, 25, 0.95); fitText('내보내기', cx, cy + 36, 13.5, 70, '#ffe680', '#0c0a14', 'center'); }
+    else if (!mg) { img(IMG.hud_pill ? 'hud_pill' : 'ui_tab', cx - 36, cy + 23, 72, 25, 0.95); imgC('fx_p_coin', cx - 22, cy + 35.5, 15, 15); fitText(fmt(cost), cx + 8, cy + 36, 13.5, 42, ok ? '#f3d98a' : '#9a95b0', '#0c0a14', 'center'); } }
   { const U = BTN.up, uc = NUM.upCost(G.upLv), ok = G.gold >= uc, cx = U.x + U.w / 2, cy = U.y + U.h / 2 - (HH - H); img(IMG.hud_small ? 'hud_small' : 'ui_round', U.x, cy - U.h / 2, U.w, U.h, ok ? 1 : 0.7); imgC(bic('ic_anvil'), cx, cy - 12, 27, 27, ok ? 1 : 0.5); fitText('강화', cx, cy + 9, 12.5, 48, '#ffffff', '#0c1c4a', 'center');
     img(IMG.hud_pill ? 'hud_pill' : 'ui_tab', cx - 28, cy + 21, 56, 24, 0.95); fitText(fmt(uc), cx, cy + 33, 12, 48, ok ? '#f3d98a' : '#9a95b0', '#0c0a14', 'center'); if (G.upLv) { if (IMG.hud_num) img('hud_num', U.x + U.w - 22, cy - U.h / 2, 26, 23); text('+' + G.upLv, U.x + U.w - 9, cy - U.h / 2 + 11, 11.5, '#f3e6c8', '#0c0a14'); } }
   { const xr = Math.min(1, G.xp / NUM.xpNeed(G.lv)); imgC(IMG.bi_scroll ? 'bi_scroll' : 'tl_8', 204, 760, 24, 24); img(IMG.hud_prog ? 'hud_prog' : 'ui_prog', 214, 752, 62, 16); fillImg('hp_fill_b', 219, 757, 52, 6, xr); fitText('다음 스킬', 236, 742, 11, 74, '#ffffff', '#0c0a14', 'center'); }   // 카드 진행(다음 카드까지)
@@ -2048,8 +2058,8 @@ function tap(px, py) {
   if (G.swap) { if (G.swap.t > 0.15) { const w = toWorld(x, y); let b = null, bd = 34; for (const m of G.mercs) { const d = Math.hypot(w.x - m.x, (w.y - m.y + 40) * 0.55); if (d < bd) { bd = d; b = m; } } if (b && b.star >= 3 && G.swap.ask !== b) { G.swap.ask = b; sfx('tap'); } else if (b) { if (!swapDo(b)) pushBanner({ txt: '금화가 모자라요', icon: 'ic_skull', t: 0 }); } else G.swap = null; } return; }
   if (isFarm() && inR(BTN_CH)) { nextStageNow(true); return; }
   if (inR(BTN.pause)) G.paused = !G.paused; else if (inR(BTN.speed)) { if (G.speed <= 1 && !spdOk()) { if (adLeft('spd') > 0) adShow('spd', () => { SAVE.spdT = Date.now() + SPD_MIN * 60000; G.speed = 2; META.spd = 2; saveNow(); pushBanner({ txt: '배속 ' + SPD_MIN + '분', icon: 'bi_ff', t: 0 }); }); else pushBanner({ txt: '배속은 월정액 혜택이에요', icon: 'bi_ff', t: 0 }); } else { G.speed = !spdOk() || G.speed >= 3 ? 1 : G.speed + 1; META.spd = G.speed; try { localStorage.setItem('def_spd', String(G.speed)); } catch (e) {} } } else if (inR(BTN.auto)) G.auto = !G.auto;   // [12-19 「배속 더 빠르게」] 1배 → 2배 → 3배(조사: 영웅 전쟁 1 · 1.5 · 5배 · Grow Castle 3배)
-  else if (inR(BTN.luck)) { if (!doLuck()) pushBanner({ txt: G.slots.includes(null) ? '금화가 모자라요' : '빈 칸이 없어요', icon: 'ic_skull', t: 0 }); } else if (inR(BTN.up)) doUp(); else if (inR(BTN.sum)) { if (G.slots.includes(null)) doMerc(); else if (canAnyMerge()) autoMerge(); else if (!swapOpen()) pushBanner({ txt: '금화가 모자라요', icon: 'ic_skull', t: 0 }); } else if (inR(BTN.bell)) doSum();
-  else if (G.sel && (() => { const w = toWorld(x, y), m = G.sel; return Math.abs(w.x - m.x) < 40 && w.y > m.y - 120 && w.y < m.y - 82; })()) { sellMerc(G.sel); }
+  else if (inR(BTN.luck)) { if (!doLuck()) pushBanner({ txt: G.slots.includes(null) ? '금화가 모자라요' : '빈 칸이 없어요', icon: 'ic_skull', t: 0 }); } else if (inR(BTN.up)) doUp(); else if (inR(BTN.sum)) { if (G.slots.includes(null)) doMerc(); else if (canAnyMerge()) autoMerge(); else { G.sel = G.sel ? null : weakMerc(); if (G.sel) pushBanner({ txt: '내보낼 용병을 누르세요', icon: 'ic_merc', t: 0 }); } } else if (inR(BTN.bell)) doSum();
+  else if (G.sel && (() => { const w = toWorld(x, y), m = G.sel; return Math.abs(w.x - CLX(m.x, 66)) < 68 && w.y > m.y - 136 && w.y < m.y - 86; })()) { sellMerc(G.sel); }
   else { const w = toWorld(x, y); { const MB = window.__MG; if (MB && w.x >= MB.x && w.x <= MB.x + MB.w && w.y >= MB.y && w.y <= MB.y + MB.h && canMerge(MB.a, MB.b)) { mergeMerc(MB.a, MB.b); return; } } const m = mercAt(w.x, w.y); if (!m && G.state === 'play') { const k = G.slots.findIndex((s, i) => !s && Math.hypot(w.x - MERC_X[i], w.y - MERC_Y[i] + 8) < 30); if (k >= 0) { if (!doMerc(k)) pushBanner({ txt: '금화가 모자라요', icon: 'ic_skull', t: 0 }); return; } } if (m) G.drag = { m, wx: w.x, wy: w.y, sx: w.x, sy: w.y, moved: false }; else G.sel = null; }
 }
 // 싸움터 좌표(화면 높이에 맞춰 커진 것을 되돌림) · 용병 잡기
@@ -2931,6 +2941,7 @@ function gemPile(cx, cy, n, s) {   // 보석 무더기: 단이 오를수록 많�
 }
 // 버튼 자리(그리기 · 누르기가 같은 함수를 씀)
 function shopLayout() {
+  if (isMonthArt()) { const t = LOB.stab || 'rec'; if (t === 'rec') return [{ k: 'first', card: GSR(6, 203, 566, 349), btn: GSR(24, 464, 250, 70) }, { k: 'free', card: GSR(6, 564, 566, 257), btn: GSR(24, 738, 250, 68) }, { k: 'piggy', card: GSR(6, 830, 566, 272), btn: GSR(24, 1006, 250, 70) }]; if (t === 'gem') return GEMPACK.map((_, i) => { const [x, y0, , yb] = GEMXY(i); return { k: 'gem' + i, card: GSR(x - 141, y0, 282, 285), btn: GSR(x - 118, yb - 29, 236, 58) }; }); if (t === 'pack' && typeof PACKXY === 'function') return PACKXY(); }
   const L = [], tab = LOB.stab || 'rec', S = sideSave(), y0 = SHOP_Y0, y1 = SHOP_Y1(), H = y1 - y0;
   if (tab === 'rec') {
     const h1 = Math.min(230, H * 0.44), h2 = 104, h3 = Math.min(150, H - h1 - h2 - 16);
@@ -2939,20 +2950,66 @@ function shopLayout() {
     L.push({ k: 'piggy', card: { x: 16, y: y0 + h1 + h2 + 16, w: W - 32, h: h3 }, btn: { x: W - 162, y: y0 + h1 + h2 + 16 + h3 - 66, w: 130, h: 48 } });
   } else if (tab === 'gem') {
     const ch = Math.min(170, (H - 16) / 3); GEMPACK.forEach((g, i) => { const x = 16 + (i % 2) * ((W - 32) / 2 + 4), y = y0 + Math.floor(i / 2) * (ch + 8), w = (W - 32) / 2 - 4; L.push({ k: 'gem' + i, card: { x, y, w, h: ch }, btn: { x: x + 22, y: y + ch - 58, w: w - 44, h: 46 } }); });
+  } else if (isMonthArt()) {
+    L.push({ k: 'shop4', card: GSR(6, 204, 566, 330), btn: GSR(24, 450, 254, 70) }, { k: 'shop5', card: GSR(6, 548, 566, 370), btn: GSR(24, 818, 270, 76) });
   } else if (tab === 'month') {
     const ch = Math.min(352, H - 110); [[4, '월정액'], [5, '큰 월정액']].forEach(([si], i) => { const x = 16 + i * ((W - 32) / 2 + 4), w = (W - 32) / 2 - 4; L.push({ k: 'shop' + si, card: { x, y: y0, w, h: ch }, btn: { x: x + 18, y: y0 + ch - 62, w: w - 36, h: 48 } }); });
     L.push({ k: 'passbuy', card: { x: 16, y: y0 + ch + 10, w: W - 32, h: 96 }, btn: { x: W - 182, y: y0 + ch + 10 + 24, w: 150, h: 48 } });
   } else {
-    const rows = [8, 1, 2, 3, 6, 7], rh = Math.min(96, (H - 8) / rows.length - 6); rows.forEach((si, i) => { const y = y0 + i * (rh + 6); L.push({ k: 'shop' + si, card: { x: 16, y, w: W - 32, h: rh }, btn: { x: W - 166, y: y + rh / 2 - 24, w: 134, h: 48 } }); });
+    const rows = [8, 'p', 1, 2, 3, 6, 7], rh = Math.min(96, (H - 8) / rows.length - 6); rows.forEach((si, i) => { const y = y0 + i * (rh + 6); L.push({ k: si === 'p' ? 'passbuy' : 'shop' + si, card: { x: 16, y, w: W - 32, h: rh }, btn: { x: W - 166, y: y + rh / 2 - 24, w: 134, h: 48 } }); });
   }
   return L;
 }
+// [12-22 대표님 「폰트 · 표가 늘 똑같다 · GPT한테 맡겼으면」] 월정액 칸 = 챗GPT가 디자인한 한 장 그림 위에 값 · 글씨만 게임이 얹음(578×1249 자리표)
+const GSP = () => { const k = Math.min(W / 578, HH / 1249); return { k, x: (W - 578 * k) / 2, y: (HH - 1249 * k) / 2 }; };
+const GSR = (x, y, w, h) => { const g = GSP(); return { x: g.x + x * g.k, y: g.y + y * g.k, w: w * g.k, h: h * g.k }; };
+const MTABR = i => GSR(14 + i * 139, 1189, 133, 56), GCLOSE = () => GSR(508, 8, 68, 68);
+const isMonthArt = () => !!IMG['shop_' + (LOB.stab || 'rec')];
+const GEMXY = i => [147 + (i % 2) * 283, [202, 485, 774][i >> 1], [393, 682, 987][i >> 1], [441, 729, 1035][i >> 1]];   // 보석 칸: 가운데 가로 · 카드 위 · 개수 띠 · 값 단추
+let GT0 = null;   // 창 그림 위에 얹을 때 쓰는 자리(없으면 상점 한 장 그림)
+function gText(str, x, y, size, maxw, c0, c1, line, lw, slant) {   // 큰 글씨: 위아래로 색이 흐르는 속 + 바깥 테 + 옅은 그림자(시안의 글씨 모양)
+  const g = GT0 || GSP(); str = tr(str); ctx.save(); ctx.translate(g.x + x * g.k, g.y + y * g.k); ctx.scale(g.k, g.k); if (slant) ctx.transform(1, 0, -0.16, 1, 0, 0);
+  ctx.font = size + 'px ' + GFONT + ',"Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const m = ctx.measureText(str).width; if (m > maxw) ctx.scale(maxw / m, maxw / m);
+  ctx.lineJoin = 'round'; if (line) { ctx.shadowColor = 'rgba(60,30,130,.35)'; ctx.shadowBlur = 7 * g.k; ctx.shadowOffsetY = 3 * g.k; ctx.strokeStyle = line; ctx.lineWidth = lw || 7; ctx.strokeText(str, 0, 0); ctx.shadowColor = 'transparent'; }
+  const q = ctx.createLinearGradient(0, -size / 2, 0, size / 2); q.addColorStop(0, c0); q.addColorStop(1, c1); ctx.fillStyle = q; ctx.fillText(str, 0, 0); ctx.restore();
+}
+const PACKS = ['p', 1, 2, 3, 6, 7], PKC = i => [147 + (i % 2) * 284, [410, 639, 869][i >> 1], [558, 789, 1020][i >> 1], [604.5, 835.5, 1068][i >> 1]];   // 성장 팩 칸: 작은 카드 여섯
+function PACKXY() { return [{ k: 'shop8', card: GSR(6, 188, 566, 215), btn: GSR(24, 343, 236, 50) }].concat(PACKS.map((q, i) => { const [x, y0, , yb] = PKC(i); return { k: q === 'p' ? 'passbuy' : 'shop' + q, card: GSR(x - 141, y0, 282, 224), btn: GSR(x - 118, yb - 25, 236, 50) }; })); }
+function drawPackArt(vio, btn, won) {
+  vio('전설 용병 확정', 146, 238, 38, 230); vio('보석 3,000', 128, 294, 34, 190); btn(won(SHOP[8][1]), 142, 368, 32, 160);
+  PACKS.forEach((q, i) => { const [x, , yt, yb] = PKC(i), P = q === 'p' ? ['성벽 패스', '₩6,500', '30단계 유료 보상 열기'] : SHOP[q]; vio(P[0], x, yt - 11, 25, 230); vio(P[2], x, yt + 12, 20, 240); btn(won(P[1]), x, yb, 27, 160); });
+}
+const GREC = () => GSR(190, 1122, 200, 50);   // 추천 칸 아래 「구매 기록」
+function drawMonthArt() {
+  const tab = LOB.stab || 'rec', I = IMG['shop_' + tab], g = GSP(), S = sideSave(), won = p => p.replace('₩', '') + '원'; if (g.x > 1 || g.y > 1) { const q = Math.max(W / I.width, HH / I.height) * 1.02; ctx.drawImage(I, (W - I.width * q) / 2, (HH - I.height * q) / 2, I.width * q, I.height * q); ctx.fillStyle = 'rgba(236,228,255,.55)'; ctx.fillRect(0, 0, W, HH); }
+  ctx.drawImage(I, g.x, g.y, 578 * g.k, 1249 * g.k);
+  const blue = (t, x, y, z, w) => gText(t, x, y, z, w, '#24409a', '#141f63', '#ffffff', z > 36 ? 8 : 6), vio = (t, x, y, z, w) => gText(t, x, y, z, w, '#6a24c4', '#371079', '#ffffff', z > 36 ? 8 : 6), btn = (t, x, y, z, w, c) => gText(t, x, y, z, w, '#ffffff', '#f6e9ff', c || '#4a10a0', 7);
+  gText({ month: '월정액 상점', rec: '추천 상점', gem: '보석 상점', pack: '성장 팩' }[tab], 290, 120, 43, 190, '#ffffff', '#efe2ff', '#3c1687', 8);
+  if (tab === 'month') {
+    blue('월정액', 116, 244, 44, 130); blue('매일 보석', 112, 304, 27, 120); gText('100', 132, 365, 90, 190, '#38c6ff', '#0b5fd6', '#ffffff', 10, 1); blue('바로 300', 116, 425, 28, 130);
+    vio('큰 월정액', 136, 604, 46, 185); vio('매일 보석', 106, 671, 28, 120); gText('250', 138, 745, 112, 220, '#6a1fe0', '#e01fc0', '#ffffff', 11, 1);
+    btn(won(SHOP[4][1]), 152, 485, 36, 150, '#0a56b8'); btn(won(SHOP[5][1]), 158, 855, 38, 160);
+    vio('공통 혜택', 290, 972, 32, 130); vio('늘 3배속', 113, 1145, 26, 130); vio('광고 없이 보상', 288, 1145, 24, 150); vio('방치 보상 20% 더', 470, 1145, 24, 164);
+  } else if (tab === 'rec') {
+    const left = 5 - S.ad.n, pg = Math.min(PIGGY_MAX, S.piggy || 0);
+    vio('첫 결제 선물', 138, 250, 42, 210); vio('보석', 62, 312, 28, 60); gText('300', 132, 368, 88, 180, '#c02ff0', '#ef2fa8', '#ffffff', 10, 1); vio('용병 1 · 상자 10', 128, 433, 27, 196); btn(won(SHOP[0][1]), 148, 498, 38, 170, '#8a0f80');
+    blue('매일 무료', 122, 610, 40, 170); blue('보석', 60, 668, 28, 60); gText('20', 136, 670, 64, 110, '#38c6ff', '#0b5fd6', '#ffffff', 9, 1); blue('오늘 ' + left + '번 남음', 128, 722, 24, 180); btn(left > 0 ? (adNoAds() ? '무료로 받기' : '광고 보고 받기') : '내일 또 와요', 150, 771, 30, 180, '#0a56b8');
+    vio('저금통', 104, 872, 42, 150); vio(fmt(pg) + ' / ' + fmt(PIGGY_MAX), 150, 930, 32, 220);
+    if (pg > 0) { const r = GSR(33, 973, Math.max(14, 252 * pg / PIGGY_MAX), 15), q = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0); q.addColorStop(0, '#ff7be0'); q.addColorStop(1, '#ffd0fb'); ctx.fillStyle = q; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, r.h / 2); ctx.fill(); }
+    btn('5,900원', 150, 1041, 38, 170); vio('구매 기록 보기', 290, 1147, 26, 190);
+  } else if (tab === 'gem') {
+    GEMPACK.forEach(([n, p], i) => { const [x, y0, yr, yb] = GEMXY(i); gText(n.toLocaleString('ko-KR'), x, yr, 40, 190, '#ffffff', '#ffe3fb', '#5a1fae', 8); btn(won(p), x, yb, 31, 170); if (!(S.gemFirst || {})[i]) gText('첫 2배', x - 82, y0 + 34, 25, 90, '#ffffff', '#ffd9f4', '#c0188e', 7); });
+  } else if (typeof PACKXY === 'function') drawPackArt(vio, btn, won);
+  SHOP_TABS.forEach(([k, nm], i) => { const on = k === tab, x = 80.5 + i * 139; gText(nm, x, 1218, on ? 28 : 24, 126, on ? '#ffffff' : '#5a1fae', on ? '#f3e2ff' : '#371079', on ? '#6a24c4' : '#ffffff', on ? 9 : 6); });
+  gText('시험판 · 결제 꺼짐', 88, 30, 17, 150, '#ffffff', '#ffffff', '#3c1687', 5);
+}
 function drawShop() {
+  if (isMonthArt()) { drawMonthArt(); window.__SHOP = shopLayout().map(it => [it.k, it.card, it.btn]).concat(SHOP_TABS.map((t, i) => ['tab', MTABR(i), MTABR(i)]), [['back', GCLOSE(), GCLOSE()]]); return; }
   const BG = IMG.lobby_shop_bg, S = sideSave(), tab = LOB.stab || 'rec';
   if (BG) { const k = Math.max(W / BG.width, HH / BG.height), bw = BG.width * k, bh = BG.height * k; ctx.drawImage(BG, (W - bw) / 2, HH - bh, bw, bh); }
   pill(0, 'ui_coin', SAVE.gold); pill(0, 'ic_gem', SAVE.gem);
   titleBar('보물 창고', W / 2, 96, 270, 22);
-  SHOP_TABS.forEach(([k, nm], i) => { const r = STAB(i), on = tab === k; img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h); imgC(STAB_IC[k], r.x + (on ? 28 : r.w / 2), r.y + r.h / 2, 34, 34); if (on) fitText(nm, r.x + 62, r.y + r.h / 2 + 1, 15, r.w - 60, '#fff6a0', '#14104a', 'center'); });
+  SHOP_TABS.forEach(([k, nm], i) => { const r = STAB(i), on = tab === k; img(on ? 'ui_tab_on' : 'ui_tab', r.x, r.y, r.w, r.h); imgC(STAB_IC[k], r.x + (on ? 23 : r.w / 2), r.y + r.h / 2, on ? 27 : 34, on ? 27 : 34); if (on) fitText(nm, r.x + 64, r.y + r.h / 2 + 1, 14.5, 52, '#fff6a0', '#14104a', 'center'); });
   for (const it of shopLayout()) {
     const c = it.card, b = it.btn;
     if (it.k === 'first') {
@@ -2978,7 +3035,7 @@ function drawShop() {
       const lines = [['ic_gem', big ? '하루 보석 250' : '하루 보석 100', 1], ['ic_gift', big ? '30일 모두 7,500' : '바로 보석 300', 1], ['bi_ff', '늘 2 · 3배속'], ['ic_chest', '광고 없이 보상'], ['ic_idle', '방치 보상 +20%']];
       lines.forEach(([ic, t, hi], j) => { const y = c.y + 134 + j * 29; imgC(ic, c.x + 30, y, 25, 25); fitText(t, c.x + 49, y + 1, 15, c.w - 62, hi ? '#ffe680' : '#ffffff', '#14104a', 'left'); }); priceBtn(b, p);
     } else if (it.k === 'passbuy') {
-      shopCard(c.x, c.y, c.w, c.h, false); imgC('ic_pass', c.x + 52, c.y + c.h / 2, 60, 60); text('성벽 패스 · 유료 줄', c.x + 96, c.y + 34, 18, '#ffffff', '#14104a', 'left'); fitText('30단계 유료 보상 열기', c.x + 96, c.y + 62, 13.5, b.x - c.x - 104, '#c9f0ff', '#14104a', 'left'); priceBtn(b, '₩6,500');
+      shopCard(c.x, c.y, c.w, c.h, false); imgC('ic_pass', c.x + 44, c.y + c.h / 2, 50, 50); fitText('성벽 패스 · 유료 줄', c.x + 80, c.y + c.h / 2 - 14, 17, b.x - c.x - 88, '#ffffff', '#14104a', 'left'); fitText('30단계 유료 보상 열기', c.x + 80, c.y + c.h / 2 + 14, 13.5, b.x - c.x - 88, '#c9f0ff', '#14104a', 'left'); priceBtn(b, '₩6,500');
     } else if (it.k.startsWith('shop')) {
       const si = +it.k.slice(4), [nm, p, d] = SHOP[si]; shopCard(c.x, c.y, c.w, c.h, false); imgC(si === 8 ? 'ic_crown' : si === 6 ? 'ic_star' : si === 7 ? 'ic_ff' : 'ic_gift', c.x + 44, c.y + c.h / 2, 50, 50);
       text(nm, c.x + 80, c.y + c.h / 2 - 14, 17, '#ffffff', '#14104a', 'left'); fitText(d, c.x + 80, c.y + c.h / 2 + 14, 13.5, b.x - c.x - 88, '#c9f0ff', '#14104a', 'left'); priceBtn(b, p);
@@ -2991,6 +3048,7 @@ function drawShop() {
 }
 function tapShop(x, y) {
   const S = sideSave();
+  if (isMonthArt()) { if (inRect(x, y, GCLOSE())) { LOB.panel = null; playSfx('tap'); return; } for (let i = 0; i < 4; i++) if (inRect(x, y, MTABR(i))) { LOB.stab = SHOP_TABS[i][0]; playSfx('tap'); return; } if ((LOB.stab || 'rec') === 'rec' && inRect(x, y, GREC())) { LOB.panel = 'vip'; playSfx('tap'); return; } for (const it of shopLayout()) if (inRect(x, y, it.k === 'free' ? it.btn : it.card)) { if (it.k === 'free') { if (S.ad.n < 5) adShow('free', () => { S.ad.n++; toast(give(['gem', 20]) + ' 받음'); playSfx('u_gem'); }); else toast('오늘은 다 받았어요'); } else toast('시험판 · 결제 없음'); return; } return; }
   if (inRect(x, y, SHOP_BACK())) { LOB.panel = null; return; }
   if (inRect(x, y, VIPBTN())) { LOB.panel = 'vip'; playSfx('tap'); return; }
   for (let i = 0; i < SHOP_TABS.length; i++) if (inRect(x, y, STAB(i))) { LOB.stab = SHOP_TABS[i][0]; playSfx('tap'); return; }
@@ -3121,8 +3179,14 @@ function adNoAds() { return !!SAVE.noAds || (typeof monthOn === 'function' && mo
 function adShow(k, done) { if (adLeft(k) <= 0) { toast('오늘은 다 봤어요'); return false; } const A = adSave();
   const fin = () => { A.n++; A.k[k] = (A.k[k] || 0) + 1; const T = SAVE.stat || (SAVE.stat = {}); T.ads = (T.ads || 0) + 1; done(); saveNow(); };
   if (adNoAds()) { fin(); playSfx('u_claim'); return true; } ADV.on = { k, t: 0, dur: 3, fin, spd: k === 'spd' }; return true; }
-const ADBOX = () => ({ x: 40, y: HH / 2 - 190, w: W - 80, h: 380 }), ADBTN = () => ({ x: W / 2 - 110, y: HH / 2 + 74, w: 220, h: 58 }), ADNO = () => ({ x: W / 2 - 60, y: HH / 2 + 138, w: 120, h: 34 });   // [12-22 B4] 잘못 눌러도 나갈 길(보상 없음 · 횟수도 안 줄음)
+const ADG = () => ({ k: 372 / 800, x: W / 2 - 186, y: HH / 2 - 292 }), adArt = () => ADV.on && IMG[ADV.on.spd ? 'pop_spd' : 'pop_ad'];   // 챗GPT가 디자인한 창(800×1200 자리표)
+const adR = (x, y, w, h) => { const g = ADG(); return { x: g.x + x * g.k, y: g.y + y * g.k, w: w * g.k, h: h * g.k }; };
+const ADBOX = () => ({ x: 40, y: HH / 2 - 190, w: W - 80, h: 380 }), ADBTN = () => adArt() ? adR(100, 876, 600, 148) : ({ x: W / 2 - 110, y: HH / 2 + 74, w: 220, h: 58 }), ADNO = () => adArt() ? adR(180, 1046, 440, 104) : ({ x: W / 2 - 60, y: HH / 2 + 138, w: 120, h: 34 });   // [12-22 B4] 잘못 눌러도 나갈 길(보상 없음 · 횟수도 안 줄음)
 function drawAd(dt) { const A = ADV.on; if (!A) return; A.t += dt; const b = ADBOX(), left = Math.max(0, Math.ceil(A.dur - A.t));
+  const IA = adArt(); if (IA) { dimBack(); const g = ADG(); ctx.drawImage(IA, g.x, g.y, 800 * g.k, 1200 * g.k); GT0 = g; const vio = (t, y, z) => gText(t, 400, y, z, 670, '#5a1fae', '#371079', '#ffffff', 7);
+    gText(A.spd ? '2배속 ' + SPD_MIN + '분' : '광고 보고 받기', 400, 148, 60, 390, '#ffffff', '#efe2ff', '#3c1687', 10);
+    if (A.spd) { vio('오늘 ' + adLeft('spd') + '번 남음', 690, 46); vio('월정액이면 광고 없이 늘 3배속', 746, 33); } else vio('조금만 보면 보상이 바로 와요', 712, 42); vio('시험판 · 앱 판에서는 진짜 광고가 나와요', 796, 30);
+    gText(left > 0 ? left + '초' : '보상 받기', 400, 950, 64, 420, '#ffffff', '#e4f7ff', '#0a56b8', 11); gText('그만 보기', 400, 1098, 38, 300, '#ffffff', '#f3e8ff', '#5a2ea6', 8); GT0 = null; return; }
   dimBack(); img('pnl_tall', b.x, b.y, b.w, b.h); titleBar(A.spd ? '2배속 ' + SPD_MIN + '분' : '광고 자리', W / 2, b.y + 4, Math.min(264, b.w - 20));
   const s = 1 + 0.04 * Math.sin(A.t * 5); ctx.save(); ctx.translate(W / 2, b.y + 150); ctx.scale(s, s); imgC(A.spd ? 'bi_ff' : 'ic_gift', 0, 0, 110, 110); ctx.restore(); if (A.spd) { fitText('오늘 ' + adLeft('spd') + '번 남음', W / 2, b.y + 82, 17, b.w - 50, '#ffffff', '#14104a', 'center'); fitText('월정액이면 광고 없이 늘 2 · 3배속', W / 2, b.y + 222, 15, b.w - 50, '#ffe680', '#14104a', 'center'); }
   fitText('시험판 · 앱 판에서는 진짜 광고가 나와요', W / 2, b.y + (A.spd ? 248 : 236), 14, b.w - 40, '#c9f0ff', '#14104a', 'center');
