@@ -2,7 +2,7 @@
 <style>@font-face{font-family:G;src:url(../art/font_jua.woff2);font-display:block}html,body{margin:0;height:100%;background:#0a1440;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;margin:0 auto}</style></head><body><canvas id="c"></canvas><script>
 'use strict';
 const cv = document.getElementById('c'), x = cv.getContext('2d'), W = 864; let CW, CH, K, H, BS, BY; const GY = 1215, NAVY = '#0b1246';
-function size() { const d = Math.min(3, devicePixelRatio || 1), h = innerHeight, w = Math.min(innerWidth, h * .62); cv.style.width = w + 'px'; cv.style.height = h + 'px'; CW = cv.width = Math.round(w * d); CH = cv.height = Math.round(h * d); K = CW / W; H = CH / K; BS = Math.max(1, H / 1821); BY = Math.max(H - 1821 * BS, Math.min(0, H * .66 - GY * BS)); }
+function size() { const d = Math.min(3, devicePixelRatio || 1), h = innerHeight, w = Math.min(innerWidth, h * .62); cv.style.width = w + 'px'; cv.style.height = h + 'px'; CW = cv.width = Math.round(w * d); CH = cv.height = Math.round(h * d); K = CW / W; H = CH / K; BS = Math.max(1, H / 1821); BY = Math.max(H - 1821 * BS, Math.min(0, Math.min(H * .66, H - 585) - GY * BS)); }
 addEventListener('resize', size); size();
 const IM = {}; let M, ready = false, loaded = 0; const rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = p => { p = cl(p); return p * p * (3 - 2 * p); };
 const load = (k, u) => new Promise((r, j) => { const i = new Image(); i.onload = () => { IM[k] = i; loaded++; r(); }; i.onerror = j; i.src = u; });
