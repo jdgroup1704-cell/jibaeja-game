@@ -16,7 +16,7 @@ const giveD = (k, n) => { if (k === 'gold') S.gold += n; else if (k === 'dust') 
 const advOk = () => S.best > 5 && (DN.some(d => S.best > d.o && dKey(d.k) > 0) || S.best > 10 && arT() > 0);
 const cIc = (i, X, Y, s) => i === 0 ? dia(X, Y, s * .42, DUC) : i === 1 ? dia(X, Y, s * .42) : ic(i, X, Y, s);
 function unD() { if (G.back !== undefined) { S.st = G.back; G.back = undefined; } G.dun = null; }
-function goD(D, st, n) { unD(); const b = S.st; start(st); G.back = b; G.dun = D; G.wave = 4 - n; G.dealt = 0; G.msg = null; say(D.t, 1.3, YE); }
+function goD(D, st, n) { unD(); const b = S.st; start(st); G.back = b; G.dun = D; G.nw = 4; G.srv = 0; G.wave = 4 - n; G.dealt = 0; G.msg = null; say(D.t, 1.3, YE); }
 function dunGo(k) { const d = DN.find(d => d.k === k), lv = dLv(k); if (dKey(k) <= 0) return snd('no', .3), toast('오늘 열쇠를 다 썼어요. 내일 두 개가 와요'); UI.s = ''; UI.p = ''; snd('tap', .4); goD({ k, lv, p: d.p, t: d.n + ' ' + lv + '단계' }, dSt(lv), k === 'dia' || k === 'ally' ? 1 : k === 'relic' ? 2 : 3); }
 function sweep(k) { const lv = S.dn[k] || 0; if (!lv) return snd('no', .3), toast('한 번 깨면 바로 받을 수 있어요'); if (dKey(k) <= 0) return snd('no', .3), toast('오늘 열쇠를 다 썼어요'); dkD()[k] = (S.dk[k] || 0) + 1; const n = dRw(k, lv); giveD(k, n); save(); snd('coin', .5); UI.flash = .5; toast(DN.find(d => d.k === k).r + ' ' + fmt(n) + '을 받았어요'); }
 function towGo() { const f = (S.tw || 0) + 1; if (f > TMX) return toast('탑 꼭대기에 올랐어요!'); UI.s = ''; UI.p = ''; snd('tap', .4); goD({ k: 'tower', lv: f, p: 5, t: '끝없는 탑 ' + f + '층' }, tSt(f), 2); }
