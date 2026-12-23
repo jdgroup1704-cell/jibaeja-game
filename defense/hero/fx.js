@@ -1,4 +1,5 @@
 'use strict';
+const bossPic = id => J.boss[id] ? [IM.boss, ...J.boss[id]] : [IM['m_' + id], 0, 384 * (id === 'drag' ? 1 : 1), 552, 384];
 /* 모든 효과의 공통 규칙: 흰 심지 → 밝은 색 → 진한 색 → 남색 테. 큰 것은 불기둥과 완벽 맞받기 때만 */
 const FN = ['ice', 'bolt', 'fire'], FC = ['#6fdcff', '#ffe14a', '#ff8a2c'], FD = ['#1f8fe8', '#f0a000', '#e0321c'];
 let GLOW = {}; const glow = c => GLOW[c] || (GLOW[c] = mk(128, 128, g => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.22, c); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }));
@@ -34,7 +35,7 @@ function drawCut(dt) {
 }
 /* 보스 등장: 붉은 띠와 큰 얼굴 */
 function drawBossIn(dt) {
-  const c = G.bossIn; if (!c || G.pause) return; c.t += dt; const L = 1.35, t = c.t; if (t > L) { G.bossIn = null; return; } const a = ease(t / .12) * ease((L - t) / .16), Y = H * .36, h = 400 * a, k = .08, [sx, sy, sw, sh] = J.boss[c.id], sl_ = (1 - ease(t / .2)) * 620 - t * 40; x.save(); x.translate(W / 2, Y); x.transform(1, k, 0, 1, 0, 0); x.fillStyle = NAVY; x.fillRect(-W, -h / 2 - 16, W * 2, h + 32); x.fillStyle = '#fff'; x.fillRect(-W, -h / 2 - 7, W * 2, h + 14); x.beginPath(); x.rect(-W, -h / 2, W * 2, h); x.clip(); x.fillStyle = '#a80f2e'; x.fillRect(-W, -h / 2, W * 2, h);
-  for (let i = 0; i < 13; i++) { const y = -200 + i * 32, X = -W * 1.6 + ((t * 2600 + i * 431) % (W * 3)), w = 300 + i * 83 % 320, z = 6 + i % 3 * 6; x.fillStyle = i % 4 ? '#e8304a' : '#ff8a7a'; x.beginPath(); x.moveTo(X, y); x.lineTo(X + w, y - z / 2); x.lineTo(X + w * 1.15, y); x.lineTo(X + w, y + z / 2); x.fill(); } const z = 1 + .06 * Math.sin(t * 9); x.drawImage(IM.boss, sx, sy, sw, sh, 180 - sw * z / 2 + sl_, -sh * z / 2 + 14, sw * z, sh * z); x.restore();
+  const c = G.bossIn; if (!c || G.pause) return; c.t += dt; const L = 1.35, t = c.t; if (t > L) { G.bossIn = null; return; } const a = ease(t / .12) * ease((L - t) / .16), Y = H * .36, h = 400 * a, k = .08, [bi, sx, sy, sw, sh] = bossPic(c.id), sl_ = (1 - ease(t / .2)) * 620 - t * 40; x.save(); x.translate(W / 2, Y); x.transform(1, k, 0, 1, 0, 0); x.fillStyle = NAVY; x.fillRect(-W, -h / 2 - 16, W * 2, h + 32); x.fillStyle = '#fff'; x.fillRect(-W, -h / 2 - 7, W * 2, h + 14); x.beginPath(); x.rect(-W, -h / 2, W * 2, h); x.clip(); x.fillStyle = '#a80f2e'; x.fillRect(-W, -h / 2, W * 2, h);
+  for (let i = 0; i < 13; i++) { const y = -200 + i * 32, X = -W * 1.6 + ((t * 2600 + i * 431) % (W * 3)), w = 300 + i * 83 % 320, z = 6 + i % 3 * 6; x.fillStyle = i % 4 ? '#e8304a' : '#ff8a7a'; x.beginPath(); x.moveTo(X, y); x.lineTo(X + w, y - z / 2); x.lineTo(X + w * 1.15, y); x.lineTo(X + w, y + z / 2); x.fill(); } const z = 1 + .06 * Math.sin(t * 9); x.drawImage(bi, sx, sy, sw, sh, 180 - sw * z / 2 + sl_, -sh * z / 2 + 14, sw * z, sh * z); x.restore();
   x.save(); x.translate(W * .27 - (1 - ease((t - .08) / .2)) * 460, Y + 40); x.transform(1, k, -.1, 1, 0, 0); x.globalAlpha = a; tb('보스 등장', 0, -62, 46, YE); tb(c.n, 0, 14, 88, '#fff', 'center', 400); x.restore(); x.globalAlpha = 1;
 }
