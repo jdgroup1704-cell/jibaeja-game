@@ -18,6 +18,7 @@ function drawA(i) {
 const PW_ = ['#7fdcff', '#ffe14a', '#ff9a3c'];
 function drawP() {
   for (const q of P.trail) { x.save(); x.translate(q.X, q.Y); kn(q.s, q.f, WH[q.s], Math.min(1, q.l / .16) * .4); x.restore(); } x.globalAlpha = 1; shadow(P.X + (P.an === 'slash' && P.f > 14 && P.f < 26 ? 32 : 4), P.Y - 1, 86, .32);
+  if (slT() >= 2) { const c = GLC[glS()], a = Math.min(1.3, .7 + slT() % 40 / 60), r = 225 + 10 * Math.sin(G.t * 5); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a * .75; x.drawImage(glow(c), P.X + 10 - r, P.Y - 110 - r, r * 2, r * 2); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; for (let i = 0; i < 4 + glS() * 2; i++) { const q = (G.t * .8 + i * .37) % 1, X = P.X + 8 + Math.sin(i * 2.4 + G.t) * 84, Y = P.Y - 10 - q * 230, s = (7 + i % 3 * 3) * (1 - q * .7); x.fillStyle = NAVY; for (const k of [1.5, 1]) { x.beginPath(); x.moveTo(X, Y - s * 1.6 * k); x.lineTo(X + s * .8 * k, Y); x.lineTo(X, Y + s * 1.6 * k); x.lineTo(X - s * .8 * k, Y); x.fill(); x.fillStyle = c; } } }
   if (G.ch) { const r = 110 + G.ch * 46 + 10 * Math.sin(G.t * 9); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .3 + .2 * G.ch; x.drawImage(glow(FC[G.ce]), P.X + 18 - r, P.Y - 116 - r, r * 2, r * 2); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
   x.save(); x.translate(P.X - (P.hurt > 0 ? P.hurt * 70 : 0), P.Y + P.jy); x.transform(1, 0, P.hurt * .4, 1, 0, 0); kn(P.an || 'idle', P.f); if (P.hurt > .14) { x.globalCompositeOperation = 'lighter'; kn(P.an || 'idle', P.f, 0, .28); } x.restore(); x.globalAlpha = 1;
   if (P.sh > 0) { x.strokeStyle = '#8fd0ff'; x.lineWidth = 7; x.globalAlpha = .7; x.beginPath(); x.ellipse(P.X, P.Y - 102, 124, 140, 0, 0, 7); x.stroke(); x.globalAlpha = 1; }
@@ -90,6 +91,8 @@ function loading(dt) { UI.t += dt; x.setTransform(K, 0, 0, K, 0, 0); x.fillStyle
 const xy = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }, inr = (h, X, Y, m = 0) => X > h[0] - m && X < h[0] + h[2] + m && Y > h[1] - m && Y < h[1] + h[3] + m;
 cv.addEventListener('pointerdown', e => { audio(); if (!ready) return; const [X, Y] = xy(e); for (let i = HIT.length - 1; i >= 0; i--) { const h = HIT[i]; if (inr(h, X, Y)) { PR = h[5]; if (!h[6]) h[4](); break; } } });
 addEventListener('pointerup', e => { const p = PR; PR = null; if (typeof p !== 'string') return; const [X, Y] = xy(e), h = HIT.find(h => h[5] === p); if (h && inr(h, X, Y, 24)) h[4](); }); addEventListener('pointercancel', () => PR = null);
+/* 자판이 열리자마자 닫히지 않게: 손을 뗀 뒤 따라오는 가짜 마우스 누르기를 막고 다시 잡는다 */
+cv.addEventListener('touchend', e => { e.preventDefault(); if (TY && KB) KB.focus(); }, { passive: false }); cv.addEventListener('mousedown', e => { if (TY) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); showPause(); if (AC) AC.suspend(); bgm(bgk); } else if (AC) { AC.resume(); bgm(bgk); } });
 let last = 0; function frame(n) { requestAnimationFrame(frame); if (typeof UI === 'undefined') return; const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; render(dt); }
 const TOT = 6 + MN.length + XN.length;
