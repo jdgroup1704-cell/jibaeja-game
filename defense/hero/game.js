@@ -5,7 +5,7 @@ function size() { if (typeof TY !== 'undefined' && TY && CW) return; const h = i
 addEventListener('resize', size); size();
 const IM = {}; let M, MB, ready = false, loaded = 0; const rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = p => { p = cl(p); return p * p * (3 - 2 * p); }, pick = a => a[Math.random() * a.length | 0];
 const fmt = n => n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e5 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
-const load = (k, u) => new Promise((r, j) => { const i = new Image(); i.onload = () => { IM[k] = i; loaded++; r(); }; i.onerror = j; i.src = u; });
+const VER = (document.currentScript.src.match(/\?v=\d+/) || [''])[0], load = (k, u, t = 0) => new Promise((r, j) => { const i = new Image(); i.onload = () => { IM[k] = i; loaded++; r(); }; i.onerror = () => t > 5 ? j() : setTimeout(() => load(k, u, t + 1).then(r, j), 500 + 700 * t); i.src = u + VER; });
 const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
 let WH = {}, GOLDS = null; const MN = ['slime', 'gobl', 'skel', 'bow', 'bat', 'dino', 'knight', 'golem', 'reap', 'spider', 'drag', 'grif'], XN = ['x_coin', 'fx_ice', 'fx_bolt', 'fx_fire', 'fx_bits', 'a_ice', 'a_bolt', 'a_fire', 'a_run', 'cut', 'boss', 'big'];
 
@@ -20,7 +20,7 @@ const PW = {
 const MNAME = { slime: '슬라임', bat: '박쥐', gobl: '고블린', bow: '해골 궁수', skel: '해골 병사', dino: '불 공룡', knight: '검은 기사', golem: '용암 거인', reap: '저승사자', spider: '대왕 거미', drag: '수정 용', grif: '그리핀 왕' };
 const EL = [{ n: '얼음', c: '#58c8ff', v: '쌓기' }, { n: '번개', c: '#ffd93b', v: '깨우기' }, { n: '불', c: '#ff6a3c', v: '터뜨리기' }];
 const RG = [{ n: '옛 성터', bg: 'bg', boss: 'spider', pool: [['slime', 'slime', 'bat', 'gobl'], ['gobl', 'bat', 'bow', 'slime'], ['bow', 'gobl', 'skel', 'bat']], cap: ['gobl', 'bow', 'bat', 'skel'] }, { n: '얼음 숲', bg: 'bg2', boss: 'reap', pool: [['bat', 'skel', 'slime', 'bow'], ['skel', 'knight', 'bat', 'bow'], ['knight', 'skel', 'bow', 'bat']], cap: ['skel', 'knight', 'bow', 'bat'] }, { n: '불의 땅', bg: 'bg3', boss: 'golem', pool: [['dino', 'gobl', 'bat', 'dino'], ['dino', 'knight', 'skel', 'gobl'], ['knight', 'dino', 'bow', 'skel']], cap: ['dino', 'knight', 'skel', 'gobl'] }, { n: '별빛 동굴', bg: 'bg4', boss: 'drag', pool: [['bat', 'slime', 'bat', 'skel'], ['skel', 'bow', 'bat', 'knight'], ['knight', 'bat', 'dino', 'bow']], cap: ['bow', 'skel', 'knight', 'dino'] }, { n: '하늘성', bg: 'bg5', boss: 'grif', pool: [['bow', 'bat', 'knight', 'gobl'], ['knight', 'bow', 'dino', 'bat'], ['knight', 'dino', 'skel', 'bow']], cap: ['knight', 'dino', 'bow', 'skel'] }];
-const RN = st => Math.floor((st - 1) / 10), RI = st => RN(st) % RG.length, SN_ = st => (RN(st) + 1) + '-' + ((st - 1) % 10 + 1);
+const RN = st => Math.floor((st - 1) / 10), RI = st => RN(st) % RG.length, HARD = ['', '악몽 ', '지옥 ', '심연 ', '끝없는 '], hardN = st => HARD[Math.min(4, (st - 1) / 50 | 0)], SN_ = st => (RN(st) + 1) + '-' + ((st - 1) % 10 + 1);
 
 /* ── 저장과 키우기 ── */
 const KEY = 'hero2d_1'; const S0 = () => ({ st: 1, best: 1, gold: 0, up: { atk: 0, hp: 0, crit: 0, sk: 0 }, dex: {}, eq: [null, null, null, null], bag: [], auto: 0, snd: 1, last: Date.now(), tut: 0, look: 0, gift: '', dia: 300, dust: 0, gn: 0, gp: 0, gq: 0, gf: '', sl: [0, 0, 0, 0], pity: 0, seen: {}, plays: 0 });
