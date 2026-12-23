@@ -32,3 +32,9 @@ function drawCut(dt) {
   x.globalCompositeOperation = 'lighter'; x.globalAlpha = .7; x.drawImage(glow(FC[c.i]), -W * .62 + slide, -330, 660, 660); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; const z = [1.08, 1.12, 1.02][c.i]; x.drawImage(IM.cut, sx, sy, sw, sh, -W * .56 + slide, [-250, -230, -200][c.i], sw * z, sh * z); x.restore();
   x.save(); x.translate(W * .7 + (1 - ease((t - .06) / .16)) * 420, Y + 74); x.transform(1, k, -.12, 1, 0, 0); x.globalAlpha = a; tb(c.n, 0, 0, 92, '#fff', 'center', 440); x.restore(); x.globalAlpha = 1;
 }
+/* 보스 등장: 붉은 띠와 큰 얼굴 */
+function drawBossIn(dt) {
+  const c = G.bossIn; if (!c || G.pause) return; c.t += dt; const L = 1.35, t = c.t; if (t > L) { G.bossIn = null; return; } const a = ease(t / .12) * ease((L - t) / .16), Y = H * .36, h = 400 * a, k = .08, [sx, sy, sw, sh] = J.boss[c.id], sl_ = (1 - ease(t / .2)) * 620 - t * 40; x.save(); x.translate(W / 2, Y); x.transform(1, k, 0, 1, 0, 0); x.fillStyle = NAVY; x.fillRect(-W, -h / 2 - 16, W * 2, h + 32); x.fillStyle = '#fff'; x.fillRect(-W, -h / 2 - 7, W * 2, h + 14); x.beginPath(); x.rect(-W, -h / 2, W * 2, h); x.clip(); x.fillStyle = '#a80f2e'; x.fillRect(-W, -h / 2, W * 2, h);
+  for (let i = 0; i < 13; i++) { const y = -200 + i * 32, X = -W * 1.6 + ((t * 2600 + i * 431) % (W * 3)), w = 300 + i * 83 % 320, z = 6 + i % 3 * 6; x.fillStyle = i % 4 ? '#e8304a' : '#ff8a7a'; x.beginPath(); x.moveTo(X, y); x.lineTo(X + w, y - z / 2); x.lineTo(X + w * 1.15, y); x.lineTo(X + w, y + z / 2); x.fill(); } const z = 1 + .06 * Math.sin(t * 9); x.drawImage(IM.boss, sx, sy, sw, sh, 180 - sw * z / 2 + sl_, -sh * z / 2 + 14, sw * z, sh * z); x.restore();
+  x.save(); x.translate(W * .27 - (1 - ease((t - .08) / .2)) * 460, Y + 40); x.transform(1, k, -.1, 1, 0, 0); x.globalAlpha = a; tb('보스 등장', 0, -62, 46, YE); tb(c.n, 0, 14, 88, '#fff', 'center', 400); x.restore(); x.globalAlpha = 1;
+}
