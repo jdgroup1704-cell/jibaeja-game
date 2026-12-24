@@ -62,7 +62,7 @@ function skRow(Y, sg) {
     if (s.id >= 0) skIc(s.id, X, Y, r, lk); else gd('round', X - r, Y - r, r * 2, r * 2);
     if (lk) { ic('lock', X, Y - 6, 50); if (i < slN() && s.id < 0) dot(X + 34, Y - 34); } else if (s.t > 0 && !q) { x.fillStyle = 'rgba(8,14,60,.74)'; x.beginPath(); x.moveTo(X, Y); x.arc(X, Y, r * .84, -Math.PI / 2, -Math.PI / 2 + 6.2832 * Math.min(1, s.t / s.cd)); x.fill(); tx(s.t > 9.9 ? Math.ceil(s.t) + '' : s.t.toFixed(1), X, Y + 2, 40, '#fff'); }
     if (web) { x.strokeStyle = '#fff'; x.lineWidth = 5; for (const rr of [18, 36, 52]) { x.beginPath(); for (let k = 0; k <= 8; k++) x.lineTo(X + Math.cos(k * .785) * rr, Y + Math.sin(k * .785) * rr); x.stroke(); } for (let k = 0; k < 8; k++) { x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(k * .785) * 54, Y + Math.sin(k * .785) * 54); x.stroke(); } }
-    tl(lk ? lk : s.n, X, Y + 78, 23, lk ? '#aebde6' : '#fff', 'center', 140); HIT.push([X - 66, Y - 62, 132, 146, () => skill(i), i]); }
+    sl('pill', X - 71, Y + 58, 142, 42); tl(lk ? lk : s.n, X, Y + 80, 29, lk ? '#aebde6' : '#fff', 'center', 126); HIT.push([X - 66, Y - 62, 132, 146, () => skill(i), i]); }
 }
 /* ── 멈추지 않는 사냥 ── */
 const HN = () => !G.dun && !G.trial, NVH = 158;
@@ -78,15 +78,15 @@ function showWin(st, first, it, o, up, jn, dp) {
 /* 지면 한 판 앞에서 금화를 모으며 저절로 다시 도전한다 */
 function showLose() { const st = S.st; S.fw = C.pw; S.nofw = 0; S.fm = Math.max(1, st - 1 - (kd(st - 1 || 1) === 'S' ? 1 : 0)); save(); G.hz = 1.1; const mis = S.tm && gdTeam(st).some(id => !S.tm.includes(id)); if (mis) S.gdH = st; whySet(); toast(S.why ? whyT()[0] : mis ? '친구를 바꾸면 이길 수 있어요. 추천을 눌러 봐요' : canUp() ? '금화로 강화하면 뚫을 수 있어요!' : '조금 더 강해져서 다시 도전해요'); }
 function huntNext() { if (S.blQ && !UI.s) blPick(pick(S.blQ), 1); const p = UI.p, s = UI.s, w = UI.w, t = UI.t; start(huntSt()); UI.p = p; UI.s = s; UI.w = w; UI.t = t; }
-function huntT(dt) { if (G.dr && (G.dr.t -= dt) <= 0) G.dr = null; if (G.hz > 0 && (G.hz -= dt) <= 0) huntNext(); if (G.vul > 0) G.vul -= dt; if (G.loot && (G.loot.t += dt) > 2.6) G.loot = null; if (G.rx && (G.rx.t -= dt) <= 0) G.rx = null; }
+function huntT(dt) { if (G.dr && (G.dr.t -= dt) <= 0) G.dr = null; if (G.hz > 0 && (G.hz -= dt) <= 0) huntNext(); if (G.vul > 0) G.vul -= dt; holdT(); if (G.loot && (G.loot.t += dt * holdK(G.loot)) > 2.6) G.loot = null; if (G.rx && (G.rx.t -= dt) <= 0) G.rx = null; }
 const pageOn = () => !!UI.p;
 /* 싸움 화면 위와 둘레 */
 function huntHud(T, by) {
   topBar(T); const st = CUR(), Y = T + 134; ic('k' + kd(st), 52, Y + 14, 62); tb(SN_(st), 92, Y, 40, YE, 'left'); const w0 = x.measureText(SN_(st)).width; tb(KDN[kd(st)][0], 104 + w0, Y + 2, 32, '#fff', 'left', 260); tl(hardN(st) + RG[RI(st)].n + '  지도 ▶', W - 122, Y + 2, 26, '#dbe8ff', 'right');
   HIT.push([20, Y - 34, W - 150, 84, () => { snd('tap', .4); UI.p = 'castle'; UI.cs = S.st; UI.t = 0; }, 'stg', 1]);
   const nw = G.nw || 4, X = 96, w = W - 230, p = G.prog; bar(X, Y + 30, w, 15, p, p, '#7fe9ff', '#1fa8e8'); for (let i = 1; i < nw; i++) { x.globalAlpha = p >= i / nw - .01 ? 1 : .45; ic('badge', X + w * i / nw, Y + 38, 28); x.globalAlpha = 1; }
-  sideH('spd', null, SPN_[spI()], W - 62, Y + 20, 0, () => { S.spd = (spI() + 1) % 3; save(); });
-  const L = [['day', 'gift', '할 일', dqOk(), () => pg('day')], ['job', 'sk', '전직', jobT() && !S.job, () => pg('job')]], R = [['ban', 'kB', '시련', trLeft() > 0 && S.best > 3, lk4(() => { CP.tab = 'tr'; pg('comp'); })], ['rel', 'r10', '순위', 0, lk4(() => { CP.tab = 'rk'; pg('comp'); cpLoad(1); })], ['cht', talk, '채팅', 0, lk4(() => { CP.tab = 'ch'; pg('comp'); cpLoad(1); })], ['fst', 'gold', '금화', !fqD().n, () => open('fast')]];
+  sideH('spd', null, SPN_[spI()], W - 62, Y + 20, 0, spTog);
+  const an = S.best > 1 ? allCan() : 0, L = [an ? ['day', 'gift', '받기 ' + an, 1, allGet] : ['day', 'gift', '할 일', dqOk(), () => pg('day')], ['job', 'sk', '전직', jobT() && !S.job, () => pg('job')]], R = [['ban', 'kB', '시련', trLeft() > 0 && S.best > 3, lk4(() => { CP.tab = 'tr'; pg('comp'); })], ['rel', 'r10', '순위', 0, lk4(() => { CP.tab = 'rk'; pg('comp'); cpLoad(1); })], ['cht', talk, '채팅', 0, lk4(() => { CP.tab = 'ch'; pg('comp'); cpLoad(1); })], ['fst', 'gold', '금화', !fqD().n, () => open('fast')]];
   if (S.best > 5) L.push(['wld', r => x.drawImage(icon(wtD().id), -r * .8, -r * .8, r * 1.6, r * 1.6), '사건', 0, () => open('wild')]);
   L.push(['tip', 'up', '추천', tipHot(), () => open('tips')]);
   const y0 = T + 330, g = Math.min(116, (by - 250 - y0) / 3); L.forEach((q, i) => sideH(q[0], q[1], q[2], 50, y0 + i * g, q[3], q[4])); R.forEach((q, i) => sideH(q[0], q[1], q[2], W - 50, y0 + i * g, q[3], q[4]));
@@ -96,7 +96,7 @@ function huntHud(T, by) {
   growHud();
 }
 const pg = p => { UI.p = p; UI.t = 0; }, lk4 = f => () => S.best <= 3 ? (snd('no', .3), toast('1-3 을 깨면 열려요')) : f();
-function sideH(id, i, n, X, Y, d, f) { const r = 38; at(X, Y, PR === id ? .88 : 1, () => { if (i === null) { sl('pill', -56, -30, 112, 60); tb(n, 0, 1, 28, spI() ? YE : '#fff', 'center', 90); } else { gd('round', -r, -r, r * 2, r * 2); if (typeof i === 'string') ic(i, 0, 0, r * 1.22); else i(r); tb(n, 0, r + 14, 23, '#fff', 'center', 92); } }); if (d) dot(X + 28, Y - 28); HIT.push([X - 52, Y - 44, 104, 102, () => { snd('tap', .4); f(); }, id, 1]); }
+function sideH(id, i, n, X, Y, d, f) { const r = 38; at(X, Y, PR === id ? .88 : 1, () => { if (i === null) { sl('pill', -56, -30, 112, 60); tb(n, 0, 1, 28, spI() ? YE : '#fff', 'center', 90); } else { gd('round', -r, -r, r * 2, r * 2); if (typeof i === 'string') ic(i, 0, 0, r * 1.22); else i(r); tb(n, 0, r + 15, 27, '#fff', 'center', 100); } }); if (d) dot(X + 28, Y - 28); HIT.push([X - 52, Y - 44, 104, 102, () => { snd('tap', .4); f(); }, id, 1]); }
 /* ── 기술 화면 ── */
 function scSkill(T) {
   scene(.4); const y0 = head('기술', T), N = H - 196; setBtn(T); cur('r9', S.sp, W - 198, y0 - 34); tl('색이 다른 기술을 이어 쓰면 터져요. 빛날 때 직접 누르면 더 세요', 24, y0 - 2, 27, SKY, 'left', 620);

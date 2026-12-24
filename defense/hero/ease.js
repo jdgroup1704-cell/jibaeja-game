@@ -16,7 +16,7 @@ const setBtn = T => rb('sets', 'p_set', W - 64, T + 140, 42, () => { snd('tap', 
 const amgOn = () => S.amg !== 0;
 function autoMerge() {
   if (!amgOn() || !mrgN()) return 0; const out = mergeRun(), b = out.slice().sort((a, c) => c.g - a.g)[0]; calc();
-  if (b && (b.g >= 4 || b.up) && !(G.loot && G.loot.it.g >= b.g)) G.loot = { it: b, t: 0, up: b.up, mg: 1 }; return out.length;
+  if (b && (b.g >= 4 || b.up) && !(G.loot && G.loot.it.g >= b.g)) { const v = { it: b, t: 0, up: b.up, mg: 1 }; if (!hold('loot', v, GR[b.g].n + ' 장비로 합쳤어요')) G.loot = v; } return out.length;
 }
 function amgTog() { S.amg = amgOn() ? 0 : 1; save(); snd('tap', .4); if (amgOn()) { const n = mrgN() ? mergeRun().length : 0; calc(); save(); toast(n ? '저절로 합성을 켰어요. 바로 ' + n + '번 합쳤어요' : '같은 등급 셋이 모이면 저절로 합쳐요'); } else toast('이제 「모두 합성」을 눌러야 합쳐져요'); }
 
@@ -42,3 +42,19 @@ function easeSheets() {
     });
   }, [['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]);
 }
+/* ── 싸우는 동안에는 큰 알림을 미룬다 (12-24 19:35 챗GPT와 상의: 「싸움 한가운데의 획득 창이 캐릭터와 적의 공격을 가린다. 가장 먼저 없앨 것」) ──
+   싸우는 중에 얻은 것은 위 한 줄(알림 글)로만 알리고, 큰 카드는 그 판의 마지막 파도를 깬 뒤에 보여 준다. 좋은 것일수록 먼저, 한 판에 둘까지 */
+const busyF = () => G.st === 'fight' && stg() && alive().length > 0, HQP = { nm: 3, got: 2, loot: 1 };
+let HQ = [];
+function hold(k, v, tx) { if (!busyF()) return 0; HQ.push([k, v]); if (UI.p || UI.s) return 1; if (UI.ts && UI.ts.h && UI.ts.l > 1.2 && (UI.ts.t + tx).length < 30) UI.ts = { t: UI.ts.t + ', ' + tx, l: 1.9, h: 1 }; else { toast(tx); if (UI.ts) UI.ts.h = 1; } return 1; }
+function holdT() {
+  if (!HQ.length || busyF() || G.loot || G.got || G.nm || G.cut || G.ban || UI.s || !(G.st === 'clear' && G.wave >= G.nw || G.st === 'home' || !stg())) return;
+  if (!HQ.srt) { HQ.sort((a, b) => HQP[b[0]] - HQP[a[0]] || ((b[1].it || {}).g || 0) - ((a[1].it || {}).g || 0)); const L = [], seen = {}; HQ.forEach(q => { if (!seen[q[0]] && L.length < 2) { seen[q[0]] = 1; L.push(q); } }); HQ = L; HQ.srt = 1; }
+  const [k, v] = HQ.shift(); v.t = 0; v.q = 1; G[k] = v; if (!HQ.length) HQ = [];
+}
+const holdK = v => v && v.q && busyF() ? 4 : 1;   // 미뤄서 보여 준 카드는 다음 싸움이 시작되면 얼른 닫힌다
+/* ── 싸움 화면에서 한 번에 모두 받기 (12-24 19:18 「일괄받기도 없고」, 챗GPT: 「받을 보상 모두 받기 단추 하나」) ──
+   할 일(선물 포함), 업적, 기금 공짜 줄, 28일 여정. 던전 바로 받기는 열쇠를 쓰는 것이라 여기서는 안 건드린다(모험 화면의 단추로) */
+const allL = () => [[dqCan(), dqAll], [achCan(), achAll], [fndDot(), fndAll], [jrOk(), jrGet]], allCan = () => allL().filter(q => q[0]).length;
+function allGet() { const L = allL().filter(q => q[0]); if (!L.length) return snd('no', .3), toast('지금 받을 것이 없어요'); const g0 = S.gold, d0 = S.dia; L.forEach(q => q[1]()); UI.flash = .5; save(); toast('모두 받았어요.' + (S.gold > g0 ? ' 금화 ' + fmt(S.gold - g0) : '') + (S.dia > d0 ? ' 다이아 ' + fmt(S.dia - d0) : '')); }
+

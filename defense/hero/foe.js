@@ -7,21 +7,22 @@
    재는 도구: kit/fix.py(같은 상태로 판 종류마다) · kit/real.py(정직하게 키운 상태로 이어 찍기). 값을 바꾸면 둘 다 다시 */
 
 /* 몬스터 기술이 깎는 체력 비율: 보통, 정예, 대장, 보스의 작은 기술 */
-let FKP = [.068, .082, .095, .07], FKW = st => st < 10 ? 1 : .8, BKC = [5, 6.5], BTH = [.88, .62, .36], FCD = .55, FGO = .5;
+let FKP = [.068, .082, .095, .07], FKW = st => st < 10 ? 1 : .92, FKC = st => st < 10 ? .5 : .4, BKC = [5, 6.5], BTH = [.88, .62, .36], FCD = .55, FGO = .5;
 /* 몬스터 기술은 색마다 다른 탈을 남긴다(4판부터). 얼음 [몇 초, 베는 속도 배] · 번개 [글씨가 떠 있는 초, 기술이 늦어지는 초] · 불 [몇 초, 반 초마다 닳는 체력 비율]
    근거(12-24 조사): Capybara Go 의 불붙음과 독은 시간에 걸쳐 닳고 기술 피해 줄임으로 못 막는다 · Archero 2 의 미라는 저주로 공격을 약하게 한다 */
 let AIL = [[2.6, .6], [1.3, 1.5], [3, .009]];
-const AILN = ['얼었다!', '감전!', '불붙었다!'], AILS = ['얼음: 느려짐', '감전: 기술 늦음', '불: 계속 닳음'], foeEl = m => (MS[m.id] || MS.slime)[2];
+const AILN = ['얼어붙었다!', '감전됐다!', '불이 붙었다!'], AILS = ['얼음: 느려짐', '감전: 기술 늦음', '불: 계속 닳음'], foeEl = m => (MS[m.id] || MS.slime)[2];
 function ailSet(e, m) {
   if (!stg() || S.st < 4 || P.hp <= 0) return; G.ailN = (G.ailN || 0) + 1; const L = AIL[e][0];
   if (e === 1) SK.forEach(s => { if (s && s.id >= 0) s.t = Math.max(s.t, 0) + AIL[1][1]; });
-  G.ail = { k: e, t: L, L, nt: .5, bt: 0, pc: AIL[2][1] * fkR(S.st), m }; FX = FX.filter(f => f.k !== 'frzme'); if (!e) FX.push({ k: 'frzme', l: L, m: L }); if (!(G.t < (G.ailT || 0))) { G.ailT = G.t + .7; FX.push({ k: 'txt', t: AILN[e], X: P.X, Y: P.Y - 262, c: FC[e], l: 1, m: 1 }); } cel(FN[e], P.X, P.Y + 12, 190, { l: .5 }); snd(['ice', 'bolt', 'boom'][e], .3, 1.2);
+  G.ail = { k: e, t: L, L, nt: .5, bt: 0, pc: AIL[2][1] * fkR(S.st), m }; FX = FX.filter(f => f.k !== 'frzme'); if (!e) FX.push({ k: 'frzme', l: L, m: L }); if (!(G.t < (G.ailT || 0))) { G.ailT = G.t + .7; G.ail.sy = 1; } cel(FN[e], P.X, P.Y + 12, 190, { l: .5 }); snd(['ice', 'bolt', 'boom'][e], .3, 1.2);
 }
 const ailK = () => G.ail && G.ail.k === 0 ? AIL[0][1] : 1;
 function ailTick(dt) { const a = G.ail; if (!a) return; if ((a.t -= dt) <= 0 || G.st !== 'fight' && G.st !== 'come' && G.st !== 'run') { G.ail = null; return; } if ((a.bt -= dt) <= 0) { a.bt = a.k === 2 ? .34 : .42; if (a.k === 2) cel('fire', P.X + rnd(-34, 34), P.Y + 8, 120, { l: .42 }); else if (a.k === 1) cel('bolt', P.X + rnd(-40, 40), P.Y + 10, 150, { l: .3, hk: 1.2 }); else bits(0, P.X + rnd(-30, 30), P.Y - rnd(40, 170), 1, .3, .6); } if (a.k === 2 && (a.nt -= dt) <= 0) { a.nt = .5; if (G.st === 'fight') hurt(0, a.m, 0, a.pc); } }
 /* 처음 세 판은 배우는 곳이라 덜 아프고, 뒤로 갈수록 기술이 더 아프다(뒤 구간은 강화가 앞서 체력이 안 닳았다) */
 /* 권장 전투력보다 셀수록 조금 덜 아프다(강화한 보람). 두 배 세도 0.8배, 바닥은 0.75배: 강화가 앞서도 기술은 아프다 */
-const KDP = { B: .62, W: .95, D: 1, N: .85, R: 1, S: 1.15, E: 1.1 }, fkR = st => cl(Math.pow(recS(st) / Math.max(1, C.pw), .3), .75, 1.15), fkS = st => (st < 4 ? .4 : st < 21 ? 1.08 : 1 + cl((st - 20) / 90, 0, .5)) * (KDP[kd(st)] || 1.15) * fkR(st);
+const KDP = { B: .62, W: .95, D: 1, N: .85, R: 1, S: 1.15, E: 1.1 }, F10 = 1, fkR = st => cl(Math.pow(recS(st) / Math.max(1, C.pw), .3), .75, 1.15) * (st === 10 ? F10 : 1),   /* 첫 관문(1-10)은 처음 만나는 벽: 순간 피해만 낮춘다(챗GPT 12-24: 체력보다 순간 피해를) */
+   fkS = st => (st < 4 ? .4 : st < 21 ? 1.08 : 1 + cl((st - 20) / 90, 0, .5)) * (KDP[kd(st)] || 1.15) * fkR(st);
 let GDK = [.4, .1], GDP = .35;
 /* 보스마다 기술 셋: [이름, 모양, 값, 횟수] 모양: slam 큰 한 방 · volley 잇달아 · pool 발밑 웅덩이 · sum 부하 · drain 빨아들임 · shield 방패 · rage 폭주 */
 const BSK = {
@@ -38,10 +39,13 @@ function cutSay(m) { FX.push({ k: 'txt', t: '끊었다!', X: m.X + m.kx, Y: m.Y 
 
 /* 몬스터 한 마리가 기술을 준비한다(game.js 의 foeAct 가 부름) */
 function foeCast(m) {
-  const w = FKW(S.st), e = foeEl(m), wf = { k: 'warn', fol: 1, r: m.boss ? 170 : 140, l: w, m: w }; m.nm = w + .5; m.wait = Math.max(m.wait, w + .7); m.sq = 1; m.fc = 1; G.fkN = (G.fkN || 0) + 1; G.fkT = (G.fkT || 0) + w;
+  const w = FKW(S.st) * Math.max(1, spdX() / SPS[0]), e = foeEl(m),   /* 배속을 켜도 붉은 원이 화면에 머무는 실제 시간은 1배속과 같다(12-24: 1.5배속에서 보이는 것 없이 죽는다) */
+   wf = { k: 'warn', fol: 1, r: m.boss ? 170 : 140, l: w, m: w }; m.nm = w + .5; m.wait = Math.max(m.wait, w + .15, FKC(S.st) * 2 + .7); m.sq = 1; m.fc = 1;   /* 쉬는 시간은 보이는 길이가 아니라 본디 길이(끊을 수 있는 시간의 두 배)로 셈한다: 배속에서 예고가 길어져도 적이 덜 때리지 않게 */
+   G.fkN = (G.fkN || 0) + 1; G.fkT = (G.fkT || 0) + w;
   FX.push(wf); FX.push({ k: 'aim', mo: m, l: w, m: w }); FX.push({ k: 'mark', mo: m, l: w, m: w }); snd('warn', .22, 1.35);
   /* 기를 반 넘게 모았으면 쓰러져도 기술은 날아온다(이미 던졌다). 끊으려면 굳혀야 한다. 반이 되기 전에 쓰러뜨리면 사라진다 */
-  let o = null; later(w * FGO, () => { if (m.hp > 0) o = { X: m.X + m.kx, Y: m.Y, h: m.h }; });
+  let o = null; later(Math.min(w * FGO, FKC(S.st)), () => {   /* 끊을 수 있는 시간은 보이는 길이와 따로 둔다: 예고를 길게 보여 줘도 싸움이 쉬워지지 않게 */
+     if (m.hp > 0) o = { X: m.X + m.kx, Y: m.Y, h: m.h }; });
   later(w, () => {
     m.fc = 0; if (G.st !== 'fight' || m.sig) { wf.l = 0; return; } if (m.hp <= 0 && !o) { wf.l = 0; G.fkD = (G.fkD || 0) + 1; return; } if (m.hp > 0 && m.stun > 0) { wf.l = 0; return cutSay(m); }
     if (m.hp > 0) foeSkill(m); else msk(m.id === 'rival' ? 'rival' : m.id, o, [usT()[0]], () => { }, .8); G.fkH = (G.fkH || 0) + 1;
@@ -118,4 +122,6 @@ function foeHud(T) {
   const m = MO.find(m => m.boss && m.cast && !m.cast.go); if (m) { const k = cl(1 - m.cast.t / m.cast.L); bar(X + 150, Y + h / 2 - 8, w - 230, 14, k, k, '#ffe14a', '#ff7a2a'); } x.globalAlpha = 1;
 }
 /* 내가 걸린 탈: 내 체력 막대 왼쪽 위에 보석 그림과 한 줄 */
-function ailHud(by) { const a = G.ail; if (!a || UI.p || UI.s) return; const X = 18, Y = by - 34, w = 300, al = Math.min(1, a.t * 5, (a.L - a.t) * 8); x.globalAlpha = al; sl('pill', X, Y - 32, w, 64); ic('gem' + a.k, X + 38, Y, 54); tb(AILS[a.k], X + 72, Y - 6, 30, FC[a.k], 'left', w - 96); bar(X + 72, Y + 17, w - 100, 8, a.t / a.L, a.t / a.L, FC[a.k], FD[a.k]); x.globalAlpha = 1; }
+function ailHud(by) { const a = G.ail; if (!a || UI.p || UI.s) return; const X = 18, Y = by - 34, w = 300, al = Math.min(1, a.t * 5, (a.L - a.t) * 8); x.globalAlpha = al; sl('pill', X, Y - 32, w, 64); ic('gem' + a.k, X + 38, Y, 54); tb(AILS[a.k], X + 72, Y - 6, 30, FC[a.k], 'left', w - 96); bar(X + 72, Y + 17, w - 100, 8, a.t / a.L, a.t / a.L, FC[a.k], FD[a.k]); x.globalAlpha = 1;
+  /* 내가 당한 순간: 우리 편이 적에게 건 반응 글씨(색 글씨에 남색 테)와 헷갈리지 않게 흰 글씨에 붉은 테로 기사 발밑에 크게(반응 글씨는 머리 위라 서로 안 겹침) */
+  const e = a.L - a.t; if (a.sy && e < .9) { x.globalAlpha = Math.min(1, e * 9, (.9 - e) * 5); at(cl(sX(P.X), 230, W - 230), BY + (P.Y + 64) * BS - 30 * ease(Math.min(1, e * 1.6)), 1 + .9 * Math.max(0, 1 - e * 7), () => tb(AILN[a.k], 0, 0, 58, '#fff', 'center', 440, '#b0121e')); x.globalAlpha = 1; } }

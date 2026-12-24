@@ -16,8 +16,11 @@ const giveD = (k, n) => { if (k === 'gold') S.gold += n; else if (k === 'dust') 
 const advOk = () => S.best > 5 && (DN.some(d => S.best > d.o && dKey(d.k) > 0) || S.best > 10 && arT() > 0);
 const cIc = (i, X, Y, s) => i === 0 ? dia(X, Y, s * .42, DUC) : i === 1 ? dia(X, Y, s * .42) : ic(i, X, Y, s);
 function unD() { if (G.back !== undefined) { S.st = G.back; G.back = undefined; } G.dun = null; }
-function goD(D, st, n) { unD(); const b = S.st; start(st); G.back = b; G.dun = D; POW = []; G.nw = 4; G.srv = 0; G.wave = 4 - n; G.dealt = 0; G.msg = null; say(D.t, 1.3, YE); }
+function goD(D, st, n) { unD(); const b = S.st; start(st); G.back = b; G.dun = D; if (D.k === 'arena') { calc(); P.hp = P.show = C.hp; } POW = []; G.nw = 4; G.srv = 0; G.wave = 4 - n; G.dealt = 0; G.msg = null; say(D.t, 1.3, YE); }
 function dunGo(k) { const d = DN.find(d => d.k === k), lv = dLv(k); if (dKey(k) <= 0) return snd('no', .3), toast('오늘 열쇠를 다 썼어요. 내일 두 개가 와요'); UI.s = ''; UI.p = ''; snd('tap', .4); goD({ k, lv, p: d.p, t: d.n + ' ' + lv + '단계' }, dSt(lv), k === 'dia' || k === 'ally' ? 1 : k === 'relic' ? 2 : 3); }
+/* 모두 바로 받기(12-24 19:18 「일괄받기도 없고」): 한 번 깬 던전의 남은 열쇠를 한 번에 쓴다 */
+const swpN = () => DN.reduce((s, d) => s + (S.best > d.o && S.dn[d.k] ? dKey(d.k) : 0), 0);
+function sweepAll() { let n = 0; DN.forEach(d => { const lv = S.dn[d.k] || 0; while (S.best > d.o && lv && dKey(d.k) > 0) { dkD()[d.k] = (S.dk[d.k] || 0) + 1; giveD(d.k, dRw(d.k, lv)); n++; } }); if (!n) return snd('no', .3), toast('바로 받을 던전이 없어요. 한 번 깨면 그 뒤로는 바로 받아요'); save(); snd('coin', .6); UI.flash = .5; toast('던전 ' + n + '번을 한 번에 받았어요'); }
 function sweep(k) { const lv = S.dn[k] || 0; if (!lv) return snd('no', .3), toast('한 번 깨면 바로 받을 수 있어요'); if (dKey(k) <= 0) return snd('no', .3), toast('오늘 열쇠를 다 썼어요'); dkD()[k] = (S.dk[k] || 0) + 1; const n = dRw(k, lv); giveD(k, n); save(); snd('coin', .5); UI.flash = .5; toast(DN.find(d => d.k === k).r + ' ' + fmt(n) + '을 받았어요'); }
 function towGo() { const f = (S.tw || 0) + 1; if (f > TMX) return toast('탑 꼭대기에 올랐어요!'); UI.s = ''; UI.p = ''; snd('tap', .4); goD({ k: 'tower', lv: f, p: 5, t: '끝없는 탑 ' + f + '층' }, tSt(f), 2); }
 function dunWave() {
@@ -40,7 +43,7 @@ function dunEnd(ok) {
 /* ── 결투장 ── */
 const arT = () => 5 - (dkD().arena || 0), TIER = [[0, '브론즈', '#d39a6a'], [1100, '실버', '#cfdcf0'], [1300, '골드', '#ffd23c'], [1600, '플래티넘', '#7fe8d8'], [2000, '다이아', '#7fc8ff'], [2500, '챔피언', '#ff7a9a']], tier = v => TIER.filter(t => v >= t[0]).pop(), arE = o => 1 / (1 + Math.pow(10, (o - S.ar) / 400)), arGain = o => Math.max(5, Math.round(40 * (1 - arE(o)))), arLoss = o => Math.max(3, Math.round(24 * arE(o))), BA = w => 'wtower_' + (700000 + w);
 let KA = 160, KB_ = .0022, ARL = null, ARB = 0; const BOTN = ['떠돌이 검사', '은빛 창', '초보 기사', '숲의 파수꾼', '붉은 망토', '잿빛 늑대', '새벽 별', '돌방패'];
-const prof = () => ({ j: S.job || 0, jt: jobT(), e: S.eq.map(g => g ? [g.e, g.g, g.p, g.star || 0] : 0), sl: S.sl, al: S.al, rl: S.rl.reduce((a, b) => a + b, 0), a: +C.a.toPrecision(4), hp: C.hp, tw: S.tw || 0, g: S.guild ? gName(S.guild) : '', m: (S.tm || []).map(k => [k, rank(k), isAu(k) ? 1 : 0]), au: auN() });
+const prof = () => ({ j: S.job || 0, jt: jobT(), e: S.eq.map(g => g ? [g.e, g.g, g.p, g.star || 0] : 0), sl: S.sl, al: S.al, rl: S.rl.reduce((a, b) => a + b, 0), a: +(C.a / (1 + lookSum().a / 100)).toPrecision(4), hp: Math.round(C.hp / (1 + lookSum().h / 100)), tw: S.tw || 0, g: S.guild ? gName(S.guild) : '', m: (S.tm || []).map(k => [k, rank(k), isAu(k) ? 1 : 0]), au: auN() });
 const bot = (i, r) => { const g = Math.max(0, Math.min(10, Math.round((S.eq.reduce((a, e) => a + (e ? e.g : 0), 0) / 8) + (r > 1 ? .5 : -.5)))); return { bot: 1, id: 'bot' + i, name: BOTN[(i + new Date().getDate()) % 8], pw: Math.round(C.pw * r), ar: Math.max(800, Math.round(S.ar + (r - 1) * 220)), lv: S.best, c: { j: i % 3 + 1, jt: jobT(), e: S.eq.map((e, k) => (i * 3 + k) % 5 ? [(i + k) % 3, Math.max(0, g - (i + k) % 2), Math.round((e ? e.p : 10) * Math.sqrt(r)), 0] : 0), sl: S.sl, al: S.al, rl: S.rl.reduce((a, b) => a + b, 0), a: C.a * Math.sqrt(r), hp: C.hp * Math.sqrt(r), tw: S.tw || 0, g: '' } }; };
 const parseP = d => { try { const c = JSON.parse(d.code); return { id: d.id, name: d.name, pw: d.pw, ar: d.star, lv: d.lv, c, a: c.a, hp: c.hp }; } catch (e) { return null; } };
 let PFT = 0; async function putProf(f) { if (S.best < 4 || !f && Date.now() - PFT < 9e4) return; PFT = Date.now(); if (!(await netAuth())) return; fsReq('/helpers/' + NET.uid, { method: 'PATCH', body: JSON.stringify(fsF({ name: nick(), merc: 'hero', lv: S.best, star: S.ar, pw: Math.min(C.pw, 9e15), ti: jobName().slice(0, 12), code: JSON.stringify(prof()) })) }); }
@@ -70,7 +73,8 @@ function scAdv(T) {
     else if (hot) { const q = Y - 128 * s + Math.sin(UI.t * 3.4 + i) * 9; if (d.i !== undefined) cIc(d.i, X, q, 62); else ic('atk', X, q, 70); }
     const cx = cl(X, w / 2 + 12, W - w / 2 - 12); at(cx, L, z, () => { sl('pill', -w / 2, -44, w, 88); tb(d.n, 0, -13, 35, op ? '#fff' : '#aebde6', 'center', w - 44); tl(!op ? SN_(d.o) + ' 깨면 열려요' : d.k === 'tower' ? (S.tw || 0) + ' / 300층' : d.k === 'arena' ? tier(S.ar)[1] + '  ' + arT() + ' / 5' : '열쇠 ' + key + ' / 2', 0, 21, 24, !op ? '#aebde6' : key ? '#a9ffb8' : '#ffb0a0', 'center', w - 40); if (hot) dot(w / 2 - 12, -34); });
     hit('dn' + i, cx - w / 2, Y - 90 * s, w, L + 44 - Y + 90 * s, () => { if (!op) return snd('no', .3), toast(SN_(d.o) + ' 을 깨면 열려요'); snd('tap', .4); if (d.k === 'arena') { UI.p = 'arena'; UI.t = 0; arLoad(); } else { UI.dk = d.k; open('dun'); } }); });
-  head('모험', T);
+  { const n = swpN(); window.SWN = n; }
+  { const y0 = head('모험', T), n = window.SWN; bt('swa', n ? 'yel' : 'gray', W - 300, y0 + 8, 284, 92, n ? '모두 받기 ' + n + '번' : '모두 받기', sweepAll, { z: 30, pulse: n > 0 }); }
 }
 let SHD_ = null; const SHD = () => SHD_ || (SHD_ = mk(128, 128, g => { const r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, '#0a1250'); r.addColorStop(.6, 'rgba(10,18,80,.8)'); r.addColorStop(1, 'rgba(10,18,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }));
 function scArena(T) {

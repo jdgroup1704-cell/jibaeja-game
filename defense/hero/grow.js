@@ -58,6 +58,9 @@ const ACH = [['st', '판 깨기', [5, 10, 20, 30, 50, 80, 120, 160, 200]], ['fr'
 const achV = k => ({ st: S.best - 1, fr: ownL().length, au: auN(), sk: (S.skh || []).length, mg: S.mgN || 0, gr: S.mxg || 0, rx: S.rxN || 0, mn: S.mnN || 0, pf: S.pfN || 0, br: S.brN || 0 })[k], achT = k => (S.ach || {})[k] || 0, achOk = () => ACH.some(([k, , T]) => achT(k) < T.length && achV(k) >= T[achT(k)]);
 function achGet(k) { const A = ACH.find(a => a[0] === k), t = achT(k); if (t >= A[2].length || achV(k) < A[2][t]) return snd('no', .3); S.ach = S.ach || {}; S.ach[k] = t + 1; const d = 10 + 10 * t; S.dia += d; save(); snd('win', .5); UI.flash = .4; toast('다이아 ' + d + '개를 받았어요!'); }
 
+/* 모두 받기(12-24 19:18 「일괄받기도 없고」): 받을 수 있는 업적을 한 번에 */
+const achCan = () => ACH.some(([k, , T]) => achT(k) < T.length && achV(k) >= T[achT(k)]);
+function achAll() { let d = 0, n = 0; S.ach = S.ach || {}; ACH.forEach(([k, , T]) => { let t = achT(k); while (t < T.length && achV(k) >= T[t]) { d += 10 + 10 * t; S.ach[k] = ++t; n++; } }); if (!n) return snd('no', .3), toast('아직 받을 업적이 없어요'); S.dia += d; save(); snd('win', .5); UI.flash = .4; toast('업적 ' + n + '개, 다이아 ' + d + '개를 받았어요!'); }
 /* ── 싸움 화면 위: 반응 이름과 좋은 장비를 얻은 순간 ── */
 function growHud() {
   const r = G.rx; if (r && !UI.p && !UI.s) { const a = Math.min(1, r.t * 4), z = 1 + .9 * Math.max(0, (r.t - .95) * 6); x.globalAlpha = a; at(cl(sX(P.X) + 40, 220, W - 220), BY + (P.Y - 330) * BS, z, () => tb(r.n, 0, 0, 66, FC[r.c], 'center', 400, NAVY)); x.globalAlpha = 1; }
@@ -90,5 +93,5 @@ function growSheets() {
   }
   if (UI.s === 'ach') sheet('업적', 300 + ACH.length * 92, (X, Y, w) => {
     ACH.forEach(([k, n, T], i) => { const t = achT(k), v = achV(k), mx = t >= T.length, g = mx ? T[T.length - 1] : T[t], ok = !mx && v >= g, y = Y - 6 + i * 92; sl('row', X + 20, y, w - 40, 86); tb(n, X + 44, y + 22, 28, '#fff', 'left', 300); pgauge(X + 44, y + 44, 330, 26, Math.min(v, g), g, '#ffe88a', '#ffb31f'); tb(mx ? '모두 받음' : Math.min(v, g) + ' / ' + g, X + 209, y + 58, 22); if (!mx) { dia(X + 418, y + 42, 15); tb('' + (10 + 10 * t), X + 442, y + 43, 28, '#bff2ff', 'left'); bt('ac' + k, ok ? 'red' : 'gray', X + w - 200, y + 8, 166, 70, ok ? '받기' : '아직', () => achGet(k), { z: 28, pulse: ok }); } });
-  }, [['닫기', 'blue', () => { UI.s = 'tips'; UI.t = 9; snd('tap', .3); }]]);
+  }, [['닫기', 'blue', () => { UI.s = 'tips'; UI.t = 9; snd('tap', .3); }], ['모두 받기', achCan() ? 'red' : 'gray', achAll, achCan()]]);
 }

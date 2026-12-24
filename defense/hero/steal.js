@@ -7,7 +7,7 @@ const SKN = { 1: 9, 7: 9, 13: 9, 2: 18, 8: 18, 14: 24, 3: 60, 9: 60, 15: 60, 16:
 const skFrom = id => Object.keys(MSK).find(k => MSK[k].includes(id)), midOf = m => m.id === 'rival' ? 'knight' : m.id;
 const mel = m => MEL[midOf(m)];
 function skMig() { if (!S.av) { S.av = 1; S.auto = 1; } if (S.skh) return; S.skh = [0, 6, 12]; S.skp = {}; S.bk = 0; if (S.best > 1) for (const id of SKO) if (S.best >= SKU[id] && !S.skh.includes(id)) S.skh.push(id); }
-function learn(id) { S.skh.push(id); const f = S.sks.findIndex((v, i) => i < slN() && !(v >= 0)); if (f >= 0) S.sks[f] = id; else if (S.tmA) { const o = S.sks.slice(0, slN()).filter(v => SKD[v][1] === SKD[id][1] && skL(v) < 3 && SKG(v) < SKG(id)).sort((p, q) => skL(p) - skL(q) || SKG(p) - SKG(q))[0]; if (o !== undefined) { S.sks[S.sks.indexOf(o)] = id; toast('새 기술 「' + SKD[id][0] + '」' + (jong(SKD[id][0]) ? '을' : '를') + ' 끼웠어요'); } } skSync(); calc(); G.got = { id, t: 0 }; snd('open', .5); buzz(60); save(); }
+function learn(id) { S.skh.push(id); const f = S.sks.findIndex((v, i) => i < slN() && !(v >= 0)); if (f >= 0) S.sks[f] = id; else if (S.tmA) { const o = S.sks.slice(0, slN()).filter(v => SKD[v][1] === SKD[id][1] && skL(v) < 3 && SKG(v) < SKG(id)).sort((p, q) => skL(p) - skL(q) || SKG(p) - SKG(q))[0]; if (o !== undefined) { S.sks[S.sks.indexOf(o)] = id; toast('새 기술 「' + SKD[id][0] + '」' + (jong(SKD[id][0]) ? '을' : '를') + ' 끼웠어요'); } } skSync(); calc(); { const v = { id, t: 0 }; if (!hold('got', v, '기술 「' + SKD[id][0] + '」' + (jong(SKD[id][0]) ? '을' : '를') + ' 배웠어요')) G.got = v; } snd('open', .5); buzz(60); save(); }
 function skFeed(m, pf, au) {
   const k = midOf(m); let n = (au ? 2 : pf ? 4 : 3) * (m.boss ? 2 : 1); const id = MSK[k].find(v => !S.skh.includes(v));
   if (id === undefined) { S.bk = (S.bk || 0) + n; if (S.bk >= 12) { S.bk -= 12; S.sp++; } return; }
@@ -43,7 +43,7 @@ function addPow(id, m) {
 const jong = s => (s.charCodeAt(s.length - 1) - 44032) % 28 > 0;
 const gPos = p => { const [X, Y] = GS[p.s], q = ease(p.in / .55); return [p.fx + (X - p.fx) * q, p.fy + (GY + Y - p.fy) * q - Math.sin(Math.min(1, p.in / .55) * Math.PI) * 190]; };
 function stealT(dt) {
-  if (G.nc && !G.ban && (G.nc.t += dt) > 3.2) G.nc = null; if (G.nm && !G.cut && !G.ban && !G.nc && !G.got && (G.nm.t += dt) > 2.6) G.nm = null; if (G.got && !G.cut && (G.got.t += dt) > 2.8) G.got = null; G.sb = Math.max(0, (G.sb || 0) - dt * 4); MO.forEach(m => { if (m.nm > 0) m.nm -= dt; });
+  if (G.nc && !G.ban && (G.nc.t += dt) > 3.2) G.nc = null; if (G.nm && !G.cut && !G.ban && !G.nc && !G.got && (G.nm.t += dt * holdK(G.nm)) > 2.6) G.nm = null; if (G.got && !G.cut && (G.got.t += dt * holdK(G.got)) > 2.8) G.got = null; G.sb = Math.max(0, (G.sb || 0) - dt * 4); MO.forEach(m => { if (m.nm > 0) m.nm -= dt; });
   brT(); POW.forEach(p => { p.t += dt; p.in += dt; p.a = Math.max(0, p.a - dt); p.wt = Math.max(0, (p.wt || 0) - dt); if (p.tag > 0) p.tag -= dt; p.lk = Math.max(0, (p.lk || 0) - dt); if (G.st !== 'fight' || p.in < .6 || (p.cd -= dt) > 0 || !alive().length) return; p.cd = rnd(...MCD); mateAct(p); });
 }
 /* 같은 색 기술을 쓰면 그 색 친구 하나가 뛰어나와 같이 쓴다. 기술 하나가 친구 하나만 부르니 한 색으로 몰아도 이득이 없다 */
