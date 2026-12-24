@@ -1,13 +1,13 @@
 'use strict';
 /* 우리 게임의 한 가지: 적을 빼앗아 내 편으로 만든다. 빼앗은 몬스터는 푸른 혼이 되어 제 기술로 같이 싸운다 */
 const MEL = { slime: 0, skel: 0, bat: 1, bow: 1, gobl: 2, knight: 2, dino: 2, spider: 1, reap: 0, golem: 2, drag: 0, grif: 1, garg: 0, wolf: 0, scorp: 2, shroom: 1, storm: 1 };
-const MSK = { slime: [0, 1], skel: [2, 3], bat: [6, 7], bow: [8, 9], gobl: [12, 13], knight: [14, 15], dino: [16], spider: [10], drag: [4], reap: [5], grif: [11], golem: [17], garg: [], wolf: [], scorp: [], shroom: [], storm: [] };
+const MSK = { slime: [0, 1], skel: [2, 3], bat: [6, 7], bow: [8, 9], gobl: [12, 13], knight: [14, 15], dino: [16], spider: [10], drag: [4], reap: [5], grif: [11], golem: [17], garg: [19], wolf: [18], scorp: [22], shroom: [20], storm: [21] };
 /* 빼앗아야 하는 점수. 직접 맞받기 3점, 완벽 4점, 맡기기 1점. 대장은 두 배 */
-const SKN = { 1: 9, 7: 9, 13: 9, 2: 18, 8: 18, 14: 24, 3: 60, 9: 60, 15: 60, 16: 60, 10: 24, 5: 24, 17: 24, 4: 24, 11: 24 };
+const SKN = { 1: 9, 7: 9, 13: 9, 2: 18, 8: 18, 14: 24, 3: 60, 9: 60, 15: 60, 16: 60, 10: 24, 5: 24, 17: 24, 4: 24, 11: 24, 18: 18, 19: 24, 20: 24, 21: 24, 22: 18 };
 const skFrom = id => Object.keys(MSK).find(k => MSK[k].includes(id)), midOf = m => m.id === 'rival' ? 'knight' : m.id;
 const mel = m => MEL[midOf(m)];
 function skMig() { if (!S.av) { S.av = 1; S.auto = 1; } if (S.skh) return; S.skh = [0, 6, 12]; S.skp = {}; S.bk = 0; if (S.best > 1) for (const id of SKO) if (S.best >= SKU[id] && !S.skh.includes(id)) S.skh.push(id); }
-function learn(id) { S.skh.push(id); const f = S.sks.findIndex((v, i) => i < slN() && !(v >= 0)); if (f >= 0) S.sks[f] = id; skSync(); calc(); G.got = { id, t: 0 }; snd('open', .5); buzz(60); save(); }
+function learn(id) { S.skh.push(id); const f = S.sks.findIndex((v, i) => i < slN() && !(v >= 0)); if (f >= 0) S.sks[f] = id; else if (S.tmA) { const o = S.sks.slice(0, slN()).filter(v => SKD[v][1] === SKD[id][1] && skL(v) < 3 && SKG(v) < SKG(id)).sort((p, q) => skL(p) - skL(q) || SKG(p) - SKG(q))[0]; if (o !== undefined) { S.sks[S.sks.indexOf(o)] = id; toast('새 기술 「' + SKD[id][0] + '」' + (jong(SKD[id][0]) ? '을' : '를') + ' 끼웠어요'); } } skSync(); calc(); G.got = { id, t: 0 }; snd('open', .5); buzz(60); save(); }
 function skFeed(m, pf, au) {
   const k = midOf(m); let n = (au ? 2 : pf ? 4 : 3) * (m.boss ? 2 : 1); const id = MSK[k].find(v => !S.skh.includes(v));
   if (id === undefined) { S.bk = (S.bk || 0) + n; if (S.bk >= 12) { S.bk -= 12; S.sp++; } return; }
