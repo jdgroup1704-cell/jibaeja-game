@@ -6,15 +6,15 @@ const BLS = [['연쇄 베기', '크게 벨 때 칼바람이 하나 더', 'r8'], 
 const bl = i => S.bl === i && !fair() ? 1 : 0;
 function blDraw() { const L = BLS.map((_, i) => i).filter(i => i !== S.bl), q = []; while (q.length < 3) q.push(L.splice(Math.random() * L.length | 0, 1)[0]); return q; }
 function blPick(i, au) { S.bl = i; S.blQ = 0; S.blN = (S.blN || 0) + 1; save(); if (!au) { snd('up', .5, 1.1); UI.flash = .4; } toast('축복: ' + BLS[i][0] + '. ' + BLS[i][1]); }
-/* 맡기기 때는 창 없이 저절로 고른다. 직접 할 때만 묻는다 */
-function blAsk(st) { if (!S.blQ) return false; if (S.auto) { blPick(pick(S.blQ), 1); return false; } UI.w2 = st; open('bless'); return true; }
+/* 싸움이 이어질 때는 창 없이 저절로, 지도에서 판을 고를 때는 묻는다 */
+function blAsk(st) { if (!S.blQ) return false; UI.w2 = st; open('bless'); return true; }
 /* ── 돌파의 기세 · 폭주 ── */
 const mzX = () => S.mz > 0 && stg() ? .7 : 1, wGold = st => (1 + .6 * (S.bl === 6)) * (S.mz > 0 ? 1.5 : 1) * (G.ev && G.ev.k === 2 ? 1.5 : 1);
 const wAtk = m => (G.vul > 0 ? 1.2 : 1) * (G.rage > 0 ? 2 : 1) * (m.boss && bl(8) ? 1.4 : 1), wSpd = () => (G.rage > 0 ? 1.6 : 1) * (1 + .3 * bl(1));
 function wStrike(big, X, Y, L) { if (bl(7)) heal(.006); if (!big) return; if (bl(0)) later(.12, () => { FX.push({ k: 'moon', i: 0, X: X + 130 * P.dir, Y: Y - 100, f: P.dir < 0, w: 380, vx: 1100 * P.dir, l: .28, m: .28, a: .1 }); near(6).forEach(m => dmg(m, 210)); }); if (bl(3) && L[0]) { const m = L[0]; cel('fire', m.X + m.kx, m.Y + 12, 280, { l: .5 }); alive().filter(o => Math.abs(o.X - m.X) < 220).forEach(o => dmg(o, 190)); } }
 /* ── 돌발 사건 ── */
 const EVN = ['몬스터 떼가 끼어들어요!', '동료 총공격!', '금화 비가 내려요!'];
-function evTry() { if (fair() || G.dun || S.st < 6 || G.ev || G.wave >= G.nw || Math.random() > .16) return; const k = Math.random() * 3 | 0; G.ev = { k, t: 5, n: 0 }; later(.5, () => { G.ban = { t: 1.2, n: EVN[k] }; snd('win', .3, 1.3); }); if (k === 0) for (let i = 0; i < 7; i++) { const m = mob(pick(['gobl', 'slime', 'bat']), 560 + i % 4 * 80, GY - 180 + i * 62, { ox: 420 + i * 30 }); m.h *= .74; m.z *= .74; m.hp = m.max = m.show = Math.round(m.hp * .3); m.mini = 1; m.dm = .4; MO.push(m); } }
+function evTry() { if (fair() || G.dun || S.st < 3 || G.ev || G.wave < 2 || G.wave >= G.nw || Math.random() > .32) return; const k = Math.random() * 3 | 0; G.ev = { k, t: 5, n: 0 }; later(.5, () => { G.ban = { t: 1.2, n: EVN[k] }; snd('win', .3, 1.3); }); if (k === 0) for (let i = 0; i < 7; i++) { const m = mob(pick(['gobl', 'slime', 'bat']), 560 + i % 4 * 80, GY - 180 + i * 62, { ox: 420 + i * 30 }); m.h *= .74; m.z *= .74; m.hp = m.max = m.show = Math.round(m.hp * .3); m.mini = 1; m.dm = .4; MO.push(m); } }
 function wild(dt) {
   stealT(dt);
   if (G.rage > 0) { G.rage = Math.max(0, G.rage - dt); if (Math.random() < dt * 26) FX.push({ k: 'bitp', n: 'fire', q: 0, X: P.X + rnd(-50, 60), Y: P.Y - rnd(0, 40), vx: rnd(-60, 60), vy: rnd(-520, -240), a: 0, va: 0, s: rnd(.2, .5), l: .6, m: .6, g: -100 }); }
