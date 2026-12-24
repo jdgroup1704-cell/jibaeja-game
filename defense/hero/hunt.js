@@ -72,6 +72,7 @@ function skGain(st, first) { S.sp += first ? kd(st) === 'W' ? 14 : isB(st) ? 8 :
   if (first && [11, 26, 46].includes(S.best)) { const f = SKO.filter(id => skOn(id) && !S.sks.includes(id))[0]; if (f !== undefined) S.sks[slN() - 1] = f; }  skSync(); }
 /* 이긴 뒤: 작은 알림만 띄우고 바로 다음 판. 큰 순간(관문, 새 동료)만 크게 */
 function showWin(st, first, it, o, up, jn, dp) {
+  if (!HUM) jn = -1;   /* 31판: 사람 동료는 싸움에 서지 않으니 「새 동료!」 큰 창을 띄우지 않는다(12-25 눈 검수: 첫 판을 이기면 싸움에 없는 「번개 궁수」 카드가 떴다). 동료는 조용히 얻어 마을에 선다 */
   UI.w = { st, first, it, o, up, jn, dp, x2: 0 };   if (jn >= 0 || first && kd(st) === 'W') { UI.cd = 6; snd(jn >= 0 ? 'join' : 'open', .5); UI.p = ''; return open('win'); }
   G.dr = { t: 2.2, g: G.earn, it, up, dia: G.dia, dp }; if (first && !S.fm) S.st = S.best; else if (S.fm) { if (C.pw > (S.fw || 0) * 1.12 && !S.nofw) { S.fm = 0; toast('더 강해졌어요. 다시 도전해요!'); } } G.hz = .5;
 }
