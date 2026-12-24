@@ -7,10 +7,11 @@
    재는 도구: kit/fix.py(같은 상태로 판 종류마다) · kit/real.py(정직하게 키운 상태로 이어 찍기). 값을 바꾸면 둘 다 다시 */
 
 /* 몬스터 기술이 깎는 체력 비율: 보통, 정예, 대장, 보스의 작은 기술 */
-let FKP = [.068, .082, .095, .07], FKW = st => st < 10 ? 1 : .92, FKC = st => st < 10 ? .5 : .4, BKC = [5, 6.5], BTH = [.88, .62, .36], FCD = .55, FGO = .5;
+/* FKX, BKX: 예고한 기술이 아픈 정도의 배수(잡몹의 붉은 예고, 대장과 보스의 큰 기술). 31판에서 사건 수를 24번 → 9번으로 줄였으니 한 방을 그만큼 아프게 해서 판의 어려움을 30판과 맞춘다 */
+let BK1 = 1.9, FKX = 2.5, BKX = 1.3, FKP = [.068, .082, .095, .07], FKW = st => st < 10 ? 1 : .92, FKC = st => st < 10 ? .5 : .4, BKC = [5, 6.5], BTH = [.88, .62, .36], FCD = .55, FCL = .38, /* 31판부터는 붉은 예고를 준비하는 적이 더 단단하다: 뒤 구간은 강화가 앞서 적이 쏘기도 전에 쓰러져, 42판 쌍둥이의 열 판 가운데 여섯이 한 번도 안 맞고 끝났다(12-24 잼) */ FGO = .5;
 /* 몬스터 기술은 색마다 다른 탈을 남긴다(4판부터). 얼음 [몇 초, 베는 속도 배] · 번개 [글씨가 떠 있는 초, 기술이 늦어지는 초] · 불 [몇 초, 반 초마다 닳는 체력 비율]
    근거(12-24 조사): Capybara Go 의 불붙음과 독은 시간에 걸쳐 닳고 기술 피해 줄임으로 못 막는다 · Archero 2 의 미라는 저주로 공격을 약하게 한다 */
-let AIL = [[2.6, .6], [1.3, 1.5], [3, .009]];
+let AIL = [[2.6, .6], [1.3, 1.5], [3, .016]];   /* 불붙음: 반 초마다 닳는 비율. 31판에서 예고가 줄어 불붙는 일도 줄었으니(보통 판 13% → 3%) 한 번을 더 아프게 */
 const AILN = ['얼어붙었다!', '감전됐다!', '불이 붙었다!'], AILS = ['얼음: 느려짐', '감전: 기술 늦음', '불: 계속 닳음'], foeEl = m => (MS[m.id] || MS.slime)[2];
 function ailSet(e, m) {
   if (!stg() || S.st < 4 || P.hp <= 0) return; G.ailN = (G.ailN || 0) + 1; const L = AIL[e][0];
@@ -21,7 +22,7 @@ const ailK = () => G.ail && G.ail.k === 0 ? AIL[0][1] : 1;
 function ailTick(dt) { const a = G.ail; if (!a) return; if ((a.t -= dt) <= 0 || G.st !== 'fight' && G.st !== 'come' && G.st !== 'run') { G.ail = null; return; } if ((a.bt -= dt) <= 0) { a.bt = a.k === 2 ? .34 : .42; if (a.k === 2) cel('fire', P.X + rnd(-34, 34), P.Y + 8, 120, { l: .42 }); else if (a.k === 1) cel('bolt', P.X + rnd(-40, 40), P.Y + 10, 150, { l: .3, hk: 1.2 }); else bits(0, P.X + rnd(-30, 30), P.Y - rnd(40, 170), 1, .3, .6); } if (a.k === 2 && (a.nt -= dt) <= 0) { a.nt = .5; if (G.st === 'fight') hurt(0, a.m, 0, a.pc); } }
 /* 처음 세 판은 배우는 곳이라 덜 아프고, 뒤로 갈수록 기술이 더 아프다(뒤 구간은 강화가 앞서 체력이 안 닳았다) */
 /* 권장 전투력보다 셀수록 조금 덜 아프다(강화한 보람). 두 배 세도 0.8배, 바닥은 0.75배: 강화가 앞서도 기술은 아프다 */
-const KDP = { B: .62, W: .95, D: 1, N: .85, R: 1, S: 1.15, E: 1.1 }, F10 = 1, fkR = st => cl(Math.pow(recS(st) / Math.max(1, C.pw), .3), .75, 1.15) * (st === 10 ? F10 : 1),   /* 첫 관문(1-10)은 처음 만나는 벽: 순간 피해만 낮춘다(챗GPT 12-24: 체력보다 순간 피해를) */
+let F10 = .92; const KDP = { B: .68, W: .75, D: 1.7, N: 1, R: 1.1, S: 2, E: 1 },   /* 31판: 사건 수를 줄인 뒤 30판의 어려움(이긴 판의 가장 낮은 체력)에 다시 맞춘 값. 재는 도구 kit/fix.py, 어디서 맞는지는 kit/src.py */ fkR = st => cl(Math.pow(recS(st) / Math.max(1, C.pw), .3), .75, 1.15) * (st === 10 ? F10 : 1),   /* 첫 관문(1-10)은 처음 만나는 벽: 순간 피해만 낮춘다(챗GPT 12-24: 체력보다 순간 피해를) */
    fkS = st => (st < 4 ? .4 : st < 21 ? 1.08 : 1 + cl((st - 20) / 90, 0, .5)) * (KDP[kd(st)] || 1.15) * fkR(st);
 let GDK = [.4, .1], GDP = .35;
 /* 보스마다 기술 셋: [이름, 모양, 값, 횟수] 모양: slam 큰 한 방 · volley 잇달아 · pool 발밑 웅덩이 · sum 부하 · drain 빨아들임 · shield 방패 · rage 폭주 */
@@ -34,7 +35,8 @@ const BSK = {
 }, CSK = [['힘껏 내려치기', 'slam', .11]];
 const bossKit = m => m.cap ? CSK : BSK[m.id];
 /* 비율 피해. 막기를 올렸으면 줄어든다 */
-function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
+const BKD = { B: .8 };   /* 보스 판의 큰 기술 배수: 보스 판은 큰 기술이 다섯 번이라(다른 판은 한두 번) 한 방이 같으면 모두 합쳐 52%가 됐다(30판은 32%). 12-24 잼 */
+function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
 function cutSay(m) { FX.push({ k: 'txt', t: '끊었다!', X: m.X + m.kx, Y: m.Y - m.h - 10, c: '#8dff9e', l: .8, m: .8 }); G.cutN = (G.cutN || 0) + 1; snd('eq', .4, 1.4); }
 
 /* 몬스터 한 마리가 기술을 준비한다(game.js 의 foeAct 가 부름) */
@@ -49,13 +51,13 @@ function foeCast(m) {
   later(w, () => {
     m.fc = 0; if (G.st !== 'fight' || m.sig) { wf.l = 0; return; } if (m.hp <= 0 && !o) { wf.l = 0; G.fkD = (G.fkD || 0) + 1; return; } if (m.hp > 0 && m.stun > 0) { wf.l = 0; return cutSay(m); }
     if (m.hp > 0) foeSkill(m); else msk(m.id === 'rival' ? 'rival' : m.id, o, [usT()[0]], () => { }, .8); G.fkH = (G.fkH || 0) + 1;
-    later(.28, () => { if (G.st !== 'fight') return; hurt(EKV[m.boss ? m.cap ? 1 : 2 : 0], m, m.boss, FKP[m.boss ? m.cap ? 2 : 3 : m.tr ? 1 : 0] * fkS(S.st)); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 170, c: '#ff4a3a', l: .3, m: .3 }); G.tint = G.tint || ['255,70,60', .22]; ailSet(e, m); });
+    later(.28, () => { if (G.st !== 'fight') return; hurt(EKV[m.boss ? m.cap ? 1 : 2 : 0], m, m.boss, FKP[m.boss ? m.cap ? 2 : 3 : m.tr ? 1 : 0] * fkS(S.st) * FKX); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 170, c: '#ff4a3a', l: .3, m: .3 }); G.tint = G.tint || ['255,70,60', .22]; ailSet(e, m); });
   });
 }
 
 /* 보스의 기술: 예고 → 발동 */
 function castStart(m, s) {
-  const [n, k, v, c] = s, w = k === 'sum' || k === 'shield' || k === 'rage' ? .9 : k === 'drain' ? .8 : 1.35; m.cast = { s, t: 0, L: w, go: 0, hp0: m.hp }; m.wait = Math.max(m.wait, w + 1); m.nm = 0; m.sq = 1;
+  const [n, k, v, c] = s, hitK = k === 'slam' || k === 'volley' || k === 'pool', first = stg() && hitK && !S.bk1, w = k === 'sum' || k === 'shield' || k === 'rage' ? .9 : k === 'drain' ? .8 : first ? BK1 : 1.35; if (first) S.bk1 = 1;   /* 처음 보는 큰 기술은 예고가 길다: 보고 배우는 시간(2판의 대장) */ m.cast = { s, t: 0, L: w, go: 0, hp0: m.hp }; m.wait = Math.max(m.wait, w + 1); m.nm = 0; m.sq = 1;
   G.bkN = (G.bkN || 0) + 1; (G.bkS = G.bkS || {})[n] = 1; G.bsay = { n, t: 0, L: w + 1.1, id: m.id }; snd('warn', .55, .75); G.shake = Math.max(G.shake, 10); FX.push({ k: 'mark', mo: m, l: w, m: w, big: 1 });
   if (k === 'slam' || k === 'volley' || k === 'pool') { FX.push({ k: 'warn', fol: 1, r: k === 'slam' ? 210 : 150, l: w, m: w, big: 1 }); G.grd = { t: 0, L: w, on: 0, pf: 0, m }; }
   else if (k === 'drain') G.grd = null;
@@ -86,10 +88,27 @@ function foeTick(dt) {
   const pl = G.pool; if (pl) { pl.t -= dt; if ((pl.nt -= dt) <= 0) { pl.nt = .5; hurt(0, pl.m, 0, pl.pc * fkR(S.st)); } if (pl.t <= 0 || pl.m.hp <= 0) G.pool = null; }
   for (const m of MO) {
     if (m.hp <= 0 || !m.boss) continue; if (m.armT > 0 && (m.armT -= dt) <= 0) m.arm = 0;
-    G.bsT = (G.bsT || 0) + dt; if (m.cast) { castTick(m, dt); continue; } if (m.ox) continue; m.bk = (m.bk === undefined ? 2.5 : m.bk) - dt; if (!m.cap && (m.bn || 0) < 3 && m.hp / m.max <= BTH[m.bn || 0]) { m.bn = (m.bn || 0) + 1; m.bk = Math.min(m.bk, 0); }
-    if (m.bk > 0 || m.sig || m.stun > 0 || m.act) continue; const L = bossKit(m); if (!L) continue;
-    let s = L[(m.bi = m.bi || 0) % L.length]; if (s[1] === 'rage' && (m.rg || m.hp > m.max * .5)) s = L[++m.bi % L.length]; m.bi++; m.bk = rnd(...BKC) * (m.rg ? .7 : 1); castStart(m, s);
+    G.bsT = (G.bsT || 0) + dt; if (m.cast) { castTick(m, dt); continue; } if (m.ox) continue; if (!m.cap && (m.bn || 0) < 3 && m.hp / m.max <= BTH[m.bn || 0]) { m.bn = (m.bn || 0) + 1; m.bq = 1; }   /* 체력 고비: 다음 사건은 꼭 보스의 큰 기술(사건 감독이 차례를 앞당긴다) */
   }
+}
+/* ── 31판 사건 감독: 한 번에 사건 하나. 빼앗을 수 있는 준비(S, 노란 검)와 못 빼앗는 기술(R: 잡몹의 붉은 예고, 보스의 큰 기술)이 번갈아 나오고, 사이에 EVG 초 쉰다 ──
+   근거: 30판을 세어 보니 보통 판 30초에 신호 10번 + 예고 14번 = 24번(1.25초마다 하나)이라 빼앗는 장면이 서로 묻혔다(대표님 「보여지는 거 없이 팍팍 죽는다」).
+   12-24 챗GPT와 합의: 보통 판 10번(노란 5, 붉은 5), 보스 판 14번(노란 6, 붉은 8). 시련, 모험, 순위 싸움은 옛 박자 그대로(game.js 의 G.sg) */
+let EVG = 1.05;
+const evOn = () => G.show > 0 || MO.some(m => m.hp > 0 && (m.sig || m.fc || m.cast));
+function evS() { const L = alive(); if (S.st === 1 && G.evN > 0 && !L.some(m => m.boss)) return 0; /* 첫 판은 파도마다 하나씩만 빼앗는다(친구 하나씩) */ if (!L.some(m => m.boss || m.el) && !G.rv && L.filter(m => !m.gold).length < 2) return 0; /* 돌아선 몬스터가 칠 적(곁의 적이나 뒷줄)이 있을 때만 */ if (!signal()) return 0; G.evK = 'S'; G.evN = (G.evN || 0) + 1; return 1; }
+function evR() {
+  if (S.st < 2) return 0;                                               /* 첫 판은 빼앗기 하나만 가르친다: 붉은 예고도 막기도 없다 */
+  const b = MO.find(m => m.hp > 0 && m.boss && !m.ox && bossKit(m));
+  if (b) { if (b.sig || b.stun > 0 || b.act) return 2; const L = bossKit(b); let s = L[(b.bi = b.bi || 0) % L.length]; if (s[1] === 'rage' && (b.rg || b.hp > b.max * .5)) s = L[++b.bi % L.length]; b.bi++; b.bq = 0; castStart(b, s); G.evK = 'R'; return 1; }
+  const L = alive().filter(m => !m.gold && !m.sig && !m.act && !m.stun && !m.cast && Math.abs(m.ox) < 5); if (!L.length) return 0; foeCast(L.sort((p, q) => q.hp - p.hp)[0]); G.evK = 'R'; return 1;
+}
+function evTick(dt) {
+  if (evOn()) { G.evG = EVG * (MO.some(m => m.hp > 0 && m.rg) ? .7 : 1); return; }
+  if (MO.some(m => m.hp > 0 && m.ch > 0)) { if ((G.sg -= dt) <= 0) { signal(); G.sg = .35; } return; }   /* 잇달아 오는 보스 공격은 쉬지 않고 이어진다 */
+  if ((G.evG = (G.evG === undefined ? 1 : G.evG) - dt) > 0) return;
+  const R1 = G.evK === 'S' || MO.some(m => m.hp > 0 && m.bq), r = R1 ? evR() || evS() : evS() || evR();
+  if (r !== 1) G.evG = .15;
 }
 /* 막기: 보스가 예고하는 동안 누른다. 끝에 가까울수록 좋다 */
 function guardNow() { const g = G.grd; if (!g || g.on || G.st !== 'fight') return 0; g.on = 1; g.pf = g.L - g.t <= GDP ? 1 : 0; G.gdN = (G.gdN || 0) + 1; G.sb = 1; FX.push({ k: 'aura', me: 1, c: g.pf ? '#ffe14a' : '#8fd0ff', l: Math.max(.5, g.L - g.t + .6), m: Math.max(.5, g.L - g.t + .6) }); snd('eq', .6, g.pf ? 1.4 : 1); buzz(g.pf ? 40 : 20); FX.push({ k: 'txt', t: g.pf ? '딱 막았다!' : '막았다!', X: P.X, Y: P.Y - 230, c: g.pf ? '#ffe14a' : '#bfe9ff', l: .9, m: .9 }); return 1; }

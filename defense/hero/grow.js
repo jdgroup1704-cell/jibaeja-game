@@ -24,11 +24,11 @@ function opRe(s) { const g = S.eq[s]; if (!g || !g.o || !g.o.length) return; con
 const RXN = { '01': ['감전!', 1, 300, 0], '02': ['녹임!', 2, 1100, 1], '12': ['폭발!', 2, 420, 0] }; let RXV = 1;
 function react(el, lv) {
   const p = G.le, t0 = G.lt; G.le = el; G.lt = G.t; if (p === undefined || p === el || G.t - t0 > 4 || G.t < t0) return; const k = '' + Math.min(p, el) + Math.max(p, el), [n, c, v, one] = RXN[k];
-  later(.7, () => {
+  later(.7, () => afterShow(() => {
     const L = alive(); if (!L.length || G.st !== 'fight') return; const T = one ? [L.slice().sort((a, b) => b.hp - a.hp)[0]] : L; S.rxN = (S.rxN || 0) + 1; G.rx = { n, c, t: 1.1 }; snd(c === 1 ? 'bolt' : 'boom', .45, 1.2); G.shake = Math.max(G.shake, one ? 26 : 16);
     T.forEach((m, i) => { const X = m.X + m.kx, Y = m.Y; if (k === '01') { cel('bolt', X, Y + 16, 200, { l: .4, hk: 1.4 }); if (i) FX.push({ k: 'arc', X0: T[i - 1].X + T[i - 1].kx, Y0: T[i - 1].Y - T[i - 1].h * .5, X1: X, Y1: Y - m.h * .5, l: .3, m: .3, s: rnd(1, 99) }); if (!m.boss && !m.sig) stn(m, .5); } else if (k === '02') { cel('ice', X - 40, Y + 16, 260, { l: .5 }); cel('fire', X + 40, Y + 16, 300, { l: .55 }); FX.push({ k: 'ring', X, Y: Y - m.h * .4, r: 300, c: '#ffffff', l: .4, m: .4 }); } else { cel('fire', X, Y + 16, 230, { l: .45 }); bits(1, X, Y - m.h * .5, 5, .8, .8); } dmg(m, v * RXV * C.sk * lv, 1); });
     if (!S.rxT && HN() && !UI.p && !UI.s) { S.rxT = 1; toast('색이 다른 기술을 이어 쓰면 터져요: ' + n); }
-  });
+  }));
 }
 
 /* ── 판 공략: 판 종류에 어울리는 친구와 기술 ── */

@@ -44,9 +44,9 @@ function easeSheets() {
 }
 /* ── 싸우는 동안에는 큰 알림을 미룬다 (12-24 19:35 챗GPT와 상의: 「싸움 한가운데의 획득 창이 캐릭터와 적의 공격을 가린다. 가장 먼저 없앨 것」) ──
    싸우는 중에 얻은 것은 위 한 줄(알림 글)로만 알리고, 큰 카드는 그 판의 마지막 파도를 깬 뒤에 보여 준다. 좋은 것일수록 먼저, 한 판에 둘까지 */
-const busyF = () => G.st === 'fight' && stg() && alive().length > 0, HQP = { nm: 3, got: 2, loot: 1 };
+const busyF = () => stg() && (G.st === 'fight' || G.st === 'run' || G.st === 'come' || G.st === 'clear' && G.wave < G.nw), HQP = { nm: 3, got: 2, loot: 1 };
 let HQ = [];
-function hold(k, v, tx) { if (!busyF()) return 0; HQ.push([k, v]); if (UI.p || UI.s) return 1; if (UI.ts && UI.ts.h && UI.ts.l > 1.2 && (UI.ts.t + tx).length < 30) UI.ts = { t: UI.ts.t + ', ' + tx, l: 1.9, h: 1 }; else { toast(tx); if (UI.ts) UI.ts.h = 1; } return 1; }
+function hold(k, v, tx) { if (!busyF()) return 0; HQ.push([k, v]); if (UI.p || UI.s) return 1; if (first1()) return 1; if (UI.ts && UI.ts.h && UI.ts.l > 1.2 && (UI.ts.t + tx).length < 30) UI.ts = { t: UI.ts.t + ', ' + tx, l: 1.9, h: 1 }; else { toast(tx); if (UI.ts) UI.ts.h = 1; } return 1; }
 function holdT() {
   if (!HQ.length || busyF() || G.loot || G.got || G.nm || G.cut || G.ban || UI.s || !(G.st === 'clear' && G.wave >= G.nw || G.st === 'home' || !stg())) return;
   if (!HQ.srt) { HQ.sort((a, b) => HQP[b[0]] - HQP[a[0]] || ((b[1].it || {}).g || 0) - ((a[1].it || {}).g || 0)); const L = [], seen = {}; HQ.forEach(q => { if (!seen[q[0]] && L.length < 2) { seen[q[0]] = 1; L.push(q); } }); HQ = L; HQ.srt = 1; }
@@ -58,3 +58,9 @@ const holdK = v => v && v.q && busyF() ? 4 : 1;   // 미뤄서 보여 준 카드
 const allL = () => [[dqCan(), dqAll], [achCan(), achAll], [fndDot(), fndAll], [jrOk(), jrGet]], allCan = () => allL().filter(q => q[0]).length;
 function allGet() { const L = allL().filter(q => q[0]); if (!L.length) return snd('no', .3), toast('지금 받을 것이 없어요'); const g0 = S.gold, d0 = S.dia; L.forEach(q => q[1]()); UI.flash = .5; save(); toast('모두 받았어요.' + (S.gold > g0 ? ' 금화 ' + fmt(S.gold - g0) : '') + (S.dia > d0 ? ' 다이아 ' + fmt(S.dia - d0) : '')); }
 
+
+/* ── 시험 기록(31판): 처음 온 사람이 무엇을 눌렀는지 기기 안에만 적는다. 서버로 보내지 않는다. 설정의 「시험 기록 복사」로 글로 꺼내 받는다 ──
+   12-24 챗GPT와 상의: 새 손님 20명을 둘로 나눠(갈래 0: 첫 빼앗기 기회 1.3초, 1: 3.3초) 직접 빼앗은 비율과 이해를 견준다. 이름, 기기 정보 같은 것은 적지 않는다 */
+function lg(k, v) { const L = S.lg = S.lg || { v: 31, ab: S.ab || 0, t0: Date.now(), e: [] }; if (L.e.length < 80) L.e.push([Math.round((Date.now() - L.t0) / 100) / 10, k, v === undefined ? '' : v]); }
+const lgText = () => { const L = S.lg || { e: [] }; return '기사시험:' + JSON.stringify({ 판: 31, 갈래: S.ab || 0, 닿은판: S.best, 논초: Math.round((Date.now() - (L.t0 || Date.now())) / 1000), 직접빼앗기: S.stM || 0, 저절로빼앗기: S.stA || 0, 완벽: S.pfN || 0, 기술직접: S.mnN || 0, 친구: ownL().length, 전투력: Math.round(C.pw), 기록: L.e }); };
+function lgCopy() { const t = lgText(), ok = () => toast('복사했어요. 메신저에 붙여 보내 주세요'), no = () => { try { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); } catch (e) { toast('복사가 안 됐어요'); } }; snd('tap', .4); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, no); else no(); }
