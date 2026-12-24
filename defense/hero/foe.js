@@ -141,6 +141,6 @@ function foeHud(T) {
   const m = MO.find(m => m.boss && m.cast && !m.cast.go); if (m) { const k = cl(1 - m.cast.t / m.cast.L); bar(X + 150, Y + h / 2 - 8, w - 230, 14, k, k, '#ffe14a', '#ff7a2a'); } x.globalAlpha = 1;
 }
 /* 내가 걸린 탈: 내 체력 막대 왼쪽 위에 보석 그림과 한 줄 */
-function ailHud(by) { const a = G.ail; if (!a || UI.p || UI.s) return; const X = 18, Y = by - 34, w = 300, al = Math.min(1, a.t * 5, (a.L - a.t) * 8); x.globalAlpha = al; sl('pill', X, Y - 32, w, 64); ic('gem' + a.k, X + 38, Y, 54); tb(AILS[a.k], X + 72, Y - 6, 30, FC[a.k], 'left', w - 96); bar(X + 72, Y + 17, w - 100, 8, a.t / a.L, a.t / a.L, FC[a.k], FD[a.k]); x.globalAlpha = 1;
+function ailHud(by) { const a = G.ail; if (!a || UI.p || UI.s) return; const X = 18, Y = by - 23, w = 300, al = Math.min(1, a.t * 5, (a.L - a.t) * 8); x.globalAlpha = al; G.ailR = [X, Y - 27, w, 54]; sl('pill', X, Y - 27, w, 54); ic('gem' + a.k, X + 36, Y, 46); tb(AILS[a.k], X + 66, Y - 7, 30, FC[a.k], 'left', w - 88); bar(X + 66, Y + 14, w - 92, 7, a.t / a.L, a.t / a.L, FC[a.k], FD[a.k]); x.globalAlpha = 1;   /* 32판: 목표 줄(by - 150 ~ by - 52) 밑으로 내리고 조금 낮춤. 전에는 by - 66 부터라 목표 줄의 아래 14를 덮었다(탈에 걸린 장면을 찍어 보고 찾음) */
   /* 내가 당한 순간: 우리 편이 적에게 건 반응 글씨(색 글씨에 남색 테)와 헷갈리지 않게 흰 글씨에 붉은 테로 기사 발밑에 크게(반응 글씨는 머리 위라 서로 안 겹침) */
   const e = a.L - a.t; if (a.sy && e < .9) { x.globalAlpha = Math.min(1, e * 9, (.9 - e) * 5); at(cl(sX(P.X), 230, W - 230), BY + (P.Y + 64) * BS - 30 * ease(Math.min(1, e * 1.6)), 1 + .9 * Math.max(0, 1 - e * 7), () => tb(AILN[a.k], 0, 0, 58, '#fff', 'center', 440, '#b0121e')); x.globalAlpha = 1; } }
