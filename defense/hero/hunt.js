@@ -28,7 +28,7 @@ function castS(id) {
   const z = C.sk * C.set[el] * m; A.c = A.cm = .9; A.s = 0; if (G.cs <= 0) G.tot = { v: 0, t: 0 }; G.cs = 1.15; shine(FC[el], AP[el][0] + 40, AP[el][1] - 90, 150, .3); if (!L.length) return;
   later(.16, () => SKP[f](el, v * z));
 }
-const near = (n = 6) => alive().sort((a, b) => Math.abs(a.X + a.kx - P.X) - Math.abs(b.X + b.kx - P.X)).slice(0, n), hitE = (m, el, v, big) => { dmg(m, v, big); if (el === 0 && !m.boss && !m.sig) m.frz = m.stun = Math.max(m.stun, .8); };
+const near = (n = 6) => alive().sort((a, b) => Math.abs(a.X + a.kx - P.X) - Math.abs(b.X + b.kx - P.X)).slice(0, n), hitE = (m, el, v, big) => { dmg(m, v, big); if (el === 0 && !m.boss && !m.sig && stn(m, .8)) m.frz = m.stun; };
 const SKP = {
   ring(el, v) { snd('ice', .5); G.shake = 18; for (let r = 0; r < 3; r++) FX.push({ k: 'ring', X: P.X, Y: P.Y - 20, r: 260 + r * 170, c: FC[el], l: .5, m: .5, d: r * .09 }); for (let i = 0; i < 8; i++) { const a = i * .785, R = 300; cel(FN[el], P.X + Math.cos(a) * R, P.Y + Math.sin(a) * R * .6 + 20, 200, { l: .55, d: .1 + i * .02 }); } alive().forEach(m => later(.12 + Math.abs(m.X + m.kx - P.X) / 2600, () => hitE(m, el, v, 1))); },
   lance(el, v) { snd(el ? 'big' : 'ice', .45); const T = near(3), n = 3; for (let i = 0; i < n; i++) { const t = T[i % T.length]; if (!t) return; const d = t.X + t.kx < P.X ? -1 : 1, Y = t.Y - t.h * .35; FX.push({ k: 'lance', el, X0: AP[el][0] + 40, Y0: AP[el][1] - 100, X1: P.X + d * 760, Y1: Y, l: .42, m: .42, d: i * .13 }); alive().filter(m => Math.abs(m.Y - t.Y) < 150 && (m.X + m.kx - P.X) * d > -40).forEach(m => later(i * .13 + Math.abs(m.X + m.kx - P.X) / 1850, () => { hitE(m, el, v / n * 1.15, 1); boomAt(m.X + m.kx, m.Y - m.h * .5, 74, FC[el]); })); } G.shake = 14; },

@@ -32,7 +32,7 @@ function msk(id, o, T, hit, big = 1) {
 }
 const foeT = () => alive().map(m => ({ X: m.X + m.kx, Y: m.Y, h: m.h, m })), usT = () => [{ X: P.X, Y: P.Y, h: 200 }, ...[0, 1, 2].slice(0, allies()).map(i => ({ X: AP[i][0], Y: AP[i][1], h: 170 }))];
 /* 적이 기술을 쓴다: 기사와 동료 쪽으로 */
-function foeSkill(m) { const id = m.id === 'rival' ? 'rival' : m.id; m.nm = 1; msk(id, { X: m.X + m.kx, Y: m.Y, h: m.h }, m.boss ? usT() : [usT()[0]], () => { }, m.boss ? 1.25 : .8); }
+function foeSkill(m) { const id = m.id === 'rival' ? 'rival' : m.id; m.nm = Math.max(1, m.nm || 0); msk(id, { X: m.X + m.kx, Y: m.Y, h: m.h }, m.boss ? usT() : [usT()[0]], () => { }, m.boss ? 1.25 : .8); }
 /* ── 빼앗은 혼: 내 편이 되어 옆에서 싸운다. 셋까지, 같은 것을 또 빼앗으면 커진다 ── */
 const GS = [[440, -262], [84, -128], [92, 122], [418, 178]], gH = p => HG[p.id] * (HG[p.id] > 240 ? .62 : .92) * (1 + .16 * (p.lv - 1));
 function addPow(id, m) {
