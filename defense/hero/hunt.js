@@ -67,7 +67,7 @@ function huntHud(T, by) {
   HIT.push([20, Y - 34, W - 150, 84, () => { snd('tap', .4); UI.p = 'castle'; UI.cs = S.st; UI.t = 0; }, 'stg', 1]);
   const nw = G.nw || 4, X = 96, w = W - 230, p = G.prog; bar(X, Y + 30, w, 15, p, p, '#7fe9ff', '#1fa8e8'); for (let i = 1; i < nw; i++) { x.globalAlpha = p >= i / nw - .01 ? 1 : .45; ic('badge', X + w * i / nw, Y + 38, 28); x.globalAlpha = 1; }
   sideH('spd', null, SPN_[spI()], W - 62, Y + 20, 0, () => { S.spd = (spI() + 1) % 3; save(); });
-  const L = [['day', 'gift', '할 일', dqOk(), () => pg('day')], ['dexb', 'dex', '도감', 0, () => pg('dex')], ['job', 'sk', '전직', jobT() && !S.job, () => pg('job')]], R = [['ban', 'kB', '시련', trLeft() > 0 && S.best > 3, lk4(() => { CP.tab = 'tr'; pg('comp'); })], ['rel', 'r10', '순위', 0, lk4(() => { CP.tab = 'rk'; pg('comp'); cpLoad(1); })], ['cht', talk, '채팅', 0, lk4(() => { CP.tab = 'ch'; pg('comp'); cpLoad(1); })], ['fst', 'gold', '금화', !fqD().n, () => open('fast')]];
+  const L = [['day', 'gift', '할 일', dqOk(), () => pg('day')], ['job', 'sk', '전직', jobT() && !S.job, () => pg('job')]], R = [['ban', 'kB', '시련', trLeft() > 0 && S.best > 3, lk4(() => { CP.tab = 'tr'; pg('comp'); })], ['rel', 'r10', '순위', 0, lk4(() => { CP.tab = 'rk'; pg('comp'); cpLoad(1); })], ['cht', talk, '채팅', 0, lk4(() => { CP.tab = 'ch'; pg('comp'); cpLoad(1); })], ['fst', 'gold', '금화', !fqD().n, () => open('fast')]];
   if (S.best > 5) L.push(['wld', r => x.drawImage(icon(wtD().id), -r * .8, -r * .8, r * 1.6, r * 1.6), '사건', 0, () => open('wild')]);
   const y0 = T + 330, g = Math.min(116, (by - 250 - y0) / 3); L.forEach((q, i) => sideH(q[0], q[1], q[2], 50, y0 + i * g, q[3], q[4])); R.forEach((q, i) => sideH(q[0], q[1], q[2], W - 50, y0 + i * g, q[3], q[4]));
   /* 막힌 판 다시 도전 */
