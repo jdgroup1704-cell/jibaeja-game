@@ -3,15 +3,18 @@
 
 /* ── 합성: 가방의 같은 등급 셋 → 한 등급 위 하나. 부위와 색은 셋 가운데 가장 센 것을 따른다 ── */
 const mrgL = () => { const B = {}; S.bag.forEach(g => (B[g.g] = B[g.g] || []).push(g)); return B; }, mrgN = () => Object.entries(mrgL()).reduce((s, [k, L]) => s + (k < 10 ? L.length / 3 | 0 : 0), 0);
-function mergeAll() {
-  if (!mrgN()) return snd('no', .3), toast('같은 등급 장비 셋이 있어야 합쳐져요');
-  const d0 = C.pw, out = []; let guard = 0;
+function mergeRun() {
+  const out = []; let guard = 0;
   while (mrgN() && guard++ < 40) {
     const B = mrgL(), g = +Object.keys(B).filter(k => B[k].length >= 3 && k < 10).sort((a, b) => a - b)[0], T = B[g].sort((a, b) => b.p - a.p).slice(0, 3); S.bag = S.bag.filter(q => !T.includes(q));
     const st = Math.max(...T.map(q => q.st || 1)), n = { s: T[0].s, e: T[0].e, g: g + 1, p: Math.round((5 + 1.6 * st) * GR[g + 1].m * rnd(.96, 1.1)), st, o: opRoll(g + 1) }, o = S.eq[n.s]; S.mgN = (S.mgN || 0) + 1; S.mxg = Math.max(S.mxg || 0, n.g);
     if (starUp(o, n)) { n.st_ = 1; n.up = 1; } else if (!o || n.p > o.p) { S.eq[n.s] = n; if (o) S.bag.push(o); n.up = 1; } else S.bag.push(n); out.push(n);
   }
-  calc(); save(); UI.w = { L: out.slice(-10), n: out.length, d: C.pw - d0, b: 0, k: -1, mg: 1 }; open('pull'); snd('open', .6);
+  return out;
+}
+function mergeAll() {
+  if (!mrgN()) return snd('no', .3), toast('같은 등급 장비 셋이 있어야 합쳐져요');
+  const d0 = C.pw, out = mergeRun(); calc(); save(); UI.w = { L: out.slice(-10), n: out.length, d: C.pw - d0, b: 0, k: -1, mg: 1 }; open('pull'); snd('open', .6);
 }
 /* ── 옵션 바꾸기: 빛가루로 그 장비의 옵션을 모두 새로 뽑는다 ── */
 const orc = g => 3 + 3 * g;

@@ -1,0 +1,121 @@
+'use strict';
+/* ── 적의 기술과 보스 패턴(29판 · 12-24 17:17 「전투가 아직도 너무 쉽고. 몬스터들 스킬은? 보스스킬은??」) ──
+   몬스터: 내 발밑에 붉은 원이 차오르고, 쏘는 적은 몸이 붉게 빛나며 머리 위에 붉은 이름표와 느낌표가 뜬 뒤 기술을 쓴다.
+           맞으면 색마다 탈이 난다(얼음 느려짐 · 번개 기술 늦어짐 · 불 계속 닳음). 기를 반 넘게 모으기 전에 쓰러뜨리거나, 굳히면 끊긴다.
+   보스: 저마다 기술 셋을 차례로 쓴다(체력 88 · 62 · 36% 에서는 반드시). 기를 모으는 동안 「막기!」를 직접 누르면 덜 아프고, 딱 맞추면 거의 안 아프다.
+   아픈 정도는 「내 최대 체력의 몇 %」: 강화가 앞서 있어도 기술은 아프다(전에는 적 공격력만 따라가서 간지러웠다).
+   재는 도구: kit/fix.py(같은 상태로 판 종류마다) · kit/real.py(정직하게 키운 상태로 이어 찍기). 값을 바꾸면 둘 다 다시 */
+
+/* 몬스터 기술이 깎는 체력 비율: 보통, 정예, 대장, 보스의 작은 기술 */
+let FKP = [.068, .082, .095, .07], FKW = st => st < 10 ? 1 : .8, BKC = [5, 6.5], BTH = [.88, .62, .36], FCD = .55, FGO = .5;
+/* 몬스터 기술은 색마다 다른 탈을 남긴다(4판부터). 얼음 [몇 초, 베는 속도 배] · 번개 [글씨가 떠 있는 초, 기술이 늦어지는 초] · 불 [몇 초, 반 초마다 닳는 체력 비율]
+   근거(12-24 조사): Capybara Go 의 불붙음과 독은 시간에 걸쳐 닳고 기술 피해 줄임으로 못 막는다 · Archero 2 의 미라는 저주로 공격을 약하게 한다 */
+let AIL = [[2.6, .6], [1.3, 1.5], [3, .009]];
+const AILN = ['얼었다!', '감전!', '불붙었다!'], AILS = ['얼음: 느려짐', '감전: 기술 늦음', '불: 계속 닳음'], foeEl = m => (MS[m.id] || MS.slime)[2];
+function ailSet(e, m) {
+  if (!stg() || S.st < 4 || P.hp <= 0) return; G.ailN = (G.ailN || 0) + 1; const L = AIL[e][0];
+  if (e === 1) SK.forEach(s => { if (s && s.id >= 0) s.t = Math.max(s.t, 0) + AIL[1][1]; });
+  G.ail = { k: e, t: L, L, nt: .5, bt: 0, pc: AIL[2][1] * fkR(S.st), m }; FX = FX.filter(f => f.k !== 'frzme'); if (!e) FX.push({ k: 'frzme', l: L, m: L }); if (!(G.t < (G.ailT || 0))) { G.ailT = G.t + .7; FX.push({ k: 'txt', t: AILN[e], X: P.X, Y: P.Y - 262, c: FC[e], l: 1, m: 1 }); } cel(FN[e], P.X, P.Y + 12, 190, { l: .5 }); snd(['ice', 'bolt', 'boom'][e], .3, 1.2);
+}
+const ailK = () => G.ail && G.ail.k === 0 ? AIL[0][1] : 1;
+function ailTick(dt) { const a = G.ail; if (!a) return; if ((a.t -= dt) <= 0 || G.st !== 'fight' && G.st !== 'come' && G.st !== 'run') { G.ail = null; return; } if ((a.bt -= dt) <= 0) { a.bt = a.k === 2 ? .34 : .42; if (a.k === 2) cel('fire', P.X + rnd(-34, 34), P.Y + 8, 120, { l: .42 }); else if (a.k === 1) cel('bolt', P.X + rnd(-40, 40), P.Y + 10, 150, { l: .3, hk: 1.2 }); else bits(0, P.X + rnd(-30, 30), P.Y - rnd(40, 170), 1, .3, .6); } if (a.k === 2 && (a.nt -= dt) <= 0) { a.nt = .5; if (G.st === 'fight') hurt(0, a.m, 0, a.pc); } }
+/* 처음 세 판은 배우는 곳이라 덜 아프고, 뒤로 갈수록 기술이 더 아프다(뒤 구간은 강화가 앞서 체력이 안 닳았다) */
+/* 권장 전투력보다 셀수록 조금 덜 아프다(강화한 보람). 두 배 세도 0.8배, 바닥은 0.75배: 강화가 앞서도 기술은 아프다 */
+const KDP = { B: .62, W: .95, D: 1, N: .85, R: 1, S: 1.15, E: 1.1 }, fkR = st => cl(Math.pow(recS(st) / Math.max(1, C.pw), .3), .75, 1.15), fkS = st => (st < 4 ? .4 : st < 21 ? 1.08 : 1 + cl((st - 20) / 90, 0, .5)) * (KDP[kd(st)] || 1.15) * fkR(st);
+let GDK = [.4, .1], GDP = .35;
+/* 보스마다 기술 셋: [이름, 모양, 값, 횟수] 모양: slam 큰 한 방 · volley 잇달아 · pool 발밑 웅덩이 · sum 부하 · drain 빨아들임 · shield 방패 · rage 폭주 */
+const BSK = {
+  spider: [['새끼 거미 떼', 'sum', 3], ['내려찍기', 'slam', .15], ['독 웅덩이', 'pool', .026]],
+  reap: [['저승 낫 춤', 'volley', .052, 3], ['혼 빨아들이기', 'drain', .028], ['그림자 부르기', 'sum', 2]],
+  golem: [['땅 뒤집기', 'slam', .17], ['용암 웅덩이', 'pool', .028], ['바위 방패', 'shield', .65]],
+  drag: [['수정 숨결', 'volley', .041, 4], ['수정 갑옷', 'shield', .6], ['수정 비', 'volley', .029, 6]],
+  grif: [['급강하', 'slam', .18], ['깃털 폭풍', 'volley', .034, 5], ['폭주', 'rage', .55]]
+}, CSK = [['힘껏 내려치기', 'slam', .11]];
+const bossKit = m => m.cap ? CSK : BSK[m.id];
+/* 비율 피해. 막기를 올렸으면 줄어든다 */
+function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
+function cutSay(m) { FX.push({ k: 'txt', t: '끊었다!', X: m.X + m.kx, Y: m.Y - m.h - 10, c: '#8dff9e', l: .8, m: .8 }); G.cutN = (G.cutN || 0) + 1; snd('eq', .4, 1.4); }
+
+/* 몬스터 한 마리가 기술을 준비한다(game.js 의 foeAct 가 부름) */
+function foeCast(m) {
+  const w = FKW(S.st), e = foeEl(m), wf = { k: 'warn', fol: 1, r: m.boss ? 170 : 140, l: w, m: w }; m.nm = w + .5; m.wait = Math.max(m.wait, w + .7); m.sq = 1; m.fc = 1; G.fkN = (G.fkN || 0) + 1; G.fkT = (G.fkT || 0) + w;
+  FX.push(wf); FX.push({ k: 'aim', mo: m, l: w, m: w }); FX.push({ k: 'mark', mo: m, l: w, m: w }); snd('warn', .22, 1.35);
+  /* 기를 반 넘게 모았으면 쓰러져도 기술은 날아온다(이미 던졌다). 끊으려면 굳혀야 한다. 반이 되기 전에 쓰러뜨리면 사라진다 */
+  let o = null; later(w * FGO, () => { if (m.hp > 0) o = { X: m.X + m.kx, Y: m.Y, h: m.h }; });
+  later(w, () => {
+    m.fc = 0; if (G.st !== 'fight' || m.sig) { wf.l = 0; return; } if (m.hp <= 0 && !o) { wf.l = 0; G.fkD = (G.fkD || 0) + 1; return; } if (m.hp > 0 && m.stun > 0) { wf.l = 0; return cutSay(m); }
+    if (m.hp > 0) foeSkill(m); else msk(m.id === 'rival' ? 'rival' : m.id, o, [usT()[0]], () => { }, .8); G.fkH = (G.fkH || 0) + 1;
+    later(.28, () => { if (G.st !== 'fight') return; hurt(EKV[m.boss ? m.cap ? 1 : 2 : 0], m, m.boss, FKP[m.boss ? m.cap ? 2 : 3 : m.tr ? 1 : 0] * fkS(S.st)); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 170, c: '#ff4a3a', l: .3, m: .3 }); G.tint = G.tint || ['255,70,60', .22]; ailSet(e, m); });
+  });
+}
+
+/* 보스의 기술: 예고 → 발동 */
+function castStart(m, s) {
+  const [n, k, v, c] = s, w = k === 'sum' || k === 'shield' || k === 'rage' ? .9 : k === 'drain' ? .8 : 1.35; m.cast = { s, t: 0, L: w, go: 0, hp0: m.hp }; m.wait = Math.max(m.wait, w + 1); m.nm = 0; m.sq = 1;
+  G.bkN = (G.bkN || 0) + 1; (G.bkS = G.bkS || {})[n] = 1; G.bsay = { n, t: 0, L: w + 1.1, id: m.id }; snd('warn', .55, .75); G.shake = Math.max(G.shake, 10); FX.push({ k: 'mark', mo: m, l: w, m: w, big: 1 });
+  if (k === 'slam' || k === 'volley' || k === 'pool') { FX.push({ k: 'warn', fol: 1, r: k === 'slam' ? 210 : 150, l: w, m: w, big: 1 }); G.grd = { t: 0, L: w, on: 0, pf: 0, m }; }
+  else if (k === 'drain') G.grd = null;
+}
+function castEnd(m) {
+  const c = m.cast, [n, k, v, cnt] = c.s, X = m.X + m.kx, Y = m.Y;
+  if (k === 'slam') { foeSkill(m); later(.12, () => { if (G.st !== 'fight') return; hitP(v, m, 1); G.shake = Math.max(G.shake, 30); boomAt(P.X, P.Y - 60, 150, '#ff5a3a'); G.grd = null; }); m.cast = null; }
+  else if (k === 'volley') { c.go = 1; c.n = cnt; c.nt = 0; foeSkill(m); }
+  else if (k === 'pool') { G.pool = { t: 3.6, nt: .3, pc: v, m }; FX.push({ k: 'pool', fol: 1, r: 160, l: 3.6, m: 3.6 }); foeSkill(m); G.grd = null; m.cast = null; }
+  else if (k === 'sum') { const p = pick(RG[RI(S.st)].pool), ys = [-180, 190, -90, 120]; for (let i = 0; i < v; i++) { const a = mob(p[i % p.length], 540 + i * 90, GY + ys[i % 4], { ox: 300 + i * 40 }); a.hp = a.max = a.show = Math.round(m.max * .022); a.dm = .6; MO.push(a); } snd('mon', .5, .6); shine('#ff7a5a', X, Y - m.h * .5, m.h, .5); m.cast = null; }
+  else if (k === 'drain') { c.go = 1; c.n = 5; c.nt = 0; c.hp0 = m.hp; }
+  else if (k === 'shield') { m.arm = v; m.armT = 7; FX.push({ k: 'aura', mo: m, c: '#7fd0ff', l: 7, m: 7 }); snd('eq', .6, .7); toast('보스의 방패! 빼앗으면 깨져요'); m.cast = null; }
+  else if (k === 'rage') { if (!m.rg) { m.rg = 1; FX.push({ k: 'aura', mo: m, c: '#ff4a3a', l: 99, m: 99, rg: 1 }); G.tint = ['255,60,40', .35]; snd('big', .6, .7); toast('보스가 폭주해요! 서둘러요'); } m.cast = null; }
+}
+function castTick(m, dt) {
+  const c = m.cast; c.t += dt; m.wait = Math.max(m.wait, .8); if (!c.go) { if (c.t >= c.L) castEnd(m); return; }
+  const [n, k, v] = c.s;
+  if (k === 'volley') { if ((c.nt -= dt) <= 0) { if (c.n-- <= 0) { m.cast = null; G.grd = null; return; } c.nt = .34; FX.push({ k: 'warn', fol: 1, r: 110, l: .26, m: .26 }); later(.26, () => { if (G.st === 'fight' && m.hp > 0) hitP(v, m, 0); }); } }
+  else if (k === 'drain') {
+    if (c.hp0 - m.hp > m.max * .03) { m.cast = null; stn(m, .8); m.stun = Math.max(m.stun, .8); return cutSay(m); }
+    if ((c.nt -= dt) <= 0) { if (c.n-- <= 0) { m.cast = null; return; } c.nt = .5; hitP(v, m, 0); const h = Math.round(m.max * .012); m.hp = Math.min(m.max, m.hp + h); c.hp0 += h; FX.push({ k: 'suck', mo: m, l: .45, m: .45 }); shine('#c98bff', m.X + m.kx, m.Y - m.h * .5, m.h * .6, .3); }
+  }
+}
+/* 싸우는 동안 날마다(game.js update 가 부름) */
+function foeTick(dt) {
+  if (!stg()) return; ailTick(dt); const g = G.grd; if (g) { g.t += dt; if (g.m.hp <= 0) G.grd = null; }
+  if (G.bsay && (G.bsay.t += dt) > G.bsay.L) G.bsay = null;
+  const pl = G.pool; if (pl) { pl.t -= dt; if ((pl.nt -= dt) <= 0) { pl.nt = .5; hurt(0, pl.m, 0, pl.pc * fkR(S.st)); } if (pl.t <= 0 || pl.m.hp <= 0) G.pool = null; }
+  for (const m of MO) {
+    if (m.hp <= 0 || !m.boss) continue; if (m.armT > 0 && (m.armT -= dt) <= 0) m.arm = 0;
+    G.bsT = (G.bsT || 0) + dt; if (m.cast) { castTick(m, dt); continue; } if (m.ox) continue; m.bk = (m.bk === undefined ? 2.5 : m.bk) - dt; if (!m.cap && (m.bn || 0) < 3 && m.hp / m.max <= BTH[m.bn || 0]) { m.bn = (m.bn || 0) + 1; m.bk = Math.min(m.bk, 0); }
+    if (m.bk > 0 || m.sig || m.stun > 0 || m.act) continue; const L = bossKit(m); if (!L) continue;
+    let s = L[(m.bi = m.bi || 0) % L.length]; if (s[1] === 'rage' && (m.rg || m.hp > m.max * .5)) s = L[++m.bi % L.length]; m.bi++; m.bk = rnd(...BKC) * (m.rg ? .7 : 1); castStart(m, s);
+  }
+}
+/* 막기: 보스가 예고하는 동안 누른다. 끝에 가까울수록 좋다 */
+function guardNow() { const g = G.grd; if (!g || g.on || G.st !== 'fight') return 0; g.on = 1; g.pf = g.L - g.t <= GDP ? 1 : 0; G.gdN = (G.gdN || 0) + 1; G.sb = 1; FX.push({ k: 'aura', me: 1, c: g.pf ? '#ffe14a' : '#8fd0ff', l: Math.max(.5, g.L - g.t + .6), m: Math.max(.5, g.L - g.t + .6) }); snd('eq', .6, g.pf ? 1.4 : 1); buzz(g.pf ? 40 : 20); FX.push({ k: 'txt', t: g.pf ? '딱 막았다!' : '막았다!', X: P.X, Y: P.Y - 230, c: g.pf ? '#ffe14a' : '#bfe9ff', l: .9, m: .9 }); return 1; }
+
+const RPL = {}; function redPill(X, Y, w, h) { const id = 'red_' + Math.round(w) + '_' + Math.round(h); if (!RPL[id]) { x.save(); x.globalAlpha = 0; sl('red', 0, 0, w, h); x.restore(); const src = SC[id]; RPL[id] = mk(src.width, src.height, g => { g.drawImage(src, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff4f55'; g.fillRect(0, 0, src.width, src.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 0, 0); }); } x.drawImage(RPL[id], X, Y, w, h); }
+/* 그리기: 예고 원, 느낌표, 웅덩이, 기운, 빨아들이는 줄 */
+function fxFoe(f, p, q) {
+  if (f.k === 'warn' || f.k === 'pool') {
+    const X = f.fol ? P.X : f.X, Y = (f.fol ? P.Y : f.Y) + 8, r = f.r, pool = f.k === 'pool', bl = .5 + .5 * Math.sin(G.t * (pool ? 9 : 24)), a = pool ? Math.min(1, q * 6, p * 8) : Math.min(1, p * 8);
+    x.save(); x.translate(X, Y); x.scale(1, .42); x.globalAlpha = a * (.4 + .14 * bl); x.fillStyle = pool ? '#b02ad0' : '#ff2a2a'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+    x.globalAlpha = a * .68; x.beginPath(); x.arc(0, 0, r * (pool ? .7 + .08 * bl : Math.min(1, p * 1.03)), 0, 7); x.fill();
+    x.globalAlpha = a; x.lineWidth = (f.big ? 10 : 7) + 9; x.strokeStyle = pool ? '#4a0f6a' : '#6a0a14'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); x.lineWidth = f.big ? 10 : 7; x.strokeStyle = pool ? '#e07aff' : '#ff5a4a'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.beginPath(); x.arc(0, 0, r - (f.big ? 10 : 7), 0, 7); x.stroke(); x.restore(); x.globalAlpha = 1; return 1;
+  }
+  if (f.k === 'mark') { const m = f.mo; if (m.hp <= 0) return 1; const s = (f.big ? 104 : 84) * (1 + .12 * Math.sin(G.t * 18)) * Math.min(1, p * 9); x.globalAlpha = Math.min(1, q * 8); ic('p_warn', m.X + m.kx, m.Y - m.h - (f.big ? 100 : 118), s); x.globalAlpha = 1; return 1; }
+  if (f.k === 'aim') {
+    const m = f.mo; if (m.hp <= 0) return 1; const X0 = m.X + m.kx, Y0 = m.Y - m.h * .5, X1 = P.X + (X0 > P.X ? 64 : -64), Y1 = P.Y - 76, D = Math.hypot(X1 - X0, Y1 - Y0), an = Math.atan2(Y1 - Y0, X1 - X0), n = cl(D / 84 | 0, 2, 7), a = Math.min(1, p * 6, q * 9); x.lineJoin = 'round';
+    for (let i = 0; i < n; i++) { const t = (G.t * 1.7 + i / n) % 1, z = 15 + 10 * p; x.save(); x.translate(X0 + (X1 - X0) * t, Y0 + (Y1 - Y0) * t); x.rotate(an); x.globalAlpha = a * Math.min(1, t * 5, (1 - t) * 5) * (.6 + .4 * p); x.beginPath(); x.moveTo(-z, -z); x.lineTo(z * .6, 0); x.lineTo(-z, z); x.lineTo(-z * .4, 0); x.closePath(); x.lineWidth = 8; x.strokeStyle = '#5a0a14'; x.stroke(); x.fillStyle = '#ff4a3a'; x.fill(); x.restore(); }
+    x.globalAlpha = 1; return 1;
+  }
+  if (f.k === 'frzme') { const w = 250, r = J.fx_ice; x.globalAlpha = Math.min(.55, q * 4, p * 12); x.drawImage(IM.fx_ice, 1281, 1, 638, r[1] - 2, P.X - w / 2, P.Y + P.jy - w * r[1] / 640 + 14, w, w * r[1] / 640); x.globalAlpha = 1; return 1; }
+  if (f.k === 'aura') { const m = f.mo, X = f.me ? P.X : m.X + m.kx, Y = f.me ? P.Y - 102 : m.Y - m.h * .5, w = f.me ? 124 : m.h * .62, h = f.me ? 140 : m.h * .66; if (!f.me && (m.hp <= 0 || !f.rg && !m.arm)) { f.l = 0; return 1; } x.globalAlpha = Math.min(1, q * 6, p * 10) * (.6 + .25 * Math.sin(G.t * 9)); x.strokeStyle = f.c; x.lineWidth = f.me ? 9 : 8; x.beginPath(); x.ellipse(X, Y, w, h, 0, 0, 7); x.stroke(); x.globalCompositeOperation = 'lighter'; x.globalAlpha *= .35; x.drawImage(glow(f.c), X - w * 1.5, Y - h * 1.4, w * 3, h * 2.8); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; return 1; }
+  if (f.k === 'suck') { const m = f.mo, X0 = P.X, Y0 = P.Y - 110, X1 = m.X + m.kx, Y1 = m.Y - m.h * .55; x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const t = (p + i * .2) % 1, X = X0 + (X1 - X0) * t, Y = Y0 + (Y1 - Y0) * t - Math.sin(t * Math.PI) * 50, r = 26 * (1 - t * .5); x.globalAlpha = Math.sin(t * Math.PI) * .9; x.drawImage(glow('#c98bff'), X - r, Y - r, r * 2, r * 2); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; return 1; }
+  return 0;
+}
+/* 화면 위: 보스가 지금 쓰는 기술 이름(붉은 띠)은 보스 체력 막대 바로 밑에, 터질 때까지 남은 시간 줄과 함께 */
+const foeHudY = T => T + (HN() ? 244 : 206) + 92;
+function foeHud(T) {
+  const b = G.bsay; if (!b || UI.p || UI.s || G.cut) return; const a = Math.min(1, b.t * 6, (b.L - b.t) * 4), w = 560, Y = foeHudY(T), sd = (1 - ease(Math.min(1, b.t * 5))) * 300, X = W - 14 - w + sd;
+  x.globalAlpha = a; const q = J.g3.flag, h = w * q[3] / q[2] * 1.05; x.drawImage(IM.gui3, q[0], q[1], q[2], q[3], X, Y - h / 2, w, h); x.drawImage(icon(b.id), X + 78, Y - 42, 80, 80); tb(b.n + '!', X + w / 2 + 44, Y - 4, 46, '#fff', 'center', w - 240, '#7a0f14');
+  const m = MO.find(m => m.boss && m.cast && !m.cast.go); if (m) { const k = cl(1 - m.cast.t / m.cast.L); bar(X + 150, Y + h / 2 - 8, w - 230, 14, k, k, '#ffe14a', '#ff7a2a'); } x.globalAlpha = 1;
+}
+/* 내가 걸린 탈: 내 체력 막대 왼쪽 위에 보석 그림과 한 줄 */
+function ailHud(by) { const a = G.ail; if (!a || UI.p || UI.s) return; const X = 18, Y = by - 34, w = 300, al = Math.min(1, a.t * 5, (a.L - a.t) * 8); x.globalAlpha = al; sl('pill', X, Y - 32, w, 64); ic('gem' + a.k, X + 38, Y, 54); tb(AILS[a.k], X + 72, Y - 6, 30, FC[a.k], 'left', w - 96); bar(X + 72, Y + 17, w - 100, 8, a.t / a.L, a.t / a.L, FC[a.k], FD[a.k]); x.globalAlpha = 1; }
