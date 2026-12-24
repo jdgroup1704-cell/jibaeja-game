@@ -92,11 +92,11 @@ function huntHud(T, by) {
   L.push(['tip', 'up', '추천', tipHot(), () => open('tips')]);
   const y0 = T + 330, g = Math.min(116, (by - 250 - y0) / 3); L.forEach((q, i) => sideH(q[0], q[1], q[2], 50, y0 + i * g, q[3], q[4])); R.forEach((q, i) => sideH(q[0], q[1], q[2], W - 50, y0 + i * g, q[3], q[4]));
   /* 막힌 판 다시 도전 */
-  if (S.fm) { const st = S.best, ok = C.pw >= recS(st); bt('how', 'blue', 84, by - 246, 210, 84, '세지는 길', () => { snd('tap', .4); open('lose'); }, { z: 32 }); bt('chl', ok ? 'red' : 'gray', 544, by - 246, 210, 84, SN_(st) + ' 도전', () => { S.fm = 0; S.nofw = 0; snd('tap', .5); huntNext(); UI.p = ''; }, { z: 34, pulse: ok }); }
+  if (S.fm) { const st = S.best, ok = C.pw >= recS(st); bt('how', 'blue', 84, by - 246, 210, 84, '세지는 길', () => { snd('tap', .4); open('lose'); }, { z: 32 }); bt('chl', ok ? 'red' : 'gray', 544, by - 246, 210, 84, SN_(st) + ' 도전', () => { plog('c', st); S.fm = 0; S.nofw = 0; snd('tap', .5); huntNext(); UI.p = ''; }, { z: 34, pulse: ok }); }
   const d = G.dr; if (d) { const a = Math.min(1, d.t * 4, (2.2 - d.t) * 8), y = H * .285; x.globalAlpha = a; sl('pill', W / 2 - 290, y - 42, 580, 84); ic('gold', W / 2 - 238, y, 54); tb('+' + fmt(d.g), W / 2 - 206, y, 34, YE, 'left', 150); if (d.dia) { dia(W / 2 - 34, y, 18); tb('+' + d.dia, W / 2 - 10, y, 30, '#bff2ff', 'left'); } if (d.it) { box(d.it, W / 2 + 60, y - 33, 66); tb(d.up ? '바꿔 낌 ▲' : GR[d.it.g].n, W / 2 + 140, y, 28, d.up ? GRN : GR[d.it.g].c, 'left', 130); } x.globalAlpha = 1; }
   growHud();
 }
-const pg = p => { UI.p = p; UI.t = 0; if (S.best <= 5) lg('화면', p); }, lk4 = f => () => S.best <= 3 ? (snd('no', .3), toast('1-3 을 깨면 열려요')) : f();
+const pg = p => { UI.p = p; UI.t = 0; if (S.best <= 5) lg('화면', p); plog('s', p); }, lk4 = f => () => S.best <= 3 ? (snd('no', .3), toast('1-3 을 깨면 열려요')) : f();
 function sideH(id, i, n, X, Y, d, f) { const r = 38; at(X, Y, PR === id ? .88 : 1, () => { if (i === null) { sl('pill', -56, -30, 112, 60); tb(n, 0, 1, 28, spI() ? YE : '#fff', 'center', 90); } else { gd('round', -r, -r, r * 2, r * 2); if (typeof i === 'string') ic(i, 0, 0, r * 1.22); else i(r); tb(n, 0, r + 15, 27, '#fff', 'center', 100); } }); if (d && gqDot(id)) dot(X + 28, Y - 28); HIT.push([X - 52, Y - 44, 104, 102, () => { snd('tap', .4); f(); }, id, 1]); }
 /* ── 기술 화면 ── */
 function scSkill(T) {

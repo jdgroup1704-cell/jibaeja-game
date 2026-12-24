@@ -28,11 +28,11 @@ const gqF = n => n < 1e4 ? Math.round(n).toLocaleString() : n < 1e6 ? (n / 1e4).
 /* 처음 열한 가지를 하는 동안은 붉은 점을 목표가 가리키는 곳에만 둔다(31판은 첫 승리 직후 붉은 점이 여섯 군데였다) */
 const gqTut = () => gqD().i < GQL.length, gqAim = () => ({ sk: 'nskill', pull: 'nshop', fast: 'fst' })[gqCur()[0]], gqDot = id => !gqTut() || !gqOk(gqCur()) && gqAim() === id;
 /* 덜 끝난 목표를 누르면 그 일을 하는 곳으로 간다 */
-function gqGo() { const g = gqCur(), k = g[0]; snd('tap', .4); if (S.best <= 12) lg('목표 누름', gqT(g)); if (k === 'sk') { UI.p = 'skill'; UI.t = 0; } else if (k === 'pull') { UI.p = 'shop'; UI.sh = 0; UI.t = 0; } else if (k === 'fast') open('fast'); else if (k === 'up') { G.qkP = 4; toast(canUp() ? '오른쪽 강화 단추를 눌러요' : '금화가 모이면 강화 단추가 빛나요'); } else toast(S.fm ? '강화한 뒤 다시 도전해요' : SN_(g[1]) + ' 까지 이기며 나아가요'); }
+function gqGo() { const g = gqCur(), k = g[0]; snd('tap', .4); if (S.best <= 12) lg('목표 누름', gqT(g)); plog('p', (S.goal || {}).i || 0); if (k === 'sk') { UI.p = 'skill'; UI.t = 0; } else if (k === 'pull') { UI.p = 'shop'; UI.sh = 0; UI.t = 0; } else if (k === 'fast') open('fast'); else if (k === 'up') { G.qkP = 4; toast(canUp() ? '오른쪽 강화 단추를 눌러요' : '금화가 모이면 강화 단추가 빛나요'); } else toast(S.fm ? '강화한 뒤 다시 도전해요' : SN_(g[1]) + ' 까지 이기며 나아가요'); }
 function gqGet(au) {
   const q = gqD(), g = gqCur(); if (G.gqF && G.gqF.t < .6) return 0;   /* 방금 받은 직후의 누름은 버린다: 저절로 받기와 손이 겹쳐 다음 목표의 화면으로 넘어가지 않게 */
   if (!gqOk(g)) return au ? 0 : gqGo(); const gold = gqG(g), d = g[3] || 0; S.gold += gold; S.dia += d; q.i++; q.n = 0; q.k = ''; q.w = 0; S.gqN = (S.gqN || 0) + 1; G.gqF = { t: 0, gold, d }; snd('coin', .5); if (d) buzz(30);
-  if (q.i <= GQL.length) lg('목표', q.i + (au ? ' 저절로' : ' 누름')); if (g[0] === 'fast') toast('게임을 꺼 둬도 금화가 쌓여요. 8시간까지'); save(); return 1;
+  if (q.i <= GQL.length) lg('목표', q.i + (au ? ' 저절로' : ' 누름')); plog('g', [q.i, au ? 1 : 0]); if (g[0] === 'fast') toast('게임을 꺼 둬도 금화가 쌓여요. 8시간까지'); save(); return 1;
 }
 
 /* ── 바로 강화: 살 수 있는 것 가운데 금화 값에 견줘 전투력이 가장 많이 오르는 것 하나. 한 번 누르면 한 칸, 누르고 있으면 이어서 ──
@@ -40,7 +40,7 @@ function gqGet(au) {
 const qkL = () => Object.keys(UP).filter(q => upG(q) > 0).sort((a, b) => upG(b) / cost(b) - upG(a) / cost(a)), qkK = () => { const L = qkL(); return L.find(q => S.gold >= cost(q)) || L[0]; }, qkOn = () => S.best > 1 && HN() && canUp();
 function qkBuy(rep) {
   const k = qkK(); if (!k) return 0; const c = cost(k); if (S.gold < c) { if (!rep) { snd('no', .3); toast('금화가 ' + fmt(c - S.gold) + ' 모자라요'); } return 0; }
-  const d = pwUp(() => { S.gold -= c; S.up[k]++; dqi('u'); }); snd('up', .45, rnd(1, 1.12)); UI.up[k] = .45; UI.pwz = 1; G.qkF = { t: 0, d, k }; G.qkP = 0; S.qkN = (S.qkN || 0) + 1; if (S.qkN <= 3) lg('강화 단추', UP[k].n); return 1;
+  const d = pwUp(() => { S.gold -= c; S.up[k]++; dqi('u'); }); snd('up', .45, rnd(1, 1.12)); UI.up[k] = .45; UI.pwz = 1; G.qkF = { t: 0, d, k }; G.qkP = 0; S.qkN = (S.qkN || 0) + 1; if (S.qkN <= 3) lg('강화 단추', UP[k].n), plog('q', k); return 1;
 }
 const qkFit = (cs, gs) => { x.font = '30px B,G'; return 112 + x.measureText(cs).width + 6 + x.measureText(gs).width <= GQW_ - 18; };
 function qkGo() { if (G.qkU) { G.qkU = 0; return; } qkBuy(0); }
