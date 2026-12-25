@@ -23,7 +23,10 @@ function ailTick(dt) { const a = G.ail; if (!a) return; if ((a.t -= dt) <= 0 || 
 /* 처음 세 판은 배우는 곳이라 덜 아프고, 뒤로 갈수록 기술이 더 아프다(뒤 구간은 강화가 앞서 체력이 안 닳았다) */
 /* 권장 전투력보다 셀수록 조금 덜 아프다(강화한 보람). 두 배 세도 0.8배, 바닥은 0.75배: 강화가 앞서도 기술은 아프다 */
 let F10 = .92; const KDP = { B: .68, W: .75, D: 1.7, N: 1, R: 1.1, S: 2, E: 1 },   /* 31판: 사건 수를 줄인 뒤 30판의 어려움(이긴 판의 가장 낮은 체력)에 다시 맞춘 값. 재는 도구 kit/fix.py, 어디서 맞는지는 kit/src.py */ fkR = st => cl(Math.pow(recS(st) / Math.max(1, C.pw), .3), .75, 1.15) * (st === 10 ? F10 : 1),   /* 첫 관문(1-10)은 처음 만나는 벽: 순간 피해만 낮춘다(챗GPT 12-24: 체력보다 순간 피해를) */
-   fkS = st => (st < 4 ? .4 : st < 21 ? 1.08 : 1 + cl((st - 20) / 90, 0, .5)) * (KDP[kd(st)] || 1.15) * fkR(st);
+   fkS = st => (st < 4 ? .4 : st < 21 ? 1.08 : 1 + cl((st - 20) / 90, 0, .5)) * (KDP[kd(st)] || 1.15) * (st > 10 && kd(st) === 'N' ? FKT : 1) * fkR(st);
+let FKT = 1.12;   /* 34판: 친구의 재주만큼 쉬워진 것을 보통 판(11판부터)의 붉은 예고로 맞춘다. 적 체력은 안 올린다(판이 늘어지고 자란 보람이 없어짐).
+   잰 값(3,240싸움): 재주가 열린 상태 33판 96.8%, 안 맞추면 97.4~97.8%, 맞춘 뒤 96.8%. 재주가 하나도 안 열린 상태(24판부터 1,620싸움) 33판 95.2%, 맞춘 뒤 95.1%.
+   24판부터 1.2배에 적 체력까지 올린 첫 안은 재주가 없는 손님을 91.2%로, 뒤 관문을 21%에서 13%로 떨어뜨려 버렸다(챗GPT가 재 보라고 해서 찾음) */
 let GDK = [.4, .1], GDP = .35;
 /* 보스마다 기술 셋: [이름, 모양, 값, 횟수] 모양: slam 큰 한 방 · volley 잇달아 · pool 발밑 웅덩이 · sum 부하 · drain 빨아들임 · shield 방패 · rage 폭주 */
 const BSK = {
@@ -36,7 +39,7 @@ const BSK = {
 const bossKit = m => m.cap ? CSK : BSK[m.id];
 /* 비율 피해. 막기를 올렸으면 줄어든다 */
 const BKD = { B: .8 };   /* 보스 판의 큰 기술 배수: 보스 판은 큰 기술이 다섯 번이라(다른 판은 한두 번) 한 방이 같으면 모두 합쳐 52%가 됐다(30판은 32%). 12-24 잼 */
-function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
+function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1) * (g && !g.on ? tlGuard(m, big) : 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
 function cutSay(m) { FX.push({ k: 'txt', t: '끊었다!', X: m.X + m.kx, Y: m.Y - m.h - 10, c: '#8dff9e', l: .8, m: .8 }); G.cutN = (G.cutN || 0) + 1; snd('eq', .4, 1.4); }
 
 /* 몬스터 한 마리가 기술을 준비한다(game.js 의 foeAct 가 부름) */
