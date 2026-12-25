@@ -69,7 +69,7 @@ function gqHud(by) {
     x.globalAlpha = al; if (hot) { const r = 150 + 14 * Math.sin(UI.t * 6 + 1); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5; x.drawImage(glow('#ffd84a'), X + w / 2 - r * 1.3, Y + h / 2 - r * .62, r * 2.6, r * 1.24); x.globalAlpha = al; x.globalCompositeOperation = 'source-over'; }
     at(X + w / 2, Y + h / 2, PR === 'qk' ? .94 : hot ? 1 + .028 * Math.sin(UI.t * 7 + 1) : 1, () => {
       x.translate(-w / 2, -h / 2); sl(can ? 'yel' : 'gray', 0, 0, w, h); ic(k, 44, h / 2 - 3, 60); const cs = gqF(c), gs = '▲' + gqF(upG(k)), fit = qkFit(cs, gs);
-      tb(UP[k].n + (fit ? ' 강화' : ''), 80, 30, 32, '#fff', 'left'); ic('gold', 94, 68, 32); tb(cs, 112, 69, 30, can ? '#fff' : '#ffc2b4', 'left'); tb(gs, fit ? w - 18 : w - 14, fit ? 69 : 31, 30, can ? '#eaffd0' : '#cfe0ff', 'right');   /* 오르는 전투력: 금화 값 옆에 자리가 되면 거기, 수가 커져 안 되면 윗줄 오른쪽(글씨를 줄여 넣지 않는다) */
+      { const sn = k === 'atk' && fit ? swNx() : 0, st = sn ? SWT[SWL.indexOf(sn)] + '까지 ' + (sn - S.up.atk) : ''; x.font = '30px B,G'; if (st && 80 + x.measureText(st).width <= w - 18) tb(st, 80, 30, 30, '#ffe9a0', 'left'); else tb(UP[k].n + (fit ? ' 강화' : ''), 80, 30, 32, '#fff', 'left'); }   /* 33판: 공격을 살 차례이고 다음 검 단계가 남았으면 「칼바람까지 3」(챗GPT: 강화 단추에 남은 횟수) */ ic('gold', 94, 68, 32); tb(cs, 112, 69, 30, can ? '#fff' : '#ffc2b4', 'left'); tb(gs, fit ? w - 18 : w - 14, fit ? 69 : 31, 30, can ? '#eaffd0' : '#cfe0ff', 'right');   /* 오르는 전투력: 금화 값 옆에 자리가 되면 거기, 수가 커져 안 되면 윗줄 오른쪽(글씨를 줄여 넣지 않는다) */
     });
     x.globalAlpha = 1; HIT.push([X, Y - 6, w, h + 12, qkGo, 'qk', 1]);
     if (hot && !S.fm && !G.qkF && ((S.qkN || 0) < 3 || G.qkP > 0)) gqTri(X + w / 2, Y - 10, Math.abs(Math.sin(UI.t * 6 + 1)) * 18); if (G.qkP > 0) G.qkP -= dt;

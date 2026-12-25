@@ -64,7 +64,7 @@ function achAll() { let d = 0, n = 0; S.ach = S.ach || {}; ACH.forEach(([k, , T]
 /* ── 싸움 화면 위: 반응 이름과 좋은 장비를 얻은 순간 ── */
 function growHud() {
   const r = G.rx; if (r && !UI.p && !UI.s) { const a = Math.min(1, r.t * 4), z = 1 + .9 * Math.max(0, (r.t - .95) * 6); x.globalAlpha = a; at(cl(sX(P.X) + 40, 220, W - 220), BY + (P.Y - 330) * BS, z, () => tb(r.n, 0, 0, 66, FC[r.c], 'center', 400, NAVY)); x.globalAlpha = 1; }
-  const lt = G.loot; if (lt && !UI.p && !UI.s && !G.cut && !G.bossIn) {
+  const lt = G.loot; if (lt && !UI.p && !UI.s && !G.cut && !G.bossIn && !G.swu) {   /* 33판: 검이 자란 카드가 떠 있는 동안에는 장비 카드를 그 뒤로 미룬다(12-25 관문에서 찾음: 두 카드가 겹쳐 그려졌다) */
     const p = lt.t, a = Math.min(1, p * 6, (2.6 - p) * 3), c = GR[lt.it.g].c, Y0 = H * .41, z = 1 + 1.2 * Math.max(0, 1 - p * 5); if (a <= 0) return;
     x.globalAlpha = a * .6; x.fillStyle = '#060a34'; x.fillRect(0, Y0 - 150, W, 300); x.save(); x.beginPath(); x.rect(0, Y0 - 150, W, 300); x.clip(); rays(W / 2 - 190, Y0, c, .3 * a); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a * .8; x.drawImage(glow(c), W / 2 - 480, Y0 - 290, 580, 580); x.restore(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = a;
     at(W / 2 - 190, Y0, z, () => box(lt.it, -95, -95, 190)); tb(GR[lt.it.g].n + ' 장비!', W / 2 + 120, Y0 - 52, 62, c, 'center', 420); tl(GSL[lt.it.s] + '  ' + GST[lt.it.s] + ' +' + fmt(lt.it.p) + '%', W / 2 + 120, Y0 + 10, 32, '#fff', 'center', 420); (lt.it.o || []).slice(0, 2).forEach((q, i) => tl(opT(q), W / 2 + 120, Y0 + 50 + i * 36, 28, OPC[q[0]], 'center', 420)); if (!(lt.it.o || []).length) tl(lt.up ? '바로 꼈어요 ▲' : '가방에 넣었어요', W / 2 + 120, Y0 + 56, 28, lt.up ? GRN : SKY, 'center', 420); x.globalAlpha = 1;

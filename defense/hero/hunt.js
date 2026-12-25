@@ -15,7 +15,7 @@ const SKU = { 0: 1, 6: 2, 12: 3, 1: 5, 7: 8, 13: 11, 2: 15, 8: 20, 14: 25, 3: 30
 /* 등급이 높을수록 세게: 기술마다 잰 세기를 등급 하나에 11%씩 오르게 맞춘 값(kit/dps.py) */
 const SKB = [0.87, 0.96, 1.78, 1.84, 1.64, 1.66, 1.17, 1.17, 0.7, 1.37, 0.92, 1.38, 1.31, 1.28, 1.68, 1.4, 1.37, 1.03, 1.23, 1.18, 1.34, 0.76, 0.99];
 const SKG = id => id > 17 ? id > 18 && id < 22 ? 5 : 4 : Math.min(6, 1 + (SKO.indexOf(id) / 3 | 0)), skL = id => S.skl[id] || 0, skOn = id => (S.skh || []).includes(id), slN = () => S.best > 45 ? 6 : S.best > 25 ? 5 : S.best > 10 ? 4 : 3, SLU = [0, 0, 0, 10, 25, 45], skC = id => 4 + 2 * skL(id), SKTR = [[5, '기다림 -15%'], [10, '피해 +25%'], [15, '맞은 적이 한 번 더 아파요'], [20, '맞은 뒤 4초 동안 모든 피해 +20%']];
-const skCd = id => SKD[id][2] * (skL(id) >= 5 ? .85 : 1) * (1 - (C.cdr || 0)), SKF = [1, 1, 1, .86, .77, .7], skM = id => (1 + .08 * skL(id)) * (skL(id) >= 10 ? 1.25 : 1) * SKF[slN() - 1] * SKB[id] * 1.12;
+const skCd = id => SKD[id][2] * (skL(id) >= 5 ? .85 : 1) * (1 - (C.cdr || 0)), SKF = [1, 1, 1, .86, .77, .7], skM = id => (1 + .08 * skL(id)) * (skL(id) >= 10 ? 1.25 : 1) * SKF[slN() - 1] * SKB[id] * 1.12 * auR();
 /* 칸에 끼운 기술을 싸움에 쓰는 모양으로 */
 function skSync() { for (let i = 0; i < 6; i++) { const id = S.sks[i], o = SK[i]; if (o && o.id === id) { if (id >= 0) o.cd = skCd(id); continue; } SK[i] = id >= 0 ? { id, n: SKD[id][0], cd: skCd(id), t: 0, c: FC[SKD[id][1]], el: SKD[id][1] } : { id: -1, n: '', cd: 9, t: 0, c: '#fff', el: 0 }; } while (G.web.length < 6) G.web.push(0); }
 const skLock = i => i >= slN() ? SN_(SLU[i]) + ' 깨면' : SK[i].id < 0 ? '비었어요' : SK[i].el >= allies() ? SN_(SK[i].el) + ' 깨면' : '';
@@ -73,13 +73,17 @@ function skGain(st, first) { S.sp += first ? kd(st) === 'W' ? 14 : isB(st) ? 8 :
 /* 이긴 뒤: 작은 알림만 띄우고 바로 다음 판. 큰 순간(관문, 새 동료)만 크게 */
 function showWin(st, first, it, o, up, jn, dp) {
   if (!HUM) jn = -1;   /* 31판: 사람 동료는 싸움에 서지 않으니 「새 동료!」 큰 창을 띄우지 않는다(12-25 눈 검수: 첫 판을 이기면 싸움에 없는 「번개 궁수」 카드가 떴다). 동료는 조용히 얻어 마을에 선다 */
+  if (S.lz && S.lz[0] === st) { const [, hp, wv] = S.lz; S.lz = null; toast((hp >= 0 ? '아까 남은 대장 체력 ' + hp + '%' : '아까 ' + wv + '번째 파도에서 짐') + ' → 이번엔 승리!'); }
   UI.w = { st, first, it, o, up, jn, dp, x2: 0 };   if (jn >= 0 || first && kd(st) === 'W') { UI.cd = 6; snd(jn >= 0 ? 'join' : 'open', .5); UI.p = ''; return open('win'); }
   G.dr = { t: 2.2, g: G.earn, it, up, dia: G.dia, dp }; if (first && !S.fm) S.st = S.best; else if (S.fm) { if (C.pw > (S.fw || 0) * 1.12 && !S.nofw) { S.fm = 0; toast('더 강해졌어요. 다시 도전해요!'); } } G.hz = .5;
 }
 /* 지면 한 판 앞에서 금화를 모으며 저절로 다시 도전한다 */
-function showLose() { const st = S.st; S.fw = C.pw; S.nofw = 0; S.fm = Math.max(1, st - 1 - (kd(st - 1 || 1) === 'S' ? 1 : 0)); save(); G.hz = 1.1; const mis = S.tm && gdTeam(st).some(id => !S.tm.includes(id)); if (mis) S.gdH = st; whySet(); toast(canUp() && S.best <= 10 ? (G.qkP = 6, '금화로 강화하면 뚫을 수 있어요!') : S.why ? whyT()[0] : mis ? '친구를 바꾸면 이길 수 있어요. 추천을 눌러 봐요' : canUp() ? '금화로 강화하면 뚫을 수 있어요!' : '조금 더 강해져서 다시 도전해요'); }
+/* 33판: 진 순간을 적어 둔다(판, 남은 대장 체력 %, 몇째 파도, 강화 수). 그 판을 다시 이기면 한 줄로 견준다(챗GPT 12-25: 「지난 도전에서 남았던 보스 체력 32% → 처치 성공」처럼 실제 기록으로) */
+function showLose() { const st = S.st; { const b = MO.find(m => m.boss && m.hp > 0); S.lz = [st, b ? Math.max(1, Math.round(b.hp / b.max * 100)) : -1, G.wave, upT()]; } S.fw = C.pw; S.nofw = 0; S.fm = Math.max(1, st - 1 - (kd(st - 1 || 1) === 'S' ? 1 : 0)); save(); G.hz = 1.1; const mis = S.tm && gdTeam(st).some(id => !S.tm.includes(id)); if (mis) S.gdH = st; whySet(); toast(canUp() && S.best <= 10 ? (G.qkP = 6, '금화로 강화하면 뚫을 수 있어요!') : S.why ? whyT()[0] : mis ? '친구를 바꾸면 이길 수 있어요. 추천을 눌러 봐요' : canUp() ? '금화로 강화하면 뚫을 수 있어요!' : '조금 더 강해져서 다시 도전해요'); }
 function huntNext() { if (S.blQ && !UI.s) blPick(pick(S.blQ), 1); const p = UI.p, s = UI.s, w = UI.w, t = UI.t; start(huntSt()); UI.p = p; UI.s = s; UI.w = w; UI.t = t; }
-function huntT(dt) { if (G.dr && (G.dr.t -= dt) <= 0) G.dr = null; if (G.hz > 0 && (G.hz -= dt) <= 0) huntNext(); if (G.vul > 0) G.vul -= dt; holdT(); if (G.loot && (G.loot.t += dt * holdK(G.loot)) > 2.6) G.loot = null; if (G.rx && (G.rx.t -= dt) <= 0) G.rx = null; }
+/* 33판: 공격 강화가 검의 단계에 닿았는지(강화 단추, 강화 화면, 한꺼번에 강화 어디서 사든). 옛 저장은 지금 단계를 한 번 알린다 */
+function swChk() { if (!HN() || first1()) return; const n = swLv(); if ((S.swS || 0) >= n) return; S.swS = n; const v = { lv: n, t: 0 }; if (!hold('swu', v, '검이 자랐어요! ' + SWT[n - 1])) G.swu = v; snd('open', .5); buzz(60); save(); }
+function huntT(dt) { swChk(); if (G.swu && G.swu.q && G.hz > 0 && G.swu.t < 2.3 && !UI.s) G.hz = Math.max(G.hz, .3);   /* 검이 자란 카드(평생 두 번)는 다 보일 때까지 다음 판으로 넘어가지 않는다 */ if (G.dr && (G.dr.t -= dt) <= 0) G.dr = null; if (G.hz > 0 && (G.hz -= dt) <= 0) huntNext(); if (G.vul > 0) G.vul -= dt; holdT(); if (G.loot && !G.swu && (G.loot.t += dt * holdK(G.loot)) > 2.6) G.loot = null; if (G.rx && (G.rx.t -= dt) <= 0) G.rx = null; }
 const pageOn = () => !!UI.p;
 /* 싸움 화면 위와 둘레 */
 function huntHud(T, by) {
@@ -93,7 +97,7 @@ function huntHud(T, by) {
   const y0 = T + 330, g = Math.min(116, (by - 250 - y0) / 3); L.forEach((q, i) => sideH(q[0], q[1], q[2], 50, y0 + i * g, q[3], q[4])); R.forEach((q, i) => sideH(q[0], q[1], q[2], W - 50, y0 + i * g, q[3], q[4]));
   /* 막힌 판 다시 도전 */
   if (S.fm) { const st = S.best, ok = C.pw >= recS(st); bt('how', 'blue', 84, by - 246, 210, 84, '세지는 길', () => { snd('tap', .4); open('lose'); }, { z: 32 }); bt('chl', ok ? 'red' : 'gray', 544, by - 246, 210, 84, SN_(st) + ' 도전', () => { plog('c', st); S.fm = 0; S.nofw = 0; snd('tap', .5); huntNext(); UI.p = ''; }, { z: 34, pulse: ok }); }
-  const d = G.dr; if (d) { const a = Math.min(1, d.t * 4, (2.2 - d.t) * 8), y = H * .285; x.globalAlpha = a; sl('pill', W / 2 - 290, y - 42, 580, 84); ic('gold', W / 2 - 238, y, 54); tb('+' + fmt(d.g), W / 2 - 206, y, 34, YE, 'left', 150); if (d.dia) { dia(W / 2 - 34, y, 18); tb('+' + d.dia, W / 2 - 10, y, 30, '#bff2ff', 'left'); } if (d.it) { box(d.it, W / 2 + 60, y - 33, 66); tb(d.up ? '바꿔 낌 ▲' : GR[d.it.g].n, W / 2 + 140, y, 28, d.up ? GRN : GR[d.it.g].c, 'left', 130); } x.globalAlpha = 1; }
+  const d = G.dr; if (d && !G.swu) { const a = Math.min(1, d.t * 4, (2.2 - d.t) * 8), y = H * .285; x.globalAlpha = a; sl('pill', W / 2 - 290, y - 42, 580, 84); ic('gold', W / 2 - 238, y, 54); tb('+' + fmt(d.g), W / 2 - 206, y, 34, YE, 'left', 150); if (d.dia) { dia(W / 2 - 34, y, 18); tb('+' + d.dia, W / 2 - 10, y, 30, '#bff2ff', 'left'); } if (d.it) { box(d.it, W / 2 + 60, y - 33, 66); tb(d.up ? '바꿔 낌 ▲' : GR[d.it.g].n, W / 2 + 140, y, 28, d.up ? GRN : GR[d.it.g].c, 'left', 130); } x.globalAlpha = 1; }
   growHud();
 }
 const pg = p => { UI.p = p; UI.t = 0; if (S.best <= 5) lg('화면', p); plog('s', p); }, lk4 = f => () => S.best <= 3 ? (snd('no', .3), toast('1-3 을 깨면 열려요')) : f();
