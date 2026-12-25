@@ -16,7 +16,7 @@ const giveD = (k, n) => { if (k === 'gold') S.gold += n; else if (k === 'dust') 
 const advOk = () => S.best > 5 && (DN.some(d => S.best > d.o && dKey(d.k) > 0) || S.best > 10 && arT() > 0);
 const cIc = (i, X, Y, s) => i === 0 ? dia(X, Y, s * .42, DUC) : i === 1 ? dia(X, Y, s * .42) : ic(i, X, Y, s);
 function unD() { if (G.back !== undefined) { S.st = G.back; G.back = undefined; } G.dun = null; }
-function goD(D, st, n) { unD(); const b = S.st; start(st); G.back = b; G.dun = D; if (D.k === 'arena') { calc(); P.hp = P.show = C.hp; } POW = []; G.nw = 4; G.srv = 0; G.wave = 4 - n; G.dealt = 0; G.msg = null; say(D.t, 1.3, YE); }
+function goD(D, st, n) { unD(); const b = S.st; start(st); G.back = b; G.dun = D; if (D.k === 'arena') { calc(); P.hp = P.show = C.hp; } POW = []; sdMate(); G.nw = 4; G.srv = 0; G.wave = 4 - n; G.dealt = 0; G.msg = null; say(D.t, 1.3, YE); }
 function dunGo(k) { const d = DN.find(d => d.k === k), lv = dLv(k); if (dKey(k) <= 0) return snd('no', .3), toast('오늘 열쇠를 다 썼어요. 내일 두 개가 와요'); UI.s = ''; UI.p = ''; snd('tap', .4); goD({ k, lv, p: d.p, t: d.n + ' ' + lv + '단계' }, dSt(lv), k === 'dia' || k === 'ally' ? 1 : k === 'relic' ? 2 : 3); }
 /* 모두 바로 받기(12-24 19:18 「일괄받기도 없고」): 한 번 깬 던전의 남은 열쇠를 한 번에 쓴다 */
 const swpN = () => DN.reduce((s, d) => s + (S.best > d.o && S.dn[d.k] ? dKey(d.k) : 0), 0);
@@ -31,7 +31,7 @@ function dunWave() {
   else if (D.k === 'ally') { MO = one('knight', { cap: 1 }); MO[0].hp = MO[0].max = MO[0].show = Math.round(MO[0].hp * .75); G.ban = { t: 1.8, n: '맞받기로 물리쳐요!' }; G.sg = .6; }
   else if (D.k === 'relic') MO = L ? one('reap') : grp(['skel', 'bat', 'bow', 'skel'], 6);
   else if (D.k === 'tower') { const R = RG[(D.lv / 5 | 0) % RG.length]; MO = L ? D.lv % 5 === 0 ? one(R.boss) : one(R.cap[D.lv % R.cap.length], { cap: 1 }) : grp(R.pool[D.lv % R.pool.length], 5); }
-  else { MO = one('rival'); const m = MO[0]; m.hp = m.max = m.show = Math.round(D.o.pw * KA); G.sg = 2; G.bossIn = null; bgm('boss'); }
+  else { MO = one('rival'); const m = MO[0]; m.hp = m.max = m.show = Math.round(D.o.pw * kaX()); G.sg = 2; G.bossIn = null; bgm('boss'); }
   G.st = 'come';
 }
 function dunEnd(ok) {
@@ -42,7 +42,12 @@ function dunEnd(ok) {
 }
 /* ── 결투장 ── */
 const arT = () => 5 - (dkD().arena || 0), TIER = [[0, '브론즈', '#d39a6a'], [1100, '실버', '#cfdcf0'], [1300, '골드', '#ffd23c'], [1600, '플래티넘', '#7fe8d8'], [2000, '다이아', '#7fc8ff'], [2500, '챔피언', '#ff7a9a']], tier = v => TIER.filter(t => v >= t[0]).pop(), arE = o => 1 / (1 + Math.pow(10, (o - S.ar) / 400)), arGain = o => Math.max(5, Math.round(40 * (1 - arE(o)))), arLoss = o => Math.max(3, Math.round(24 * arE(o))), BA = w => 'wtower_' + (700000 + w);
-let KA = 160, KB_ = .0022, ARL = null, ARB = 0; const BOTN = ['떠돌이 검사', '은빛 창', '초보 기사', '숲의 파수꾼', '붉은 망토', '잿빛 늑대', '새벽 별', '돌방패'];
+let KA = 200, KB_ = .0062, KAP = .18, ARL = null, ARB = 0; const BOTN = ['떠돌이 검사', '은빛 창', '초보 기사', '숲의 파수꾼', '붉은 망토', '잿빛 늑대', '새벽 별', '돌방패'];
+/* 35판: 전투력 1마다 실제로 깎는 양은 뒤로 갈수록 늘어난다(잰 값: 2만에서 16, 24만에서 21, 40만에서 24). 상대 체력도 그만큼 따라가야 어느 구간에서나 힘이 같으면 반반이다 */
+/* 35판: 겨루는 기사도 나처럼 이어 벤다. 전에는 상대 힘의 거의 전부가 빼앗을 수 있는 한 방(28%)이라, 직접 누르면 1.35배 센 상대에게도 체력 94%를 남기고 이겼다(12-26 잰 값).
+   RVD = [보통 베기, 저절로 빼앗을 때 맞는 것, 못 빼앗은 한 방], RVP = 힘의 차이가 상대 칼에 실리는 만큼, RVW = 베기 사이 쉬는 초, RVG = 큰 기술이 시작하고 다음 큰 기술까지 초 */
+let RVD = [15, 38, 125], RVP = .4, RVW = [.12, .3], RVG = [5, 5.8];
+const kaX = () => KA * Math.pow(Math.max(1, C.pw) / 25000, KAP);
 const prof = () => ({ j: S.job || 0, jt: jobT(), e: S.eq.map(g => g ? [g.e, g.g, g.p, g.star || 0] : 0), sl: S.sl, al: S.al, rl: S.rl.reduce((a, b) => a + b, 0), a: +(C.a / (1 + lookSum().a / 100)).toPrecision(4), hp: Math.round(C.hp / (1 + lookSum().h / 100)), tw: S.tw || 0, g: S.guild ? gName(S.guild) : '', m: (S.tm || []).map(k => [k, rank(k), isAu(k) ? 1 : 0]), au: auN() });
 const bot = (i, r) => { const g = Math.max(0, Math.min(10, Math.round((S.eq.reduce((a, e) => a + (e ? e.g : 0), 0) / 8) + (r > 1 ? .5 : -.5)))); return { bot: 1, id: 'bot' + i, name: BOTN[(i + new Date().getDate()) % 8], pw: Math.round(C.pw * r), ar: Math.max(800, Math.round(S.ar + (r - 1) * 220)), lv: S.best, c: { j: i % 3 + 1, jt: jobT(), e: S.eq.map((e, k) => (i * 3 + k) % 5 ? [(i + k) % 3, Math.max(0, g - (i + k) % 2), Math.round((e ? e.p : 10) * Math.sqrt(r)), 0] : 0), sl: S.sl, al: S.al, rl: S.rl.reduce((a, b) => a + b, 0), a: C.a * Math.sqrt(r), hp: C.hp * Math.sqrt(r), tw: S.tw || 0, g: '' } }; };
 const parseP = d => { try { const c = JSON.parse(d.code); return { id: d.id, name: d.name, pw: d.pw, ar: d.star, lv: d.lv, c, a: c.a, hp: c.hp }; } catch (e) { return null; } };
