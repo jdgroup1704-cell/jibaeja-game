@@ -50,7 +50,7 @@ function gqGet(au) {
 
 /* ── 바로 강화: 살 수 있는 것 가운데 금화 값에 견줘 전투력이 가장 많이 오르는 것 하나. 한 번 누르면 한 칸, 누르고 있으면 이어서 ──
    (챗GPT는 넷째부터 「살 수 있는 만큼」을 권했다가 거둠: 슬라임과 블레이드 모두 단추 한 번에 한 단계였고, 금화를 한꺼번에 다 쓰면 고를 틈이 없다) */
-const qkL = () => Object.keys(UP).filter(q => upG(q) > 0).sort((a, b) => upG(b) / cost(b) - upG(a) / cost(a)), qkK = () => { const L = qkL(); return L.find(q => S.gold >= cost(q)) || L[0]; }, qkOn = () => S.best > 1 && HN() && canUp();
+const qkL = () => Object.keys(UP).filter(q => upG(q) > 0).sort((a, b) => upG(b) / cost(b) - upG(a) / cost(a)), qkK = () => { const L = qkL(), n = swNx(); if (n && n - S.up.atk <= 2 && L.includes('atk')) return 'atk'; return L.find(q => S.gold >= cost(q)) || L[0]; }   /* 36판: 검의 다음 단계가 두 칸 안이면 공격부터 권한다(「칼바람까지 2」가 보이게) */, qkOn = () => S.best > 1 && HN() && canUp();
 function qkBuy(rep) {
   const k = qkK(); if (!k) return 0; const c = cost(k); if (S.gold < c) { if (!rep) { snd('no', .3); toast('금화가 ' + fmt(c - S.gold) + ' 모자라요'); } return 0; }
   const d = pwUp(() => { S.gold -= c; S.up[k]++; dqi('u'); }); snd('up', .45, rnd(1, 1.12)); UI.up[k] = .45; UI.pwz = 1; G.qkF = { t: 0, d, k }; G.qkP = 0; S.qkN = (S.qkN || 0) + 1; if (S.qkN <= 3) lg('강화 단추', UP[k].n), plog('q', k); return 1;

@@ -20,19 +20,19 @@ function sigPick(a) { const w = a.map(m => (POW.some(p => p.id === midOf(m)) ? .
    [이름, 모양, 색(0 얼음 1 번개 2 불), 칼바람 색] */
 const MS = { slime: ['물방울 비', 'drop', 0], bat: ['날개 바람', 'moon', 1, 3], gobl: ['폭탄 던지기', 'drop', 2], bow: ['번개 화살', 'lance', 1], skel: ['뼈 칼바람', 'moon', 0, 1], knight: ['방패 돌진', 'quake', 2], dino: ['불 뿜기', 'row', 2], spider: ['번개 거미줄', 'arc', 1], reap: ['저승 낫', 'moon', 0, 1], golem: ['땅 뒤집기', 'quake', 2], drag: ['수정 숨결', 'row', 0], grif: ['하늘 벼락', 'bolt', 1], garg: ['돌 구르기', 'quake', 0], wolf: ['얼음 이빨', 'moon', 0, 1], scorp: ['불꽃 쏘기', 'drop', 2], shroom: ['번개 포자', 'arc', 1], storm: ['벼락 구름', 'bolt', 1], rival: ['방패 돌진', 'quake', 2] };
 /* o 쓰는 이 {X, Y, h}, T 맞는 이들 {X, Y, h}, hit(t) 맞는 순간, big 크기 */
-function msk(id, o, T, hit, big = 1) {
-  const [, f, e, mi] = MS[id]; if (!T.length) return; const cx = T.reduce((s, t) => s + t.X, 0) / T.length, d = cx < o.X ? -1 : 1, y0 = o.Y - o.h * .55, cy = T.reduce((s, t) => s + t.Y, 0) / T.length; shine(FC[e], o.X, y0, o.h * .8, .35); snd(['ice', 'bolt', 'boom'][e], .38);
+function msk(id, o, T, hit, big = 1, foe) {
+  let [, f, e, mi] = MS[id]; if (!T.length) return; if (foe) { foeArt(); e = IM.fx_foe ? 3 : 2; mi = 2; } const cx = T.reduce((s, t) => s + t.X, 0) / T.length, d = cx < o.X ? -1 : 1, y0 = o.Y - o.h * .55, cy = T.reduce((s, t) => s + t.Y, 0) / T.length; shine(FC[e], o.X, y0, o.h * .8, .35); snd(['ice', 'bolt', 'boom', 'boom'][e], foe ? .3 : .38);
   if (f === 'drop') { const n = Math.max(T.length, big > 1 ? 8 : 4); for (let q = 0; q < n; q++) { const t = T[q % T.length], X = t.X + (q >= T.length ? rnd(-90, 90) : 0), Y = t.Y + (q >= T.length ? rnd(-30, 30) : 0), dl = q * .06; FX.push({ k: 'drop', n: FN[e], q: 0, X, Y, l: .3, m: .3, d: dl, r: 58 * big }); later(dl + .3, () => { cel(FN[e], X, Y + 14, 200 * big, { l: .5 }); G.shake = Math.max(G.shake, 8 * big); if (q < T.length) hit(t); }); } }
   else if (f === 'moon') { for (let q = 0; q < 3; q++) later(q * .1, () => FX.push({ k: 'moon', i: mi, X: o.X + d * 60, Y: y0 + (q - 1) * 60 * big, w: 330 * big, vx: d * 1900, l: .4, m: .4, a: (q - 1) * .25, f: d < 0 })); T.forEach(t => later(.06 + Math.abs(t.X - o.X) / 2000, () => { boomAt(t.X, t.Y - t.h * .5, 70 * big, FC[e]); hit(t); })); }
   else if (f === 'lance') T.slice(0, 6).forEach((t, q) => { FX.push({ k: 'lance', el: e, X0: o.X, Y0: y0, X1: t.X, Y1: t.Y - t.h * .5, l: .26, m: .26, d: q * .06 }); later(q * .06 + .24, () => { bits(e, t.X, t.Y - t.h * .5, 5, .7, .7); hit(t); }); });
   else if (f === 'quake') { for (let q = 0; q < 5; q++) later(q * .07, () => { const X = o.X + (cx - o.X) * (q + 1) / 5; IMF('x_quake', X, cy + 10, 260 * big, { l: .5 }); G.shake = Math.max(G.shake, 14 * big); if (q > 2) cel(FN[e], X, cy + 20, 180 * big, { l: .45 }); }); T.forEach(t => later(.3, () => hit(t))); }
   else if (f === 'row') { for (let q = 0; q < 6; q++) later(q * .06, () => { const X = o.X + (cx + d * 90 - o.X) * (q + 1) / 6; cel(FN[e], X, cy + 16 + (q % 2 ? 30 : -30), (150 + q * 34) * big, { l: .6 }); bits(e, X, cy - 40, 3, .7, .7); }); T.forEach(t => later(.1 + Math.abs(t.X - o.X) / 1900, () => hit(t))); }
-  else if (f === 'arc') { let px = o.X, py = y0; T.slice(0, 7).forEach((t, q) => { const X0 = px, Y0 = py; later(q * .06, () => { FX.push({ k: 'arc', X0, Y0, X1: t.X, Y1: t.Y - t.h * .5, l: .4, m: .4, s: rnd(1, 99) }); bits(1, t.X, t.Y - t.h * .5, 4, .7, .7); hit(t); }); px = t.X; py = t.Y - t.h * .5; }); }
-  else T.slice(0, 7).forEach((t, q) => later(q * .06, () => { cel('bolt', t.X, t.Y + 16, 260 * big, { l: .5, hk: 1.7 }); G.shake = Math.max(G.shake, 14 * big); hit(t); }));
+  else if (f === 'arc') { let px = o.X, py = y0; T.slice(0, 7).forEach((t, q) => { const X0 = px, Y0 = py; later(q * .06, () => { FX.push({ k: 'arc', X0, Y0, X1: t.X, Y1: t.Y - t.h * .5, l: .4, m: .4, s: rnd(1, 99), foe }); bits(foe ? e : 1, t.X, t.Y - t.h * .5, 4, .7, .7); hit(t); }); px = t.X; py = t.Y - t.h * .5; }); }
+  else T.slice(0, 7).forEach((t, q) => later(q * .06, () => { cel(foe ? FN[e] : 'bolt', t.X, t.Y + 16, 260 * big, { l: .5, hk: 1.7 }); G.shake = Math.max(G.shake, 14 * big); hit(t); }));
 }
 const foeT = () => alive().map(m => ({ X: m.X + m.kx, Y: m.Y, h: m.h, m })), usT = () => [{ X: P.X, Y: P.Y, h: 200 }, ...[0, 1, 2].slice(0, hum()).map(i => ({ X: AP[i][0], Y: AP[i][1], h: 170 }))];
 /* 적이 기술을 쓴다: 기사와 동료 쪽으로 */
-function foeSkill(m) { const id = m.id === 'rival' ? 'rival' : m.id; m.nm = Math.max(1, m.nm || 0); msk(id, { X: m.X + m.kx, Y: m.Y, h: m.h }, m.boss ? usT() : [usT()[0]], () => { }, m.boss ? 1.25 : .8); }
+function foeSkill(m) { const id = m.id === 'rival' ? 'rival' : m.id; m.nm = Math.max(1, m.nm || 0); msk(id, { X: m.X + m.kx, Y: m.Y, h: m.h }, m.boss ? usT() : [usT()[0]], () => { }, m.boss ? 1.25 : .8, 1); }
 /* ── 빼앗은 혼: 내 편이 되어 옆에서 싸운다. 셋까지, 같은 것을 또 빼앗으면 커진다 ── */
 const GS = [[440, -262], [84, -128], [92, 122], [418, 178]], gH = p => HG[p.id] * (HG[p.id] > 240 ? .62 : .92) * (1 + .16 * (p.lv - 1));
 function addPow(id, m, k) {
@@ -61,7 +61,7 @@ let SSV = 980; function soulStrike(id, pf, au) { if (G.st === 'win' || G.st === 
 /* 볼거리와 겹치지 않게(12-24 눈 검수: 빼앗는 순간을 친구 기술의 큰 그림과 「감전!」 글씨가 덮었다):
    빼앗는 장면 동안, 그리고 노란 준비가 끝나기 직전(QSL 초)에는 친구 기술, 저절로 나가는 기술, 색 터짐을 새로 시작하지 않고 장면 뒤로 미룬다.
    노란 준비 내내 멈추면 깨끗하지만 화력이 줄어 보스 판 승률이 93% → 86%, 뒤 관문이 46% → 31%로 떨어져(같은 상태로 견줌) 끝나기 직전만 멈춘다 */
-let QSG = 1, QSL = .55; const sgLeft = () => { let v = 9; for (const m of MO) if (m.sig && m.hp > 0) v = Math.min(v, m.sig.L - m.sig.t); return v; }, quiet = (w = QSL) => G.show > 0 || QSG && stg() && sgLeft() < w, afterShow = f => { if (G.st !== 'fight') return; if (quiet()) later(Math.max(.12, G.show + .08), () => afterShow(f)); else f(); };
+let QSG = 1, QSL = .55; const sgLeft = () => { let v = 9; for (const m of MO) if (m.sig && m.hp > 0) v = Math.min(v, m.sig.L - m.sig.t); return v; }, quiet = (w = QSL) => G.show > 0 || G.orbT > 0 || QSG && stg() && sgLeft() < w, afterShow = f => { if (G.st !== 'fight') return; if (quiet()) later(Math.max(.12, G.show + .08), () => afterShow(f)); else f(); };
 function calm() { if (G.rx) G.rx.t = Math.min(G.rx.t, .2); POW.forEach(p => { p.pop = Math.min(p.pop || 0, .2); }); FX.forEach(f => { if (f.k === 'beast' && f.h >= 250 && f.md !== 'hover' && f.l > .2) { f.l = .2; f.d = 0; } }); }   /* 빼앗는 순간: 색 터짐 글씨, 친구의 커진 몸, 기술의 큰 몬스터 그림(돌 주먹의 가고일은 키 460에 1.15초)을 걷는다. 피해는 따로 들어가니 그림만 걷힌다 */
 let SBP = [.05, .1, .15];   /* 대장, 보스에게서 빼앗아 되쏘는 한 방이 더 깎는 몫(대장 최대 체력에 견줌): 저절로, 직접, 완벽. 12-24 재 보니 보스 판에서 여덟아홉 번을 빼앗아도 되쏘기를 다 합쳐 보스 체력의 3.6%뿐이라 빼앗아도 보스 체력 막대가 꿈쩍하지 않았다 */
 let TN = [], TNK = 1.5;   /* 돌아선 몬스터의 반격과 검으로 되쏘기의 세기 배수. 12-24 같은 상태로 1, 1.5, 2배를 재니 승률과 가장 낮은 체력이 거의 같았다(보통 95/95/97%, 71/72/72%). 챗GPT 말대로 1.5배 */

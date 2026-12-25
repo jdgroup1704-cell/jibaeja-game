@@ -42,18 +42,29 @@ const BKD = { B: .8 };   /* 보스 판의 큰 기술 배수: 보스 판은 큰 �
 function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1) * (g && !g.on ? tlGuard(m, big) : 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
 function cutSay(m) { FX.push({ k: 'txt', t: '끊었다!', X: m.X + m.kx, Y: m.Y - m.h - 10, c: '#8dff9e', l: .8, m: .8 }); G.cutN = (G.cutN || 0) + 1; snd('eq', .4, 1.4); }
 
+/* ── 36판: 멀리서 쏘는 적 ──
+   잰 값(34판, 대표님만큼 키운 상태): 붉은 예고는 1분에 11.5번인데 정말 날아온 것은 2.7번. 나머지는 붙어 서서 준비하다 기사의 칼에 굳어 끊겼고, 예고할 때 거리의 가운데 값이 106(기사 키의 반)이라 날아오는 것이 안 보였다.
+   챗GPT와 정함: 싸움, 버티기, 관문 판에만(모든 판에 넣으면 판의 맛이 같아진다) 뒷줄 한둘이 200~300 떨어져 서서 붉은 구슬을 쏜다. 보통 베기로는 안 끊기고, 쏘기 전에 쓰러뜨리거나 빼앗으면 사라진다. 구슬은 배속을 켜도 진짜 시간으로 SHF 초 날아온다
+   SHK: 구슬 하나의 아픔(보통 붉은 예고에 견줌). 정말 맞는 횟수가 늘어난 만큼 낮춘다 */
+/* SHK: 판 종류마다 구슬의 아픔(12-26 싸움 관문으로 맞춤: 다 .42 로 두었더니 버티기는 쉬운 판이 12에서 18%로 늘고 뒤 관문은 54에서 46%로 어려워졌다) */
+let SHK = { N: .5, S: .75, W: .22 }, SHF = .7, SHX = [880, 940], SHC = [4, 5.2], SHG = [10, 13];   /* SHG: 누가 쏘든 다음 구슬까지(적이 저마다 세면 버티기에서 1분에 열 번 넘게 왔다) */
+function shSet(L = MO) { if (!stg() || S.st < 4 || !SHK[kd(S.st)] || MO.some(m => m.sht && m.hp > 0)) return; const Q = L.filter(m => !m.boss && !m.el && !m.gold && !m.mini && !m.sig); if (Q.length < 2) return; const n = Q.length > 5 ? 2 : 1; Q.sort((a, b) => b.X - a.X).slice(0, n).forEach((m, i) => { m.sht = 1; m.sc = rnd(.5, 1.1) + i * 1.6; m.far = 1; m.X = SHX[i]; m.Y = GY + (n > 1 ? [-215, 195][i] : pick([-215, 195])); }); }
+const shD = m => Math.abs(m.X + m.kx - P.X);
+function shFire(m, e) { const T = SHF * spdX(), X0 = m.X + m.kx - m.h * .42, Y0 = m.Y - m.h * .5; m.rs = 0; m.at = 0; m.sq = 1; G.orbT = T; G.fkH = (G.fkH || 0) + 1; G.shN = (G.shN || 0) + 1; snd('big', .3, 1.5); FX.push({ k: 'ring', X: X0, Y: Y0, r: 110, c: '#ff4a5e', l: .25, m: .25 }); FX.push({ k: 'orb', X0, Y0, r: 52, h: 60, l: T, m: T });
+  later(T, () => { if (G.st !== 'fight') return; hurt(EKV[0], m, 0, FKP[m.tr ? 1 : 0] * fkS(S.st) * FKX * (SHK[kd(S.st)] || .42)); foeArt(); cel(IM.fx_foe ? 'foe' : 'fire', P.X + 10, P.Y + 10, 230, { l: .45 }); boomAt(P.X + 20, P.Y - 90, 110, '#ff4a5e', .26); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 170, c: '#ff4a3a', l: .3, m: .3 }); G.tint = G.tint || ['255,70,60', .22]; G.shake = Math.max(G.shake, 16); ailSet(e, m); }); }
 /* 몬스터 한 마리가 기술을 준비한다(game.js 의 foeAct 가 부름) */
 function foeCast(m) {
   const w = FKW(S.st) * Math.max(1, spdX() / SPS[0]), e = foeEl(m),   /* 배속을 켜도 붉은 원이 화면에 머무는 실제 시간은 1배속과 같다(12-24: 1.5배속에서 보이는 것 없이 죽는다) */
    wf = { k: 'warn', fol: 1, r: m.boss ? 170 : 140, l: w, m: w }; m.nm = w + .5; m.wait = Math.max(m.wait, w + .15, FKC(S.st) * 2 + .7); m.sq = 1; m.fc = 1;   /* 쉬는 시간은 보이는 길이가 아니라 본디 길이(끊을 수 있는 시간의 두 배)로 셈한다: 배속에서 예고가 길어져도 적이 덜 때리지 않게 */
    G.fkN = (G.fkN || 0) + 1; G.fkT = (G.fkT || 0) + w;
+  const sh = m.sht && shD(m) > 150; if (sh) { m.rs = 1; m.stun = 0; FX.push({ k: 'chg', mo: m, r: 52, l: w, m: w }); }   /* 멀리서 쏘는 적: 입 앞에 구슬을 모은다. 그동안은 굳지 않는다 */
   FX.push(wf); FX.push({ k: 'aim', mo: m, l: w, m: w }); FX.push({ k: 'mark', mo: m, l: w, m: w }); snd('warn', .22, 1.35);
   /* 기를 반 넘게 모았으면 쓰러져도 기술은 날아온다(이미 던졌다). 끊으려면 굳혀야 한다. 반이 되기 전에 쓰러뜨리면 사라진다 */
   let o = null; later(Math.min(w * FGO, FKC(S.st)), () => {   /* 끊을 수 있는 시간은 보이는 길이와 따로 둔다: 예고를 길게 보여 줘도 싸움이 쉬워지지 않게 */
      if (m.hp > 0) o = { X: m.X + m.kx, Y: m.Y, h: m.h }; });
   later(w, () => {
-    m.fc = 0; if (G.st !== 'fight' || m.sig) { wf.l = 0; return; } if (m.hp <= 0 && !o) { wf.l = 0; G.fkD = (G.fkD || 0) + 1; return; } if (m.hp > 0 && m.stun > 0) { wf.l = 0; return cutSay(m); }
-    if (m.hp > 0) foeSkill(m); else msk(m.id === 'rival' ? 'rival' : m.id, o, [usT()[0]], () => { }, .8); G.fkH = (G.fkH || 0) + 1;
+    m.fc = 0; if (G.st !== 'fight' || m.sig) { wf.l = 0; m.rs = 0; return; } if (sh) { if (m.hp <= 0) { G.fkD = (G.fkD || 0) + 1; return; } return shFire(m, e); } if (m.hp <= 0 && !o) { wf.l = 0; G.fkD = (G.fkD || 0) + 1; return; } if (m.hp > 0 && m.stun > 0) { wf.l = 0; return cutSay(m); }
+    if (m.hp > 0) foeSkill(m); else msk(m.id === 'rival' ? 'rival' : m.id, o, [usT()[0]], () => { }, .8, 1); G.fkH = (G.fkH || 0) + 1;
     later(.28, () => { if (G.st !== 'fight') return; hurt(EKV[m.boss ? m.cap ? 1 : 2 : 0], m, m.boss, FKP[m.boss ? m.cap ? 2 : 3 : m.tr ? 1 : 0] * fkS(S.st) * FKX); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 170, c: '#ff4a3a', l: .3, m: .3 }); G.tint = G.tint || ['255,70,60', .22]; ailSet(e, m); });
   });
 }
@@ -86,7 +97,7 @@ function castTick(m, dt) {
 }
 /* 싸우는 동안 날마다(game.js update 가 부름) */
 function foeTick(dt) {
-  if (!stg()) return; ailTick(dt); const g = G.grd; if (g) { g.t += dt; if (g.m.hp <= 0) G.grd = null; }
+  if (G.orbT > 0) G.orbT -= dt; if (!stg()) return; ailTick(dt); const g = G.grd; if (g) { g.t += dt; if (g.m.hp <= 0) G.grd = null; }
   if (G.bsay && (G.bsay.t += dt) > G.bsay.L) G.bsay = null;
   const pl = G.pool; if (pl) { pl.t -= dt; if ((pl.nt -= dt) <= 0) { pl.nt = .5; hurt(0, pl.m, 0, pl.pc * fkR(S.st)); } if (pl.t <= 0 || pl.m.hp <= 0) G.pool = null; }
   for (const m of MO) {
@@ -98,16 +109,19 @@ function foeTick(dt) {
    근거: 30판을 세어 보니 보통 판 30초에 신호 10번 + 예고 14번 = 24번(1.25초마다 하나)이라 빼앗는 장면이 서로 묻혔다(대표님 「보여지는 거 없이 팍팍 죽는다」).
    12-24 챗GPT와 합의: 보통 판 10번(노란 5, 붉은 5), 보스 판 14번(노란 6, 붉은 8). 시련, 모험, 순위 싸움은 옛 박자 그대로(game.js 의 G.sg) */
 let EVG = 1.05;
-const evOn = () => G.show > 0 || MO.some(m => m.hp > 0 && (m.sig || m.fc || m.cast));
+const evOn = () => G.show > 0 || G.orbT > 0 || MO.some(m => m.hp > 0 && (m.sig || m.fc || m.cast));
 function evS() { const L = alive(); if (S.st === 1 && G.evN > 0 && !L.some(m => m.boss)) return 0; /* 첫 판은 파도마다 하나씩만 빼앗는다(친구 하나씩) */ if (!L.some(m => m.boss || m.el) && !G.rv && L.filter(m => !m.gold).length < 2) return 0; /* 돌아선 몬스터가 칠 적(곁의 적이나 뒷줄)이 있을 때만 */ if (!signal()) return 0; G.evK = 'S'; G.evN = (G.evN || 0) + 1; return 1; }
 function evR() {
   if (S.st < 2) return 0;                                               /* 첫 판은 빼앗기 하나만 가르친다: 붉은 예고도 막기도 없다 */
   const b = MO.find(m => m.hp > 0 && m.boss && !m.ox && bossKit(m));
   if (b) { if (b.sig || b.stun > 0 || b.act) return 2; const L = bossKit(b); let s = L[(b.bi = b.bi || 0) % L.length]; if (s[1] === 'rage' && (b.rg || b.hp > b.max * .5)) s = L[++b.bi % L.length]; b.bi++; b.bq = 0; castStart(b, s); G.evK = 'R'; return 1; }
-  const L = alive().filter(m => !m.gold && !m.sig && !m.act && !m.stun && !m.cast && Math.abs(m.ox) < 5); if (!L.length) return 0; foeCast(L.sort((p, q) => q.hp - p.hp)[0]); G.evK = 'R'; return 1;
+  const L = alive().filter(m => !m.gold && !m.sig && !m.act && !m.stun && !m.cast && Math.abs(m.ox) < 5); if (!L.length) return 0; const sh = L.filter(m => m.sht && shD(m) > 150); foeCast(sh.length ? pick(sh) : L.sort((p, q) => q.hp - p.hp)[0]); G.evK = 'R'; return 1;
 }
 function evTick(dt) {
-  if (evOn()) { G.evG = EVG * (MO.some(m => m.hp > 0 && m.rg) ? .7 : 1); return; }
+  if (evOn()) { G.evG = EVG * (G.orbT > 0 ? .45 : 1) * (MO.some(m => m.hp > 0 && m.rg) ? .7 : 1); return; }
+  /* 쏘는 적은 제 박자로 쏜다. 그래도 한 번에 사건 하나라는 차례는 지킨다(빼앗을 기회, 큰 기술, 다른 예고가 없을 때만) */
+  for (const m of MO) if (m.sht && m.hp > 0 && !m.ox) m.sc -= dt;
+  { const m = G.evK === 'S' && !(G.t < G.shG) && MO.find(m => m.sht && m.hp > 0 && m.sc <= 0 && !m.ox && !m.sig && !m.act && !m.cast && shD(m) > 150); if (m) { m.sc = rnd(...SHC); G.shG = G.t + rnd(...SHG) * (G.srv > 0 ? 1.3 : 1); m.stun = 0; foeCast(m); G.evK = 'R'; return; } }   /* 구슬은 빼앗을 기회 바로 뒤의 차례(R)만 대신한다: 끼어들었더니 빼앗을 기회가 1분에 10.9에서 9.4번으로 줄었다(12-26, 챗GPT: 빼앗기를 먼저 두고 구슬을 늦출 것) */
   if (MO.some(m => m.hp > 0 && m.ch > 0)) { if ((G.sg -= dt) <= 0) { signal(); G.sg = .35; } return; }   /* 잇달아 오는 보스 공격은 쉬지 않고 이어진다 */
   if ((G.evG = (G.evG === undefined ? 1 : G.evG) - dt) > 0) return;
   const R1 = G.evK === 'S' || MO.some(m => m.hp > 0 && m.bq), r = R1 ? evR() || evS() : evS() || evR();

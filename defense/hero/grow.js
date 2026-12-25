@@ -32,7 +32,7 @@ function react(el, lv) {
 }
 
 /* ── 판 공략: 판 종류에 어울리는 친구와 기술 ── */
-const KTIP = { N: '고르게 데려가면 돼요', R: '떼로 와요. 떼에 강한 친구와 넓게 때리는 기술로', S: '30초를 버텨요. 지켜 주는 친구가 있으면 든든해요', E: '정예는 단단해요. 대장에 강한 친구를 섞어요', D: '대장이 둘! 대장에 강한 친구 둘이 좋아요', B: '보스는 대장에 강한 친구와 한 놈만 패는 기술로', W: '관문은 아주 세요. 강화하고 대장에 강한 친구로', T: '시간 안에 많이 때려요. 떼에 강한 친구가 좋아요' };
+const KTIP = { N: '고르게 데려가면 돼요', R: '떼로 와요. 떼에 강한 친구와 넓게 때리는 기술로', S: '30초를 버텨요. 지켜 주는 친구가 있으면 든든해요', E: '정예는 단단해요. 대장에 강한 친구를 섞어요', D: '대장이 둘! 대장에 강한 친구 둘이 좋아요', B: '보스는 대장에 강한 친구와 한 놈만 패는 기술로', W: '관문은 세요. 강화하고 대장에 강한 친구로', T: '시간 안에 많이 때려요. 떼에 강한 친구가 좋아요' };
 const gdTeam = st => { if (!S.tm) return []; const keep = S.tm.slice(); tmAuto(KRO[kd(st)]); const T = S.tm.slice(); S.tm = keep; return T; };
 function gdSkills(st) { const boss = 'BWD'.includes(kd(st)) ? 1 : 0, fit = id => (SKW[id] ? 1 : 0) === boss ? 1 : 0; return S.skh.filter(id => SKD[id][1] < allies()).sort((a, b) => fit(b) - fit(a) || SKG(b) - SKG(a) || skL(b) - skL(a)).slice(0, slN()); }
 function gdFit(st) { const K = gdSkills(st); for (let i = 0; i < slN(); i++) S.sks[i] = K[i] === undefined ? -1 : K[i]; if (S.tm) S.tm = gdTeam(st); S.gdH = 0; skSync(); if (HN()) tmSet(); calc(); save(); UI.s = ''; snd('eq', .6); UI.flash = .3; toast('이번 판에 맞게 바꿨어요!'); }
@@ -62,8 +62,10 @@ function achGet(k) { const A = ACH.find(a => a[0] === k), t = achT(k); if (t >= 
 const achCan = () => ACH.some(([k, , T]) => achT(k) < T.length && achV(k) >= T[achT(k)]);
 function achAll() { let d = 0, n = 0; S.ach = S.ach || {}; ACH.forEach(([k, , T]) => { let t = achT(k); while (t < T.length && achV(k) >= T[t]) { d += 10 + 10 * t; S.ach[k] = ++t; n++; } }); if (!n) return snd('no', .3), toast('아직 받을 업적이 없어요'); S.dia += d; save(); snd('win', .5); UI.flash = .4; toast('업적 ' + n + '개, 다이아 ' + d + '개를 받았어요!'); }
 /* ── 싸움 화면 위: 반응 이름과 좋은 장비를 얻은 순간 ── */
+/* 36판: 반응 글씨(「폭발!」)가 적의 붉은 이름표를 덮으면 그 위로 비킨다: 나를 노리는 것이 먼저 읽혀야 한다 */
+const rxY = () => { let y = BY + (P.Y - 330) * BS; const X = cl(sX(P.X) + 40, 220, W - 220); for (let k = 0; k < 2; k++) for (const m of MO) if (m.hp > 0 && m.bx !== undefined && (m.nm > 0 || m.sig)) { const Y = BY + (Math.max(m.by - (m.boss ? 40 : 58), 560) - 22) * BS; if (Math.abs(sX(m.bx) - X) < 290 && Math.abs(Y - y) < 74) y = Y - 78; } return Math.max(y, H * .2); };
 function growHud() {
-  const r = G.rx; if (r && !UI.p && !UI.s) { const a = Math.min(1, r.t * 4), z = 1 + .9 * Math.max(0, (r.t - .95) * 6); x.globalAlpha = a; at(cl(sX(P.X) + 40, 220, W - 220), BY + (P.Y - 330) * BS, z, () => tb(r.n, 0, 0, 66, FC[r.c], 'center', 400, NAVY)); x.globalAlpha = 1; }
+  const r = G.rx; if (r && !UI.p && !UI.s) { const a = Math.min(1, r.t * 4), z = 1 + .9 * Math.max(0, (r.t - .95) * 6); x.globalAlpha = a; at(cl(sX(P.X) + 40, 220, W - 220), rxY(), z, () => tb(r.n, 0, 0, 66, FC[r.c], 'center', 400, NAVY)); x.globalAlpha = 1; }
   const lt = G.loot; if (lt && !UI.p && !UI.s && !G.cut && !G.bossIn && !G.swu) {   /* 33판: 검이 자란 카드가 떠 있는 동안에는 장비 카드를 그 뒤로 미룬다(12-25 관문에서 찾음: 두 카드가 겹쳐 그려졌다) */
     const p = lt.t, a = Math.min(1, p * 6, (2.6 - p) * 3), c = GR[lt.it.g].c, Y0 = H * .41, z = 1 + 1.2 * Math.max(0, 1 - p * 5); if (a <= 0) return;
     x.globalAlpha = a * .6; x.fillStyle = '#060a34'; x.fillRect(0, Y0 - 150, W, 300); x.save(); x.beginPath(); x.rect(0, Y0 - 150, W, 300); x.clip(); rays(W / 2 - 190, Y0, c, .3 * a); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a * .8; x.drawImage(glow(c), W / 2 - 480, Y0 - 290, 580, 580); x.restore(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = a;
