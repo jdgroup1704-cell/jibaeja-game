@@ -35,7 +35,7 @@ function snAura(X, Y, k, t) {
   x.globalAlpha = 1;
 }
 /* 금빛이 몸을 따라 흐르는 띠: 비스듬한 띠 안에서만 한 번 더 밝게 그린다 */
-function snSheen(id, X, Y, h, q, t, al, dr) { const u = (t * .55) % 1.35, bx = X - h * .9 + u * h * 1.8; x.save(); x.beginPath(); x.moveTo(bx - h * .1, Y + 40); x.lineTo(bx + h * .1, Y + 40); x.lineTo(bx + h * .42, Y - h * 1.5); x.lineTo(bx + h * .22, Y - h * 1.5); x.closePath(); x.clip(); x.globalCompositeOperation = 'lighter'; ghost(id, X, Y, h, q, t, .75 * al, dr, 1); x.restore(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+function snSheen(id, X, Y, h, q, t, al, dr) { const u = (t * .55) % 1.35, bx = X - h * .9 + u * h * 1.8; x.save(); x.beginPath(); x.moveTo(bx - h * .1, Y + 40); x.lineTo(bx + h * .1, Y + 40); x.lineTo(bx + h * .42, Y - h * 1.5); x.lineTo(bx + h * .22, Y - h * 1.5); x.closePath(); x.clip(); x.globalCompositeOperation = 'lighter'; ghost(id, X, Y, h, q, t, .42 * al, dr, 1); x.restore(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
 function snCut(X, Y, D, L) {   /* 큰 베기마다 */
   const n = snOn(); if (n < 0) return; const m = L[0], mx = m ? m.X + m.kx : X + 190 * D, my = m ? m.Y : Y;
   if (n === 0) { cel('fire', mx, my + 12, 210, { l: .46 }); for (let i = 0; i < 6; i++) FX.push({ k: 'sne', X: X + D * (60 + i * 34), Y: Y - 40 - i * 22, vx: D * rnd(120, 420), vy: rnd(-420, -120), r: rnd(9, 18), c: i % 2 ? '#ffd27a' : '#ff6a3a', l: rnd(.3, .55), m: .55 }); }

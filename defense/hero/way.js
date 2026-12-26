@@ -60,7 +60,7 @@ function wySwing(big, L, K) {   /* strike() 에서: 변신한 동안 벨 때마�
 }
 function drawWf() {   /* drawP() 바로 앞 */
   const f = G.wf; if (!f) return; const p = Math.min(1, (f.L - f.t) * 6), q = Math.min(1, f.t * 3), al = p * q, h = (f.lv > 2 ? 400 : 310) * (f.gd ? 1.25 : 1) * (.7 + .3 * ease(p)), au = f.gd ? 1 : isAu(f.id), c = f.gd ? '#ffc93a' : FC[MEL[f.id]], k = f.a > 0 ? Math.sin((1 - f.a) * Math.PI) : 0, X = f.X + k * 120 * (P.dir || 1), Y = f.Y - k * 26 - Math.abs(Math.sin(G.t * 3)) * 8;
-  x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5 * al; x.drawImage(glow(c), X - h * .9, Y - h * 1.3, h * 1.8, h * 1.8); x.globalCompositeOperation = 'source-over'; ghost(f.id, X, Y, h, f.a > 0 ? 1 - f.a : -1, G.t, (f.gd ? .92 : .8) * al, P.dir || 1, au); if (f.gd) snSheen(f.id, X, Y, h, f.a > 0 ? 1 - f.a : -1, G.t, al, P.dir || 1);
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5 * al; x.drawImage(glow(c), X - h * .9, Y - h * 1.3, h * 1.8, h * 1.8); x.globalCompositeOperation = 'source-over'; ghost(f.id, X, Y, h, f.a > 0 ? 1 - f.a : -1, G.t, (f.gd ? .92 : .8) * al * (shBQ() ? .45 : 1), P.dir || 1, au); if (f.gd) snSheen(f.id, X, Y, h, f.a > 0 ? 1 - f.a : -1, G.t, al, P.dir || 1);
   /* 기사 몸을 도는 기운: 남은 시간만큼 */
   const n = f.lv > 2 ? 7 : 5; for (let i = 0; i < n; i++) { const u = (G.t * 1.1 + i / n) % 1, a = G.t * 4 + i * 2.2, xx = P.X + Math.cos(a) * 74, yy = P.Y - 8 - u * 210, s = 11 * (1 - u * .6); x.globalAlpha = al * (1 - u); x.fillStyle = NAVY; x.beginPath(); x.arc(xx, yy, s + 4, 0, 7); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(xx, yy, s, 0, 7); x.fill(); } x.globalAlpha = 1;
 }

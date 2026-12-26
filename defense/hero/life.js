@@ -44,6 +44,13 @@ let LQG = [.2, .45], /* 짧은 공격 사이 쉬는 초 */ LQD = .36; /* 한 번
 function lfQpose(q) { const [w, H_, T] = LQ[q.k], t = q.t; if (q.k === 'leap') return t < w ? [.05, .3] : t < H_[0] ? [-.1, -.22] : t < H_[0] + .1 ? [0, .34] : [0, 0]; if (t < w) return [.24, .16]; for (const h of H_) { if (t >= h - .1 && t < h + .06) return [-.34, -.2]; } return t < H_[H_.length - 1] ? [.12, .08] : [.05, .03]; }
 function lfQhop(m) { const q = m.qm, [w, H_] = LQ[q.k]; if (q.k === 'leap') { const p = cl((q.t - w) / (H_[0] - w)); return p > 0 && p < 1 ? Math.sin(p * Math.PI) * (m.cap ? 190 : 260) : 0; } if (q.k === 'ram' && q.t < w) return Math.sin(cl(q.t / w) * Math.PI) * 60; return 0; }
 function lfQgo(m) { const L = LQM[m.id] || ['claw', 'twin', 'leap'], O = L.filter(k => k !== m.ql), k = m.ql2 && O.length > 1 ? pick(O.filter(q => q !== m.ql2)) || pick(O) : pick(O); m.ql2 = m.ql; m.ql = k; m.qm = { k, t: 0, n: 0, x0: m.kx, y0: m.Y, x1: k === 'leap' ? P.X + lfNear(m) + rnd(20, 90) - m.X : 0, y1: k === 'leap' ? cl(P.Y + rnd(-60, 60), GY - 120, GY + 140) : 0 }; G.qmN = (G.qmN || 0) + 1; (G.qmK = G.qmK || {})[m.id + k] = 1; m.p0 = -9; snd('mon', .12, m.cap ? 1 : .75); }
+/* 42판: 짧은 공격 때 쓰는 그림. 39판은 몸만 기울이고 서 있는 그림을 그대로 써서, 낫도 주먹도 발톱도 안 움직인 채 미끄러졌다(눈 가린 점수 5점의 진짜 까닭). 그림에는 공격 동작이 다 들어 있었다.
+   24칸 몬스터: 10~17 모으기, 18~23 치기 / 12칸: 4 벼름, 5 뛰기, 6 할퀴기, 7 덮치기, 8 모음, 9 뿜기 */
+function lfQf(m) {
+  const q = m.qm, [w, H_] = LQ[q.k], t = q.t, N4 = MB[m.id][5], g = m.id === 'golem'; let h = 0; for (const v of H_) if (t >= v - .11) h = v; const u = h ? t - h + .11 : -1, up = v => g ? Math.min(12, v) : v;
+  if (N4) { if (q.k === 'spit') return [t < w ? 8 : 9, 0, 0]; if (q.k === 'leap') return [t < w ? 4 : u < 0 ? 5 : u < .26 ? 7 : 0, 0, 0]; if (t < w) return [4, 0, 0]; if (q.k === 'ram') return [u < 0 ? (t * 16 | 0) % 2 ? 5 : 7 : u < .3 ? 7 : 0, 0, 0]; return [u >= 0 && u < .26 ? q.n > 1 || h === H_[1] ? 7 : 6 : u < 0 ? 5 : t < H_[H_.length - 1] ? 5 : 0, 0, 0]; }
+  if (u >= 0 && u < .34) return [18 + Math.min(5, u * 17 | 0), 0, 0]; if (t < w) return [up(10 + Math.min(6, t / w * 7 | 0)), 0, 0]; if (u < 0 || t < H_[H_.length - 1]) return [up(16), 0, 0]; return null;
+}
 function lfQend(m) { const q = m.qm; if (q && q.k === 'leap') { const L = lfS(m); L.wy += m.Y - q.y0; L.ty = 0; } m.qm = null; m.qc = rnd(...LQG) * (m.rg ? .6 : 1); }
 /* 몸이 클수록 덜 파고든다(기사를 덮지 않게): 그림 너비의 3분의 1쯤 앞 */
 const lfNear = m => cl(MB[m.id][0] * m.z * .4, 124, 240);
@@ -58,17 +65,18 @@ function lfQtick(m, dt) {
   const sp = Math.abs(m.kx - (q.px === undefined ? m.kx : q.px)) / Math.max(dt, .001); q.px = m.kx; if ((sp > 700 || q.k === 'leap' && t > w && t < H_[0]) && (q.g = (q.g || 0) - dt) <= 0) { q.g = .035; FX.push({ k: 'aft', foe: 1, bk: 1, mo: m, X: m.X + m.kx, Y: m.Y, hp: lfT4(m), f: m.ff || 0, l: .16, m: .16 }); }
   if (q.k === 'spit' && t0 < w && t >= w) { const d = shd(m); if (shOk()) FX.push({ k: 'fly', foe: 1, i: d.pj, c: d.c, X0: m.X + m.kx - m.h * .35, Y0: m.Y - m.h * .55, X1: P.X + 6, Y1: P.Y - 92, h: 10, w: m.cap ? 150 : 200, l: H_[0] - w, m: H_[0] - w }); m.p1 = G.t; }
   /* 치는 순간에는 내 효과를 잠깐 걷어 보스의 몸이 보이게(기사의 칼빛과 직접 누른 기술은 남는다) */
-  if (t > Math.min(w, H_[0] - .16) && t < H_[H_.length - 1] + .14) G.hdT = Math.max(G.hdT || 0, .05);
+  if (t > w * .35 && t < H_[H_.length - 1] + .2) { G.hdT = Math.max(G.hdT || 0, .05); G.bqT = .12; }
   while (q.n < H_.length && t >= H_[q.n]) { q.n++; if (G.st !== 'fight') break; const o = m.dm; m.dm = (o || 1) * LQD * (kd(S.st) === 'D' ? 2.4 : 1) * (H_.length > 1 ? .62 : 1); hurt(stg() ? BHV : 62, m); m.dm = o; lfHit(m, q); }
   if (t >= T) lfQend(m);
 }
 /* 짧은 공격이 맞는 순간: 큰 기술보다 작게(강약). 할퀴기는 제 재료 색의 칼자국, 덮치기는 바닥 충격 */
+const LQC = { drag: 1, wolf: 1, garg: 1, dino: 1, spider: 1, bat: 1, scorp: 1 };   /* 발톱 자국을 남기는 몬스터 */
 function lfHit(m, q) {
-  const d = shd(m), X = P.X + 14, Y = P.Y; G.qhN = (G.qhN || 0) + 1; if (!shOk()) return; shHurt(q.k === 'ram' ? 66 : q.k === 'leap' ? 54 : 34); G.shake = Math.max(G.shake, q.k === 'ram' || q.k === 'leap' ? 15 : 9);
-  if (q.k === 'spit') { d.h.slice(0, 1).forEach(h => { if (h === 'wat') cel('wat', X, Y + 12, 230, { l: .45, foe: 1 }); else if (typeof h === 'string') cel(h, X, Y + 12, 190, { l: .42, foe: 1 }); else FX.push({ k: 'imp', foe: 1, i: h, X, Y: h === 5 ? Y + 20 : Y - 92, w: 210, c: d.c, l: .3, m: .3 }); }); shBits(d.pj, X, Y, 2, .6); }
+  const d = shd(m), X = P.X + 14, Y = P.Y; G.qhN = (G.qhN || 0) + 1; if (!shOk()) return; const hv = q.k === 'ram' || q.k === 'leap'; shHurt(q.k === 'ram' ? 112 : hv ? 96 : q.k === 'spit' ? 72 : 66); G.shake = Math.max(G.shake, hv ? 22 : 14); G.bqT = .26; G.hdT = Math.max(G.hdT || 0, .2); if (!sigs().length) G.stop = Math.max(G.stop || 0, hv ? .05 : .035); FX.forEach(f => { if (!f.foe && !shBK[f.k] && f.l > .05 && !(G.mnT > G.t)) f.l = .05; }); shImp(m.id, X + (hv ? 0 : 16), Y, hv ? 1 : 0, { soft: 1, s: m.cap ? .7 : .85, n: hv ? 5 : 3, dk: .12 });
+  if (q.k === 'spit') snd('hit', .25, .8);
   else if (q.k === 'leap') { FX.push({ k: 'dcl', foe: 1, bk: 1, i: 4, X: m.X + m.kx, Y: m.Y + 8, w: m.h * 1.3, l: .8, m: .8 }); puff(m.X + m.kx, m.Y + 6, 6, 170, .6); FX.push({ k: 'ring', foe: 1, X: m.X + m.kx, Y: m.Y - 6, r: m.h * .9, c: '#ffd9a0', l: .28, m: .28 }); snd('boom', .22, 1.2); }
-  else if (q.k === 'ram') { FX.push({ k: 'imp', foe: 1, i: 4, X, Y: Y - 90, w: 230, c: '#ffd27a', l: .28, m: .28 }); puff(X + 50, Y + 8, 3, 110, .5); snd('boom', .2, 1.4); }
-  else { FX.push({ k: 'imp', foe: 1, i: 1, X, Y: Y - 96, w: 210, c: d.c, a: q.n > 1 ? 1.35 : -.1, l: .24, m: .24 }); snd('swing', .3, 1.25); }
+  else if (q.k === 'ram') { FX.push({ k: 'imp', foe: 1, i: 4, dk: .12, X, Y: Y - 90, w: 320, c: '#ffd27a', l: .3, m: .3 }); puff(X + 50, Y + 8, 3, 110, .5); snd('boom', .2, 1.4); }
+  else { if (LQC[m.id]) FX.push({ k: 'imp', foe: 1, dk: .12, i: 1, X: X + 10, Y: Y - 96, w: m.cap ? 270 : 320, c: d.c, a: q.n > 1 ? 1.35 : -.1, l: .24, m: .24 }); snd('swing', .3, 1.25); }
 }
 /* 대장과 보스가 스스로 치는 차례. true 면 옛 보통 공격(제자리에서 1.25초)을 안 쓴다 */
 function lfBoss(m) { return lfOn() && m.boss && m.id !== 'rival'; }
