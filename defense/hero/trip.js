@@ -31,7 +31,7 @@ function tpCount(m) {
   S.dust += dust; if (m >= 240 && s.n < 2 && !s.c.length) { s.n++; s.c = tpCatch(); } HIDT = 0; save(); return { m, g, it, dust, set };
 }
 /* 돌아왔을 때 한 곳에서: 처음 켰을 때(ui.js)와 다른 앱에서 돌아왔을 때 */
-function tpBack(m) {
+function tpBack(m) { if (window.NSV) home();
   if (m < 5) { HIDT = 0; if (S.tp && S.tp.c.length && !UI.s) tpOpen({ m: 0, g: 0, it: [], dust: 0, set: -1 }); return; } const F = ownL().length;
   if (m < 60 || S.best < 4 || !F) { const g = Math.round(idleG(m)); S.gold += g; HIDT = 0; save(); plog('r', [Math.round(m), 0, 0]); if (UI.s === 'pause') { UI.s = ''; G.pause = 0; } if (m >= 60) { UI.w = { m: Math.min(480, m), g }; return open('idle'); } return toast((F ? pick(['다녀왔어요!', '어서 와요!']) : '어서 와요!') + ' 금화 +' + fmt(g)); }
   const w = tpCount(m); plog('r', [Math.round(m), w.it.length, tpS().c.length]); tpOpen(w);

@@ -36,10 +36,11 @@ function foeSkill(m, T = .16) { const id = m.id === 'rival' ? 'rival' : m.id; m.
 /* ── 빼앗은 혼: 내 편이 되어 옆에서 싸운다. 셋까지, 같은 것을 또 빼앗으면 커진다 ── */
 const GS = [[440, -262], [84, -128], [92, 122], [418, 178]], gH = p => HG[p.id] * (HG[p.id] > 240 ? .62 : .92) * (1 + .16 * (p.lv - 1));
 function addPow(id, m, k) {
+  if (window.NSV && NT.r === 1) return;
   if (HN()) return mateGot(id, m, k);
   /* 35판: 던전과 시련에서 빼앗은 힘은 데리고 온 친구가 나눠 받는다(같은 친구면 한 단계, 아니면 가장 약한 친구가 반 단계. 세 단계까지). 빈자리가 있으면 전처럼 그 몬스터가 들어온다 */
   { const L = POW.filter(p => !p.br), q = L.find(p => p.id === id); if (L.length > 2 && !q) { const w = L.sort((a, b) => a.lv - b.lv)[0]; if (w.lv < 3) { w.lv = Math.min(3, w.lv + .5); w.pop = 1; snd('up', .4); if (!UI.p && !(G.sdT > G.t)) { G.sdT = G.t + 9; toast(MNAME[w.id] + (jong(MNAME[w.id]) ? '이' : '가') + ' 빼앗은 힘을 나눠 받았어요!'); } } return; } }
-  let p = POW.find(p => p.id === id); const fresh = !p; if (p) { p.lv = Math.min(3, p.lv + 1); p.pop = 1; } else { let s = [0, 1, 2].find(i => !POW.some(q => q.s === i)); if (s === undefined) { const o = POW.shift(); s = o.s; } p = { id, lv: 1, pop: 1, s, t: rnd(0, 2), cd: 2.2, a: 0, fx: m.X + m.kx, fy: m.Y, in: 0 }; POW.push(p); }
+  let p = POW.find(p => p.id === id); const fresh = !p; if (p) { p.lv = window.NSV && NT.r === 0 ? Math.min(5, p.lv + 2) : Math.min(3, p.lv + 1); p.pop = 1; } else { let s = [0, 1, 2].find(i => !POW.some(q => q.s === i)); if (s === undefined) { const o = POW.shift(); s = o.s; } p = { id, lv: 1, pop: 1, s, t: rnd(0, 2), cd: 2.2, a: 0, fx: m.X + m.kx, fy: m.Y, in: 0 }; POW.push(p); }
   snd('up', .4); const n = MNAME[id]; if (fresh) { p.tag = 2.6; } if (!UI.p) toast(m.boss && !m.cap ? n + '의 힘을 빼앗았어요!' : fresh ? n + (jong(n) ? '이' : '가') + ' 내 편이 됐어요!' : n + (jong(n) ? '이' : '가') + ' 더 커졌어요! ' + p.lv + '단계');
 }
 const jong = s => (s.charCodeAt(s.length - 1) - 44032) % 28 > 0;
@@ -106,7 +107,7 @@ function swordBack(id, pf, au, m) { if (G.st === 'win' || G.st === 'lose') retur
 /* 쓰러뜨린 대장이 내 편이 되는 순간: 쓰러지지 않고 기운이 빠져나가며 작아져 친구 자리로 간다 */
 function bossJoin(m) { const o = { id: midOf(m), X: m.X + m.kx, Y: m.Y, h: m.h, fly: 0, t: .15, k: m.pk, boss: 1, d: 1, gold: m.au ? 1 : 0 }; m.pk = 0; m.tk = 1; m.gone = 1; TN.push(o); suck(o.X, o.Y - o.h * .5, 16, o.h); if (stg()) G.show = Math.max(G.show || 0, 1.2); }
 /* 눌러서 빼앗기 */
-function stealNow() { if (amRdy() && !(G.grd && !G.grd.on)) return void amGo(0); const m = sigs()[0]; if (m && G.st === 'fight') { G.sb = 1; return counter(0, m); } if (guardNow()) return; snd('no', .2); toast('저절로 빼앗아요. 빛날 때 직접 누르면 더 세요!'); }
+function stealNow() { if (window.NSV && NT.ch) return ntSteal(ntAI(), 0); if (amRdy() && !(G.grd && !G.grd.on)) return void amGo(0); const m = sigs()[0]; if (m && G.st === 'fight') { G.sb = 1; return counter(0, m); } if (guardNow()) return; snd('no', .2); toast('저절로 빼앗아요. 빛날 때 직접 누르면 더 세요!'); }
 /* ── 그리기 ── */
 /* 31판: 친구는 반투명한 혼이 아니라 본디 몸 그대로다(12-24 챗GPT: 반투명하면 혼을 부른 것처럼 보인다). 금빛 친구만 금빛 그림 */
 const ghI = (id, g_ = isAu(id)) => g_ ? auI(id) : IM['m_' + id];
