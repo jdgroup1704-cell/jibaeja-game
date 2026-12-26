@@ -69,7 +69,7 @@ function shStrike(id, o, T, big = 0, k = 0) {
 /* ── 보스의 큰 기술: 배경만 어두워지고 기사와 보스와 기술만 밝다. 챗GPT와 정함: 잡몹에는 안 쓴다 ── */
 const SHK_ = { slam: 1, volley: 1, pool: 1, drain: 1 };
 function shT(dt) { const b = G.st === 'fight' && MO.find(m => m.hp > 0 && m.boss && m.cast && SHK_[m.cast.s[1]] && (m.cast.go || m.cast.t > m.cast.L - .5)); if (b) G.bzH = .5; else G.bzH = Math.max(0, (G.bzH || 0) - dt); const w = b || G.bzH > 0 && G.st === 'fight' ? 1 : 0; G.bz = cl((G.bz || 0) + (w ? dt / .16 : -dt / .28)); G.hdT = Math.max(0, (G.hdT || 0) - dt); G.bqT = Math.max(0, (G.bqT || 0) - dt); if (G.st === 'fight' && shOk() && MO.some(m => m.fc && m.hp > 0 && G.t - m.p0 > m.pL * .55)) G.hdT = Math.max(G.hdT, .12); }   /* 준비가 끝나 갈 때부터 내 그림과 글씨가 비킨다: 진짜 싸움을 찍어 보니 공격하는 몬스터가 내 기술과 「폭발!」 글씨에 묻혀 있었다 */
-function fxShow(f, p, q) { const F = { sns: fxSns, sne: fxSne, snf: fxSnf, snb: fxSnb, wyp: fxWyp, wyl: fxWyl, wyk: fxWyk, wyx: fxWyx, aft: fxAft, trl: fxTrl, gth: fxGth, fly: fxFly, imp: fxImp, dcl: fxDcl, shd: fxShd }[f.k]; if (!F) return 0; F(f, p, q); return 1; }
+function fxShow(f, p, q) { const F = { evm: fxEvm, sns: fxSns, sne: fxSne, snf: fxSnf, snb: fxSnb, wyp: fxWyp, wyl: fxWyl, wyk: fxWyk, wyx: fxWyx, aft: fxAft, trl: fxTrl, gth: fxGth, fly: fxFly, imp: fxImp, dcl: fxDcl, shd: fxShd }[f.k]; if (!F) return 0; F(f, p, q); return 1; }
 
 function fxTrl(f, p, q) { x.globalAlpha = q * .5; shPj(f.i, f.X, f.Y, f.w); x.globalAlpha = 1; }
 /* 쏘는 적의 구슬 자리: 제 재료가 날아온다. sm 은 평소에 쏘는 작은 것 */

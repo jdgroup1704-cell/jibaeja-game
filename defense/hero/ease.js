@@ -10,7 +10,7 @@ function setUse(i) {
   const tm = q.tm.filter(owned); if (tm.length) S.tm = tm.slice(0, 3); const n = slN(); S.sks = S.sks.map((_, k) => k < n && q.sks[k] >= 0 && S.skh.includes(q.sks[k]) ? q.sks[k] : -1);
   const off = S.tmA; S.tmA = 0; S.gdH = 0; skSync(); if (HN()) tmSet(); calc(); save(); snd('eq', .6); UI.flash = .3; toast(STN[i] + '으로 바꿨어요' + (off ? '. 알아서 고르기는 껐어요' : ''));
 }
-const setBtn = T => rb('sets', 'p_set', W - 64, T + 140, 42, () => { snd('tap', .3); open('sets'); });
+const setBtn = T => rb('sets', 'p_set', W - 64, T + 140, 43, () => { snd('tap', .3); open('sets'); });
 
 /* 가방 저절로 합성: 같은 등급 셋이 모이면 바로 합친다. 안 눌러도 재료가 녹아 없어지지 않게(방치형). 장비 화면에서 끄고 켠다 */
 const amgOn = () => S.amg !== 0;
@@ -44,7 +44,7 @@ function easeSheets() {
 }
 /* ── 싸우는 동안에는 큰 알림을 미룬다 (12-24 19:35 챗GPT와 상의: 「싸움 한가운데의 획득 창이 캐릭터와 적의 공격을 가린다. 가장 먼저 없앨 것」) ──
    싸우는 중에 얻은 것은 위 한 줄(알림 글)로만 알리고, 큰 카드는 그 판의 마지막 파도를 깬 뒤에 보여 준다. 좋은 것일수록 먼저, 한 판에 둘까지 */
-const busyF = () => stg() && (G.st === 'fight' || G.st === 'run' || G.st === 'come' || G.st === 'clear' && G.wave < G.nw), HQP = { swu: 4, nm: 3, got: 2, loot: 1 };
+const busyF = () => (stg() || !!(G.dun && G.dun.k === 'ev')) && (G.st === 'fight' || G.st === 'run' || G.st === 'come' || G.st === 'clear' && G.wave < G.nw), HQP = { swu: 4, nm: 3, got: 2, loot: 1 };
 let HQ = [];
 function hold(k, v, tx) { if (!busyF()) return 0; HQ.push([k, v]); if (UI.p || UI.s) return 1; if (first1()) return 1; if (UI.ts && UI.ts.h && UI.ts.l > 1.2 && (UI.ts.t + tx).length < 30) UI.ts = { t: UI.ts.t + ', ' + tx, l: 1.9, h: 1 }; else { toast(tx, 1); if (UI.ts) UI.ts.h = 1; } return 1; }
 function holdT() {
@@ -61,8 +61,8 @@ function allGet() { const L = allL().filter(q => q[0]); if (!L.length) return sn
 
 /* ── 시험 기록(31판): 처음 온 사람이 무엇을 눌렀는지 기기 안에만 적는다. 서버로 보내지 않는다. 설정의 「시험 기록 복사」로 글로 꺼내 받는다 ──
    12-24 챗GPT와 상의: 새 손님 20명을 둘로 나눠(갈래 0: 첫 빼앗기 기회 1.3초, 1: 3.3초) 직접 빼앗은 비율과 이해를 견준다. 이름, 기기 정보 같은 것은 적지 않는다 */
-function lg(k, v) { const L = S.lg = S.lg || { v: 42, ab: S.ab || 0, t0: Date.now(), e: [] }; if (L.e.length < 80) L.e.push([Math.round((Date.now() - L.t0) / 100) / 10, k, v === undefined ? '' : v]); }
-const lgText = () => { const L = S.lg || { e: [] }; return '기사시험:' + JSON.stringify({ 판: 42, 강화단추: S.qkN || 0, 강화: upT(), 목표: (S.goal || {}).i || 0, 갈래: S.ab || 0, 닿은판: S.best, 논초: Math.round((Date.now() - (L.t0 || Date.now())) / 1000), 직접빼앗기: S.stM || 0, 저절로빼앗기: S.stA || 0, 완벽: S.pfN || 0, 기술직접: S.mnN || 0, 친구: ownL().length, 전투력: Math.round(C.pw), 기록: L.e }); };
+function lg(k, v) { const L = S.lg = S.lg || { v: 43, ab: S.ab || 0, t0: Date.now(), e: [] }; if (L.e.length < 80) L.e.push([Math.round((Date.now() - L.t0) / 100) / 10, k, v === undefined ? '' : v]); }
+const lgText = () => { const L = S.lg || { e: [] }; return '기사시험:' + JSON.stringify({ 판: 43, 강화단추: S.qkN || 0, 강화: upT(), 목표: (S.goal || {}).i || 0, 갈래: S.ab || 0, 닿은판: S.best, 논초: Math.round((Date.now() - (L.t0 || Date.now())) / 1000), 직접빼앗기: S.stM || 0, 저절로빼앗기: S.stA || 0, 완벽: S.pfN || 0, 기술직접: S.mnN || 0, 친구: ownL().length, 전투력: Math.round(C.pw), 기록: L.e }); };
 function lgCopy() { const t = lgText(), ok = () => toast('복사했어요. 메신저에 붙여 보내 주세요'), no = () => { try { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); } catch (e) { toast('복사가 안 됐어요'); } }; snd('tap', .4); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, no); else no(); }
 /* ── 서버 기록(32판 덧댐. 12-25 04:54 대표님 「우리 서버에 하면 그 기록 다 볼 수 있잖아」, 챗GPT와 상의) ──
    판이 끝날 때마다 한 줄을 적어 서버의 playlogs/내 아이디 에 통째로 덮어 올린다(같은 것을 다시 보내도 겹치지 않는다). 못 보낸 것은 기기에 남아 다음에 같이 간다.
@@ -73,9 +73,9 @@ const PLK = 'hero2d_plog', PLN = 600, PLG = 90; let PLT = 0, PLL = 0, PLR = 0, P
 const plD = () => { let L = null; try { L = JSON.parse(localStorage.getItem(PLK) || 'null'); } catch (e) { } return L && Array.isArray(L.e) ? L : { t0: Date.now(), e: [], ses: 0, act: 0, cut: 0, n: -1, last: 0 }; }, plPut = L => { try { localStorage.setItem(PLK, JSON.stringify(L)); } catch (e) { } };
 const plAct = L => { const n = Date.now(); if (PLVIS) L.act = Math.round(((L.act || 0) + Math.max(0, Math.min(600, (n - PLV) / 1000))) * 10) / 10; PLV = n; if (PLL) L.last = Math.round((PLL - L.t0) / 1000); };
 function plog(k, v) { try { const L = plD(); plAct(L); if (L.e.length >= PLN) { L.e.splice(200, 50); L.cut = (L.cut || 0) + 50; } L.e.push([Math.round((Date.now() - L.t0) / 1000), k, v === undefined ? '' : v]); plPut(L); } catch (e) { } }
-function plEnd(k) { try { plog(k + (G.trial ? 't' : ''), [S.st, Math.round(G.time || 0), upT(), S.qkN || 0, S.stM || 0, S.stA || 0, (S.goal || {}).i || 0, Math.round(Math.min(C.pw || 0, 9e15)), PLT, PLRN ? Math.round(PLR / PLRN * 100) : -1, ...lfFpsOut()]); PLT = 0; PLR = PLRN = 0; plSend(); } catch (e) { } }
+function plEnd(k) { try { plog(k + (G.trial ? 't' : ''), [S.st, Math.round(G.time || 0), upT(), S.qkN || 0, S.stM || 0, S.stA || 0, (S.goal || {}).i || 0, Math.round(Math.min(C.pw || 0, 9e15)), PLT, PLRN ? Math.round(PLR / PLRN * 100) : -1, ...lfFpsOut(), (S.am || {}).c || 0, (S.am || {}).a || 0]); PLT = 0; PLR = PLRN = 0; plSend(); } catch (e) { } }
 function plSend(f) { try { const n = Date.now(); if (S.nolg) return;   /* 설정에서 끄면 서버로 안 보낸다(기기 안의 기록은 그대로) */ if (PLB || !f && n - PLS < PLG * 1000) return; const L = plD(), sent = L.e.length + (L.cut || 0); if (!f && L.n === sent) return; PLS = n; PLB = 1; plAct(L); plPut(L);
-  (async () => { try { if (!(await netAuth())) return; const r = await fetch(FS + '/playlogs/' + NET.uid, { method: 'PATCH', keepalive: !!f, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + NET.tok }, body: JSON.stringify(fsF({ name: nick(), v: 42, ses: L.ses || 0, at: Math.round(n / 1000), t0: Math.round(L.t0 / 1000), act: Math.round(L.act || 0), last: L.last || 0, best: S.best, pw: Math.round(Math.min(C.pw || 0, 9e15)), up: upT(), qk: S.qkN || 0, goal: (S.goal || {}).i || 0, stM: S.stM || 0, stA: S.stA || 0, pf: S.pfN || 0, mn: S.mnN || 0, ab: S.ab || 0, n: L.e.length, cut: L.cut || 0, log: JSON.stringify(L.e) })) }); if (r.ok) { const M = plD(); M.n = sent; plPut(M); } } catch (e) { } finally { PLB = 0; } })(); } catch (e) { PLB = 0; } }
+  (async () => { try { if (!(await netAuth())) return; const r = await fetch(FS + '/playlogs/' + NET.uid, { method: 'PATCH', keepalive: !!f, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + NET.tok }, body: JSON.stringify(fsF({ name: nick(), v: 43, ses: L.ses || 0, at: Math.round(n / 1000), t0: Math.round(L.t0 / 1000), act: Math.round(L.act || 0), last: L.last || 0, best: S.best, pw: Math.round(Math.min(C.pw || 0, 9e15)), up: upT(), qk: S.qkN || 0, goal: (S.goal || {}).i || 0, stM: S.stM || 0, stA: S.stA || 0, pf: S.pfN || 0, mn: S.mnN || 0, ab: S.ab || 0, n: L.e.length, cut: L.cut || 0, log: JSON.stringify(L.e) })) }); if (r.ok) { const M = plD(); M.n = sent; plPut(M); } } catch (e) { } finally { PLB = 0; } })(); } catch (e) { PLB = 0; } }
 document.addEventListener('pointerdown', () => { PLT++; PLL = Date.now(); }, true);
 document.addEventListener('visibilitychange', () => { try { if (document.hidden) { plog('h'); PLVIS = 0; plSend(1); } else { PLV = Date.now(); PLVIS = 1; plog('v'); } } catch (e) { } });
 setTimeout(() => { try { const L = plD(); L.ses = (L.ses || 0) + 1; plPut(L); plog('o', [S.best, L.ses]); plSend(1); } catch (e) { } }, 4000);

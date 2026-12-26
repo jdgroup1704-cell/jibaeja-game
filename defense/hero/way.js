@@ -79,7 +79,7 @@ function wyFin(L, K) { if (!G.wyFn) return; G.wyFn = 0; if (!wyL(2)) return; con
 function wyTick(dt) {
   if (G.wf) { const f = G.wf; if (G.st === 'fight' && !(G.show > 0)) f.t -= dt; if (f.a > 0) f.a = Math.max(0, f.a - dt / .3); const k = Math.min(1, dt * 9); f.X += (P.X - 120 * (P.dir || 1) - f.X) * k; f.Y += (P.Y - 14 - f.Y) * k; if (f.t <= 0 || !wyL(1) || G.st === 'win' || G.st === 'lose') G.wf = null; }
   if (G.wyT && G.st === 'fight' && !UI.s && !UI.p) { G.wyT = 0; if (wyL(1)) { const m = alive()[0], p = POW.find(p => !p.br); wyForm(p ? p.id : m ? midOf(m) : 'slime'); } }   /* 방금 고른 변신은 다음 빼앗기를 기다리지 않고 한 번 보여 준다 */
-  wyPals(dt);
+  wyPals(dt); amTick(dt);
 }
 /* 새 그림 둘: 그림자 기사, 남은 칼자국 */
 function fxWyk(f, p, q) { x.save(); x.translate(f.X, f.Y); if (f.dr < 0) x.scale(-1, 1); kn('slash', f.f, 0, q * .75); knS('slash', f.f, q * .4); x.restore(); x.globalAlpha = 1; }
