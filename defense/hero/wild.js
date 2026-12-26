@@ -10,7 +10,7 @@ function blPick(i, au) { S.bl = i; S.blQ = 0; S.blN = (S.blN || 0) + 1; save(); 
 function blAsk(st) { if (!S.blQ) return false; UI.w2 = st; open('bless'); UI.b0 = UI.t; return true; }
 /* ── 돌파의 기세 · 폭주 ── */
 const mzX = () => S.mz > 0 && stg() ? .7 : 1, wGold = st => (1 + .6 * (S.bl === 6)) * (S.mz > 0 ? 1.5 : 1) * (G.ev && G.ev.k === 2 ? 1.5 : 1);
-const wAtk = m => (G.vul > 0 ? 1.2 : 1) * (G.rage > 0 ? 2 : 1) * (m.boss && bl(8) ? 1.4 : 1), wSpd = () => (G.rage > 0 ? 1.6 : 1) * (1 + .3 * bl(1));
+const wAtk = m => (G.vul > 0 ? 1.2 : 1) * (G.rage > 0 ? 2 : 1) * (m.boss && bl(8) ? 1.4 : 1) * htA(m), wSpd = () => (G.rage > 0 ? 1.6 : 1) * (1 + .3 * bl(1));
 function wStrike(big, X, Y, L, K = 1) { if (bl(7)) heal(.006); if (!big) return; if (bl(0)) later(.12, () => { FX.push({ k: 'moon', i: 0, X: X + 130 * P.dir, Y: Y - 100, f: P.dir < 0, w: 380, vx: 1100 * P.dir, l: .28, m: .28, a: .1 }); near(6).forEach(m => dmg(m, 210 * K)); }); if (bl(3) && L[0]) { const m = L[0]; cel('fire', m.X + m.kx, m.Y + 12, 280, { l: .5 }); alive().filter(o => Math.abs(o.X - m.X) < 220).forEach(o => dmg(o, 190 * K)); } }
 /* ── 돌발 사건 ── */
 const EVN = ['몬스터 떼가 끼어들어요!', '동료 총공격!', '금화 비가 내려요!'];

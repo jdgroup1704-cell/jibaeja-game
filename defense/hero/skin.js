@@ -7,7 +7,10 @@
 const SNK = [
   { n: '불꽃 기사', w: 0, p: '12,000원', c: '#ff7a3a', c2: '#ffd27a', cape: '#4b4570', d: '칼끝마다 불꽃이 따라붙어요', d2: '질주하면 불길이 남아요', m: 2, h: [[0, 60, 6, 40], [.45, 170, 24, 30], [.7, 255, 92, 30], [.88, 255, 176, 60], [1, 255, 244, 190]], r: [[0, 24, 16, 78], [.3, 128, 18, 62], [.5, 222, 38, 48], [.68, 255, 98, 56], [.86, 255, 190, 104], [1, 255, 246, 222]] },
   { n: '황금 용 기사', w: 1, p: '29,000원', c: '#ffc93a', c2: '#fff3b0', cape: '#e02f50', d: '빼앗을 때 황금 용이 솟아요', d2: '변신하면 언제나 큰 황금 용', m: 3, r: [[0, 40, 24, 90], [.3, 170, 74, 60], [.45, 232, 134, 24], [.62, 255, 190, 40], [.82, 255, 228, 96], [1, 255, 252, 220]] },
-  { n: '별빛 기사', w: 2, p: '12,000원', c: '#b8a0ff', c2: '#e8e0ff', cape: '#e264ff', d: '벨 때마다 별이 흩어져요', d2: '협공하면 별똥별이 떨어져요', m: 1, h: [[0, 60, 30, 90], [.45, 190, 110, 60], [.7, 255, 204, 90], [.88, 255, 238, 150], [1, 255, 255, 236]], r: [[0, 22, 10, 80], [.3, 62, 22, 150], [.5, 104, 52, 222], [.68, 150, 92, 255], [.86, 214, 178, 255], [1, 255, 250, 255]] }];
+  { n: '별빛 기사', w: 2, p: '12,000원', c: '#b8a0ff', c2: '#e8e0ff', cape: '#e264ff', d: '벨 때마다 별이 흩어져요', d2: '협공하면 별똥별이 떨어져요', m: 1, h: [[0, 60, 30, 90], [.45, 190, 110, 60], [.7, 255, 204, 90], [.88, 255, 238, 150], [1, 255, 255, 236]], r: [[0, 22, 10, 80], [.3, 62, 22, 150], [.5, 104, 52, 222], [.68, 150, 92, 255], [.86, 214, 178, 255], [1, 255, 250, 255]] },
+  /* 44판: 지배자 둘(lord.js). 꾸미기 쪽에는 안 보이고 꾸러미의 「지배자」에서만 */
+  { n: '흑룡 지배자', w: 1, p: '', c: '#8a4cff', c2: '#d8c0ff', cape: '#3a1a8a', d: '', d2: '', m: 5, h: [[0, 20, 10, 60], [.45, 60, 34, 140], [.7, 122, 78, 224], [.88, 190, 160, 255], [1, 246, 240, 255]], r: [[0, 8, 6, 26], [.42, 20, 16, 48], [.7, 48, 40, 100], [.86, 84, 72, 164], [.95, 150, 138, 214], [1, 236, 230, 255]] },
+  { n: '천상의 군주', w: 1, p: '', c: '#ffe08a', c2: '#fff6d8', cape: '#f4f6ff', d: '', d2: '', m: 3, h: [[0, 120, 84, 30], [.45, 226, 176, 70], [.7, 255, 224, 130], [.88, 255, 244, 196], [1, 255, 255, 246]], r: [[0, 60, 52, 110], [.3, 196, 140, 52], [.55, 240, 176, 60], [.74, 255, 214, 110], [.88, 255, 244, 214], [1, 255, 255, 255]] }];
 let SNV = null;   /* 미리 보기에서 잠깐 입혀 보는 모습 */
 const snS = () => S.sn || (S.sn = { o: [0, 0, 0], on: -1, t: null, d: '' }), snOn = () => SNV !== null ? SNV : !S.sn ? -1 : S.sn.t ? S.sn.t.i : S.sn.on, snC = (i, c) => snOn() === i ? SNK[i].c : c, snM = d => { const n = snOn(); return n < 0 ? d : SNK[n].m; };
 /* 갑옷 색: 회색 층의 밝기를 색 띠로 바꾼다. 칸마다 한 번 만들어 망토와 같은 곳(CPC)에 담는다 */
@@ -31,14 +34,15 @@ function snAura(X, Y, k, t) {
   const n = snOn(); if (n < 0 || shNow() || !capeImg('k_idle') && !capeImg('k_big')) return; const c = SNK[n].c; x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5 + .1 * Math.sin(t * 5); x.drawImage(glow(c), X - 190 * k, Y - 270 * k, 380 * k, 340 * k); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
   if (!n) { for (const [dx, w, o] of [[-62, 150, 0], [54, 130, .5], [-8, 190, .27]]) { const p = .29 + .36 * ((t * 1.15 + o) % 1); fxCel({ n: 'fire', X: X + dx * k, Y: Y + 6 * k, w: w * k, s: 1 }, p, 1 - p); } }
   else if (n === 1) for (let i = 0; i < 6; i++) { const u = (t * .7 + i / 6) % 1; fxSns({ X: X + Math.sin(i * 2.4 + t) * 96 * k, Y: Y - 10 * k - u * 250 * k, r: 15 * k, c: '#ffe36a' }, u, Math.sin(u * Math.PI)); }
+  else if (n > 2) ldAura(n, X, Y, k, t);
   else for (let i = 0; i < 4; i++) { const a = t * 1.7 + i * 1.571; fxSns({ X: X + Math.cos(a) * 122 * k, Y: Y - 104 * k + Math.sin(a) * 46 * k, r: (19 + 7 * Math.sin(a)) * k, c: i % 2 ? '#ffe98a' : '#d0a0ff' }, .2, 1); }
   x.globalAlpha = 1;
 }
 /* 금빛이 몸을 따라 흐르는 띠: 비스듬한 띠 안에서만 한 번 더 밝게 그린다 */
 function snSheen(id, X, Y, h, q, t, al, dr) { const u = (t * .55) % 1.35, bx = X - h * .9 + u * h * 1.8; x.save(); x.beginPath(); x.moveTo(bx - h * .1, Y + 40); x.lineTo(bx + h * .1, Y + 40); x.lineTo(bx + h * .42, Y - h * 1.5); x.lineTo(bx + h * .22, Y - h * 1.5); x.closePath(); x.clip(); x.globalCompositeOperation = 'lighter'; ghost(id, X, Y, h, q, t, .42 * al, dr, 1); x.restore(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
 function snCut(X, Y, D, L) {   /* 큰 베기마다 */
-  const n = snOn(); if (n < 0) return; const m = L[0], mx = m ? m.X + m.kx : X + 190 * D, my = m ? m.Y : Y;
-  if (n === 0) { cel('fire', mx, my + 12, 210, { l: .46 }); for (let i = 0; i < 6; i++) FX.push({ k: 'sne', X: X + D * (60 + i * 34), Y: Y - 40 - i * 22, vx: D * rnd(120, 420), vy: rnd(-420, -120), r: rnd(9, 18), c: i % 2 ? '#ffd27a' : '#ff6a3a', l: rnd(.3, .55), m: .55 }); }
+  if (S.look === 4) gdCut(X, Y, D); const n = snOn(); if (n < 0) return; const m = L[0], mx = m ? m.X + m.kx : X + 190 * D, my = m ? m.Y : Y;
+  if (n > 2) return ldCut(n, X, Y, D, mx, my); if (n === 0) { cel('fire', mx, my + 12, 210, { l: .46 }); for (let i = 0; i < 6; i++) FX.push({ k: 'sne', X: X + D * (60 + i * 34), Y: Y - 40 - i * 22, vx: D * rnd(120, 420), vy: rnd(-420, -120), r: rnd(9, 18), c: i % 2 ? '#ffd27a' : '#ff6a3a', l: rnd(.3, .55), m: .55 }); }
   else if (n === 1) { rayb('#ffd84a', mx, my - 70, 240, .3); for (let i = 0; i < 5; i++) FX.push({ k: 'sns', X: mx + rnd(-90, 90), Y: my - rnd(20, 170), r: rnd(12, 22), c: '#ffe36a', l: .4, m: .4, d: i * .03 }); }
   else for (let i = 0; i < 7; i++) FX.push({ k: 'sns', X: mx + rnd(-50, 50), Y: my - 90 + rnd(-50, 50), vx: rnd(-380, 380), vy: rnd(-420, 160), r: rnd(18, 32), c: i % 2 ? '#fff0a8' : '#c89aff', l: .5, m: .5 });
 }
@@ -60,7 +64,7 @@ function snEnd() { const s = S.sn; if (!s || !s.t || !stg()) return; if (--s.t.l
 /* 상점 꾸미기의 첫 쪽: 기사 모습 셋. 그림 칸은 그 모습으로 싸우는 장면이 돈다 */
 function scSkin(Y0, N) {
   snLoad(); const s = snS(), gh = Math.min(400, (N - Y0 - 74) / 3);
-  SNK.forEach((q, i) => {
+  SNK.slice(0, 3).forEach((q, i) => {
     const X = 20, Y = Y0 + i * gh, w = 824, h = gh - 12, sw = Math.min(400, h * 1.5), tx0 = -w / 2 + 38 + sw, tw = w / 2 - tx0 - 26, own = s.o[i], tr = s.t && s.t.i === i, on = own && s.on === i, big = i === 1;
     at(X + w / 2, Y + h / 2, pp(i * .06), () => { if (big) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5 + .15 * Math.sin(UI.t * 4); x.drawImage(glow('#ffc93a'), -w / 2 - 40, -h / 2 - 50, w + 80, h + 100); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; } sl('win', -w / 2, -h / 2, w, h); SNV = i; try { wyScene(q.w, 3, -w / 2 + 20, -h / 2 + 20, sw, h - 42); } finally { SNV = null; }
       if (big) ribbon('가장 화려해요', -w / 2 + 8, -h / 2 + 16, 280); tb(q.n, tx0, -h / 2 + 54, 46, q.c2, 'left', tw); tl(q.d, tx0, -h / 2 + 102, 29, '#fff', 'left', tw); tl(q.d2, tx0, -h / 2 + 140, 29, '#dbe8ff', 'left', tw); if (h > 262) tl(WYN[q.w] + '와 잘 어울려요', tx0, -h / 2 + 177, 29, WYC[q.w], 'left', tw); });
@@ -91,7 +95,7 @@ function scRoad(Y0, N) {
 /* ── 큰 꾸러미: 다이아만 부풀리지 않고, 원하는 부위를 확률 없이 고른다 ── */
 let GXS = 0; const GXE = () => S.job ? (S.job - 1) % 3 : 1;
 function gxBox(g, X, Y, s, k = GXS) { const c = GR[g].c, r = s * .62; x.globalCompositeOperation = 'lighter'; x.globalAlpha = .7; x.drawImage(glow(c), X - r, Y - r, r * 2, r * 2); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; box({ s: k, e: GXE(), g, p: 0 }, X - s * .42, Y - s * .42, s * .84); }
-function snIcon(k, X, Y, s) {   /* 상품 그림(pkIc 가 부른다): gx5 전설, gx6 신화, gx7 신화 둘과 기사, skin 기사 모습 셋 */
+function snIcon(k, X, Y, s) { if (typeof k === 'string' && /^(lord|lw|lc|lt)\d$/.test(k)) return ldIcon(k, X, Y, s);   /* 상품 그림(pkIc 가 부른다): gx5 전설, gx6 신화, gx7 신화 둘과 기사, skin 기사 모습 셋 */
   if (k === 'gx5' || k === 'gx6') { gxBox(+k[2], X, Y, s); return 1; } if (k === "gx7") { gxBox(6, X - s * .36, Y - s * .06, s * .8); gxBox(6, X + s * .36, Y + s * .1, s * .8, (GXS + 1) % 8); return 1; } if (k === 'skin') { snKn(0, X - s * .5, Y + s * .46, s * .84); snKn(2, X + s * .5, Y + s * .46, s * .84); snKn(1, X, Y + s * .5, s); return 1; } return 0;
 }
 function snKn(i, X, Y, h) { snLoad(1); SNV = i; try { bigK(X - h * .06, Y, h, 0); } finally { SNV = null; } }
@@ -100,21 +104,21 @@ function scBig(Y0, N) {
   L.forEach(([p, id], i) => { const X = 20, Y = Y0 + i * gh, w = 824, h = gh - 12, g = i ? 6 : 5, f = () => { snd('tap', .3); UI.pk = id; open('pk'); }, bh = Math.min(88, h * .27);
     at(X + w / 2, Y + h / 2, (PR === 'bg' + i ? .97 : 1) * pp(i * .06), () => { sl('win', -w / 2, -h / 2, w, h); cellGlow(w, h, -w * .27, 0, h * .62, GR[g].c); pkIc(p[0], -w * .27, Math.sin(UI.t * 2 + i) * 5, h * (i > 1 ? .62 : .66)); ribbon(p[5], -w / 2 + 4, -h / 2 + 12, 262); tb(p[1], -8, -h * .3, 46, GR[g].c, 'left', 390); tl(p[2], -8, -h * .3 + 48, 29, '#fff', 'left', 400); tl(p[6].slice(1).map(q => q[1]).join(', '), -8, -h * .3 + 88, 29, SKY, 'left', 400); });
     hit('bg' + i, X, Y, w, h, f); bt('bg' + i, 'yel', X + w / 2 - 14, Y + h - bh - 18, 400, bh, p[3], f, { z: 40 }); });
-  tb('무엇을 받는지 사기 전에 모두 보여요', W / 2, N - 44, 32, SKY, 'center', 820);
+
 }
 /* 꾸러미 창 안: 받을 부위를 눌러 고른다 */
-function bigPick(X, Y, w, k) { const g = k === 'gx5' ? 5 : 6, z = Math.min(168, (w - 80) / 4); tb(k === 'gx7' ? '부위 고르기: ' + GSL[GXS] + ', ' + GSL[(GXS + 1) % 8] : '부위 고르기: ' + GSL[GXS], W / 2, Y + 12, 34, GR[g].c); for (let i = 0; i < 8; i++) { const bx = W / 2 + (i % 4 - 1.5) * z, by = Y + 100 + (i >> 2) * 140, on = i === GXS || k === 'gx7' && i === (GXS + 1) % 8; x.globalAlpha = on ? 1 : .62; box({ s: i, e: GXE(), g: on ? g : 2, p: 0 }, bx - 60, by - 62, 120); x.globalAlpha = 1; if (on) ic('p_ok', bx + 48, by - 48, 40); hit('gx' + i, bx - z / 2, by - 68, z, 134, () => { GXS = i; snd('eq', .4); }); } }
+function bigPick(X, Y, w, k, n = 1) { const g = k === 'gx5' ? 5 : 6, z = Math.min(168, (w - 80) / 4); GXL = GXL.slice(-n); for (let i = 0; GXL.length < n; i++) if (!GXL.includes(i)) GXL.push(i); GXS = GXL[GXL.length - 1]; tb('부위 ' + (n > 1 ? n + '곳 ' : '') + '고르기: ' + GXL.map(i => GSL[i]).join(', '), W / 2, Y + 12, 34, GR[g].c, 'center', w - 60); for (let i = 0; i < 8; i++) { const bx = W / 2 + (i % 4 - 1.5) * z, by = Y + 100 + (i >> 2) * 140, on = GXL.includes(i); x.globalAlpha = on ? 1 : .62; box({ s: i, e: GXE(), g: on ? g : 2, p: 0 }, bx - 60, by - 62, 120); x.globalAlpha = 1; if (on) ic('p_ok', bx + 48, by - 48, 40); hit('gx' + i, bx - z / 2, by - 68, z, 134, () => { gxPick(i, n); snd('eq', .4); }); } }
 /* ── 뽑기 떨림: 닫힌 칸이 하나씩 열린다. 좋은 것은 색이 먼저 새어 나오고, 멈칫했다가 터진다. 누르면 한꺼번에 열린다 ── */
 function plPlan(w) { let t = .55, big = 0; w.tt = w.L.map(g => { const h = g.g > 5 ? 1.15 : g.g > 4 ? .95 : g.g > 3 ? .5 : 0, o = big && h ? h * .55 : h; if (h > .5) big++; t += .13; const s = t; t += o; return [s, t]; }); w.end = t + .25; }
 function plBack(i, X, Y, s, w, col) {   /* 아직 안 열린 칸 */
   const [a, b] = w.tt[i], u = b > a ? cl((UI.t - a) / (b - a)) : 0, on = UI.t >= a && u > 0, sh = on ? Math.sin(UI.t * 70) * (3 + 7 * u) : 0, z = 1 + (on ? .16 * u : 0);
-  if (on) { const r = s * (.7 + .75 * u); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .35 + .65 * u; x.drawImage(glow(col), X - r, Y - r, r * 2, r * 2); x.save(); x.translate(X, Y); x.rotate(UI.t * 1.4); x.fillStyle = col; x.globalAlpha = .5 * u; for (let k = 0; k < 8; k++) { x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, s * (.6 + .9 * u), k * .785, k * .785 + .2); x.fill(); } x.restore(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+  if (on) burst(X + sh, Y, s * (.5 + .3 * u), col, i, 10);
   at(X + sh, Y, z, () => { sl('slot_', -s / 2, -s / 2, s, s); if (on) { x.strokeStyle = col; x.lineWidth = 6 + 8 * u; RR(-s * .42, -s * .42, s * .84, s * .84, s * .1); x.stroke(); } tb('?', 0, 2, s * .5, on ? col : '#8fb0ff'); });
   if (on && w.dr !== i) { w.dr = i; snd('swing', .4, .6); } return on;
 }
 /* ── 첫날, 사흘째, 이레째: 그날에 맞는 것 하나만, 목표 줄 자리를 잠깐 빌려 알린다. 한 번씩만, 안 누르면 40초 뒤 사라진다 ── */
 let OFT = 0; const OFQ = () => { const s = snS(); if (s.vd !== TD()) { s.vd = TD(); s.vn = (s.vn || 0) + 1; } const g = s.g || (s.g = {}), w = wyS().on; if (S.best < 11 || !HN() || first1()) return null;
-  if (!g.a && !s.t && s.d !== TD() && !s.o.some(Boolean)) return ['a', '기사 모습', '공짜로 입어 봐요', () => { UI.p = 'shop'; UI.sh = 3; UI.lk = 0; UI.t = 0; }, 1]; if (s.vn >= 3 && !g.b) return ['b', '월간 패스', '날마다 100개', () => { UI.pk = 5; open('pk'); }, -1]; if (s.vn >= 7 && !g.c) { const i = Math.max(0, SNK.findIndex(q => q.w === w)); return ['c', SNK[i].n, '구경해 봐요', () => { UI.p = 'shop'; UI.sh = 3; UI.lk = 0; UI.t = 0; }, i]; } return null; };
+  if (!g.a && !s.t && s.d !== TD() && !s.o.some(Boolean)) return ['a', '기사 모습', '공짜로 입어 봐요', () => { UI.p = 'shop'; UI.sh = 3; UI.lk = 0; UI.t = 0; }, 1]; if (s.vn >= 3 && !g.b) return ['b', '월간 패스', '날마다 100개', () => { UI.pk = 5; open('pk'); }, -1]; if (S.best > 34 && amS().c > 2 && !g.d && !ldS().o[0]) return ['d', LDN[0], '구경해 봐요', () => { UI.p = 'shop'; UI.sh = 1; UI.pg = 4; UI.t = 0; }, 3]; if (S.best > 50 && S.ev && S.ev.bs > 4 && !g.e && !ldS().o[1]) return ['e', LDN[1], '구경해 봐요', () => { UI.p = 'shop'; UI.sh = 1; UI.pg = 4; UI.t = 0; }, 4]; if (s.vn >= 7 && !g.c) { const i = Math.max(0, SNK.findIndex(q => q.w === w)); return ['c', SNK[i].n, '구경해 봐요', () => { UI.p = 'shop'; UI.sh = 3; UI.lk = 0; UI.t = 0; }, i]; } return null; };
 function ofRow(q, X, Y, w, h, al, busy, dt) {
   if (!busy && gqOk(gqCur())) { const d = gqD(); d.w = (d.w || 0) + dt; if (d.w > GQW) gqGet(1); } if (!busy && (OFT += dt) > 40) { S.sn.g[q[0]] = 1; OFT = 0; save(); } x.globalAlpha = al;
   at(X + w / 2, Y + h / 2, PR === 'gq' ? .94 : busy ? 1 : 1 + .025 * Math.sin(UI.t * 6), () => { x.translate(-w / 2, -h / 2); sl('blue', 0, 0, w, h); if (q[4] < 0) ic('p_card', 50, h / 2 - 2, 70); else snKn(q[4], 54, h - 14, 78); x.globalAlpha = al; tb(q[1], 102, 31, 31, YE, 'left', w - 112); tb(q[2], 102, 69, 30, '#fff', 'left', w - 112); }); x.globalAlpha = 1; HIT.push([X, Y - 6, w, h + 12, () => { snd('tap', .4); S.sn.g[q[0]] = 1; OFT = 0; plog('k', [q[0], 'o']); save(); q[3](); }, 'gq', 1]);
