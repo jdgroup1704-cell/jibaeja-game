@@ -68,7 +68,7 @@ function gqHud(by) {
   if (S.best < 2 || UI.s === 'win' || !HN()) return; const dt = cl(UI.t - GQ0, 0, .1); GQ0 = UI.t;
   const busy = gqBusy(), al = busy ? .38 : 1, Y = by - 150, w = GQW_, h = GQH_;
   /* 목표 줄 */
-  if (wyAsk()) wyRow(GQX, Y, w, h, al, busy, dt); else { const q = gqD(); let g = gqCur(), ok = gqOk(g); if (ok && !busy) { q.w = (q.w || 0) + dt; if (q.w > GQW) { gqGet(1); g = gqCur(); ok = gqOk(g); } } const v = gqV(g), n = gqN(g), X = GQX, gold = gqF(gqG(g)), d = g[3] || 0;
+  const of_ = wyAsk() ? null : OFQ(); if (wyAsk()) wyRow(GQX, Y, w, h, al, busy, dt); else if (of_) ofRow(of_, GQX, Y, w, h, al, busy, dt); else { const q = gqD(); let g = gqCur(), ok = gqOk(g); if (ok && !busy) { q.w = (q.w || 0) + dt; if (q.w > GQW) { gqGet(1); g = gqCur(); ok = gqOk(g); } } const v = gqV(g), n = gqN(g), X = GQX, gold = gqF(gqG(g)), d = g[3] || 0;
     x.globalAlpha = al; if (ok && !busy) { const r = 150 + 14 * Math.sin(UI.t * 6); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .55; x.drawImage(glow('#ffd84a'), X + w / 2 - r * 1.3, Y + h / 2 - r * .62, r * 2.6, r * 1.24); x.globalAlpha = al; x.globalCompositeOperation = 'source-over'; }
     at(X + w / 2, Y + h / 2, PR === 'gq' ? .94 : ok && !busy ? 1 + .028 * Math.sin(UI.t * 7) : 1, () => {
       x.translate(-w / 2, -h / 2); sl(ok ? 'red' : 'pill', 0, 0, w, h);

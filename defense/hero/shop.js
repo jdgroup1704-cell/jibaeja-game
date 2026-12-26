@@ -8,11 +8,11 @@ const SHT = [[0, '뽑기'], [4, '오늘'], [5, '패스'], [1, '꾸러미'], [2, 
 const CPD = [['파랑', 0, 0], ['하늘', '#3fc0ff', 500], ['풀빛', '#34c46e', 500], ['분홍', '#ff80be', 800], ['보라', '#9654f0', 800],
 ['진홍', '#e83048', ['3-10', '3-10 을 깨면 받아요', () => S.best > 30]], ['하양', '#ecf2ff', ['친구 12', '친구 열둘을 모으면 받아요', () => MN.filter(id => S.dex[id]).length >= 12]], ['밤빛', '#565c86', ['탑 20층', '탑 20층에 오르면 받아요', () => (S.tw || 0) >= 20]]];
 let CPL = {}, CPB = null, CPQ = 0, CPC = new Map(), CPA = 0, CTH = {};
-function capeImg(s) { let q = CPL[s]; if (!q) { q = CPL[s] = new Image(); q.src = 'art/c_' + s + '.webp' + VER; } if (q.hf) return q.hf; if (!(q.complete && q.naturalWidth)) return null; if (s === 'big') return q;   /* 싸움에서 쓰는 층은 절반 크기로 담는다: 화면에 그려지는 크기보다 여전히 촘촘하고, 기억 공간은 40MB에서 10MB로 준다(36판) */ q.hf = mk(q.naturalWidth >> 1, q.naturalHeight >> 1, g => { g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, q.naturalWidth >> 1, q.naturalHeight >> 1); }); q.src = ''; return q.hf; }
+function capeImg(s) { let q = CPL[s]; if (!q) { q = CPL[s] = new Image(); q.src = 'art/' + (s[1] === '_' ? '' : 'c_') + s + '.webp' + VER; } if (q.hf) return q.hf; if (!(q.complete && q.naturalWidth)) return null; if (s === 'big' || s === 'k_big' || s === 'h_big') return q;   /* 싸움에서 쓰는 층은 절반 크기로 담는다: 화면에 그려지는 크기보다 여전히 촘촘하고, 기억 공간은 40MB에서 10MB로 준다(36판) */ q.hf = mk(q.naturalWidth >> 1, q.naturalHeight >> 1, g => { g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, q.naturalWidth >> 1, q.naturalHeight >> 1); }); q.src = ''; return q.hf; }
 function capeLoad(all) { if (!CPB && !CPQ) { CPQ = 1; fetch('art/c.json' + VER).then(r => r.json()).then(j => { CPB = j; CPC.clear(); CPA = 0; }).catch(() => { CPQ = 0; }); } ['big', ...(all || S.cape ? ['idle', 'run', 'slash'] : [])].forEach(capeImg); }
 /* 칸마다 색칠한 천을 한 번 만들어 두고 다시 쓴다(장면마다 다시 칠하면 느리다). c.json 은 칸 안에서 천이 있는 자리. 담아 둔 넓이가 560만 점(22MB)을 넘으면 오래된 것부터 버린다 */
 function cape(s, sx, sy, sw, sh, dx, dy, dw, dh, ci = S.cape, g_ = x) {
-  const c = CPD[ci] && CPD[ci][1], L = c && capeImg(s); if (!L) return; const b = CPB && CPB[s] && CPB[s][sx + '_' + sy] || [0, 0, sw, sh]; if (!b[2]) return;
+  const c = typeof ci === 'string' ? ci : CPD[ci] && CPD[ci][1], L = c && capeImg(s); if (!L) return; const b = CPB && CPB[s] && CPB[s][sx + '_' + sy] || [0, 0, sw, sh]; if (!b[2]) return;
   const ky = s + sx + '_' + sy + '_' + sw + '_' + ci; let q = CPC.get(ky);
   if (!q) { while (CPA > 5.6e6 && CPC.size) { const k0 = CPC.keys().next().value, o = CPC.get(k0); CPA -= o.width * o.height; CPC.delete(k0); } const k = s === 'big' ? 1 : .5, w_ = Math.ceil(b[2] * k), h_ = Math.ceil(b[3] * k), D = g => g.drawImage(L, (sx + b[0]) * k, (sy + b[1]) * k, b[2] * k, b[3] * k, 0, 0, w_, h_); q = mk(w_, h_, g => { D(g); g.globalCompositeOperation = 'multiply'; g.fillStyle = c; g.fillRect(0, 0, w_, h_); g.globalCompositeOperation = 'destination-in'; D(g); }); CPC.set(ky, q); CPA += w_ * h_; }
   const kx = dw / sw, kz = dh / sh; g_.drawImage(q, dx + b[0] * kx, dy + b[1] * kz, b[2] * kx, b[3] * kz);
@@ -30,7 +30,7 @@ function capeGet(i) {
    버섯커는 하나에 10% 라 과금 말이 많았다. 우리는 하나에 1~5%, 다 모아도 전투력 12% 안팎. 공짜로 얻는 것에도 똑같이 붙는다.
    [갈래, %] 갈래: a 공격 · h 체력 · s 기술 피해 · c 치명타 피해 · g 금화 */
 const LKE = .5, CLS = [4, 8, 12], LKX = 9;
-const lookN = () => (S.cps || []).filter(Boolean).length + (S.lks || []).filter(Boolean).length, lookV = (n = lookN()) => Math.min(LKX, n * LKE + CLS.filter(k => n >= k).length), lookOff = () => !!(G.trial || G.dun && G.dun.k === 'arena'), lkFx = () => '공격과 체력 +' + LKE + '%';
+const lookN = () => (S.cps || []).filter(Boolean).length + (S.lks || []).filter(Boolean).length + (S.sn ? S.sn.o.filter(Boolean).length : 0), lookV = (n = lookN()) => Math.min(LKX, n * LKE + CLS.filter(k => n >= k).length), lookOff = () => !!(G.trial || G.dun && G.dun.k === 'arena'), lkFx = () => '공격과 체력 +' + LKE + '%';
 function lookSum() { const v = lookOff() ? 0 : lookV(); return { a: v, h: v, s: 0, c: 0, g: 0 }; }
 const lookTx = () => '꾸미기 ' + lookN() + '개: 공격과 체력 +' + lookV() + '%';
 /* ── 칼빛 ── 기본은 전직한 기사단 색을 따른다 */
@@ -54,7 +54,7 @@ function dsRoll(r) {
   return [[F[0], F[1], 0, 0, 2], ...U.slice(0, 5).map(k => { const D = DSL[k], v = D[3](), off = D[5] ? 0 : k === 'box' ? [20, 30][rn() * 2 | 0] : [20, 20, 20, 20, 30, 30, 30, 40, 40, 50][rn() * 10 | 0]; return [k, D[2](), D[5] ? idleG(v * 4) : Math.max(5, Math.round(v * (1 - off / 100) / 5) * 5), off, D[5] ? 1 : 0]; })];
 }
 function dsD() { if (!S.ds || S.ds.d !== TD()) S.ds = { d: TD(), r: 0, b: [], it: dsRoll(0) }; return S.ds; }
-const dsLeft = () => 86400 - Math.floor((Date.now() + 9 * 36e5) / 1000) % 86400, shopDot = () => !dsD().b[0] || capeScan() || S.cpN > 0;
+const dsLeft = () => 86400 - Math.floor((Date.now() + 9 * 36e5) / 1000) % 86400, shopDot = () => !dsD().b[0] || capeScan() || S.cpN > 0 || rdDot();
 function dsGive(k, n) {
   if (k === 'box') { const d0 = C.pw, b = S.dust, L = pull(n); UI.w = { L, n, d: C.pw - d0, b: S.dust - b, k: -1 }; open('pull'); return snd('open', .6); }
   if (k === 'dia') S.dia += n; else if (k[0] === 'g') S.gold += n; else if (k[0] === 'b') S.sp += n; else if (k[0] === 'd') S.dust += n; else if (k === 'cert') S.cert += n; else S.shard += n;
@@ -87,7 +87,11 @@ const PKG = [
   ['p_box', '든든한 시작', '다이아 3,500개와 장비 상자 스무 개', '11,000원', -1, '', [[1, '다이아 3,500개'], ['p_box', '장비 상자 스무 개']], '한 번만 살 수 있어요'],
   ['p_brk', '첫 보스 꾸러미', '다이아 500개와 기술 책 20권', '3,300원', -1, '', [[1, '다이아 500개'], ['r9', '기술 책 20권']], '보스를 처음 잡은 날에만 열려요'],
   ['mates', '친구 열 꾸러미', '다이아 700개와 훈련서 30장', '4,400원', 1, '~모은 날에만', [[1, '다이아 700개'], ['p_cert', '훈련서 30장']], '친구 열을 모은 날에만 열려요'],
-  ['p_key', '돌아온 기사 꾸러미', '다이아 600개와 던전 열쇠 다섯', '2,200원', 1, '~돌아온 날에만', [[1, '다이아 600개'], ['p_key', '던전 열쇠 다섯 개']], '사흘 넘게 쉬다 돌아온 날에만 열려요']
+  ['p_key', '돌아온 기사 꾸러미', '다이아 600개와 던전 열쇠 다섯', '2,200원', 1, '~돌아온 날에만', [[1, '다이아 600개'], ['p_key', '던전 열쇠 다섯 개']], '사흘 넘게 쉬다 돌아온 날에만 열려요'],
+  /* 41판: 큰 꾸러미(쪽 6, skin.js scBig). 다이아만 부풀리지 않고 원하는 부위를 확률 없이 고른다. 견줄 값: 전설은 뽑기 60번(다이아 1,800개), 신화는 300번(9,000개) 안에 나오지만 부위를 못 고른다 */
+  ['gx5', '고르는 전설 상자', '원하는 부위의 전설 장비를 바로', '22,000원', 6, '확률 없이', [['gx5', '고른 부위의 전설 장비 하나'], [1, '다이아 1,500개']], '한 번만 살 수 있어요'],
+  ['gx6', '고르는 신화 상자', '원하는 부위의 신화 장비를 바로', '33,000원', 6, '확률 없이', [['gx6', '고른 부위의 신화 장비 하나'], [1, '다이아 1,500개']], '한 번만 살 수 있어요'],
+  ['gx7', '용사의 큰 상자', '원하는 부위 둘을 한꺼번에', '55,000원', 6, '가장 큰 상자', [['gx6', '고른 두 부위의 신화 장비'], [1, '다이아 2,500개'], ['r9', '기술 책 60권']], '한 번만 살 수 있어요']
 ], PKT = ['한 번만', '때맞춰', '기간 패스', '기금'], PKX = [['moon', '칼빛 셋 꾸러미', '파랑, 빨강, 노랑 칼빛을 한꺼번에', '3,300원', 2, '', [['moon', '칼빛 셋을 모두 가져요']], '낱개는 다이아 1,000개씩이에요'], ['cape', '망토 넷 꾸러미', '하늘, 풀빛, 분홍, 보라 망토를 한꺼번에', '3,300원', 2, '', [['c0', '망토 넷을 모두 가져요']], '낱개는 다이아 500개부터예요']];
 /* 다이아: [개수, 값, 덤] 덤은 첫 칸(한 개 10원)보다 얼마나 더 담았는지. 잰 값: 공짜로 버는 다이아가 하루 600개쯤이라 가장 큰 묶음이 한 달치쯤 되게 */
 const DMD = [[150, '1,500원', ''], [650, '5,900원', '10% 더'], [1400, '12,000원', '17% 더'], [4200, '33,000원', '27% 더'], [7500, '55,000원', '36% 더'], [16000, '110,000원', '45% 더']];
@@ -97,6 +101,7 @@ const DMP = [[[0, 0, 1]], [[0, -.2, 1], [-.5, .2, .8], [.5, .2, .8]], [[-.32, -.
 /* 상품 그림: 숫자는 다이아(1)와 빛가루(0), moon 은 칼빛, cape 는 망토를 두른 기사, 나머지는 그림 이름 */
 function pkIc(k, X, Y, s) {
   if (k === 'mates') { [['gobl', -.3, .06, .62], ['bat', .3, .06, .62], ['slime', 0, -.04, .8]].forEach(([id, a, b_, z]) => x.drawImage(icon(id), X + a * s - s * z / 2, Y + b_ * s - s * z / 2, s * z, s * z)); return; }
+  if (snIcon(k, X, Y, s)) return;
   if (k === 'moon') { for (let i = 1; i < 4; i++) { x.save(); x.translate(X + (i - 2) * s * .2, Y + (i - 2) * s * .1); x.rotate(-.5); x.scale(-1, 1); x.drawImage(IM.x_moon, i * 256, 0, 256, 256, -s * .56, -s * .56, s * 1.12, s * 1.12); x.restore(); } return; }
   if (k === 'cape') { for (const [i, o] of [[1, -1.5], [2, -.5], [3, .5], [4, 1.5]]) x.drawImage(capeTh(i), X + o * s * .5 - s * .34, Y - s * .26, s * .68, s * .51); return; }
   cIc(k, X, Y, s);
@@ -107,8 +112,8 @@ function cellGlow(w, h, ix, iy, r, c) { x.save(); RR(-w / 2 + 14, -h / 2 + 14, w
 
 function scShop(T) {
   scene(.5); const y0 = head('상점', T), N = H - 196; if (UI.sh === undefined) UI.sh = S.gf !== TD() ? 0 : dsD().b[0] ? 0 : 4; const tab = UI.sh; capeScan();
-  SHT.forEach(([k, n], i) => { const X = 16 + i * 139; bt('sh' + k, tab === k ? 'blue' : 'tab', X, y0 - 22, 136, 104, n, () => { snd('tap', .3); UI.sh = k; UI.t = 0; }, { z: 31 }); if (k === 4 && !dsD().b[0] || k === 3 && S.cpN > 0 || !k && S.gf !== TD() || k === 5 && fndDot()) dot(X + 122, y0 - 2); });
-  const Y0 = y0 + 92; if (!tab) return scPull(Y0, N); if (tab === 4) return scToday(Y0, N); if (tab === 1) return scPack(Y0, N, 0); if (tab === 5) return scPack(Y0, N, 2); if (tab === 2) return scDia(Y0, N); scLook(Y0, N);
+  SHT.forEach(([k, n], i) => { const X = 16 + i * 139; bt('sh' + k, tab === k ? 'blue' : 'tab', X, y0 - 22, 136, 104, n, () => { snd('tap', .3); UI.sh = k; UI.t = 0; }, { z: 31 }); if (k === 4 && !dsD().b[0] || k === 3 && S.cpN > 0 || !k && S.gf !== TD() || k === 5 && fndDot() || k === 1 && rdDot()) dot(X + 122, y0 - 2); });
+  const Y0 = y0 + 92; if (!tab) return scPull(Y0, N); if (tab === 4) return scToday(Y0, N); if (tab === 1) return scPack(Y0, N, 0); if (tab === 5) return scPack(Y0, N, 2); if (tab === 2) return scDia(Y0, N); { const m = UI.lk || 0; ['기사 모습', '망토와 칼빛'].forEach((n, i) => bt('lk' + i, m === i ? 'red' : 'gray', 20 + i * 416, Y0 - 4, 408, 80, n, () => { snd('tap', .3); UI.lk = i; UI.t = 0; }, { z: 34 })); if (!m) return scSkin(Y0 + 88, N); } SNV = -1; try { scLook(Y0 + 88, N); } finally { SNV = null; }
 }
 function scToday(Y0, N) {
   const q = dsD(), gh = Math.min(410, (N - Y0 - 110) / 3), t = dsLeft(), left = DSM - q.r;
@@ -128,8 +133,9 @@ function pkCell(p, k, X, Y, w, h, wide, f, lab, slim) {
   hit('s' + k, X, Y, w, h, f); if (wide) bt('s' + k, 'yel', cx - 10, cy + h * .1, 370, Math.min(110, h * .34), lab, f, { z: 42 }); else { const bh = Math.min(100, h * .24), bw = Math.min(280, w - 28); bt('s' + k, 'yel', cx - bw / 2, Y + h - bh - 12, bw, bh, lab, f, { z: Math.min(36, bh * .42) }); }
 }
 function scPack(Y0, N, base) {
+  if (!base) { const g = UI.pg === undefined ? 2 : UI.pg; [2, 3, 0, 1].forEach((k, i) => { bt('pg' + k, g === k ? 'red' : 'gray', 20 + i * 208, Y0 - 4, 200, 84, ['한 번만', '때맞춰', '보물길', '큰 꾸러미'][k], () => { snd('tap', .3); UI.pg = k; UI.t = 0; }, { z: 32 }); if (k === 2 && rdDot()) dot(20 + i * 208 + 184, Y0 + 8); }); if (g === 2) return scRoad(Y0 + 92, N); if (g === 3) return scBig(Y0 + 92, N); }
   const ky = base ? 'pp' : 'pg', pg = UI[ky] || 0, L = PKG.map((p, i) => [p, i]).filter(([p]) => p[4] === base + pg), Y1 = Y0 + 90, fund = base + pg === 3, FH = fund ? 356 : 0, big = !fund && L.length % 2 === 1, top = big ? Math.min(330, (N - Y1 - FH) * .3) : 0, gh = Math.min(430, (N - Y1 - top - 112 - FH) / Math.max(1, Math.ceil((L.length - (big ? 1 : 0)) / 2)));   /* 짝수 개면 큰 칸 없이 두 줄로 채워 빈 칸이 안 남게 */
-  [0, 1].forEach(i => { bt('pg' + i, pg === i ? 'red' : 'gray', 20 + i * 416, Y0 - 4, 408, 84, PKT[base + i], () => { snd('tap', .3); UI[ky] = i; UI.t = 0; }, { z: 34 }); if (base && i && fndDot()) dot(20 + i * 416 + 388, Y0 + 8); });
+  if (base) [0, 1].forEach(i => { bt('pg' + i, pg === i ? 'red' : 'gray', 20 + i * 416, Y0 - 4, 408, 84, PKT[base + i], () => { snd('tap', .3); UI[ky] = i; UI.t = 0; }, { z: 34 }); if (base && i && fndDot()) dot(20 + i * 416 + 388, Y0 + 8); });
   const fh = Math.min(400, N - Y1 - FH - 112);
   L.forEach(([p, id], k) => { const wide = !k && big, q = big ? k - 1 : k, f = () => { snd('tap', .3); UI.pk = id; open('pk'); }; if (fund) pkCell(p, k, 20 + k * 278, Y1, 268, fh - 12, false, f, p[3], 1); else pkCell(p, k, wide ? 20 : 20 + q % 2 * 418, wide ? Y1 : Y1 + top + (q >> 1) * gh, wide ? 824 : 406, (wide ? top : gh) - 12, wide, f, p[3]); });
   if (fund) fundRow(Y1 + fh + 4, FH - 12);
@@ -187,9 +193,9 @@ function scLook(Y0, N) {
 /* 꾸러미에 든 것을 보여 주는 창. 값 단추는 여기에만 있다 */
 function shopSheets() {
   if (UI.s !== 'pk') return; const p = PKG[UI.pk] || PKX[UI.pk - 100], L = p[6], rh = L.length > 4 ? 80 : 96;
-  sheet(p[1], 560 + L.length * rh, (X, Y, w) => {
+  const gx = p[4] === 6 ? 330 : 0; sheet(p[1], 560 + gx + L.length * rh, (X, Y, w) => {
     const iy = Y + 78; x.globalCompositeOperation = 'lighter'; x.globalAlpha = .8; x.drawImage(glow('#ffc65a'), W / 2 - 170, iy - 170, 340, 340); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; pkIc(p[0], W / 2, iy + Math.sin(UI.t * 2) * 5, 190); tl(p[2], W / 2, Y + 196, 30, '#dbe8ff', 'center', w - 80);
     L.forEach(([i, t], k) => { const y = Y + 232 + k * rh, q = typeof i === 'string' && i.length > 3 && i !== 'gold' && i !== 'gift'; sl('row', X + 30, y, w - 60, rh - 8); pkIc(i, X + (q ? 112 : 92), y + rh / 2 - 4, i === 'cape' ? 76 : rh * .66); tb(t, X + (q ? 196 : 150), y + rh / 2 - 3, 32, '#fff', 'left', w - (q ? 280 : 230)); });
-    tl(p[7], W / 2, Y + 252 + L.length * rh, 27, SKY, 'center', w - 80);
+    if (gx) bigPick(X, Y + 240 + L.length * rh, w, p[0]); tl(p[7], W / 2, Y + 252 + gx + L.length * rh, 27, SKY, 'center', w - 80);
   }, [[p[3], 'yel', () => shopPay(1, UI.pk), 1], ['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]);
 }
