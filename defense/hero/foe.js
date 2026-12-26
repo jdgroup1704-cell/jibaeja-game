@@ -36,7 +36,7 @@ const BSK = {
   drag: [['수정 숨결', 'volley', .041, 4], ['수정 갑옷', 'shield', .6], ['수정 비', 'volley', .029, 6]],
   grif: [['급강하', 'slam', .18], ['깃털 폭풍', 'volley', .034, 5], ['폭주', 'rage', .55]]
 }, CSK = [['힘껏 내려치기', 'slam', .11]];
-const bossKit = m => m.cap ? CSK : BSK[m.id];
+const bossKit = m => m.cap ? S.st > 4 && MS[m.id] ? lfKit(m.id) : CSK : BSK[m.id];
 /* 비율 피해. 막기를 올렸으면 줄어든다 */
 const BKD = { B: .8 };   /* 보스 판의 큰 기술 배수: 보스 판은 큰 기술이 다섯 번이라(다른 판은 한두 번) 한 방이 같으면 모두 합쳐 52%가 됐다(30판은 32%). 12-24 잼 */
 function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1) * (g && !g.on ? tlGuard(m, big) : 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
@@ -138,7 +138,7 @@ function foeTick(dt) {
 /* ── 31판 사건 감독: 한 번에 사건 하나. 빼앗을 수 있는 준비(S, 노란 검)와 못 빼앗는 기술(R: 잡몹의 붉은 예고, 보스의 큰 기술)이 번갈아 나오고, 사이에 EVG 초 쉰다 ──
    근거: 30판을 세어 보니 보통 판 30초에 신호 10번 + 예고 14번 = 24번(1.25초마다 하나)이라 빼앗는 장면이 서로 묻혔다(대표님 「보여지는 거 없이 팍팍 죽는다」).
    12-24 챗GPT와 합의: 보통 판 10번(노란 5, 붉은 5), 보스 판 14번(노란 6, 붉은 8). 시련, 모험, 순위 싸움은 옛 박자 그대로(game.js 의 G.sg) */
-let EVG = 1.05;
+let EVG = 1.05, EVB = 1.4;   /* EVB(39판): 보스의 느린 보통 공격이 없어지자 큰 기술이 8% 잦아져서, 그만큼 사이를 벌린다 */
 const evOn = () => G.show > 0 || G.orbT > 0 || MO.some(m => m.hp > 0 && (m.sig || m.fc || m.cast));
 function evS() { const L = alive(); if (S.st === 1 && G.evN > 0 && !L.some(m => m.boss)) return 0; /* 첫 판은 파도마다 하나씩만 빼앗는다(친구 하나씩) */ if (!L.some(m => m.boss || m.el) && !G.rv && L.filter(m => !m.gold).length < 2) return 0; /* 돌아선 몬스터가 칠 적(곁의 적이나 뒷줄)이 있을 때만 */ if (!signal()) return 0; G.evK = 'S'; G.evN = (G.evN || 0) + 1; return 1; }
 function evR() {
@@ -148,7 +148,7 @@ function evR() {
   const L = alive().filter(m => !m.gold && !m.sig && !m.act && !m.stun && !m.cast && Math.abs(m.ox) < 5); if (!L.length) return 0; foeCast(fkPick(L)); G.evK = 'R'; return 1;
 }
 function evTick(dt) {
-  if (evOn()) { G.evG = EVG * (G.orbT > 0 ? .45 : 1) * (MO.some(m => m.hp > 0 && m.rg) ? .7 : 1); return; }
+  if (evOn()) { G.evG = EVG * (S.st > 10 && MO.some(m => m.boss && m.hp > 0) ? EVB : 1) * (G.orbT > 0 ? .45 : 1) * (MO.some(m => m.hp > 0 && m.rg) ? .7 : 1); return; }
   /* 쏘는 적은 제 박자로 쏜다. 그래도 한 번에 사건 하나라는 차례는 지킨다(빼앗을 기회, 큰 기술, 다른 예고가 없을 때만) */
   for (const m of MO) if (m.sht && m.hp > 0 && !m.ox) m.sc -= dt;
   { const m = G.evK === 'S' && !(G.t < G.shG) && MO.find(m => m.sht && m.hp > 0 && m.sc <= 0 && !m.ox && !m.sig && !m.act && !m.cast && shD(m) > 150); if (m) { m.sc = rnd(...SHC); G.shG = G.t + rnd(...SHG) * (G.srv > 0 ? 1.3 : 1); m.stun = 0; G.fkL = 'o'; foeCast(m); G.evK = 'R'; return; } }   /* 구슬은 빼앗을 기회 바로 뒤의 차례(R)만 대신한다: 끼어들었더니 빼앗을 기회가 1분에 10.9에서 9.4번으로 줄었다(12-26, 챗GPT: 빼앗기를 먼저 두고 구슬을 늦출 것) */

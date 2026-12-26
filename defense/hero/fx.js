@@ -33,7 +33,7 @@ function fxCel(f, p, q) { const A_ = f.a_ || 1;
 function fxBeast(f, p, q) {
   const [fw, fh, ax, ay, bh, N4] = MB[f.id], im = isAu(f.id) ? auI(f.id) : IM['m_' + f.id], t = p * f.m, c = FC[MEL[f.id]]; let X = f.X0, Y = f.Y, h = f.h, a = Math.min(1, q * f.m * 6), k = 0, sx = 1, sy = 1;
   if (f.md === 'run') { X = f.X0 + (f.X1 - f.X0) * p; const s = (t * 7 + f.u * .3) % 1; k = s < .5 ? 5 : 7; Y -= Math.sin(s * Math.PI) * 34; a = Math.min(1, p * 9, q * 7); }
-  else if (f.md === 'fall') { const u = cl(t / .42); Y -= (1 - u * u) * 1150; k = u < 1 ? 5 : t < .8 ? 6 : 0; if (u >= 1) { const w = Math.exp(-(t - .42) * 9) * Math.cos((t - .42) * 26); sx = 1 + w * .22; sy = 1 - w * .26; } }
+  else if (f.md === 'fall') { const u = cl(t / .42); Y -= (1 - u * u) * 1150; k = u < 1 ? 5 : t < .8 ? 6 : 0; if (MO.some(m => m.boss && m.hp > 0)) a = Math.min(a, cl((.86 - t) / .26)); /* 39판: 보스가 있으면 찍고 바로 비켜 준다(보스의 공격이 덮이지 않게) */ if (u >= 1) { const w = Math.exp(-(t - .42) * 9) * Math.cos((t - .42) * 26); sx = 1 + w * .22; sy = 1 - w * .26; } }
   else if (f.md === 'pop') { const u = cl(t / .22); sy = ease(u) * (1 + .22 * Math.sin(u * Math.PI)); sx = .6 + .4 * u; k = t < .4 ? 4 : t < .68 ? 8 : 9; if (t > .4 && t < .68) sx = sy = 1 + (t - .4) * .7; a = Math.min(1, q * f.m * 5); }
   else if (f.md === 'hover') { f.cx = f.cx === undefined ? f.X0 : f.cx + (f.X1 - f.cx) * .09; X = f.cx; Y += Math.sin(t * 4) * 12 - (1 - cl(t * 4)) * 260; f.hz = Math.max(0, (f.hz || 0) - .016); k = f.hz > 0 ? 9 : 8; if (f.hz > .2) { sx = 1.1; sy = .92; } }
   else { const u = cl(t / .2); sy = sx = .7 + .3 * ease(u); a = Math.min(1, t * 7, q * f.m * 5); k = t < .3 ? 8 : (t / .08 | 0) % 2 ? 9 : 8; X -= f.dr * Math.max(0, Math.sin((t - .3) / .16 * 6.283)) * 14; }
