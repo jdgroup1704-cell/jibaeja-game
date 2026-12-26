@@ -31,7 +31,7 @@ const skLock = i => i >= slN() ? SN_(SLU[i]) + ' 깨면' : SK[i].id < 0 ? '비�
 function skill(i, au) {
   if (G.st !== 'fight' && G.st !== 'come' || G.pause || !SK[i]) return; const lk = skLock(i); if (lk) { if (!au) { snd('no', .3); if (i < slN() && SK[i].id < 0) { UI.p = 'skill'; UI.t = 0; } else toast(lk + ' 열려요'); } return; }
   if (G.web[i] > 0) { if (!au) { G.web[i] -= .5; snd('body', .4); G.wsh = .2; } return; }
-  const s = SK[i]; if (G.st !== 'fight') return; if (s.t > 0) { if (!au) { G.pq = i; G.pqt = .35; } return; } s.t = s.cd; s.rw = 0; G.mn = au ? 1 : MNB; if (!au) S.mnN = (S.mnN || 0) + 1; castS(s.id); AY[s.el].nm = (au ? '' : '직접! ') + s.n; AY[s.el].nt = 1; P.ne = s.el;
+  const s = SK[i]; if (G.st !== 'fight') return; if (s.t > 0) { if (!au) { G.pq = i; G.pqt = .35; } return; } s.t = s.cd; s.rw = 0; G.mn = au ? 1 : MNB; if (!au) { S.mnN = (S.mnN || 0) + 1; G.mnT = G.t + 1.4; } castS(s.id); AY[s.el].nm = (au ? '' : '직접! ') + s.n; AY[s.el].nt = 1; P.ne = s.el;
 }
 function castS(id) {
   const [n, el, , f, v] = SKD[id], m = skM(id) * (G.mn || 1), A = AY[el], L = alive(); G.mn = 1; mateCall(el); react(el, 1 + .08 * skL(id)); if (skL(id) >= 20) G.vul = 4; if (skL(id) >= 15) later(.9, () => alive().forEach(o => dmg(o, 160 * C.sk * m, 0, 1))); if (skL(id) >= 8) later(SKE[f], () => skEnd(id, m));
