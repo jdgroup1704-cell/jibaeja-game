@@ -13,7 +13,7 @@ const tlHas = id => rank(id) >= TLS, tlP = r => G.tlU && !(G.tlk || [])[r] && (!
 /* 35판: 별 넷이면 한 판에 두 번(8초 넘게 띄워), 별 다섯이면 1.5배 세게. 별이 오르는 때는 안 앞당겼다(챗GPT 12-25). 전에는 별 넷과 다섯이 되어도 몸만 커졌다 */
 const tlMx = id => rank(id) > 3 ? 2 : 1, tlZ = id => rank(id) > 4 ? 1.5 : 1, TL4 = ['한 판에 두 번 써요', '1.5배 세져요'];
 /* 뛰어들기: p.lp = {t 지난 초, L 모두 몇 초, u 가는 데 몇 초, X, Y 가는 곳, z 커지는 배, r 하는 일} */
-const tlK = q => Math.min(ease(cl(q.t / q.u)), 1 - ease(cl((q.t - q.L + .28) / .28))), tlPos = (p, X, Y) => { const q = p.lp, k = tlK(q); return [X + (q.X - X) * k, Y + (q.Y - Y) * k - Math.sin(k * Math.PI) * 70]; };
+const tlK = q => Math.min(ease(cl(q.t / q.u)), 1 - ease(cl((q.t - q.L + .28) / .28))), tlPos = (p, X, Y) => { const q = p.lp, k = tlK(q); return [X + (q.X - X) * k, Y + (q.Y - Y) * k - (q.h ? 0 : Math.sin(k * Math.PI) * 70)]; };
 function tlLeap(p, r, X, Y, L, u, z) { G.tlU[r]++; G.tlk[r] = 0; G.tlt[r] = G.t + 8; G.tlN = (G.tlN || 0) + 1; const [X0, Y0] = gPos(p); p.lp = { t: 0, L, u, X, Y, z, r }; p.a = 0; p.tag = 0; p.pop = 0; p.cd = Math.max(p.cd, L + .6); suck2(X0, Y0 - 60, X, Y - 60, isAu(p.id) ? '#ffd24a' : '#59d0ff'); snd('swing', .5, 1.25); }
 /* 뛰어드는 길에 남는 빛 */
 function suck2(X0, Y0, X1, Y1, c) { for (let i = 0; i < 5; i++) FX.push({ k: 'ring', X: X0 + (X1 - X0) * i / 4, Y: Y0 + (Y1 - Y0) * i / 4, r: 60 + i * 14, c, l: .26, m: .26, d: i * .025 }); }
