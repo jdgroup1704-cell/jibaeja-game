@@ -62,16 +62,6 @@ const SNT_ = 3; function snTry(i) {
 }
 function snEnd() { const s = S.sn; if (!s || !s.t || !stg()) return; if (--s.t.l <= 0) { const n = SNK[s.t.i].n; s.t = null; later(.5, () => toast('입어 보기가 끝났어요. ' + n + '는 상점 꾸미기에 있어요')); } save(); }
 /* 상점 꾸미기의 첫 쪽: 기사 모습 셋. 그림 칸은 그 모습으로 싸우는 장면이 돈다 */
-function scSkin(Y0, N) {
-  snLoad(); const s = snS(), gh = Math.min(400, (N - Y0 - 74) / 3);
-  SNK.slice(0, 3).forEach((q, i) => {
-    const X = 20, Y = Y0 + i * gh, w = 824, h = gh - 12, sw = Math.min(400, h * 1.5), tx0 = -w / 2 + 38 + sw, tw = w / 2 - tx0 - 26, own = s.o[i], tr = s.t && s.t.i === i, on = own && s.on === i, big = i === 1;
-    at(X + w / 2, Y + h / 2, pp(i * .06), () => { if (big) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5 + .15 * Math.sin(UI.t * 4); x.drawImage(glow('#ffc93a'), -w / 2 - 40, -h / 2 - 50, w + 80, h + 100); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; } sl('win', -w / 2, -h / 2, w, h); SNV = i; try { wyScene(q.w, 3, -w / 2 + 20, -h / 2 + 20, sw, h - 42); } finally { SNV = null; }
-      if (big) ribbon('가장 화려해요', -w / 2 + 8, -h / 2 + 16, 280); tb(q.n, tx0, -h / 2 + 54, 46, q.c2, 'left', tw); tl(q.d, tx0, -h / 2 + 102, 29, '#fff', 'left', tw); tl(q.d2, tx0, -h / 2 + 140, 29, '#dbe8ff', 'left', tw); if (h > 262) tl(WYN[q.w] + '와 잘 어울려요', tx0, -h / 2 + 177, 29, WYC[q.w], 'left', tw); });
-    const bw = (tw - 12) / 2, by = Y + h - 96, bx = X + w / 2 + tx0; bt('sn' + i, tr ? 'gray' : own ? 'blue' : s.d === TD() ? 'gray' : 'blue', bx, by, bw, 78, tr ? s.t.l + '판 남음' : own ? on ? '벗기' : '입기' : s.d === TD() ? '내일 또' : '입어 보기', () => snTry(i), { z: 31, pulse: !own && !s.t && s.d !== TD() && big }); bt('sp' + i, own ? 'gray' : 'yel', bx + bw + 12, by, bw, 78, own ? '가짐' : q.p, () => own ? 0 : shopPay(6, i), { z: 31 });
-  });
-  tb('입어 보기는 하루 한 번, 세 판 동안 공짜예요', W / 2, N - 44, 32, YE, 'center', 820);
-}
 /* ── 보물길: 여섯 칸이 이어진 길. 하나를 열면 다음이 열린다. 전체 값과 든 것을 처음부터 다 보인다(챗GPT: 이어서 사게 하는 부담을 줄일 것). 월요일마다 새로 ──
    든 것: d 다이아, b 장비 상자, k 기술 책, h 금화 시간. 값의 잣대는 다이아 한 개 10원, 상자 하나 다이아 30, 책 한 권 다이아 5 */
 const RDL = [['', [['d', 60]]], ['1,500원', [['d', 300], ['k', 10]]], ['', [['b', 3], ['h', 2]]], ['3,900원', [['d', 800], ['b', 10]]], ['', [['d', 150], ['k', 10]]], ['9,900원', [['d', 2200], ['b', 30]]]], RDI = { d: 1, b: 'p_box', k: 'r9', h: 'p_sack' }, RDN = { d: n => fmt(n), b: n => n + '개', k: n => n + '권', h: n => n + '시간치' };
@@ -80,18 +70,6 @@ function rdGo(i) {
   const r = rdS(), q = RDL[i]; if (i < r.n) return snd('tap', .3), toast('이미 열었어요'); if (i > r.n) return snd('no', .3), toast('앞 칸을 먼저 열어야 해요'); if (q[0]) return shopPay(7, i);
   r.n++; let bx = 0; for (const [k, n] of q[1]) { if (k === 'd') S.dia += n; else if (k === 'k') S.sp += n; else if (k === 'h') S.gold += idleG(n * 60); else bx = n; } snd('win', .5); UI.flash = .5; save(); if (bx) dsGive('box', bx); else toast(q[1].map(([k, n]) => (k === 'd' ? '다이아 ' : k === 'k' ? '기술 책 ' : '금화 ') + RDN[k](n)).join(', ') + ' 받았어요');
 }
-function scRoad(Y0, N) {
-  const r = rdS(), h0 = 96, Y1 = Y0 + h0 + 8, gh = (N - Y1 - 8) / 3, P_ = i => [W / 2 + ((i >> 1) % 2 ? -1 : 1) * (i % 2 ? 1 : -1) * 208, Y1 + ((i >> 1) + .5) * gh];
-  x.save(); RR(16, Y0, W - 32, N - Y0, 24); x.clip(); { const im = IM.map, k = Math.max((W - 32) / im.width, (N - Y0) / im.height * 1.02); x.drawImage(im, (W - im.width * k) / 2, Y0 - (im.height * k - (N - Y0)) * .5, im.width * k, im.height * k); x.fillStyle = 'rgba(10,16,70,.5)'; x.fillRect(16, Y0, W - 32, N - Y0); }
-  /* 길: 지나온 데까지 금빛 */
-  for (const [c, lw, m] of [[NAVY, 40, 5], ['#5a74c8', 26, 5], [YE, 26, r.n]]) { x.strokeStyle = c; x.lineWidth = lw; x.lineCap = x.lineJoin = 'round'; x.setLineDash(c === NAVY ? [] : [6, 40]); x.beginPath(); for (let i = 0; i <= Math.min(5, m); i++) { const [X, Y] = P_(i); x[i ? 'lineTo' : 'moveTo'](X, Y); } if (m) x.stroke(); } x.setLineDash([]); x.restore();
-  sl('row', 24, Y0 + 6, W - 48, h0 - 8); ic('gift', 82, Y0 + h0 / 2, 66); tb('보물길', 130, Y0 + 32, 40, YE, 'left'); const dl = 7 - Math.floor((Date.now() / 864e5 + 9 / 24 + 3) % 7); tl('하나를 열면 다음이 열려요. ' + dl + '일 뒤 새 길', 130, Y0 + 70, 29, SKY, 'left', 480); tl('모두 열면', W - 48, Y0 + 32, 29, '#dbe8ff', 'right'); tb('15,300원', W - 48, Y0 + 68, 34, '#fff', 'right');
-  const AR = () => { for (let i = 0; i < 5; i++) { const [a, b] = P_(i), [c, d] = P_(i + 1), k = i < r.n, z = i === r.n - 1 ? 1 + .15 * Math.sin(UI.t * 7) : 1; x.save(); x.translate((a + c) / 2, (b + d) / 2 - (b === d ? 0 : 3)); x.rotate(Math.atan2(d - b, c - a)); x.scale(z, z); for (const [s, col] of [[1.32, NAVY], [1, k ? YE : '#9fb8ff']]) { x.fillStyle = col; x.beginPath(); x.moveTo(-17 * s, -21 * s); x.lineTo(21 * s, 0); x.lineTo(-17 * s, 21 * s); x.closePath(); x.fill(); } x.restore(); } };
-  RDL.forEach(([p, L], i) => { const [X, Y] = P_(i), w = 380, h = Math.min(330, gh - 34), done = i < r.n, now = i === r.n, last = i === 5; at(X, Y, (PR === 'rd' + i ? .95 : 1) * (now ? 1 + .015 * Math.sin(UI.t * 5) : 1) * pp(i * .05), () => {
-      if (now || last) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = .55; x.drawImage(glow(last ? '#ffc93a' : '#7fd8ff'), -w * .62, -h * .7, w * 1.24, h * 1.4); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; } x.globalAlpha = done ? .6 : 1; sl('win', -w / 2, -h / 2, w, h); cellGlow(w, h, 0, -h * .14, h * .5, last ? '#ffc65a' : p ? '#ff9ad0' : '#5fc8ff'); const n = L.length, z = h * (last ? .4 : .36); L.forEach(([k, v], j) => { const ix = (j - (n - 1) / 2) * w * .42; cIc(RDI[k], ix, -h * .15 + (done ? 0 : Math.sin(UI.t * 2 + i + j) * 4), z); tb(RDN[k](v), ix, h * .1, 33, YE, 'center', w * .42); });
-      sl('pill', -w / 2 + 12, -h / 2 + 12, 58, 46); tb(i + 1, -w / 2 + 41, -h / 2 + 34, 30, '#fff'); x.globalAlpha = 1; const bh = Math.min(84, h * .27); sl(done ? 'gray' : now ? p ? 'yel' : 'red' : 'gray', -130, h / 2 - bh - 12, 260, bh); if (done) { ic('p_ok', -46, h / 2 - bh / 2 - 13, bh * .56); tb('받음', 22, h / 2 - bh / 2 - 13, 34); } else { if (!now) ic('lock', -88, h / 2 - bh / 2 - 14, bh * .5); tb(p || '공짜', now ? 0 : 14, h / 2 - bh / 2 - 13, 36, now ? '#fff' : '#d6e0ff', 'center', 190); }
-    }); hit('rd' + i, X - w / 2, Y - h / 2, w, h, () => rdGo(i)); }); AR();
-}
 /* ── 큰 꾸러미: 다이아만 부풀리지 않고, 원하는 부위를 확률 없이 고른다 ── */
 let GXS = 0; const GXE = () => S.job ? (S.job - 1) % 3 : 1;
 function gxBox(g, X, Y, s, k = GXS) { const c = GR[g].c, r = s * .62; x.globalCompositeOperation = 'lighter'; x.globalAlpha = .7; x.drawImage(glow(c), X - r, Y - r, r * 2, r * 2); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; box({ s: k, e: GXE(), g, p: 0 }, X - s * .42, Y - s * .42, s * .84); }
@@ -99,13 +77,6 @@ function snIcon(k, X, Y, s) { if (typeof k === 'string' && /^(lord|lw|lc|lt)\d$/
   if (k === 'gx5' || k === 'gx6') { gxBox(+k[2], X, Y, s); return 1; } if (k === "gx7") { gxBox(6, X - s * .36, Y - s * .06, s * .8); gxBox(6, X + s * .36, Y + s * .1, s * .8, (GXS + 1) % 8); return 1; } if (k === 'skin') { snKn(0, X - s * .5, Y + s * .46, s * .84); snKn(2, X + s * .5, Y + s * .46, s * .84); snKn(1, X, Y + s * .5, s); return 1; } return 0;
 }
 function snKn(i, X, Y, h) { snLoad(1); SNV = i; try { bigK(X - h * .06, Y, h, 0); } finally { SNV = null; } }
-function scBig(Y0, N) {
-  const L = PKG.map((p, i) => [p, i]).filter(([p]) => p[4] === 6), gh = Math.min(400, (N - Y0 - 74) / 3);
-  L.forEach(([p, id], i) => { const X = 20, Y = Y0 + i * gh, w = 824, h = gh - 12, g = i ? 6 : 5, f = () => { snd('tap', .3); UI.pk = id; open('pk'); }, bh = Math.min(88, h * .27);
-    at(X + w / 2, Y + h / 2, (PR === 'bg' + i ? .97 : 1) * pp(i * .06), () => { sl('win', -w / 2, -h / 2, w, h); cellGlow(w, h, -w * .27, 0, h * .62, GR[g].c); pkIc(p[0], -w * .27, Math.sin(UI.t * 2 + i) * 5, h * (i > 1 ? .62 : .66)); ribbon(p[5], -w / 2 + 4, -h / 2 + 12, 262); tb(p[1], -8, -h * .3, 46, GR[g].c, 'left', 390); tl(p[2], -8, -h * .3 + 48, 29, '#fff', 'left', 400); tl(p[6].slice(1).map(q => q[1]).join(', '), -8, -h * .3 + 88, 29, SKY, 'left', 400); });
-    hit('bg' + i, X, Y, w, h, f); bt('bg' + i, 'yel', X + w / 2 - 14, Y + h - bh - 18, 400, bh, p[3], f, { z: 40 }); });
-
-}
 /* 꾸러미 창 안: 받을 부위를 눌러 고른다 */
 function bigPick(X, Y, w, k, n = 1) { const g = k === 'gx5' ? 5 : 6, z = Math.min(168, (w - 80) / 4); GXL = GXL.slice(-n); for (let i = 0; GXL.length < n; i++) if (!GXL.includes(i)) GXL.push(i); GXS = GXL[GXL.length - 1]; tb('부위 ' + (n > 1 ? n + '곳 ' : '') + '고르기: ' + GXL.map(i => GSL[i]).join(', '), W / 2, Y + 12, 34, GR[g].c, 'center', w - 60); for (let i = 0; i < 8; i++) { const bx = W / 2 + (i % 4 - 1.5) * z, by = Y + 100 + (i >> 2) * 140, on = GXL.includes(i); x.globalAlpha = on ? 1 : .62; box({ s: i, e: GXE(), g: on ? g : 2, p: 0 }, bx - 60, by - 62, 120); x.globalAlpha = 1; if (on) ic('p_ok', bx + 48, by - 48, 40); hit('gx' + i, bx - z / 2, by - 68, z, 134, () => { gxPick(i, n); snd('eq', .4); }); } }
 /* ── 뽑기 떨림: 닫힌 칸이 하나씩 열린다. 좋은 것은 색이 먼저 새어 나오고, 멈칫했다가 터진다. 누르면 한꺼번에 열린다 ── */

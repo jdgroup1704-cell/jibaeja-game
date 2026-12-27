@@ -115,87 +115,15 @@ const ribbon = (t, X, Y, w = 216) => { if (!t) return; if (t[0] === '~') { const
 /* 44판: 칸 안에서 도는 빛살과 번진 빛을 뺐다 */
 function cellGlow() { }
 
-function scShop(T) {
-  scene(.5); const y0 = head('상점', T), N = H - 196; if (UI.sh === undefined) UI.sh = S.gf !== TD() ? 0 : dsD().b[0] ? 0 : 4; const tab = UI.sh; capeScan();
-  SHT.forEach(([k, n], i) => { const X = 16 + i * 139; bt('sh' + k, tab === k ? 'blue' : 'tab', X, y0 - 22, 136, 104, n, () => { snd('tap', .3); UI.sh = k; UI.t = 0; }, { z: 31 }); if (k === 4 && !dsD().b[0] || k === 3 && S.cpN > 0 || !k && S.gf !== TD() || k === 5 && gpDot() || k === 1 && rdDot()) dot(X + 118, y0, 't'); });
-  const Y0 = y0 + 92; if (!tab) return scPull(Y0, N); if (tab === 4) return scToday(Y0, N); if (tab === 1) return scPack(Y0, N, 0); if (tab === 5) return scPack(Y0, N, 2); if (tab === 2) return scDia(Y0, N); { const m = UI.lk || 0; ['기사 모습', '망토와 칼빛'].forEach((n, i) => bt('lk' + i, m === i ? 'red' : 'gray', 20 + i * 416, Y0 - 4, 408, 80, n, () => { snd('tap', .3); UI.lk = i; UI.t = 0; }, { z: 34 })); if (!m) return scSkin(Y0 + 88, N); } SNV = -1; try { scLook(Y0 + 88, N); } finally { SNV = null; }
-}
-function scToday(Y0, N) {
-  const q = dsD(), A = Math.min(1240, N - Y0 - 114), g0 = A * .165, gh = A * .31, t = dsLeft(), left = DSM - q.r;
-  sl('row', 20, Y0, 824, 98); ic('gift', 78, Y0 + 48, 74); tb('오늘의 상품', 128, Y0 + 32, 40, '#fff8e6', 'left'); tl((t / 3600 | 0) + '시간 ' + (t % 3600 / 60 | 0) + '분 뒤에 바뀌어요', 128, Y0 + 70, 26, SKY, 'left', 350);
-  bt('dsr', left ? 'blue' : 'gray', W - 416, Y0 + 9, 384, 80, '', dsRef, { z: 30 }); ic('p_ref', W - 380, Y0 + 47, 46); tb('바꾸기', W - 350, Y0 + 48, 30, '#fff', 'left'); dia(W - 240, Y0 + 46, 16); tb(DSR, W - 221, Y0 + 48, 30, left && S.dia >= DSR ? '#fff' : '#ffd0c4', 'left'); tl(left ? left + '번 남음' : '내일 또', W - 48, Y0 + 49, 23, '#e6f0ff', 'right');
-  q.it.forEach(([k, n, c, off, cu], i) => {
-    const lg = !i || i === 5, got = q.b[i], w = lg ? 824 : 406, h = (i ? i === 5 ? A - g0 - gh * 2 : gh : g0) - 12, X = lg ? 20 : 20 + (i - 1) % 2 * 418, Y = Y0 + 108 + (i ? i === 5 ? g0 + gh * 2 : g0 + (i - 1 >> 1) * gh : 0), cx = X + w / 2, cy = Y + h / 2, bh = lg ? Math.min(100, h * .56) : Math.min(92, h * .27), z = lg ? h * .74 : h * .42, D = DSL[k] || [1, '다이아'], ix = lg ? -w * .36 : 0, iy = lg ? i ? 4 : 12 : -h * .22, bx = lg ? X + w - 340 : cx - 150, by = lg ? cy - bh / 2 : Y + h - bh - 12, f = () => dsBuy(i), am = fmt(n) + (k === 'box' ? '개' : k[0] === 'b' ? '권' : '');
-    at(cx, cy, (PR === 'ds' + i ? .96 : 1) * pp(i * .04), () => { x.globalAlpha = got ? .45 : 1; sl('win', -w / 2, -h / 2, w, h); cIc(D[0], ix, iy + (got ? 0 : Math.sin(UI.t * 2 + i) * 4), z); if (lg) { tb(D[1], -w * .235, -h * .1, Math.min(44, h * .27), '#fff', 'left', 240); tb(am, -w * .235, h * .2, Math.min(38, h * .23), YE, 'left', 240); } else { tb(am, z * .5, iy + z * .36, Math.min(40, h * .14), YE, 'center', 150); tb(D[1], 0, h * .115, Math.min(36, h * .125), '#fff', 'center', w - 60); } if (off && !got) ribbon('~' + off + '% 싸요', -w / 2 + 4, -h / 2 + 12); if (cu === 2 && !got) ribbon('날마다 공짜', -w / 2 + 4, -h / 2 + 4); x.globalAlpha = 1; if (got) ic('p_ok', ix, iy, z * .8); });
-    hit('ds' + i, X, Y, w, h, f); bt('ds' + i, got ? 'gray' : cu === 2 ? 'red' : 'yel', bx, by, 300, bh, got ? cu === 2 ? '받았어요' : '샀어요' : cu === 2 ? '받기' : '', f, { z: bh * .42, pulse: cu === 2 && !got });
-    if (!got && cu < 2) { const ok = cu ? S.gold >= c : S.dia >= c, y = by + bh * .48, bc = bx + 150; x.font = bh * .42 + 'px B,G'; const tw = x.measureText(fmt(c)).width, x0 = bc - (tw + bh * .62 + 8) / 2; cu ? ic('gold', x0 + bh * .31, y, bh * .62) : dia(x0 + bh * .31, y - 2, bh * .24); tb(fmt(c), x0 + bh * .62 + 8, y, bh * .42, ok ? '#fff' : '#ffd0c4', 'left'); }
-  });
-}
 /* 꾸러미 한 칸: 넓은 칸은 그림이 왼쪽, 좁은 칸은 그림이 위 */
-function pkCell(p, k, X, Y, w, h, wide, f, lab, slim) {
-  const cx = X + w / 2, cy = Y + h / 2;
-  at(cx, cy, (PR === 's' + k ? .96 : 1) * pp(k * .05), () => { sl('win', -w / 2, -h / 2, w, h); const low = h < 262 || slim, ix = wide ? h < 240 ? -w * .36 : -w * .28 : 0, iy = wide ? 0 : -h * .2, z = wide ? h * .74 : h * (low ? .46 : .44); cellGlow(w, h, ix, iy, z * .95, '#ffc65a'); pkIc(p[0], ix, iy + Math.sin(UI.t * 2 + k) * 5, z); if (wide && h < 240) { tb(p[1], -w * .235, -h * .13, Math.min(44, h * .24), '#fff8e6', 'left', 270); tl(p[2], -w * .235, h * .16, 29, '#dbe8ff', 'left', 280); } else if (wide) { tb(p[1], 0, -h * .24, 54, '#fff8e6', 'left', 370); tl(p[2], 0, -h * .03, 31, '#dbe8ff', 'left', 380); } else if (low) tb(p[1], 0, h * .115, Math.min(38, h * .15), '#fff', 'center', w - 50); else { tb(p[1], 0, h * .09, Math.min(38, h * .135), '#fff', 'center', w - 50); tl(p[2], 0, h * .19, Math.min(28, h * .1), '#d3e6ff', 'center', w - 26); } ribbon(p[5], -w / 2 + 4, -h / 2 + 12); });
-  hit('s' + k, X, Y, w, h, f); if (wide && h < 240) bt('s' + k, 'yel', X + w - 300, cy - Math.min(100, h * .5) / 2, 280, Math.min(100, h * .5), lab, f, { z: 40 }); else if (wide) bt('s' + k, 'yel', cx - 10, cy + h * .1, 370, Math.min(110, h * .34), lab, f, { z: 42 }); else { const bh = Math.min(100, h * .24), bw = Math.min(280, w - 28); bt('s' + k, 'yel', cx - bw / 2, Y + h - bh - 12, bw, bh, lab, f, { z: Math.min(36, bh * .42) }); }
-}
-function scPack(Y0, N, base) {
-  if (!base) { const g = UI.pg === undefined ? 2 : UI.pg; [2, 3, 4, 0, 1].forEach((k, i) => { bt('pg' + k, g === k ? 'red' : 'gray', 20 + i * 166, Y0 - 4, 160, 84, ['한 번만', '때맞춰', '보물길', '큰 꾸러미', '지배자'][k], () => { snd('tap', .3); UI.pg = k; UI.t = 0; }, { z: 30 }); if (k === 2 && rdDot()) dot(20 + i * 166 + 146, Y0 + 8); }); if (g === 4) return scLord(Y0 + 92, N); if (g === 2) return scRoad(Y0 + 92, N); if (g === 3) return scBig(Y0 + 92, N); }
-  const ky = base ? 'pp' : 'pg', pg = UI[ky] || 0, L = PKG.map((p, i) => [p, i]).filter(([p]) => p[4] === base + pg), Y1 = Y0 + 90, fund = base + pg === 3, FH = fund ? 356 : 0, big = !fund && (L.length % 2 === 1 || L.length === 6), two = L.length === 6 && !fund, B_ = N - Y1 - FH - (base ? 14 : 112), top = big ? Math.min(330, B_ * (two ? .25 : .32)) : 0, bot = two ? Math.min(240, B_ * .19) : 0, gh = Math.min(430, (B_ - top - bot) / Math.max(1, Math.ceil((L.length - (big ? 1 : 0) - (two ? 1 : 0)) / 2)));   /* 짝수 개면 큰 칸 없이 두 줄로 채워 빈 칸이 안 남게 */
-  if (base) [0, 1].forEach(i => { bt('pg' + i, pg === i ? 'red' : 'gray', 20 + i * 416, Y0 - 4, 408, 84, PKT[base + i], () => { snd('tap', .3); UI[ky] = i; UI.t = 0; }, { z: 34 }); if (base && i && gpDot()) dot(20 + i * 416 + 388, Y0 + 8); });
-  if (fund) return scGrow(Y1, N);
-  const fh = Math.min(400, N - Y1 - FH - 112);
-  L.forEach(([p, id], k) => { const last = two && k === 5, wide = !k && big || last, q = big ? k - 1 : k, f = () => { snd('tap', .3); UI.pk = id; open('pk'); }; if (fund) pkCell(p, k, 20 + k * 278, Y1, 268, fh - 12, false, f, p[3], 1); else pkCell(p, k, wide ? 20 : 20 + q % 2 * 418, last ? Y1 + top + gh * 2 : wide ? Y1 : Y1 + top + (q >> 1) * gh, wide ? 824 : 406, (last ? bot : wide ? top : gh) - 12, wide, f, p[3]); });
-  if (fund) fundRow(Y1 + fh + 4, FH - 12);
-  if (fund) { const n = [3, 12, 13].reduce((s, id) => s + Math.max(0, fndCan(id)), 0); tb('안 사도 공짜 줄은 받아요', 28, N - 52, 32, YE, 'left', 460); bt('fda', n ? 'yel' : 'gray', W - 336, N - 100, 316, 92, n ? '모두 받기 ' + FNF * n : '모두 받기', fndAll, { z: 32, pulse: n > 0 }); }
-  else if (!base) { if (pg) tb('때가 되면 하루 동안 열려요', W / 2 - 150, N - 52, 32, SKY, 'center', 480); bt('odds', 'gray_', W - 316, N - 100, 300, 92, '장비 확률 보기', () => { snd('tap', .3); UI.odds = 1; }, { z: 30 }); }
-}
 /* ── 기금의 공짜 줄 ── 안 사도 단계마다 조금은 받는다. 사면 옆의 큰 칸이 같이 열린다(다른 게임의 패스가 무료 줄과 유료 줄 둘로 된 것과 같다).
    [기금 번호]: [단계들, 지금 값 세는 법, 이름] */
 const FND = { 3: [[10, 30, 50, 80, 120], () => S.best - 1, '판'], 12: [[10, 20, 30, 40], () => S.tw || 0, '탑'], 13: [[5, 8, 12, 17], () => MN.filter(id => S.dex[id]).length, '친구'] }, FNF = 40;
 const fndN = id => { const [L, f] = FND[id], v = f(); return L.filter(q => v >= q).length; }, fndGot = id => (S.fd || {})[id] || 0, fndCan = id => fndN(id) - fndGot(id), fndDot = () => [3, 12, 13].some(id => fndCan(id) > 0);
 function fndTake(id) { const n = fndCan(id); if (n <= 0) return snd('no', .3), toast('다음 단계에 닿으면 받아요'); S.fd = S.fd || {}; S.fd[id] = fndGot(id) + n; S.dia += FNF * n; snd('coin', .6); UI.flash = .4; toast('공짜 줄에서 다이아 ' + FNF * n + '개를 받았어요'); save(); }
 function fndAll() { const n = [3, 12, 13].reduce((s, id) => s + Math.max(0, fndCan(id)), 0); if (!n) return snd('no', .3), toast('다음 단계에 닿으면 받아요'); S.fd = S.fd || {}; [3, 12, 13].forEach(id => S.fd[id] = fndN(id)); S.dia += FNF * n; snd('coin', .6); UI.flash = .4; toast('공짜 줄에서 다이아 ' + FNF * n + '개를 모두 받았어요'); save(); }
-function fundRow(Y, h) {
-  const rh = h / 3;
-  [3, 12, 13].forEach((id, k) => { const [L, f, nm] = FND[id], y = Y + k * rh, n = fndN(id), g = fndGot(id), can = n - g, nx = L[n], v = f();
-    sl('row', 20, y, 824, rh - 8); pkIc(PKG[id][0], 76, y + rh / 2 - 4, rh * .66); tb(PKG[id][1] + ' 공짜 줄', 132, y + rh * .3, 32, '#fff', 'left', 330); tl(nx ? nm + ' ' + v + ' / ' + nx + '   ' + g + ' / ' + L.length + '단계 받음' : '끝까지 받았어요', 132, y + rh * .66, 26, SKY, 'left', 400);
-    bt('fd' + k, can > 0 ? 'yel' : 'gray', 560, y + 8, 272, rh - 24, '', () => fndTake(id), { z: 30, pulse: can > 0 }); if (can > 0) { dia(604, y + rh / 2 - 5, 17); tb(FNF * can + ' 받기', 632, y + rh / 2 - 3, 32, '#fff', 'left', 190); } else tb(nx ? '다음 단계에' : '다 받음', 696, y + rh / 2 - 3, 30, '#e6ecff', 'center', 240); });
-}
-function scDia(Y0, N) {
-  const gh = Math.min(430, (N - Y0 - 112) / 3);
-  DMD.forEach(([n, b, more], k) => {
-    const w = 406, h = gh - 12, X = 20 + k % 2 * 418, Y = Y0 + (k / 2 | 0) * gh, cx = X + w / 2, cy = Y + h / 2, bh = Math.min(100, h * .25), f = () => shopPay(2, k);
-    at(cx, cy, (PR === 's' + k ? .96 : 1) * pp(k * .05), () => { sl('win', -w / 2, -h / 2, w, h); const iy = -h * .2, z = h * .44, bob = Math.sin(UI.t * 2 + k) * 5; cellGlow(w, h, 0, iy, z * .95, '#5fc8ff'); DMP[k].forEach(([a, b_, v]) => dia(a * z * .42, iy + b_ * z * .4 + bob, z * .24 * v)); tb('다이아 ' + fmt(n), 0, h * .09, Math.min(38, h * .135), '#fff', 'center', w - 50); if (k < DM2) tl('처음 살 때는 ' + fmt(n * 2) + '개', 0, h * .19, 29, YE, 'center', w - 40); ribbon(k < DM2 ? '처음 두 배' : '~' + more, -w / 2 + 4, -h / 2 + 12); });
-    hit('s' + k, X, Y, w, h, f); bt('s' + k, 'yel', cx - 140, Y + h - bh - 12, 280, bh, b, f, { z: Math.min(36, bh * .42) });
-  });
-
-}
 /* 지금까지 쓴 돈에 따라 받는 것(다른 게임의 누적 결제 보상). 진짜 결제가 꺼져 있어 지금은 0원에서 안 움직인다 */
 const DM2 = 2;   // 처음 살 때 두 배는 아래 두 단(1,500원과 5,900원)만. 위 단까지 두 배면 110,000원에 32,000개가 되어 뽑기 천장이 무너진다(챗GPT 12-24)
-function scLook(Y0, N) {
-  if (UI.cv === undefined) { UI.cv = S.cape; UI.pv = S.look; UI.cz = 'c'; } if (S.cpN) { UI.cv = S.cpN; UI.cz = 'c'; S.cpN = 0; save(); } capeLoad();
-  const by = N - 128, A = by - Y0, ch = Math.max(138, Math.min(196, (A - 250) / 4.6)), lh = ch * .92, ly = by - 10 - lh, cy0 = ly - 44 - ch * 2 - 8, kh = Math.min(600, cy0 - 100 - Y0), cz = UI.cz, w = 200;
-  /* 미리 보기 */
-  if (kh > 150) { const fy = cy0 - 44, p = UI.t * .9 % 1, z = Math.min(kh * 1.05, 430), lk = UI.pv || (S.job && jobT() ? [0, 1, 3, 2][S.job] : 0); rays(W / 2, fy - kh / 2, UI.cv ? CPD[UI.cv][1] : '#5f9bff', .09); bigK(W / 2 - 30, fy, kh, UI.cv); x.save(); x.translate(Math.min(W / 2 + kh * .34, W - z / 2 - 70) + p * 50, fy - kh * .45); x.globalAlpha = Math.sin(p * Math.PI); x.rotate(.3); x.scale(-1, 1); x.drawImage(IM.x_moon, lk * 256, 0, 256, 256, -z / 2, -z / 2, z, z); x.restore(); x.globalAlpha = 1; } { tb(lookTx(), W / 2, Y0 + 14, 34, YE, 'center', 820); const n = lookN(), q = CLS.find(k => n < k); tl('하나를 얻을 때마다 +' + LKE + '%' + (q ? ', ' + q + '개를 모으면 +1% 더' : ', 열두 개를 다 모았어요'), W / 2, Y0 + 54, 28, '#dbe8ff', 'center', 820); }
-  /* 망토 여덟 */
-  tb('망토', 28, cy0 - 20, 34, YE, 'left'); tl(CPD.filter((c, i) => S.cps[i]).length + ' / 8', 110, cy0 - 19, 27, '#dbe8ff', 'left'); 
-  CPD.slice(0, 8).forEach((c, i) => {
-    const X = 20 + i % 4 * 208, Y = cy0 + (i >> 2) * (ch + 8), on = cz === 'c' && UI.cv === i, has = S.cps[i], tw = w - 24, th = tw * .75;
-    at(X + w / 2, Y + ch / 2, PR === 'cp' + i ? .94 : 1, () => { sl(on ? 'slot' : 'slot_', -w / 2, -ch / 2, w, ch); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .55; x.drawImage(glow(c[1] || '#5f9bff'), -ch * .62, -ch * .7, ch * 1.24, ch * 1.24); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(capeTh(i), -tw / 2, -ch / 2 + 8 + Math.max(0, (ch - 52 - th) / 2), tw, th); if (on) { x.strokeStyle = YE; x.lineWidth = 7; RR(-w / 2 + 6, -ch / 2 + 6, w - 12, ch - 12, 14); x.stroke(); } const ty = ch / 2 - 24; if (has) tb(S.cape === i ? '입는 중' : c[0], 0, ty, 28, S.cape === i ? GRN : '#fff', 'center', w - 30); else if (Array.isArray(c[2])) { ic('lock', -w / 2 + 34, ty - 2, 34); tb(c[2][0], 14, ty, 26, '#ffd9c8', 'center', w - 76); } else { dia(-38, ty - 1, 13); tb(fmt(c[2]), -16, ty, 28, '#bff2ff', 'left'); } });
-    hit('cp' + i, X, Y, w, ch, () => { UI.cv = i; UI.cz = 'c'; snd('swing', .4, 1 + i * .04); });
-  });
-  /* 칼빛 넷 */
-  tb('칼빛', 28, ly - 20, 34, YE, 'left');
-  LOOK.forEach((n, i) => {
-    const w = 160, X = 20 + i * 166, on = cz === 'l' && UI.pv === i, has = S.lks[i], s = lh * .56;
-    at(X + w / 2, ly + lh / 2, PR === 'l' + i ? .94 : 1, () => { sl(on ? 'slot' : 'slot_', -w / 2, -lh / 2, w, lh); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5; x.drawImage(glow(LC[i]), -lh * .6, -lh * .66, lh * 1.2, lh * 1.2); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.save(); x.translate(4, -14); x.rotate(-.5); x.scale(-1, 1); if (i === 4) { x.scale(-1, 1); ldPic(2, 0, 0, s * 1.06); } else x.drawImage(IM.x_moon, i * 256, 0, 256, 256, -s * .6, -s * .6, s * 1.2, s * 1.2); x.restore(); if (on) { x.strokeStyle = YE; x.lineWidth = 7; RR(-w / 2 + 6, -lh / 2 + 6, w - 12, lh - 12, 14); x.stroke(); } const ty = lh / 2 - 24; if (has) tb(S.look === i ? '쓰는 중' : n, 0, ty, 28, S.look === i ? GRN : LC[i], 'center', w - 24); else if (i === 4) { ic('lock', -w / 2 + 28, ty - 2, 30); tb('이벤트', 14, ty, 27, '#ffd9c8', 'center', w - 64); } else { dia(-44, ty - 1, 13); tb(fmt(LKP), -22, ty, 28, '#bff2ff', 'left'); } });
-    hit('l' + i, X, ly, w, lh, () => { UI.pv = i; UI.cz = 'l'; snd('swing', .5, 1 + i * .08); });
-  });
-  /* 아래 단추: 고른 것을 입거나 사기, 옆은 한꺼번에 사는 꾸러미 */
-  { const i = cz === 'l' ? UI.pv : UI.cv, c = CPD[UI.cv], has = cz === 'l' ? S.lks[i] : S.cps[i], use = cz === 'l' ? S.look === i : S.cape === i, v = cz === 'l' ? LKP : c[2], lock = !has && (cz === 'l' ? i === 4 : Array.isArray(v)), nm = cz === 'l' ? LOOK[i] + ' 칼빛' : c[0] + ' 망토';
-    bt('cgo', use || lock ? 'gray' : has ? 'blue' : 'red', 20, by, 520, 120, use ? nm + (cz === 'l' ? '을 쓰고 있어요' : '를 입고 있어요') : lock ? cz === 'l' ? '이벤트 패스 끝에서 받아요' : v[1] : has ? nm + (cz === 'l' ? ' 쓰기' : ' 입기') : '', () => cz === 'l' ? lookGet(i) : capeGet(i), { z: 36, pulse: !use && !lock && has });
-    if (!use && !lock && !has) { tb(nm + ' 사기', 56, by + 58, 36, '#fff', 'left', 270); dia(350, by + 56, 20); tb(fmt(v), 378, by + 58, 38, S.dia >= v ? '#fff' : '#ffd0c4', 'left', 140); }
-    bt('s9', 'yel', 552, by, 292, 120, '', () => { snd('tap', .3); UI.pk = cz === 'l' ? 100 : 101; open('pk'); }, { z: 30 }); tb(cz === 'l' ? '칼빛 셋' : '망토 넷', 698, by + 38, 30, '#fff', 'center', 250); tb('3,300원', 698, by + 80, 34, '#fff', 'center', 250); }
-}
 /* 꾸러미에 든 것을 보여 주는 창. 값 단추는 여기에만 있다 */
 function shopSheets() {
   if (UI.s !== 'pk') return; const p = PKG[UI.pk] || PKX[UI.pk - 100], L = p[6], rh = L.length > 4 ? 80 : 96;
