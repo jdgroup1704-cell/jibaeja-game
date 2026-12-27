@@ -101,6 +101,7 @@ function foeCast(m, w0) {
 
 /* 보스의 기술: 예고 → 발동 */
 function castStart(m, s) {
+  if (m.king) return;
   const [n, k, v, c] = s, hitK = k === 'slam' || k === 'volley' || k === 'pool', first = stg() && hitK && !S.bk1, w = k === 'sum' || k === 'shield' || k === 'rage' ? .9 : k === 'drain' ? .8 : first ? BK1 : 1.35; if (first) S.bk1 = 1;   /* 처음 보는 큰 기술은 예고가 길다: 보고 배우는 시간(2판의 대장) */ m.cast = { s, t: 0, L: w, go: 0, hp0: m.hp }; m.wait = Math.max(m.wait, w + 1); m.nm = 0; m.sq = 1; shPrep(m, w); m.jm = 0; FX.push({ k: 'gth', foe: 1, mo: m, l: w, m: w });
   G.bkN = (G.bkN || 0) + 1; (G.bkS = G.bkS || {})[n] = 1; if (!G.wq) G.bsay = { n, t: 0, L: w + 1.1, id: m.id }; snd('warn', .55, .75); G.shake = Math.max(G.shake, 10); FX.push({ k: 'mark', mo: m, l: w, m: w, big: 1 });
   if (k === 'slam' || k === 'volley' || k === 'pool') { FX.push({ k: 'warn', fol: 1, r: k === 'slam' ? 210 : 150, l: w, m: w, big: 1 }); G.grd = { t: 0, L: w, on: 0, pf: 0, m }; }
