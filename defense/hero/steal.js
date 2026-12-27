@@ -69,11 +69,11 @@ let TN = [], TNK = 1.5;   /* 돌아선 몬스터의 반격과 검으로 되쏘�
 const DXN = () => stg() ? 2 : 1, dexAdd = id => { const d0 = S.dex[id] || 0, r0 = rank(id); S.dex[id] = d0 + DXN(); return !d0 ? 1 : rank(id) > r0 ? 2 : 0; };
 function suck(X, Y, n, h = 120) { for (let i = 0; i < n; i++) FX.push({ k: 'crs', X0: X + rnd(-46, 46), Y0: Y + rnd(-h * .45, h * .45), b: rnd(-90, 90), h: rnd(30, 150), r: rnd(20, 34), d: .12 + i * .022, l: .34, m: .34 }); }
 function turnGo(m, id, pf, au, k) { const T = foeT().filter(t => t.m !== m), cx = T.length ? T.reduce((s, t) => s + t.X, 0) / T.length : 900, o = { id, X: m.X + m.kx, Y: m.Y, h: m.h, fly: m.fly || 0, t: 0, pf, au, k, gold: m.au ? 1 : 0, d: cx < m.X + m.kx - 30 ? -1 : 1 }; TN.push(o); rvGo(); calm(); m.tk = 1; if (m.hp > 0) { m.hp = 1; dmg(m, 9, 1); } m.gone = 1; suck(o.X, o.Y - o.h * .5 - o.fly, 12, o.h); if (stg()) G.show = Math.max(G.show || 0, 1.5); }
-function turnJoin(o) { const pm = { X: o.X, kx: 0, Y: o.Y }, had = POW.find(p => p.id === o.id && !p.br); addPow(o.id, pm, o.k); o.j = 1; const p = POW.find(p => p.id === o.id && !p.br); o.p = p; if (p && !had) { o.fresh = 1; p.hd = Math.max(.05, (o.boss ? 1 : 1.3) - o.t); p.in = 0; p.fx = o.X; p.fy = o.Y; } }
+function turnJoin(o) { const pm = { X: o.X, kx: 0, Y: o.Y }, had = POW.find(p => p.id === o.id && !p.br); addPow(o.id, pm, o.k); o.j = 1; const p = POW.find(p => p.id === o.id && !p.br); o.p = p; if (p && !had) { o.fresh = 1; p.hd = Math.max(.05, (o.boss ? 1 : hgOn(o) ? hgE(o) : 1.3) - o.t); p.in = 0; p.fx = o.X; p.fy = o.Y; } else if (p && hgOn(o)) { /* 같은 몬스터가 이미 내 편이면 그 친구가 힘을 합쳐 거인이 된다: 둘이 같이 보이면 누가 커졌는지 헷갈렸다 */ const [a, b] = gPos(p); puff(a, b + 6, 4, 130, .8); p.hd = hgE(o) + .42 - o.t; } }
 function turnT(dt) {
   if (G.show > -1) G.show -= dt; if (G.op > 0) G.op -= dt; const over = G.st === 'win' || G.st === 'lose' || G.st === 'home';
   for (const o of TN) {
-    const t0 = o.t; o.t += dt; const at = v => t0 < v && o.t >= v;
+    const t0 = o.t; o.t += dt; const at = v => t0 < v && o.t >= v; if (!over) hgT(o, t0);
     if (over) { if (!o.j) turnJoin(o); o.end = 1; continue; }
     if (o.go) { const g = o.go; g.t += dt; if (g.t >= g.L) { if (g.p) { g.p.pop = 1; snd('up', .35, 1.4); } o.end = 1; } continue; }
     if (at(.5) && !o.boss && G.st === 'fight') say(o.pf ? '완벽!' : '빼앗았다!', .75, o.pf ? '#ffe14a' : '#fff', o.pf ? 1.15 : 1);
@@ -82,24 +82,24 @@ function turnT(dt) {
     if (o.boss) { if (at(1)) { if (o.fresh || !o.p) o.end = 1; else o.go = { t: 0, L: .42, X: GS[o.p.s][0], Y: GY + GS[o.p.s][1], p: o.p }; } continue; }
     if (o.ds) { const d = o.ds; d.t += dt; const u = cl(d.t / .26, 0, 1); o.X = d.X0 + (d.X1 - d.X0) * u * u; o.Y = d.Y0 + (d.Y1 - d.Y0) * u; if (Math.random() < dt * 40) puff(o.X - 40, o.Y + 6, 1, 80, .5); d.T = d.T.filter(t => { if (t.X > o.X + o.h * .35 && u < 1) return true; if (t.m.hp > 0) { dmg(t.m, SSV * (o.pf ? 1.5 : o.au ? .75 : 1.1) * TNK * C.sk * C.ct, 1); t.m.vx = (t.m.vx || 0) + 520; boomAt(t.X, t.Y - 60, 110, '#8fe0ff', .24); FX.push({ k: 'ring', X: t.X, Y: t.Y - 30, r: 150, c: '#8fe0ff', l: .3, m: .3 }); G.shake = Math.max(G.shake, 16); snd('hit', .4, .8); } return false; }); if (u >= 1) { o.ds = null; o.X0 = o.X1 = o.X; o.Y0 = o.Y1 = o.Y; } }
     /* 37판: 돌진하던 몬스터를 빼앗으면 옛 편에게 돌진한다(피해는 전과 같은 한 번씩, 모양과 밀쳐 냄만 다름) */
-    if (at(1) && FKD[o.id] === 'd') { const T = foeT(); if (T.length && G.st === 'fight') { snd('swing', .5, .7); snd('big', .4, 1.15); o.ds = { t: 0, X0: o.X, Y0: o.Y, X1: Math.min(Math.max(...T.map(t => t.X)) + 30, CX + (W / 2 - 60) / BS), Y1: T.reduce((s, t) => s + t.Y, 0) / T.length, T }; } else { o.t = 1.24; if (o.p && o.p.hd > .06) o.p.hd = .06; } }
-    else if (at(1)) { const T = foeT(); if (T.length && G.st === 'fight') { G.shake = Math.max(G.shake, 22); snd('big', .45, 1.15); msk(o.id, { X: o.X, Y: o.Y - o.fly, h: o.h }, T, t => dmg(t.m, SSV * (o.pf ? 1.5 : o.au ? .75 : 1.1) * TNK * C.sk * C.ct, 1), 1.3); } else { o.t = 1.24; if (o.p && o.p.hd > .06) o.p.hd = .06; } }
-    if (at(1.3)) { if (o.fresh) o.end = 1; else o.go = o.p ? { t: 0, L: .42, X: GS[o.p.s][0], Y: GY + GS[o.p.s][1], p: o.p } : { t: 0, L: .5, X: o.X - 520, Y: o.Y }; }
+    if (at(1) && !hgOn(o) && FKD[o.id] === 'd') { const T = foeT(); if (T.length && G.st === 'fight') { snd('swing', .5, .7); snd('big', .4, 1.15); o.ds = { t: 0, X0: o.X, Y0: o.Y, X1: Math.min(Math.max(...T.map(t => t.X)) + 30, CX + (W / 2 - 60) / BS), Y1: T.reduce((s, t) => s + t.Y, 0) / T.length, T }; } else { o.t = 1.24; if (o.p && o.p.hd > .06) o.p.hd = .06; } }
+    else if (at(1) && !hgOn(o)) { const T = foeT(); if (T.length && G.st === 'fight') { G.shake = Math.max(G.shake, 22); snd('big', .45, 1.15); msk(o.id, { X: o.X, Y: o.Y - o.fly, h: o.h }, T, t => dmg(t.m, SSV * (o.pf ? 1.5 : o.au ? .75 : 1.1) * TNK * C.sk * C.ct, 1), 1.3); } else { o.t = 1.24; if (o.p && o.p.hd > .06) o.p.hd = .06; } }
+    if (at(hgOn(o) ? hgE(o) : 1.3)) { if (o.fresh) o.end = 1; else o.go = o.p ? { t: 0, L: .42, X: GS[o.p.s][0], Y: GY + GS[o.p.s][1], p: o.p } : { t: 0, L: .5, X: o.X - 520, Y: o.Y }; }
   }
   if (over) MO.forEach(m => { if (m.pk) { const k = m.pk; m.pk = 0; if (HN()) mateGot(midOf(m), null, k); } });
   TN = TN.filter(o => !o.end);
 }
 /* 돌아선 몬스터: 본디 몸 그대로. 붉은 기운이 걷히고, 돌아서며 발밑에 푸른 원이 생긴다 */
 function drawT(o) {
-  const t = o.t, au = o.gold || isAu(o.id); let X = o.X, Y = o.Y, a = 1, h = o.h, face = 1, q = -1, ring = 0, fl = o.fly ? o.fly + Math.sin(G.t * 5) * 8 : 0;
+  const t = o.t, au = o.gold || isAu(o.id); let X = o.X, Y = o.Y, a = 1, h = o.h, face = 1, q = -1, ring = 0, fl = (o.fly ? o.fly + Math.sin(G.t * 5) * 8 : 0) + (o.go ? 0 : o.hz || 0);
   if (o.go) { const g = o.go, u = ease(g.t / g.L); X = o.X + (g.X - o.X) * u; Y = o.Y + (g.Y - o.Y) * u - Math.sin(u * Math.PI) * 150; a = g.p ? 1 - cl((u - .75) * 4) : 1 - u; face = -1; if (g.p) h = o.h + (gH(g.p) - o.h) * u; }
   else { const u = cl((t - .6) / .16), u2 = cl((t - .6) / .24), far = o.X1 === undefined ? 0 : Math.hypot(o.X1 - o.X0, o.Y1 - o.Y0); face = Math.cos(u * Math.PI); Y -= Math.sin(u2 * Math.PI) * (44 + Math.min(70, far * .22)); ring = u; if (t < .5) X += Math.sin(G.t * 80) * 4 * (1 - t / .5); if (!o.boss && t > .8) q = cl((t - .8) / .5); if (o.boss) { const s = ease(cl((t - .6) / .4)); h = o.h + (HG[o.id] * (HG[o.id] > 240 ? .62 : .92) - o.h) * s; } }
-  if (ring > 0 && !o.go) { shadow(X, o.Y - 1, h * .36, .3); mineRing(X, o.Y, h, au, ring); } else if (!o.go) { shadow(X, o.Y - 1, h * .36, .3); curseFoot(X, o.Y, h, 1 - t / .5); }
+  h *= hgZ(o); if (ring > 0 && !o.go) { shadow(X, o.Y - 1, h * .36, .3); mineRing(X, o.Y, h, au, ring); } else if (!o.go) { shadow(X, o.Y - 1, h * .36, .3); curseFoot(X, o.Y, h, 1 - t / .5); }
   if (t < .5 && !o.go) burst(X, Y - h * .5, h * .62 * (1 - t / .5), '#e5403f', t * 3, 10);
   if (t > .55 && t < 1 && !o.go) { const R = h * 1.1, k = 1 - Math.abs(t - .72) / .28; if (k > 0) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = .7 * k; x.drawImage(glow(au ? '#ffc93a' : '#59d0ff'), X - R, Y - h * .5 - R, R * 2, R * 2); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; } }
   { const w = !o.go && !o.boss ? t < 1 ? cl((t - .66) / .3) : 0 : 0, r = !o.go && !o.boss && t >= 1 && t < 1.34 ? (t - 1) / .34 : -1; if (w > 0 || r >= 0) { x.save(); x.translate(X, Y - fl); geTr(o.id, w, r, -1); ghost(o.id, 0, 0, h, q, G.t, a, 0, au, face); x.restore(); } else ghost(o.id, X, Y - fl, h, q, G.t, a, 0, au, face); } o.tx = X; o.ty = Y - fl - h;
 }
-function tagT(o) { if (o.tx === undefined || o.go || o.t < .62 || o.boss) return; x.globalAlpha = Math.min(1, (o.t - .62) * 8); tx(o.t >= 1 ? MS[o.id][0] + '!' : '내 편!', inX(o.tx, 130), o.ty - 24, 46, o.t >= 1 ? '#ffe14a' : '#bdf0ff'); x.globalAlpha = 1; }
+function tagT(o) { if (o.tx === undefined || o.go || o.t < .62 || o.boss || hgOn(o)) return; x.globalAlpha = Math.min(1, (o.t - .62) * 8); tx(o.t >= 1 ? MS[o.id][0] + '!' : '내 편!', inX(o.tx, 130), o.ty - 24, 46, o.t >= 1 ? '#ffe14a' : '#bdf0ff'); x.globalAlpha = 1; }
 /* 적의 발밑: 저주의 검붉은 기운 */
 function curseFoot(X, Y, h, a = 1) { if (a <= 0) return; const r = Math.max(60, h * .5); x.globalAlpha = .62 * a; x.drawImage(glow('#b3102e'), X - r, Y - r * .3, r * 2, r * .6); x.globalAlpha = 1; }
 /* 정예, 대장, 보스에게서 빼앗으면: 기운을 빨아들인 검으로 그 기술을 되쏜다 */
@@ -107,7 +107,7 @@ function swordBack(id, pf, au, m) { if (G.st === 'win' || G.st === 'lose') retur
 /* 쓰러뜨린 대장이 내 편이 되는 순간: 쓰러지지 않고 기운이 빠져나가며 작아져 친구 자리로 간다 */
 function bossJoin(m) { const o = { id: midOf(m), X: m.X + m.kx, Y: m.Y, h: m.h, fly: 0, t: .15, k: m.pk, boss: 1, d: 1, gold: m.au ? 1 : 0 }; m.pk = 0; m.tk = 1; m.gone = 1; TN.push(o); suck(o.X, o.Y - o.h * .5, 16, o.h); if (stg()) G.show = Math.max(G.show || 0, 1.2); }
 /* 눌러서 빼앗기 */
-function stealNow() { if (window.NSV && NT.ch) return ntSteal(ntAI(), 0); if (G.grd && G.grd.bx && bxSteal()) return; if (amRdy() && !(G.grd && !G.grd.on)) return void amGo(0); const m = sigs()[0]; if (m && G.st === 'fight') { G.sb = 1; return counter(0, m); } if (guardNow()) return; snd('no', .2); toast('저절로 빼앗아요. 빛날 때 직접 누르면 더 세요!'); }
+function stealNow() { if (window.NSV && NT.ch) return ntSteal(ntAI(), 0); if (G.grd && G.grd.bx && bxSteal()) return; if (amRdy() && !(G.grd && !G.grd.on)) return void amGo(0); const m = sigs()[0]; if (m && G.st === 'fight') { G.sb = 1; return counter(0, m); } if (guardNow()) return; snd('no', .2); toast(HGO ? '빛날 때 직접 누르면 거인이 돼요!' : '저절로 빼앗아요. 빛날 때 직접 누르면 더 세요!'); }
 /* ── 그리기 ── */
 /* 31판: 친구는 반투명한 혼이 아니라 본디 몸 그대로다(12-24 챗GPT: 반투명하면 혼을 부른 것처럼 보인다). 금빛 친구만 금빛 그림 */
 const ghI = (id, g_ = isAu(id)) => g_ ? auI(id) : IM['m_' + id];

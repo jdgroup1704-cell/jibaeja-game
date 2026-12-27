@@ -4,7 +4,7 @@
    ① 들어오면서 바로 덤빈다: 붉은 차례의 파도에서 맨 앞 한 마리가 다가오는 동안 준비를 시작한다(ATW 초). 죽으면 공격도 없어진다. 체력 1로 버티게 하지 않는다(챗GPT: 세졌는데 안 죽으면 보람이 없다)
    ② 쳐 내기: 필요한 힘의 1.6배를 넘으면 기사가 그 공격을 칼로 쳐 내고 몬스터가 크게 날아간다. 셀수록 자주. 세져서 달라지는 것이 눈에 보이게
    견주기 스위치 ATO = 0 */
-let ATO = 1, ATW = .62, ATX = 210, PRK = [1.6, .2, .25, .75], ATD = { N: .62, S: 2, E: .98, R: .75, D: 1.1, B: 1, W: .85 };   /* ATD: 들어오며 하는 공격의 아픔(다른 공격에 견줌). 닿는 수가 늘어난 만큼 낮춰 판의 어려움은 54판과 같게 */
+let ATO = 1, ATW = .62, ATX = 210, PRK = [1.6, .2, .25, .75], ATD = { N: .95, S: 2, E: .98, R: .75, D: 1.1, B: 1, W: .85 };   /* ATD: 들어오며 하는 공격의 아픔(다른 공격에 견줌). 닿는 수가 늘어난 만큼 낮춰 판의 어려움은 54판과 같게 */
 const atR = () => C.pw / Math.max(1, recS(S.st)), atOn = () => ATO && stg() && S.st > 3 && !G.trial && !G.dun;
 /* 파도가 들어올 때 부른다. 첫 파도는 빼앗을 기회부터(판을 열자마자 우리 놀이가 먼저 보이게), 보스가 있는 파도는 그대로 */
 function atSet() { if (!atOn() || G.wave === 1 && ATO < 2 || MO.some(m => m.boss)) return; const L = MO.filter(m => !m.gold && !m.sht && !m.mini && !m.sig); if (!L.length) return; const D = L.filter(m => fkK(m) === 'd'), m = (D.length && Math.random() < .5 ? D : L).sort((a, b) => a.ox - b.ox)[0]; m.opn = 1; }

@@ -118,7 +118,7 @@ function scSkill(T) {
   SKR[el].forEach((id, i) => { const w = 264 * k, r_ = i >> 1, h = [162, 169, 172, 175][r_] * k, cx = X([370, 656][i % 2]), cy = Y([373, 551, 737, 926][r_]) + h / 2, on = skOn(id), eq = S.sks.includes(id), can = on && S.sp >= skC(id), r = 48 * k + 4;
     at(cx, cy, (PR === 'sk' + id ? .94 : 1) * pp(i * .02), () => { skArt(id, -46 * k, -18 * k, 132 * k, !on); if (!on) x.drawImage(icon(skFrom(id)), -46 * k - 4, -18 * k, r, r); tk(on ? skL(id) + '단계' : (S.skp[id] || 0) + ' / ' + SKN[id], 72 * k, -42 * k, 34, INK, 'center', 112 * k); if (eq) fgT('끼움', 26 * k, 2 * k, 29); tk(SKD[id][0], 0, 60 * k, 33, on ? INK : DIK, 'center', w - 16); }); if (can) dot(cx + w / 2 - 14, cy - h / 2 + 16, 't'); hit('sk' + id, cx - w / 2, cy - h / 2, w, h, () => { snd('tap', .3); UI.sk = id; open(on ? 'skd' : 'skl'); }); });
   for (let i = 0; i < 6; i++) { const cx = X([231, 343, 455, 568, 680, 792][i]), cy = Y(1278), id = S.sks[i], lk = i >= slN(); at(cx, cy, (PR === 'ss' + i ? .9 : 1) * pp(i * .03), () => { if (id >= 0 && !lk) skIc(id, 0, 0, 50 * k); else if (lk) { ic('lock', 0, -8, 44); tb(SN_(SLU[i]), 0, 30, 29, '#fff'); } else tb('+', 0, 0, 56, '#fff'); }); hit('ss' + i, cx - 56 * k, cy - 62 * k, 112 * k, 124 * k, () => { snd('tap', .3); if (lk) return toast(SN_(SLU[i]) + ' 을 깨면 열려요'); if (id >= 0) { UI.sk = id; open('skd'); } }); }
-  const ty = (Y(1372) + N) / 2; tk('색이 다른 기술을 이어 쓰면 터져요', W / 2, ty - 22, 33, INK, 'center', W - 60); tk('빛날 때 직접 누르면 더 세요', W / 2, ty + 22, 33, RDK, 'center', W - 60);
+  const ty = (Y(1372) + N) / 2; tk('색이 다른 기술을 이어 쓰면 터져요', W / 2, ty - 22, 33, INK, 'center', W - 60); tk('빛날 때 직접 누르면 거인이 돼요', W / 2, ty + 22, 33, RDK, 'center', W - 60);
 }
 
 /* ── 상점: 방 열한 곳. 위의 간판은 가게 여섯, 아래 간판은 그 가게의 안쪽 방 ── */
