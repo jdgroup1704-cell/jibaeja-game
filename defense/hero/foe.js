@@ -14,7 +14,7 @@ let BK1 = 1.9, FKX = 2.5, BKX = 1.3, FKP = [.068, .082, .095, .07], FKW = st => 
 let AIL = [[2.6, .6], [1.3, 1.5], [3, .016]];   /* 불붙음: 반 초마다 닳는 비율. 31판에서 예고가 줄어 불붙는 일도 줄었으니(보통 판 13% → 3%) 한 번을 더 아프게 */
 const AILN = ['얼어붙었다!', '감전됐다!', '불이 붙었다!'], AILS = ['얼음: 느려짐', '감전: 기술 늦음', '불: 계속 닳음'], foeEl = m => (MS[m.id] || MS.slime)[2];
 function ailSet(e, m) {
-  if (!stg() || S.st < 4 || P.hp <= 0) return; G.ailN = (G.ailN || 0) + 1; const L = AIL[e][0];
+  if (!stg() || S.st < 4 || P.hp <= 0 || m && m.atd && m.atd < .99) return;   /* 55판: 들어오며 하는 공격은 탈을 안 남긴다. 닿는 수가 늘며 탈까지 늘어 보통 판이 97.1에서 95.5%, 뒤 관문이 54에서 51%로 어려워졌었다 */ G.ailN = (G.ailN || 0) + 1; const L = AIL[e][0];
   if (e === 1) SK.forEach(s => { if (s && s.id >= 0) s.t = Math.max(s.t, 0) + AIL[1][1]; });
   G.ail = { k: e, t: L, L, nt: .5, bt: 0, pc: AIL[2][1] * fkR(S.st), m }; FX = FX.filter(f => f.k !== 'frzme'); if (!e) FX.push({ k: 'frzme', l: L, m: L, d: shOk() ? .3 : 0 }); if (!(G.t < (G.ailT || 0))) { G.ailT = G.t + .7; G.ail.sy = 1; } if (!shOk()) cel(FN[e], P.X, P.Y + 12, 190, { l: .5 }); snd(['ice', 'bolt', 'boom'][e], .3, 1.2);
 }
@@ -51,7 +51,7 @@ let SHK = { N: .5, S: .75, W: .22 }, SHF = .7, SHX = [880, 940], SHC = [4, 5.2],
 function shSet(L = MO) { if (!stg() || S.st < 4 || !SHK[kd(S.st)] || MO.some(m => m.sht && m.hp > 0)) return; const Q = L.filter(m => !m.boss && !m.el && !m.gold && !m.mini && !m.sig); if (Q.length < 2) return; const n = Q.length > 5 ? 2 : 1; Q.sort((a, b) => b.X - a.X).slice(0, n).forEach((m, i) => { m.sht = 1; m.sc = rnd(.5, 1.1) + i * 1.6; m.far = 1; m.X = SHX[i]; m.Y = GY + (n > 1 ? [-215, 195][i] : pick([-215, 195])); }); }
 const shD = m => Math.abs(m.X + m.kx - P.X);
 function shFire(m, e) { const T = SHF * spdX(), X0 = m.X + m.kx - m.h * .42, Y0 = m.Y - m.h * .5; m.rs = 0; m.at = 0; m.sq = 1; shGo(m); G.hdT = Math.max(G.hdT || 0, T + .35); G.orbT = T; G.fkH = (G.fkH || 0) + 1; G.shN = (G.shN || 0) + 1; snd('big', .3, 1.5); FX.push({ k: 'ring', X: X0, Y: Y0, r: 110, c: '#ff4a5e', l: .25, m: .25 }); FX.push({ k: 'orb', id: m.id, X0, Y0, r: 52, h: 60, l: T, m: T });
-  later(T, () => { if (G.st !== 'fight') return; hurt(EKV[0], m, 0, FKP[m.tr ? 1 : 0] * fkS(S.st) * FKX * (SHK[kd(S.st)] || .42)); shImp(m.id, P.X, P.Y, 0); G.tint = G.tint || ['255,70,60', .22]; G.shake = Math.max(G.shake, 16); ailSet(e, m); }); }
+  later(T, () => { if (G.st !== 'fight') return; if (atHit(m, 1)) return; hurt((m.atd || 1) * EKV[0], m, 0, (m.atd || 1) * FKP[m.tr ? 1 : 0] * fkS(S.st) * FKX * (SHK[kd(S.st)] || .42)); shImp(m.id, P.X, P.Y, 0); G.tint = G.tint || ['255,70,60', .22]; G.shake = Math.max(G.shake, 16); ailSet(e, m); }); }
 /* ── 37판: 몬스터마다 붙박이 공격 모양(챗GPT와 정함: 생김새를 보고 무엇이 올지 알 수 있게) ──
    전에는 잡몹 열셋의 붉은 예고가 모두 「발밑 붉은 원 → 맞음」 하나였고 그림과 색만 달랐다.
    d 돌진: 뒤로 물러서며 바닥에 붉은 길이 깔리고, 그 길로 달려와 들이받는다. 달려오기 전에 쓰러뜨리거나 기술로 굳히면 멈춘다. DSH = [물러서는 거리, 달리는 초, 아픔] */
@@ -64,7 +64,7 @@ function fkPick(L) { const O = ['o', 'd', 'a'], i = O.indexOf(G.fkL || 'a'); for
 function areaGo(m, w, e) {
   const X = cl(P.X, HX - 60, HX + 170) + 10, Y = cl(P.Y, GY - 90, GY + 120) + 6; brace(w + .75, X - 10, Y - 6); G.orbT = Math.max(G.orbT || 0, w + .3); m.rs = 1; m.stun = 0; FX.push({ k: 'zone', X, Y, r: 235, bk: 1, l: w + .5, m: w + .5, w });
   later(w, () => { m.fc = 0; m.rs = 0; if (G.st !== 'fight' || m.sig) return; if (m.hp <= 0) { G.fkD = (G.fkD || 0) + 1; G.show = Math.min(G.show || 0, .3); FX.forEach(f => { if (f.k === 'zone') f.l = Math.min(f.l, .2); }); return; } G.fkH = (G.fkH || 0) + 1; G.arN = (G.arN || 0) + 1; m.sq = 1; foeArt(); shGo(m); G.hdT = Math.max(G.hdT || 0, .95); const M0 = [m.X + m.kx, m.Y - m.h * .8], sh_ = shOk();
-    [[-120, 18], [130, -26], [6, 6]].forEach(([dx, dy], i) => { const x1 = X + dx, y1 = Y + dy; if (sh_) shRain(m, M0, x1, y1, i); else FX.push({ k: 'drop', n: IM.fx_foe ? 'foe' : 'fire', q: 0, X: x1, Y: y1, l: .3, m: .3, d: i * .17, r: 74 }); later(i * .17 + .3, () => { if (sh_) shImp(m.id, x1, y1, 0, { s: .95, soft: i < 2, n: 3 }); else { cel(IM.fx_foe ? 'foe' : 'fire', x1, y1 + 16, 270, { l: .55 }); FX.push({ k: 'ring', X: x1, Y: y1, r: 150, c: '#ff4a3a', l: .3, m: .3 }); } G.shake = Math.max(G.shake, 14); snd('boom', .28, 1.1 + i * .1); if (G.st !== 'fight') return; hurt(EKV[0] / 3, m, 0, FKP[m.tr ? 1 : 0] * fkS(S.st) * FKX * ARH * dak() / 3); if (i === 2) { G.tint = G.tint || ['255,70,60', .22]; ailSet(e, m); } }); }); });
+    [[-120, 18], [130, -26], [6, 6]].forEach(([dx, dy], i) => { const x1 = X + dx, y1 = Y + dy; if (sh_) shRain(m, M0, x1, y1, i); else FX.push({ k: 'drop', n: IM.fx_foe ? 'foe' : 'fire', q: 0, X: x1, Y: y1, l: .3, m: .3, d: i * .17, r: 74 }); later(i * .17 + .3, () => { if (G.st === 'fight' && atHit(m, 1, i === 2)) return; if (sh_) shImp(m.id, x1, y1, 0, { s: .95, soft: i < 2, n: 3 }); else { cel(IM.fx_foe ? 'foe' : 'fire', x1, y1 + 16, 270, { l: .55 }); FX.push({ k: 'ring', X: x1, Y: y1, r: 150, c: '#ff4a3a', l: .3, m: .3 }); } G.shake = Math.max(G.shake, 14); snd('boom', .28, 1.1 + i * .1); if (G.st !== 'fight') return; hurt((m.atd || 1) * EKV[0] / 3, m, 0, (m.atd || 1) * FKP[m.tr ? 1 : 0] * fkS(S.st) * FKX * ARH * dak() / 3); if (i === 2) { G.tint = G.tint || ['255,70,60', .22]; ailSet(e, m); } }); }); });
 } let DSH = [330, .24, .8], ARH = .8, DAK = { N: 1, W: .2 }, DAZ = [.35, .6, .6, 1.3, .4];   /* DAZ: 보통 판은 열 판 구간마다(1~10판과 41판 뒤는 투지에 기대는 판이 31~34%, 11~20판과 31~40판은 이김 100%였다) */   /* DAK: 돌진과 범위의 아픔을 판 종류마다(12-26 싸움 관문: 다 1 로 두었더니 보통 97.0 → 95.6%, 뒤 관문 51.7 → 42.0%) */
 const clamp_ = y => cl(y + 4, GY - 90, GY + 110);
 /* 맞서기: 붉은 공격이 오는 동안 기사는 쫓아가지 않고 제자리에서 칼을 들고 기다린다. 쫓아가 붙으면 달려올 거리가 없어 돌진이 안 보였다(12-26 눈 검수) */
@@ -76,13 +76,13 @@ function dshT(dt) {
     const d = m.dsh; if (!d) continue; if (G.st !== 'fight' || m.sig || m.hp <= 0) { if (m.hp <= 0 && !d.b) G.fkD = (G.fkD || 0) + 1; dshEnd(m); continue; }
     if (!d.b) { if (d.t < .4) m.stun = 0; if (m.stun > 0) { cutSay(m); dshEnd(m); continue; } const p = cl(d.t / d.w, 0, 1), B = Math.min(P.X + DSH[0], CX + (W / 2 - 134) / BS), X = d.X0 + (Math.max(d.X0, B) - d.X0) * ease(cl(p * 1.7, 0, 1)); m.kx = X - m.X; if (Math.random() < dt * 14 && p < .6) puff(X + 20, m.Y + 6, 1, 50, .4); if ((d.t += dt) >= d.w) { d.b = 1; d.X1 = X; d.Y0 = m.Y; G.fkH = (G.fkH || 0) + 1; G.dsN = (G.dsN || 0) + 1; (G.dsL = G.dsL || []).push(X - P.X); m.sq = 1; m.p0 = -9; snd('swing', .5, .7); snd('mon', .3, .8); } continue; }
     d.u += dt; const T = DSH[1] * spdX(), q = cl(d.u / T, 0, 1), X = d.X1 + (P.X + 100 - d.X1) * q * q; m.kx = X - m.X; m.Y = d.Y0 + (P.Y + 4 - d.Y0) * q; if (Math.random() < dt * 40) puff(X + 40, m.Y + 6, 1, 80, .5); if (shOk()) FX.push({ k: 'trl', foe: 1, i: shd(m).pj, X: X + 50, Y: m.Y - m.h * .46, w: m.h * 1.5, l: .2, m: .2 });
-    if (q >= 1) { m.wait = Math.max(m.wait, .9); m.Yb = d.Y0; hurt(EKV[0], m, 0, FKP[m.tr ? 1 : 0] * fkS(S.st) * FKX * DSH[2] * dak()); shGo(m); shImp(m.id, P.X + 24, P.Y, 0, { s: 1.12 }); puff(P.X + 50, P.Y + 8, 5, 130, .7); G.tint = G.tint || ['255,70,60', .22]; G.shake = Math.max(G.shake, 24); snd('boom', .35, 1.2); ailSet(d.e, m); dshEnd(m); }
+    if (q >= 1) { m.wait = Math.max(m.wait, .9); m.Yb = d.Y0; if (atHit(m)) { dshEnd(m); continue; } hurt((m.atd || 1) * EKV[0], m, 0, (m.atd || 1) * FKP[m.tr ? 1 : 0] * fkS(S.st) * FKX * DSH[2] * dak()); shGo(m); shImp(m.id, P.X + 24, P.Y, 0, { s: 1.12 }); puff(P.X + 50, P.Y + 8, 5, 130, .7); G.tint = G.tint || ['255,70,60', .22]; G.shake = Math.max(G.shake, 24); snd('boom', .35, 1.2); ailSet(d.e, m); dshEnd(m); }
   }
   for (const m of MO) if (m.Yb !== undefined && !m.dsh) { m.Y += (m.Yb - m.Y) * Math.min(1, dt * 3); if (Math.abs(m.Y - m.Yb) < 2) { m.Y = m.Yb; m.Yb = undefined; } }
 }
 /* 몬스터 한 마리가 기술을 준비한다(game.js 의 foeAct 가 부름) */
-function foeCast(m) {
-  const w = FKW(S.st) * Math.max(1, spdX() / SPS[0]), e = foeEl(m),   /* 배속을 켜도 붉은 원이 화면에 머무는 실제 시간은 1배속과 같다(12-24: 1.5배속에서 보이는 것 없이 죽는다) */
+function foeCast(m, w0) {
+  if (!w0) m.atd = 0; atPry(m); const w = w0 || FKW(S.st) * Math.max(1, spdX() / SPS[0]), e = foeEl(m),   /* 배속을 켜도 붉은 원이 화면에 머무는 실제 시간은 1배속과 같다(12-24: 1.5배속에서 보이는 것 없이 죽는다) */
    wf = { k: 'warn', fol: 1, r: m.boss ? 170 : 140, l: w, m: w }; m.nm = w + .5; m.wait = Math.max(m.wait, w + .15, FKC(S.st) * 2 + .7); m.sq = 1; m.fc = 1; shPrep(m, w); FX.push({ k: 'gth', foe: 1, mo: m, l: w, m: w });   /* 쉬는 시간은 보이는 길이가 아니라 본디 길이(끊을 수 있는 시간의 두 배)로 셈한다: 배속에서 예고가 길어져도 적이 덜 때리지 않게 */
    G.fkN = (G.fkN || 0) + 1; G.fkT = (G.fkT || 0) + w;
   const sh = m.sht && shD(m) > 150; if (sh) { m.rs = 1; m.stun = 0; FX.push({ k: 'chg', mo: m, r: 52, l: w, m: w }); }   /* 멀리서 쏘는 적: 입 앞에 구슬을 모은다. 그동안은 굳지 않는다 */
@@ -94,8 +94,8 @@ function foeCast(m) {
      if (m.hp > 0) o = { X: m.X + m.kx, Y: m.Y, h: m.h }; });
   later(w, () => {
     m.fc = 0; if (G.st !== 'fight' || m.sig) { wf.l = 0; m.rs = 0; return; } if (sh) { if (m.hp <= 0) { G.fkD = (G.fkD || 0) + 1; return; } return shFire(m, e); } if (m.hp <= 0 && !o) { wf.l = 0; G.fkD = (G.fkD || 0) + 1; return; } if (m.hp > 0 && m.stun > 0) { wf.l = 0; return cutSay(m); }
-    if (m.hp > 0) foeSkill(m, .28); else if (!shStrike(m.id, o, .28, 0)) msk(m.id === 'rival' ? 'rival' : m.id, o, [usT()[0]], () => { }, .8, 1); G.fkH = (G.fkH || 0) + 1;
-    later(.28, () => { if (G.st !== 'fight') return; hurt(EKV[m.boss ? m.cap ? 1 : 2 : 0], m, m.boss, FKP[m.boss ? m.cap ? 2 : 3 : m.tr ? 1 : 0] * fkS(S.st) * FKX); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 170, c: '#ff4a3a', l: .3, m: .3 }); G.tint = G.tint || ['255,70,60', .22]; ailSet(e, m); });
+    if (m.pry) G.pryT = G.t + .42; if (m.hp > 0) foeSkill(m, .28); else if (!shStrike(m.id, o, .28, 0)) msk(m.id === 'rival' ? 'rival' : m.id, o, [usT()[0]], () => { }, .8, 1); G.fkH = (G.fkH || 0) + 1;
+    later(.28, () => { if (G.st !== 'fight') return; if (atHit(m, 1)) return; hurt((m.atd || 1) * EKV[m.boss ? m.cap ? 1 : 2 : 0], m, m.boss, (m.atd || 1) * FKP[m.boss ? m.cap ? 2 : 3 : m.tr ? 1 : 0] * fkS(S.st) * FKX); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 170, c: '#ff4a3a', l: .3, m: .3 }); G.tint = G.tint || ['255,70,60', .22]; ailSet(e, m); });
   });
 }
 

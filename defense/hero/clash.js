@@ -26,7 +26,7 @@ function bxSteal() {
 }
 /* 되쏘기: 새끼들은 돌아서서 어미에게 달려들고, 다른 기술은 기사가 그 기술 그대로 쏜다(swordBack 이 그린다) */
 function bxBack(m, s, pf) {
-  const n = 6; if (s[1] === 'sum') for (let i = 0; i < n; i++) FX.push({ k: 'bxm', id: m.id, X0: P.X - 260 + (i % 3) * 70, Y0: P.Y + [-120, 40, 130][i % 3] + (i > 2 ? 40 : 0), mo: m, d: .35 + i * .09, i, l: .62, m: .62 });
+  bxArt(m, s); const n = 6; if (s[1] === 'sum') for (let i = 0; i < n; i++) FX.push({ k: 'bxm', id: m.id, X0: P.X - 260 + (i % 3) * 70, Y0: P.Y + [-120, 40, 130][i % 3] + (i > 2 ? 40 : 0), mo: m, d: .35 + i * .09, i, l: .62, m: .62 });
   for (let i = 0; i < 4; i++) later(.75 + i * .12, () => { if (m.hp <= 0 || G.st !== 'fight') return; m.bxt = 1; dmg(m, m.max * BXS[pf ? 1 : 0] / 4, 1, 0, 1); m.bxt = 0; if (m.bxq >= 0) m.bxq += m.max * BXS[pf ? 1 : 0] / 4;   /* 되쏜 만큼 벽도 내려간다: 누른 사람은 정말 빨리 끝난다 */ m.sq = 1; FX.push({ k: 'ring', X: m.X + m.kx, Y: m.Y - m.h * .5, r: 160 + i * 40, c: '#ffe14a', l: .28, m: .28 }); G.shake = Math.max(G.shake, 16); });
   later(1.25, () => { if (m.hp > 0 && G.st === 'fight') FX.push({ k: 'bxt', mo: m, l: 1.5, m: 1.5 }); });
 }

@@ -51,7 +51,7 @@ const shHurt = d => { if (!(G.t - P.k0 < .3 && P.kd > d)) { P.k0 = G.t; P.kd = d
 /* 버티는 자세를 쓸 때인가: 보스의 큰 기술이 오는 동안, 그리고 밀려나는 동안 */
 const shGuard = () => shNow() || G.t - P.k0 < .34;
 /* ── 충돌: 다섯 동작의 가운데. id 누구의, X Y 땅, big 0 잡몹 1 대장과 보스 작은 것 2 보스 큰 한 방 ── */
-function shImp(id, X, Y, big = 0, o = {}) {   /* o.dk 그림 뒤의 어두운 그늘(짧은 공격은 옅게: 짙으면 밝은 바닥에 검은 얼룩처럼 보인다) */
+function shImp(id, X, Y, big = 0, o = {}) { if (!o.soft && G.pryT > G.t && !big) return;   /* o.dk 그림 뒤의 어두운 그늘(짧은 공격은 옅게: 짙으면 밝은 바닥에 검은 얼룩처럼 보인다) */
   const d = shd(id), W_ = [320, 400, 540][big] * (o.s || 1), a = o.a || 0; if (!shOk()) { foeArt(); cel(IM.fx_foe ? 'foe' : 'fire', X, Y + 10, W_ * .8, { l: .45, foe: 1 }); return; }
   d.h.forEach((h, k) => { if (h === 'wat') cel('wat', X, Y + 12, W_ * 1.25, { l: .62, foe: 1 }); else if (typeof h === 'string') cel(h, X, Y + 14, W_ * (h === 'bolt' ? .95 : 1.05), { l: o.dk ? .36 : .6, foe: 1, hk: h === 'bolt' ? 1.35 : 1 }); else FX.push({ k: 'imp', foe: 1, i: h, X: X + (k ? 40 : 14), Y: h === 5 ? Y + 24 : Y - 92, w: W_ * (h === 2 ? 1.25 : h === 10 ? .85 : h === 5 ? 1.2 : 1.06), c: d.c, a: h === 5 ? 0 : a, dk: o.dk, l: o.dk ? .28 : big ? .5 : .42, m: o.dk ? .28 : big ? .5 : .42 }); });
   FX.push({ k: 'dcl', foe: 1, bk: 1, i: d.g, X, Y: Y + 10, w: W_ * .92, l: big ? 1.5 : 1.1, m: big ? 1.5 : 1.1 }); shBits(d.pj, X, Y, o.n || [4, 6, 10][big], [.8, 1, 1.25][big]);
