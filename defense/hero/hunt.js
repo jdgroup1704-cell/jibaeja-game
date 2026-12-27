@@ -77,7 +77,12 @@ function skRow(Y, sg) {
 /* ── 멈추지 않는 사냥 ── */
 const HN = () => !G.dun && !G.trial, NVH = 158;
 function home(p = '') { const run = HN() && ['run', 'come', 'fight', 'clear'].includes(G.st) && G.back === undefined; unD(); G.pause = 0; if (!run) { G.trial = 0; start(huntSt()); } UI.s = ''; UI.p = p; UI.t = 0; }
-const huntSt = () => S.fm ? Math.max(1, Math.min(S.fm, S.best)) : S.best;
+/* 49판 사냥길: 막히면 「바로 앞 판 하나」만 되풀이하던 것을, 깬 판 가운데 가까운 여섯을 돌아가며 사냥한다. 같은 종류가 잇달지 않게 고르고, 금화가 몇 배인 보물 판과 오래 걸리는 관문, 보스는 뺀다.
+   잰 값(kit/huntgold.py): 1분에 버는 금화가 보통 100, 떼 70, 정예 75, 쌍둥이 80, 버티기 150 쯤이라 여섯을 섞으면 고르다. 지도에서 손님이 고른 판(S.nofw)은 그대로 그 판만. 사냥하다 진 판은 힘이 1.15배가 될 때까지 뺀다 */
+let HRO = 1, HRG = 1.35; const hrOn = () => HRO && S.fm > 0 && !S.nofw && S.best > 12, hrBad = s => S.hrx && S.hrx[s] && C.pw < S.hrx[s] * 1.15;
+function hrL() { const L = []; for (let s = S.best - 1, k = ''; s > 1 && s > S.best - 16 && L.length < 6; s--) { const c = kd(s); if ('TWB'.includes(c) || c === k || hrBad(s)) continue; L.push(s); k = c; } return L; }
+const hrSt = () => { const L = hrL(); return L.length ? L[(S.hr || 0) % L.length] : Math.max(1, S.best - 2); };
+const huntSt = () => S.fm ? hrOn() ? hrSt() : Math.max(1, Math.min(S.fm, S.best)) : S.best;
 function skGain(st, first) { S.sp += first ? kd(st) === 'W' ? 14 : isB(st) ? 8 : 3 : 1;
   if (first && [11, 26, 46].includes(S.best)) { const f = SKO.filter(id => skOn(id) && !S.sks.includes(id))[0]; if (f !== undefined) S.sks[slN() - 1] = f; }  skSync(); }
 /* 이긴 뒤: 작은 알림만 띄우고 바로 다음 판. 큰 순간(관문, 새 동료)만 크게 */
@@ -91,17 +96,17 @@ function showWin(st, first, it, o, up, jn, dp) {
 }
 /* 지면 한 판 앞에서 금화를 모으며 저절로 다시 도전한다 */
 /* 33판: 진 순간을 적어 둔다(판, 남은 대장 체력 %, 몇째 파도, 강화 수). 그 판을 다시 이기면 한 줄로 견준다(챗GPT 12-25: 「지난 도전에서 남았던 보스 체력 32% → 처치 성공」처럼 실제 기록으로) */
-function showLose() { const st = S.st; { const b = MO.find(m => m.boss && m.hp > 0); S.lz = [st, b ? Math.max(1, Math.round(b.hp / b.max * 100)) : -1, G.wave, upT()]; } S.fw = C.pw; S.nofw = 0; S.fm = Math.max(1, st - 1 - (kd(st - 1 || 1) === 'S' ? 1 : 0)); save(); G.hz = 1.1; const mis = S.tm && gdTeam(st).some(id => !S.tm.includes(id)); if (mis) S.gdH = st; whySet(); toast(canUp() && S.best <= 10 ? (G.qkP = 6, '금화로 강화하면 뚫을 수 있어요!') : S.why ? whyT()[0] : mis ? '친구를 바꾸면 이길 수 있어요. 추천을 눌러 봐요' : canUp() ? '금화로 강화하면 뚫을 수 있어요!' : '조금 더 강해져서 다시 도전해요'); }
-function huntNext() { if (S.blQ && !UI.s) blPick(pick(S.blQ), 1); const p = UI.p, s = UI.s, w = UI.w, t = UI.t; start(huntSt()); UI.p = p; UI.s = s; UI.w = w; UI.t = t; }
+function showLose() { const st = S.st; wkLose(st); rmImg('dusk'); { const b = MO.find(m => m.boss && m.hp > 0); S.lz = [st, b ? Math.max(1, Math.round(b.hp / b.max * 100)) : -1, G.wave, upT()]; } const hx = hrOn() && st < S.best; if (hx) { S.hrx = S.hrx || {}; S.hrx[st] = C.pw; for (const k in S.hrx) if (+k < S.best - 20) delete S.hrx[k]; } else S.fw = C.pw; S.nofw = 0; if (!hx) S.fm = Math.max(1, st - 1 - (kd(st - 1 || 1) === 'S' ? 1 : 0)); save(); G.hz = 1.1; const mis = S.tm && gdTeam(st).some(id => !S.tm.includes(id)); if (mis) S.gdH = st; whySet(); toast(canUp() && S.best <= 10 ? (G.qkP = 6, '금화로 강화하면 뚫을 수 있어요!') : S.why ? whyT()[0] : mis ? '친구를 바꾸면 이길 수 있어요. 추천을 눌러 봐요' : canUp() ? '금화로 강화하면 뚫을 수 있어요!' : '조금 더 강해져서 다시 도전해요'); }
+function huntNext() { if (hrOn() && !S.hrS) { S.hrS = 1; later(1.6, () => toast('사냥길: 깬 판 여섯을 돌며 금화를 모아요. 지도에서 한 판만 골라도 돼요')); } if (hrOn() && G.st === 'win') S.hr = ((S.hr || 0) + 1) % 60; if (S.blQ && !UI.s) blPick(pick(S.blQ), 1); const p = UI.p, s = UI.s, w = UI.w, t = UI.t; start(huntSt()); UI.p = p; UI.s = s; UI.w = w; UI.t = t; }
 /* 33판: 공격 강화가 검의 단계에 닿았는지(강화 단추, 강화 화면, 한꺼번에 강화 어디서 사든). 옛 저장은 지금 단계를 한 번 알린다 */
 /* 35판: 「봤다」(S.swS)는 카드가 정말로 뜬 순간에 적는다. 전에는 줄을 설 때 적어서, 싸움이 끝나기를 기다리는 동안 게임을 끄면 평생 두 번뿐인 카드가 안 나왔다. 줄에 선 것은 HQ 에서 본다(같은 카드가 두 번 서지 않게) */
 function swChk() { if (G.swu && G.swu.lv > (S.swS || 0)) { S.swS = G.swu.lv; save(); } if (!HN() || first1() || G.swu && G.swu.tl) return; const n = swLv(); if (HQ.reduce((v, q) => q[0] === 'swu' && q[1].lv > v ? q[1].lv : v, S.swS || 0) >= n) return; tlBack(); const v = { lv: n, t: 0 }; if (!hold('swu', v, '검이 자랐어요! ' + SWT[n - 1])) G.swu = v; snd('open', .5); buzz(60); save(); }
 /* 35판: 이기거나 진 뒤 창도 없고 넘어갈 시계도 없이 서 있으면(어떤 길로 그렇게 됐든) 2초 뒤 다음 판을 연다. 멈춘 화면을 남기지 않는 마지막 그물 */
-function huntT(dt) { if ((G.st === 'win' || G.st === 'lose') && !UI.s && !(G.hz > 0) && !G.dun && !G.trial) { if ((G.stk = (G.stk || 0) + dt) > 2) { G.stk = 0; huntNext(); } } else G.stk = 0; swChk(); tlChk(); if (G.swu && G.swu.q && G.hz > 0 && G.swu.t < 2.3 && !UI.s) G.hz = Math.max(G.hz, .3);   /* 검이 자란 카드(평생 두 번)는 다 보일 때까지 다음 판으로 넘어가지 않는다 */ if (G.dr && (G.dr.t -= dt) <= 0) G.dr = null; if (G.hz > 0 && (G.hz -= dt) <= 0) huntNext(); if (G.vul > 0) G.vul -= dt; holdT(); if (G.loot && !G.swu && (G.loot.t += dt * holdK(G.loot)) > 2.6) G.loot = null; if (G.rx && (G.rx.t -= dt) <= 0) G.rx = null; }
+function huntT(dt) { wkT(dt); if ((G.st === 'win' || G.st === 'lose') && !UI.s && !(G.hz > 0) && !G.dun && !G.trial) { if ((G.stk = (G.stk || 0) + dt) > 2) { G.stk = 0; huntNext(); } } else G.stk = 0; swChk(); tlChk(); if (G.swu && G.swu.q && G.hz > 0 && G.swu.t < 2.3 && !UI.s) G.hz = Math.max(G.hz, .3);   /* 검이 자란 카드(평생 두 번)는 다 보일 때까지 다음 판으로 넘어가지 않는다 */ if (G.dr && (G.dr.t -= dt) <= 0) G.dr = null; if (G.hz > 0 && (G.hz -= dt) <= 0) huntNext(); if (G.vul > 0) G.vul -= dt; holdT(); if (G.loot && !G.swu && (G.loot.t += dt * holdK(G.loot)) > 2.6) G.loot = null; if (G.rx && (G.rx.t -= dt) <= 0) G.rx = null; }
 const pageOn = () => !!UI.p;
 /* 싸움 화면 위와 둘레 */
 function huntHud(T, by) {
-  topBar(T); const st = CUR(), Y = T + 134; ic('k' + kd(st), 52, Y + 14, 62); tb(SN_(st), 92, Y, 40, YE, 'left'); const w0 = x.measureText(SN_(st)).width; tb(KDN[kd(st)][0], 104 + w0, Y + 2, 32, '#fff', 'left', 260); tl(hardN(st) + RG[RI(st)].n + '  지도 ▶', W - 122, Y + 2, 26, '#dbe8ff', 'right');
+  topBar(T); const st = CUR(), Y = T + 134; ic('k' + kd(st), 52, Y + 14, 62); tb(SN_(st), 92, Y, 40, YE, 'left'); const w0 = x.measureText(SN_(st)).width; { const hl = hrOn() ? hrL() : [], hi = hl.indexOf(st); tb(hi < 0 ? KDN[kd(st)][0] : '사냥길 ' + (hi + 1) + '/' + hl.length, 104 + w0, Y + 2, 32, hi < 0 ? '#fff' : '#bff2ff', 'left', 260); } tb(nmNm(st) + ' ▶', W - 122, Y + 2, 29, '#dbe8ff', 'right', 380);
   HIT.push([20, Y - 34, W - 150, 84, () => { snd('tap', .4); UI.p = 'castle'; UI.cs = S.st; UI.t = 0; }, 'stg', 1]);
   const nw = G.nw || 4, X = 96, w = W - 230, p = G.prog; bar(X, Y + 30, w, 15, p, p, '#7fe9ff', '#1fa8e8'); for (let i = 1; i < nw; i++) { x.globalAlpha = p >= i / nw - .01 ? 1 : .45; ic('badge', X + w * i / nw, Y + 38, 28); x.globalAlpha = 1; }
   sideH('spd', null, SPN_[spI()], W - 62, Y + 20, 0, spTog);
@@ -110,7 +115,7 @@ function huntHud(T, by) {
   L.push(['tip', 'up', '추천', tipHot(), () => open('tips')]);
   const y0 = T + 330, g = Math.min(116, (by - 250 - y0) / 3); L.forEach((q, i) => sideH(q[0], q[1], q[2], 50, y0 + i * g, q[3], q[4])); R.forEach((q, i) => sideH(q[0], q[1], q[2], W - 50, y0 + i * g, q[3], q[4]));
   /* 막힌 판 다시 도전 */
-  if (S.fm) { const st = S.best, ok = C.pw >= recS(st); bt('how', 'blue', 84, by - 246, 210, 84, '세지는 길', () => { snd('tap', .4); open('lose'); }, { z: 32 }); bt('chl', ok ? 'red' : 'gray', 544, by - 246, 210, 84, SN_(st) + ' 도전', () => { plog('c', st); S.fm = 0; S.nofw = 0; snd('tap', .5); huntNext(); UI.p = ''; }, { z: 34, pulse: ok }); }
+  if (S.fm) { const st = S.best, ok = C.pw >= recS(st); if (wkCan()) { bt('wkg', 'red', 84, by - 246, 226, 84, '약점 훔치기', wkGo, { z: 34, pulse: 1 }); wkM(wkB(st)[0], 0, 84, by - 212, 74); } else bt('how', 'blue', 84, by - 246, 210, 84, '세지는 길', () => { snd('tap', .4); open('lose'); }, { z: 32 }); bt('chl', ok ? 'red' : 'gray', 544, by - 246, 210, 84, SN_(st) + ' 도전', () => { plog('c', st); S.fm = 0; S.nofw = 0; snd('tap', .5); huntNext(); UI.p = ''; }, { z: 34, pulse: ok }); }
   const d = G.dr; if (d && !G.swu) { const a = Math.min(1, d.t * 4, (2.2 - d.t) * 8), y = H * .285; x.globalAlpha = a; sl('pill', W / 2 - 290, y - 42, 580, 84); ic('gold', W / 2 - 238, y, 54); tb('+' + fmt(d.g), W / 2 - 206, y, 34, YE, 'left', 150); if (d.dia) { dia(W / 2 - 34, y, 18); tb('+' + d.dia, W / 2 - 10, y, 30, '#bff2ff', 'left'); } if (d.it) { box(d.it, W / 2 + 60, y - 33, 66); tb(d.up ? '바꿔 낌 ▲' : GR[d.it.g].n, W / 2 + 140, y, 28, d.up ? GRN : GR[d.it.g].c, 'left', 130); } x.globalAlpha = 1; }
   growHud();
 }

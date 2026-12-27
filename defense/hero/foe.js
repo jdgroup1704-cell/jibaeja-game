@@ -36,7 +36,7 @@ const BSK = {
   drag: [['수정 숨결', 'volley', .041, 4], ['수정 갑옷', 'shield', .6], ['수정 비', 'volley', .029, 6]],
   grif: [['급강하', 'slam', .18], ['깃털 폭풍', 'volley', .034, 5], ['폭주', 'rage', .55]]
 }, CSK = [['힘껏 내려치기', 'slam', .11]];
-const bossKit = m => m.cap ? S.st > 4 && MS[m.id] ? lfKit(m.id) : CSK : BSK[m.id];
+const bossKit = m => m.wkk && G.wq ? wkKit(m) : m.cap ? S.st > 4 && MS[m.id] ? lfKit(m.id) : CSK : BSK[m.id];
 /* 비율 피해. 막기를 올렸으면 줄어든다 */
 const BKD = { B: .8 };   /* 보스 판의 큰 기술 배수: 보스 판은 큰 기술이 다섯 번이라(다른 판은 한두 번) 한 방이 같으면 모두 합쳐 52%가 됐다(30판은 32%). 12-24 잼 */
 function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1) * (g && !g.on ? tlGuard(m, big) : 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
@@ -102,7 +102,7 @@ function foeCast(m) {
 /* 보스의 기술: 예고 → 발동 */
 function castStart(m, s) {
   const [n, k, v, c] = s, hitK = k === 'slam' || k === 'volley' || k === 'pool', first = stg() && hitK && !S.bk1, w = k === 'sum' || k === 'shield' || k === 'rage' ? .9 : k === 'drain' ? .8 : first ? BK1 : 1.35; if (first) S.bk1 = 1;   /* 처음 보는 큰 기술은 예고가 길다: 보고 배우는 시간(2판의 대장) */ m.cast = { s, t: 0, L: w, go: 0, hp0: m.hp }; m.wait = Math.max(m.wait, w + 1); m.nm = 0; m.sq = 1; shPrep(m, w); m.jm = 0; FX.push({ k: 'gth', foe: 1, mo: m, l: w, m: w });
-  G.bkN = (G.bkN || 0) + 1; (G.bkS = G.bkS || {})[n] = 1; G.bsay = { n, t: 0, L: w + 1.1, id: m.id }; snd('warn', .55, .75); G.shake = Math.max(G.shake, 10); FX.push({ k: 'mark', mo: m, l: w, m: w, big: 1 });
+  G.bkN = (G.bkN || 0) + 1; (G.bkS = G.bkS || {})[n] = 1; if (!G.wq) G.bsay = { n, t: 0, L: w + 1.1, id: m.id }; snd('warn', .55, .75); G.shake = Math.max(G.shake, 10); FX.push({ k: 'mark', mo: m, l: w, m: w, big: 1 });
   if (k === 'slam' || k === 'volley' || k === 'pool') { FX.push({ k: 'warn', fol: 1, r: k === 'slam' ? 210 : 150, l: w, m: w, big: 1 }); G.grd = { t: 0, L: w, on: 0, pf: 0, m }; }
   else if (k === 'drain') G.grd = null;
 }
@@ -113,11 +113,11 @@ function castEnd(m) {
   else if (k === 'pool') { G.pool = { t: 3.6, nt: .3, pc: v, m }; FX.push({ k: 'pool', fol: 1, id: m.id, r: 160, l: 3.6, m: 3.6 }); foeSkill(m, .24); G.grd = null; m.cast = null; }
   else if (k === 'sum') { const p = pick(RG[RI(S.st)].pool), ys = [-180, 190, -90, 120]; for (let i = 0; i < v; i++) { const a = mob(p[i % p.length], 540 + i * 90, GY + ys[i % 4], { ox: 300 + i * 40 }); a.hp = a.max = a.show = Math.round(m.max * .022); a.dm = .6; MO.push(a); } snd('mon', .5, .6); shine('#ff7a5a', X, Y - m.h * .5, m.h, .5); m.cast = null; }
   else if (k === 'drain') { c.go = 1; c.n = 5; c.nt = 0; c.hp0 = m.hp; }
-  else if (k === 'shield') { m.arm = v; m.armT = 7; FX.push({ k: 'aura', mo: m, c: '#7fd0ff', l: 7, m: 7 }); snd('eq', .6, .7); toast('보스의 방패! 빼앗으면 깨져요'); m.cast = null; }
+  else if (k === 'shield') { m.arm = v; m.armT = 7; FX.push({ k: 'aura', mo: m, c: '#7fd0ff', l: 7, m: 7 }); snd('eq', .6, .7); if (!m.wkk) toast('보스의 방패! 빼앗으면 깨져요'); m.cast = null; }
   else if (k === 'rage') { if (!m.rg) { m.rg = 1; FX.push({ k: 'aura', mo: m, c: '#ff4a3a', l: 99, m: 99, rg: 1 }); G.tint = ['255,60,40', .35]; snd('big', .6, .7); toast('보스가 폭주해요! 서둘러요'); } m.cast = null; }
 }
 function castTick(m, dt) {
-  const c = m.cast; c.t += dt; m.wait = Math.max(m.wait, .8); if (!c.go) { if (c.t >= c.L) castEnd(m); return; }
+  const c = m.cast; c.t += dt; m.wait = Math.max(m.wait, .8); if (!c.go) { if (c.t > .55 && wkHit(m, c.s)) return wkBreak(m); if (c.t >= c.L) castEnd(m); return; }
   const [n, k, v] = c.s;
   if (k === 'volley') { if ((c.nt -= dt) <= 0) { if (c.n-- <= 0) { m.cast = null; G.grd = null; return; } c.nt = .34; FX.push({ k: 'warn', fol: 1, r: 110, l: .26, m: .26 }); shVol(m, n, c.n); later(.26, () => { if (G.st === 'fight' && m.hp > 0) hitP(v, m, 0); }); } }
   else if (k === 'drain') {
@@ -144,7 +144,7 @@ function evS() { const L = alive(); if (S.st === 1 && G.evN > 0 && !L.some(m => 
 function evR() {
   if (S.st < 2) return 0;                                               /* 첫 판은 빼앗기 하나만 가르친다: 붉은 예고도 막기도 없다 */
   const b = MO.find(m => m.hp > 0 && m.boss && !m.ox && bossKit(m));
-  if (b) { if (b.sig || b.stun > 0 || b.act) return 2; const L = bossKit(b); let s = L[(b.bi = b.bi || 0) % L.length]; if (s[1] === 'rage' && (b.rg || b.hp > b.max * .5)) s = L[++b.bi % L.length]; b.bi++; b.bq = 0; castStart(b, s); G.evK = 'R'; return 1; }
+  if (b) { if (b.sig || b.stun > 0 || b.act) return 2; const L = bossKit(b); if (b.bi === undefined && wkOn() && !b.cap) b.bi = Math.max(0, L.findIndex(q => wkHit(b, q) && q[1] !== 'rage')); let s = L[(b.bi = b.bi || 0) % L.length]; if (s[1] === 'rage' && (b.rg || b.hp > b.max * .5)) s = L[++b.bi % L.length]; b.bi++; b.bq = 0; castStart(b, s); G.evK = 'R'; return 1; }
   const L = alive().filter(m => !m.gold && !m.sig && !m.act && !m.stun && !m.cast && Math.abs(m.ox) < 5); if (!L.length) return 0; foeCast(fkPick(L)); G.evK = 'R'; return 1;
 }
 function evTick(dt) {
