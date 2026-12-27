@@ -78,7 +78,7 @@ function gqHud(by) {
         if (g[0] === 'st' && q.i >= GQL.length) { const nx = gqNx(); if (nx) { x.drawImage(gqSh(nx[0]), w - 74, 45, 48, 48); tb(nx[1] ? nx[1] + '판 뒤' : '여기!', w - 80, 70, 29, '#bfe9ff', 'right'); } } ic('gold', 44, 69, 38); const gw = tb(gold, 68, 70, 30, YE, 'left'); if (d) { dia(92 + gw, 67, 13); tb(d, 110 + gw, 70, 30, '#bff2ff', 'left'); } if (n > 1) { const p = v / n; bar(w - 132, 61, 106, 16, p, p, '#8dff9e', '#2fc46a'); } }
     });
     x.globalAlpha = 1; HIT.push([X, Y - 6, w, h + 12, () => gqGet(0), 'gq', 1]);
-    if (ok && !busy && q.i < 2 && !S.fm && !G.gqF) gqTri(X + w / 2, Y - 10, Math.abs(Math.sin(UI.t * 6)) * 18);
+    if (ok && !busy && q.i < 2 && !S.fm && !G.gqF && !cmTri()) gqTri(X + w / 2, Y - 10, Math.abs(Math.sin(UI.t * 6)) * 18);
     const f = G.gqF; if (f) { f.t += dt; const p = f.t / 1.5; if (p >= 1) G.gqF = null; else { x.globalAlpha = Math.min(1, (1 - p) * 3); const yy = Y - 34 - 70 * ease(Math.min(1, p * 1.6)); ic('gold', X + 60, yy, 54); const gw = tb('+' + gqF(f.gold), X + 94, yy + 1, 40, YE, 'left'); if (f.d) { dia(X + 122 + gw, yy - 2, 17); tb('+' + f.d, X + 144 + gw, yy + 1, 36, '#bff2ff', 'left'); } else if (f.bk) { ic('r9', X + 122 + gw, yy, 42); tb('+' + f.bk, X + 146 + gw, yy + 1, 36, '#bff2ff', 'left'); } x.globalAlpha = 1; } } }
   /* 바로 강화 */
   { const k = qkK(); if (!k) return; const X = QKX, c = cost(k), can = S.gold >= c, hot = can && !busy;
@@ -90,6 +90,6 @@ function gqHud(by) {
       { const sn = k === 'atk' && (fit || swNx() - S.up.atk <= 10 && UI.t % 4 < 2) ? swNx() : 0, /* 수가 커져 한 줄에 다 안 들어가면(뒤 구간) 열 칸 안일 때 오르는 전투력과 2초씩 번갈아 보인다 */ st = sn ? SWT[SWL.indexOf(sn)] + '까지 ' + (sn - S.up.atk) : ''; x.font = '30px B,G'; if (st && 80 + x.measureText(st).width <= w - 18) { tb(st, 80, 30, 30, '#ffe9a0', 'left'); sn_ = 1; } else tb(UP[k].n + (fit ? ' 강화' : ''), 80, 30, 32, '#fff', 'left'); }   /* 33판: 공격을 살 차례이고 다음 검 단계가 남았으면 「칼바람까지 3」(챗GPT: 강화 단추에 남은 횟수) */ ic('gold', 94, 68, 32); tb(cs, 112, 69, 30, can ? '#fff' : '#ffc2b4', 'left'); if (fit || !sn_) tb(gs, fit ? w - 18 : w - 14, fit ? 69 : 31, 30, can ? '#eaffd0' : '#cfe0ff', 'right');   /* 오르는 전투력: 금화 값 옆에 자리가 되면 거기, 수가 커져 안 되면 윗줄 오른쪽(글씨를 줄여 넣지 않는다) */
     });
     x.globalAlpha = 1; HIT.push([X, Y - 6, w, h + 12, qkGo, 'qk', 1]);
-    if (hot && !S.fm && !G.qkF && ((S.qkN || 0) < 3 || G.qkP > 0)) gqTri(X + w / 2, Y - 10, Math.abs(Math.sin(UI.t * 6 + 1)) * 18); if (G.qkP > 0) G.qkP -= dt;
+    if (hot && !S.fm && !G.qkF && ((S.qkN || 0) < 3 || G.qkP > 0) && !cmTri()) gqTri(X + w / 2, Y - 10, Math.abs(Math.sin(UI.t * 6 + 1)) * 18); if (G.qkP > 0) G.qkP -= dt;
     const f = G.qkF; if (f) { f.t += dt; const p = f.t / .9; if (p >= 1) G.qkF = null; else { x.globalAlpha = Math.min(1, (1 - p) * 3); tb('전투력 ▲ ' + gqF(f.d), X + w / 2, Y - 30 - 56 * ease(Math.min(1, p * 1.5)), 38, GRN, 'center'); x.globalAlpha = 1; } } }
 }

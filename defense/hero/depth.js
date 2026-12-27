@@ -9,7 +9,7 @@ const alc = i => 8 + 4 * S.al[i], alv = i => 1 + .06 * ((S.al || [])[i] || 0), A
 function alUp(i) { if (i >= allies()) return snd('no', .3), toast('아직 만나지 못한 동료예요'); if (S.cert < alc(i)) return snd('no', .3), toast('훈련서는 기사단 훈련장에서 나와요'); const d = pwUp(() => { S.cert -= alc(i); S.al[i]++; }); snd('up', .5); UI.up['a' + i] = .5; toast(ANAME[i] + ' ' + S.al[i] + '단계! 전투력 ▲ ' + fmt(d)); }
 /* ── 던전 ── */
 const DN = [{ k: 'gold', n: '금화 창고', d: '황금 슬라임이 쏟아져요', o: 5, p: 0, r: '금화', i: 'gold' }, { k: 'dust', n: '빛가루 광산', d: '해골 광부들을 물리쳐요', o: 8, p: 1, r: '빛가루', i: 0 }, { k: 'dia', n: '다이아 동굴', d: '수정 용 하나와 겨뤄요', o: 12, p: 2, r: '다이아', i: 1 }, { k: 'ally', n: '기사단 훈련장', d: '맞받기만 제대로 통해요', o: 16, p: 3, r: '훈련서', i: 'p_cert' }, { k: 'relic', n: '유물 무덤', d: '저승사자가 지키고 있어요', o: 20, p: 4, r: '유물 조각', i: 'r2' }];
-const dkD = () => S.dk && S.dk.d === TD() ? S.dk : (S.dk = { d: TD() }), dKey = k => 2 - (dkD()[k] || 0), dLv = k => (S.dn[k] || 0) + 1, dSt = lv => 4 + lv * 4, tSt = f => 3 + Math.round(f * 1.1), TMX = 300;
+const dkD = () => S.dk && S.dk.d === TD() ? S.dk : (S.dk = { d: TD() }), dKey = k => 2 - (dkD()[k] || 0) + (S.kx || 0), dkUse = k => { if ((dkD()[k] || 0) < 2) S.dk[k] = (S.dk[k] || 0) + 1; else if (S.kx) S.kx--; }, dLv = k => (S.dn[k] || 0) + 1, dSt = lv => 4 + lv * 4, tSt = f => 3 + Math.round(f * 1.1), TMX = 300;
 const dRw = (k, lv) => { const q = 1 + rl(6), v = foe(dSt(lv)).g; return Math.round(q * (k === 'gold' ? 240 * IDG * v : k === 'dust' ? 14 + 7 * lv : k === 'dia' ? Math.min(120, 24 + 4 * lv) : 12 + 5 * lv)); };
 const tRw = f => f % 10 === 0 ? { dia: 50, shard: 10 + f } : f % 5 === 0 ? { shard: 8 + f / 2 | 0, cert: 8 + f / 2 | 0 } : { dia: 8 };
 const giveD = (k, n) => { if (k === 'gold') S.gold += n; else if (k === 'dust') S.dust += n; else if (k === 'dia') S.dia += n; else if (k === 'ally' || k === 'cert') S.cert += n; else S.shard += n; };
@@ -20,8 +20,8 @@ function goD(D, st, n) { unD(); const b = S.st; start(st); G.back = b; G.dun = D
 function dunGo(k) { const d = DN.find(d => d.k === k), lv = dLv(k); if (dKey(k) <= 0) return snd('no', .3), toast('오늘 열쇠를 다 썼어요. 내일 두 개가 와요'); UI.s = ''; UI.p = ''; snd('tap', .4); goD({ k, lv, p: d.p, t: d.n + ' ' + lv + '단계' }, dSt(lv), k === 'dia' || k === 'ally' ? 1 : k === 'relic' ? 2 : 3); }
 /* 모두 바로 받기(12-24 19:18 「일괄받기도 없고」): 한 번 깬 던전의 남은 열쇠를 한 번에 쓴다 */
 const swpN = () => DN.reduce((s, d) => s + (S.best > d.o && S.dn[d.k] ? dKey(d.k) : 0), 0);
-function sweepAll() { let n = 0; DN.forEach(d => { const lv = S.dn[d.k] || 0; while (S.best > d.o && lv && dKey(d.k) > 0) { dkD()[d.k] = (S.dk[d.k] || 0) + 1; giveD(d.k, dRw(d.k, lv)); n++; } }); if (!n) return snd('no', .3), toast('바로 받을 던전이 없어요. 한 번 깨면 그 뒤로는 바로 받아요'); save(); snd('coin', .6); UI.flash = .5; toast('던전 ' + n + '번을 한 번에 받았어요'); }
-function sweep(k) { const lv = S.dn[k] || 0; if (!lv) return snd('no', .3), toast('한 번 깨면 바로 받을 수 있어요'); if (dKey(k) <= 0) return snd('no', .3), toast('오늘 열쇠를 다 썼어요'); dkD()[k] = (S.dk[k] || 0) + 1; const n = dRw(k, lv); giveD(k, n); save(); snd('coin', .5); UI.flash = .5; toast(DN.find(d => d.k === k).r + ' ' + fmt(n) + '을 받았어요'); }
+function sweepAll() { let n = 0; DN.forEach(d => { const lv = S.dn[d.k] || 0; while (S.best > d.o && lv && dKey(d.k) > 0) { dkUse(d.k); giveD(d.k, dRw(d.k, lv)); n++; } }); if (!n) return snd('no', .3), toast('바로 받을 던전이 없어요. 한 번 깨면 그 뒤로는 바로 받아요'); save(); snd('coin', .6); UI.flash = .5; toast('던전 ' + n + '번을 한 번에 받았어요'); }
+function sweep(k) { const lv = S.dn[k] || 0; if (!lv) return snd('no', .3), toast('한 번 깨면 바로 받을 수 있어요'); if (dKey(k) <= 0) return snd('no', .3), toast('오늘 열쇠를 다 썼어요'); dkUse(k); const n = dRw(k, lv); giveD(k, n); save(); snd('coin', .5); UI.flash = .5; toast(DN.find(d => d.k === k).r + ' ' + fmt(n) + '을 받았어요'); }
 function towGo() { const f = (S.tw || 0) + 1; if (f > TMX) return toast('탑 꼭대기에 올랐어요!'); UI.s = ''; UI.p = ''; snd('tap', .4); goD({ k: 'tower', lv: f, p: 5, t: '끝없는 탑 ' + f + '층' }, tSt(f), 2); }
 function dunWave() {
   if (G.dun.k === 'night') return ntWave();
@@ -39,7 +39,7 @@ function dunWave() {
 function dunEnd(ok) {
   const D = G.dun; if (!D || G.end) return; if (D.k === 'night') return ntEnd(ok); G.end = 1; const w = { D, ok, L: [] }, add = (i, n, r, k) => { giveD(k, n); w.L.push([i, n, r]); };
   if (D.k === 'arena') { w.d = D.fr ? 0 : ok ? arGain(D.o.ar) : -arLoss(D.o.ar); if (!D.fr) { S.ar = Math.max(800, S.ar + w.d); if (ok) add(1, 5, '다이아', 'dia'); arSend(); } }
-  else if (ok) { if (D.k === 'ev') evwEnd(D, w); else if (D.k === 'tower') { S.tw = Math.max(S.tw || 0, D.lv); const r = tRw(D.lv); if (r.dia) add(1, r.dia, '다이아', 'dia'); if (r.cert) add('p_cert', r.cert, '훈련서', 'cert'); if (r.shard) add('r2', r.shard, '유물 조각', 'shard'); } else { dkD()[D.k] = (S.dk[D.k] || 0) + 1; let lv = D.lv; while (lv < D.lv + 4 && C.pw > recP(dSt(lv + 1)) * 2.5) lv++; S.dn[D.k] = Math.max(S.dn[D.k] || 0, lv); const d = DN.find(d => d.k === D.k); add(d.i, dRw(D.k, D.lv), d.r, D.k); } }
+  else if (ok) { if (D.k === 'ev') evwEnd(D, w); else if (D.k === 'tower') { S.tw = Math.max(S.tw || 0, D.lv); const r = tRw(D.lv); if (r.dia) add(1, r.dia, '다이아', 'dia'); if (r.cert) add('p_cert', r.cert, '훈련서', 'cert'); if (r.shard) add('r2', r.shard, '유물 조각', 'shard'); } else { dkUse(D.k); let lv = D.lv; while (lv < D.lv + 4 && C.pw > recP(dSt(lv + 1)) * 2.5) lv++; S.dn[D.k] = Math.max(S.dn[D.k] || 0, lv); const d = DN.find(d => d.k === D.k); add(d.i, dRw(D.k, D.lv), d.r, D.k); } }
   calc(); unD(); save(); UI.w = w; G.st = 'win'; snd(ok ? 'win' : 'no', .5); open('dunr');
 }
 /* ── 결투장 ── */

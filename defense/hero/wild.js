@@ -25,7 +25,7 @@ function wild(dt) {
 }
 /* 기사 둘레의 폭주 불빛 */
 let RGL = null; function rageA() { if (!(G.rage > 0)) return; const r = 200 + 16 * Math.sin(G.t * 14), a = Math.min(1, G.rage * 2); x.globalAlpha = .6 * a; x.drawImage(RGL || (RGL = mk(128, 128, g => { const q = g.createRadialGradient(64, 64, 2, 64, 64, 64); q.addColorStop(0, '#ff7a2c'); q.addColorStop(.45, 'rgba(255,60,30,.75)'); q.addColorStop(1, 'rgba(255,30,40,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); })), P.X - r, P.Y - 110 - r * 1.15, r * 2, r * 2.3); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .4 * a; x.drawImage(glow('#ff5a2c'), P.X - r, P.Y - 110 - r * 1.15, r * 2, r * 2.3); x.globalAlpha = .5 * a; x.drawImage(glow('#ffc04a'), P.X - r * .7, P.Y - 50 - r * .5, r * 1.4, r); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
-function wildHud(T) { if (fair() || G.st === 'win') return; let X = 60; const Y = T + 240; if (S.bl >= 0) { x.globalAlpha = .92; ic(BLS[S.bl][2], X, Y, 58); X += 66; } if (S.mz > 0 && stg()) { ic('atk', X, Y, 56); tx(S.mz + '판', X, Y + 34, 24, YE); } x.globalAlpha = 1; }
+function wildHud(T) { if (CMO || fair() || G.st === 'win') return; let X = 60; const Y = T + 240; if (S.bl >= 0) { x.globalAlpha = .92; ic(BLS[S.bl][2], X, Y, 58); X += 66; } if (S.mz > 0 && stg()) { ic('atk', X, Y, 56); tx(S.mz + '판', X, Y + 34, 24, YE); } x.globalAlpha = 1; }
 /* ── 현상수배: 하루 세 번. 저절로 받는다 ── */
 const WTL = ['slime', 'gobl', 'bat', 'skel', 'bow', 'knight', 'dino'], WTN = 30;
 function wtD() { const d = TD(); if (!S.wt || S.wt.d !== d) S.wt = { d, n: 0, c: 0, id: WTL[Math.min(WTL.length - 1, 2 + (S.best / 8 | 0)) * Math.random() | 0] }; return S.wt; }

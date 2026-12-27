@@ -35,14 +35,14 @@ function scTrail(T) {
   /* 기사: 오늘 받을 돌에 막 올라섰다. 다 받았으면 그 돌의 오른쪽 어깨에 */
   { const m = ok ? j.n : j.n - 1, on = m >= 0 && (m / 7 | 0) === wk ? m % 7 : -1, p = on < 0 ? null : ok ? [TRS[on][0] - (on === 6 ? 210 : 134), TRS[on][1] + (on === 6 ? 60 : 104)] : [TRS[on][0] + (on === 6 ? 150 : 84), TRS[on][1] + 56]; if (p) { x.save(); x.translate(Math.max(60, X(p[0])), Y(p[1])); shadow(0, 0, 40, .3); x.scale(.5, .5); kn('idle', UI.t * 17 % 20); x.restore(); x.globalAlpha = 1; } }
   const Yw = Y(458); if (wk > 0) rb('jwp', arrow(-1), 52, Yw, 40, () => { UI.jw = wk - 1; UI.t = 0; snd('tap', .3); }); if (wk < 3) rb('jwn', arrow(1), W - 52, Yw, 40, () => { UI.jw = wk + 1; UI.t = 0; snd('tap', .3); }); note(wk + 1 + '주째', X(196) + 10, Y(352), 40, '#fff', 200); note('네 주를 걸으면', X(828), Y(334), 30, '#fff', 250); note('다이아 800개', X(828), Y(372), 34, YE, 250);
-  const by = N - 126; bt('jr', ok ? 'red' : 'gray', 20, by, 470, 116, ok ? j.n + 1 + '일째 받기' : j.n >= 28 ? '모두 받았어요' : '내일 또 만나요', jrGet, { z: 42, pulse: ok }); bt('jp', 'yel', 502, by, 342, 116, j.pass ? '날마다 +' + JRP : '더 받기 9,900원', () => { snd('tap', .3); if (!j.pass) SHOP.pay ? SHOP.pay(1, 6) : toast('여정을 사면 날마다 다이아 ' + JRP + '개와 7일마다 장비 상자 열 개를 더 받아요 (시험판이라 아직 못 사요)'); }, { z: 33 }); flash(W / 2, Y(900), 420);
+  const by = N - 126; bt('jr', ok ? 'red' : 'gray', 20, by, 470, 116, ok ? j.n + 1 + '일째 받기' : j.n >= 28 ? '모두 받았어요' : '내일 또 만나요', jrGet, { z: 42, pulse: ok }); bt('jp', 'yel', 502, by, 342, 116, j.pass ? '날마다 +' + JRP : '더 받기 9,900원', () => { snd('tap', .3); if (!j.pass) SHOP.pay ? payAsk(1, 6) : toast('여정을 사면 날마다 다이아 ' + JRP + '개와 7일마다 장비 상자 열 개를 더 받아요 (시험판이라 아직 못 사요)'); }, { z: 33 }); flash(W / 2, Y(900), 420);
 }
 
 /* ── 대도둑 주간: 도둑 소굴. 무대(군단 결전), 작전 지도(패스와 출석), 장물 창고(교환) ── */
 function scEv(T) {
   const e = evwS(), id = evwId(), lv = evwLv(), tab = UI.ev || 0, R = tab === 0 ? room('ev.0', 362, T + 344, 830) : tab === 2 ? room('ev.2', 508, T + 354, 850) : room('ev.' + tab, 330, T + 330, 860); capeLoad(); head('대도둑 주간', T);
   sl('rowL', W - 196, T + 122, 180, 68); evMask(W - 158, T + 155, 48); tk(fmt(e.c), W - 34, T + 157, 34, INK, 'right', 96); note(evwLeft() + '일 남음', W - 290, T + 157, 31, '#fff', 170);
-  signs('ev', [[0, '결전', e.t < 2 && lv > 0], [1, '패스', evwFree() > 0], [2, '교환'], [3, '출석', atOk()]], tab, T + 240, k => { UI.ev = k; }, { w: 196, z: 38 });
+  signs('ev', [[0, '결전', e.t < 2 && lv > 0], [1, '패스', evwFree() > 0 || evPay() > 0], [2, '교환'], [3, '출석', atOk()]], tab, T + 240, k => { UI.ev = k; }, { w: 196, z: 38 });
   [evT0, evT1, evT2, evT3][tab](R, e, lv, id);
 }
 function evT0({ X, Y, k, N }, e, lv, id) {
@@ -56,14 +56,14 @@ function evT0({ X, Y, k, N }, e, lv, id) {
 }
 /* 이벤트 패스: 지도 위의 길. 왼쪽 발자국 길이 공짜, 오른쪽 붉은 길이 유료 */
 function evT1({ X, Y, k, N }, e) {
-  const st = evwStep(), can = evwFree(), rn = 5, pg = UI.evl === undefined ? Math.max(0, Math.min(EWP - rn, e.f - 1)) : UI.evl, y0 = Y(690), rh = (Y(1190) - y0) / (rn - 1), cx = X(196), fx = X(420), px = X(700);
+  const st = evwStep(), can = Math.max(evwFree(), evPay()), rn = 5, pg = UI.evl === undefined ? Math.max(0, Math.min(EWP - rn, e.f - 1)) : UI.evl, y0 = Y(690), rh = (Y(1190) - y0) / (rn - 1), cx = X(196), fx = X(420), px = X(700);
   tk('공짜 길', fx, Y(622), 36, BNK); tk('유료 길', px, Y(622), 36, RDK); x.fillStyle = '#ffd9d0'; RR(px - 130 * k, y0 - rh * .47, 260 * k, rh * (rn - 1) + rh * .94, 18); x.fill();
   x.lineCap = 'round'; x.setLineDash([4, 22]); x.lineWidth = 11; for (let q = 0; q < rn - 1; q++) { const i = pg + q + 1; x.strokeStyle = i < st ? '#e0a01c' : '#c9b998'; x.beginPath(); x.moveTo(cx, y0 + q * rh + 48); x.lineTo(cx, y0 + (q + 1) * rh - 44); x.stroke(); } x.setLineDash([]); x.lineCap = 'butt';
   for (let q = 0; q < rn; q++) { const i = pg + q; if (i >= EWP) break; const y = y0 + q * rh, on = i < st, g = i < e.f, c = on && !g; x.fillStyle = INK; x.beginPath(); x.arc(cx, y, 41, 0, 7); x.fill(); x.fillStyle = on ? '#ffc93a' : '#fff'; x.beginPath(); x.arc(cx, y, 34, 0, 7); x.fill(); tk((i + 1) * EWS, cx, y + 1, 32, on ? INK : DIK, 'center', 62);
-    [[fx, evF(i), 0], [px, evP(i), 1]].forEach(([X_, r, pd]) => { x.globalAlpha = g && !pd ? .4 : 1; evIc(r[0], X_ - 62 * k, y + (c && !pd ? Math.sin(UI.t * 6 + q) * 4 : 0), Math.min(94, rh * .74)); tk(evTx(r), X_ + 50 * k, y, 34, INK, 'center', 136 * k); x.globalAlpha = 1; if (g && !pd) ic('p_ok', X_ - 40 * k, y, 56); if (pd) ic('lock', X_ - 104 * k, y - rh * .22, 34); }); }
+    [[fx, evF(i), 0], [px, evP(i), 1]].forEach(([X_, r, pd]) => { x.globalAlpha = g && !pd ? .4 : 1; evIc(r[0], X_ - 62 * k, y + (c && !pd ? Math.sin(UI.t * 6 + q) * 4 : 0), Math.min(94, rh * .74)); tk(evTx(r), X_ + 50 * k, y, 34, INK, 'center', 136 * k); x.globalAlpha = 1; if (g && !pd || pd && evOwn() && i < (e.pg || 0)) ic('p_ok', X_ - 40 * k, y, 56); if (pd && !evOwn()) ic('lock', X_ - 104 * k, y - rh * .22, 34); }); }
   if (pg > 0) rb('evlu', arrow(-1), X(872), Y(620), 38, () => { UI.evl = Math.max(0, pg - rn); snd('tap', .3); }); if (pg + rn < EWP) rb('evld', arrow(1), X(872), Y(1226), 38, () => { UI.evl = Math.min(EWP - rn, pg + rn); snd('tap', .3); });
   { const M = new Map(); for (let i = 0; i < EWP; i++) { const [a, v] = evP(i); M.set(a, (M.get(a) || 0) + v); } const L = [...M], y = Math.min(N - 168, Y(1378)), w = 176; tb('유료 길 모두', 96, y, 31, YE, 'center', 170); L.forEach(([a, v], i) => { const X_ = 216 + i * (640 / L.length); evIc(a, X_, y - 2, 54); tb(evTx([a, v]).replace('황금 도둑 ', ''), X_ + 34, y, 31, '#fff', 'left', 640 / L.length - 66); }); }
-  bt('evt', can > 0 ? 'red' : 'gray', 20, N - 122, 404, 112, can > 0 ? '공짜 길 ' + can + '칸 받기' : '가면을 더 모아요', evwTake, { z: 36, pulse: can > 0 }); bt('evb', 'yel', 440, N - 122, 404, 112, '유료 길 열기 5,900원', () => shopPay(8, 0), { z: 34 });
+  bt('evt', can > 0 ? 'red' : 'gray', 20, N - 122, 404, 112, can > 0 ? (evOwn() ? '' : '공짜 길 ') + can + '칸 받기' : '가면을 더 모아요', evwTake, { z: 36, pulse: can > 0 }); bt('evb', evOwn() ? 'gray' : 'yel', 440, N - 122, 404, 112, evOwn() ? '이번 주는 샀어요' : '유료 길 열기 5,900원', () => shopPay(8, 0), { z: 34 });
 }
 /* 교환: 바위 구멍 여섯의 장물 */
 function evT2({ X, Y, k, N }, e) {
@@ -170,7 +170,7 @@ function scWin(T) {
   { const cx = X(283), ty = Y(1062), fy = Y(1160); at(cx, ty, pp(.4), () => { shadow(0, 4, 120 * k, .22); ic('gold', 0, -56 * k, 178 * k); }); tk('+' + fmt(G.earn * (w.x2 ? 2 : 1)), cx, fy - 8 * k, 50, INK, 'center', 360 * k); if (w.x2) tk('두 배!', cx, fy + 36 * k, 31, RDK); }
   if (g) { const cx = X(736), ty = Y(1062), fy = Y(1160), s = 152 * k; at(cx, ty, pp(.5), () => { shadow(0, 4, 110 * k, .22); if (g.g > 3) burst(0, -s * .55, s * .7, GR[g.g].c, UI.t * .3, 12); box(g, -s / 2, -s - 4, s); }); tk(GR[g.g].n + ' ' + EL[g.e].n + ' ' + GSL[g.s], cx, fy - 32 * k, 34, INK, 'center', 380 * k); tk(GST[g.s] + ' +' + g.p + '%', cx, fy + 4 * k, 33, RDK, 'center', 380 * k); tk(w.up ? g.star ? '별이 붙었어요!' : w.o ? '더 좋아서 바꿔 끼었어요' : '바로 끼었어요' : '가방에 넣었어요', cx, fy + 38 * k, 30, GNK, 'center', 380 * k); }
   { const v = G.pf ? PTY : S.pity, y = Y(1246); pgauge(W / 2 - 280, y, 560, 34, v, PTY, '#ffe88a', '#ffb21a'); tb(G.pf ? '게이지가 꽉 차서 전설 장비!' : '전설 게이지 ' + v + ' / ' + PTY, W / 2, y + 17, 31, '#fff', 'center', 520); const t = w.re && UI.cd > 3 ? w.re : [G.jump ? G.jump + '판 건너뛰기!' : '', w.dp > 0 ? '전투력 ▲ ' + fmt(w.dp) : '', G.dia ? '다이아 +' + G.dia : ''].filter(Boolean).join('  '); if (t) tb(t, W / 2, y + 66, 42, YE, 'center', W - 60); }
-  bt('x2', w.x2 ? 'gray' : 'yel', 152, ad, W - 304, 108, w.x2 ? '두 배로 받았어요' : SHOP.ad ? '광고 보고 금화 두 배' : '금화 두 배로 받기', twice, { z: 38, d: .55 }); const hot = w.first && w.st === 3; bt('hm', hot ? 'red' : 'blue', 24, go_, 326, 154, hot ? '강화하러' : '사냥하기', () => { snd('tap', .4); home(hot ? 'up' : ''); }, { z: 48, d: .6, dot: canUp(), pulse: hot }); bt('nx', hot ? 'blue' : 'red', 362, go_, W - 386, 154, UI.cd > 0 ? '다음 판 ' + Math.ceil(UI.cd) : '다음 판', () => go(S.st), { z: 60, d: .6, pulse: !hot });
+  bt('x2', w.x2 ? 'gray' : 'yel', 152, ad, W - 304, 108, w.x2 ? '두 배로 받았어요' : SHOP.ad && !payNa() ? '광고 보고 금화 두 배' : '금화 두 배로 받기', twice, { z: 38, d: .55 }); const hot = w.first && w.st === 3; bt('hm', hot ? 'red' : 'blue', 24, go_, 326, 154, hot ? '강화하러' : '사냥하기', () => { snd('tap', .4); home(hot ? 'up' : ''); }, { z: 48, d: .6, dot: canUp(), pulse: hot }); bt('nx', hot ? 'blue' : 'red', 362, go_, W - 386, 154, UI.cd > 0 ? '다음 판 ' + Math.ceil(UI.cd) : '다음 판', () => go(S.st), { z: 60, d: .6, pulse: !hot });
 }
 
 /* ── 짐: 해 질 녘 야영지. 검을 짚고 숨을 고르는 기사, 막힌 까닭, 다음 길을 가리키는 이정표 셋(돈 드는 것은 없다) ── */

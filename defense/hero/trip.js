@@ -26,14 +26,14 @@ function tpCatch() {
 }
 /* 다녀온 것을 한 번에 셈하고 바로 저장한다. 고르지 않은 몬스터는 S.tp.c 에 남아 다음에 켜도 그대로 있다(잃지도, 두 번 받지도 않는다) */
 function tpCount(m) {
-  const s = tpS(), g = Math.round(idleG(Math.min(480, m)) * (s.to === 0 ? 1.2 : 1)), it = [], P = Array.from({ length: (tpLand() + 1) * 4 }, (_, i) => i); let dust = 0, set = -1; S.gold += g; s.k++;
+  const s = tpS(), g = Math.round(idleG(Math.min(idleCap(), m)) * (s.to === 0 ? 1.2 : 1)), it = [], P = Array.from({ length: (tpLand() + 1) * 4 }, (_, i) => i); let dust = 0, set = -1; S.gold += g; s.k++;
   for (let n = m >= 60 ? s.to === 1 && m >= 240 ? 2 : 1 : 0; n > 0; n--) { const N = P.filter(i => !tpHas(i)), i = N.length && Math.random() < .8 ? pick(N) : pick(P), fr = !tpHas(i), l = i >> 2; s.g[i] = (s.g[i] || 0) + 1; if (fr) { if (tpSet(l)) { set = l; S.dia += 100; } } else dust += 12 + l * 4; it.push([i, fr]); }
   S.dust += dust; if (m >= 240 && s.n < 2 && !s.c.length) { s.n++; s.c = tpCatch(); } HIDT = 0; save(); return { m, g, it, dust, set };
 }
 /* 돌아왔을 때 한 곳에서: 처음 켰을 때(ui.js)와 다른 앱에서 돌아왔을 때 */
 function tpBack(m) { if (window.NSV) home();
   if (m < 5) { HIDT = 0; if (S.tp && S.tp.c.length && !UI.s) tpOpen({ m: 0, g: 0, it: [], dust: 0, set: -1 }); return; } const F = ownL().length;
-  if (m < 60 || S.best < 4 || !F) { const g = Math.round(idleG(m)); S.gold += g; HIDT = 0; save(); plog('r', [Math.round(m), 0, 0]); if (UI.s === 'pause') { UI.s = ''; G.pause = 0; } if (m >= 60) { UI.w = { m: Math.min(480, m), g }; return open('idle'); } return toast((F ? pick(['다녀왔어요!', '어서 와요!']) : '어서 와요!') + ' 금화 +' + fmt(g)); }
+  if (m < 60 || S.best < 4 || !F) { const g = Math.round(idleG(m)); S.gold += g; HIDT = 0; save(); plog('r', [Math.round(m), 0, 0]); if (UI.s === 'pause') { UI.s = ''; G.pause = 0; } if (m >= 60) { UI.w = { m: Math.min(idleCap(), m), g }; return open('idle'); } return toast((F ? pick(['다녀왔어요!', '어서 와요!']) : '어서 와요!') + ' 금화 +' + fmt(g)); }
   const w = tpCount(m); plog('r', [Math.round(m), w.it.length, tpS().c.length]); tpOpen(w);
 }
 function tpOpen(w) { const L = (S.tm || []).filter(owned), M = L.concat(ownL().filter(id => !L.includes(id))).slice(0, 3); G.pause = 1; UI.s = 'trip'; UI.t = 0; UI.tr = { ...w, f: M, big: w.m >= 1440, pk: -1, pt: 0, C: tpS().c.slice(), nw: tpNews(), sn: {} }; tpImg(); thImg(); }

@@ -48,7 +48,7 @@ function ldGive(k) {
 }
 /* 산 순간: 왕좌 앞에 군단이 선다 */
 function ldSheet() { const q = UI.ldG; if (!q) { UI.s = ''; return; } HIT = []; const k = q.k, fy = scene(), h = Math.min(380, H * .23); LGV = k; SNV = 3 + k; try { rays(W / 2 + 52, fy - h * .7, LDC[k], .16); at(W / 2 + 52, fy, pp(.1, .4), () => { x.translate(-W / 2 - 52, -fy); ldHall(fy, h); }); const L = (S.tm || []).concat(['slime', 'bat', 'gobl']).filter((v, i, a) => MB[v] && a.indexOf(v) === i).slice(0, 3); bigK(W / 2 + 52, fy + 60 - (1 - ease(cl(UI.t * 2))) * 200, h); L.forEach((id, i) => { const u = ease(cl((UI.t - .5 - i * .15) / .4)); ghost(id, [130, 330, 760][i], fy + [40, 130, 110][i] - Math.sin(u * Math.PI) * 90, HG[id] > 240 ? 230 : 170, -1, UI.t + i, u, 1, 3 + k); }); } finally { LGV = SNV = null; }
-  tb(LDN[k], W / 2, H * .15, 84, LDC[k]); tl('이제부터 군단이 다르게 보여요', W / 2, H * .15 + 74, 36, '#fff', 'center', 780); if (UI.t > 1) bt('k0', 'red', W / 2 - 220, H - 260, 440, 130, '좋아요!', () => { UI.s = ''; UI.ldG = null; snd('tap', .4); }, { z: 52, pulse: 1 }); }
+  tb(LDN[k], W / 2, H * .15, 84, LDC[k]); tl('이제부터 군단이 다르게 보여요', W / 2, H * .15 + 74, 36, '#fff', 'center', 780); if (UI.t > 1) bt('k0', 'red', W / 2 - 220, H - 260, 440, 130, UI.pyL ? '받은 것 보기' : '좋아요!', () => { const R = UI.pyL; UI.s = ''; UI.ldG = null; UI.pyL = 0; snd('tap', .4); if (R) gnBuy(R, LDN[k]); }, { z: 52, pulse: 1 }); }
 /* ── 상점: 꾸러미의 「지배자」 쪽 ── */
 /* 상품 그림 */
 function ldIcon(k, X, Y, s) { const i = +k[k.length - 1]; if (k.startsWith('lord')) { thDraw(4 + i, X, Y + s * .46, s * .76); return 1; } if (k.startsWith('lw')) { ldPic(i ? 0 : 1, X, Y, s * .92); return 1; } if (k.startsWith('lc')) { ldPic(3 + i, X, Y, s); return 1; } if (k.startsWith('lt')) { thDraw(4 + i, X, Y + s * .5, s * .74); return 1; } return 0; }

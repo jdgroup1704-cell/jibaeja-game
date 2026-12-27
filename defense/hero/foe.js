@@ -39,7 +39,7 @@ const BSK = {
 const bossKit = m => m.wkk && G.wq ? wkKit(m) : m.cap ? S.st > 4 && MS[m.id] ? lfKit(m.id) : CSK : BSK[m.id];
 /* 비율 피해. 막기를 올렸으면 줄어든다 */
 const BKD = { B: .8 };   /* 보스 판의 큰 기술 배수: 보스 판은 큰 기술이 다섯 번이라(다른 판은 한두 번) 한 방이 같으면 모두 합쳐 52%가 됐다(30판은 32%). 12-24 잼 */
-function hitP(pc, m, big) { const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1) * (g && !g.on ? tlGuard(m, big) : 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
+function hitP(pc, m, big) { if (bxOn(m)) { const c = m.cast && m.cast.s; hurt(0, m, 1, big || !c ? bxP('slam', m) : bxP(c[1], m, c[1] === 'volley' ? c[3] : 1)); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 240, c: '#ff4a3a', l: .3, m: .3 }); return; } const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1) * (g && !g.on ? tlGuard(m, big) : 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
 function cutSay(m) { FX.push({ k: 'txt', t: '끊었다!', X: m.X + m.kx, Y: m.Y - m.h - 10, c: '#8dff9e', l: .8, m: .8 }); G.cutN = (G.cutN || 0) + 1; snd('eq', .4, 1.4); }
 
 /* ── 36판: 멀리서 쏘는 적 ──
@@ -104,13 +104,13 @@ function castStart(m, s) {
   const [n, k, v, c] = s, hitK = k === 'slam' || k === 'volley' || k === 'pool', first = stg() && hitK && !S.bk1, w = k === 'sum' || k === 'shield' || k === 'rage' ? .9 : k === 'drain' ? .8 : first ? BK1 : 1.35; if (first) S.bk1 = 1;   /* 처음 보는 큰 기술은 예고가 길다: 보고 배우는 시간(2판의 대장) */ m.cast = { s, t: 0, L: w, go: 0, hp0: m.hp }; m.wait = Math.max(m.wait, w + 1); m.nm = 0; m.sq = 1; shPrep(m, w); m.jm = 0; FX.push({ k: 'gth', foe: 1, mo: m, l: w, m: w });
   G.bkN = (G.bkN || 0) + 1; (G.bkS = G.bkS || {})[n] = 1; if (!G.wq) G.bsay = { n, t: 0, L: w + 1.1, id: m.id }; snd('warn', .55, .75); G.shake = Math.max(G.shake, 10); FX.push({ k: 'mark', mo: m, l: w, m: w, big: 1 });
   if (k === 'slam' || k === 'volley' || k === 'pool') { FX.push({ k: 'warn', fol: 1, r: k === 'slam' ? 210 : 150, l: w, m: w, big: 1 }); G.grd = { t: 0, L: w, on: 0, pf: 0, m }; }
-  else if (k === 'drain') G.grd = null;
+  else if (k === 'drain') G.grd = null; if (bxOn(m)) bxCast(m, s);
 }
 function castEnd(m) {
   const c = m.cast, [n, k, v, cnt] = c.s, X = m.X + m.kx, Y = m.Y;
   if (k === 'slam') { shSlam(m); later(.12, () => { if (G.st !== 'fight') return; hitP(v, m, 1); G.shake = Math.max(G.shake, 30); boomAt(P.X, P.Y - 60, 150, '#ff5a3a'); G.grd = null; }); m.cast = null; }
   else if (k === 'volley') { c.go = 1; c.n = cnt; c.nt = 0; if (!shOk()) foeSkill(m); }
-  else if (k === 'pool') { G.pool = { t: 3.6, nt: .3, pc: v, m }; FX.push({ k: 'pool', fol: 1, id: m.id, r: 160, l: 3.6, m: 3.6 }); foeSkill(m, .24); G.grd = null; m.cast = null; }
+  else if (k === 'pool') { G.pool = { t: 3.6, nt: .3, pc: bxOn(m) ? bxP('pool', m) / fkR(S.st) : v, m }; FX.push({ k: 'pool', fol: 1, id: m.id, r: 160, l: 3.6, m: 3.6 }); foeSkill(m, .24); G.grd = null; m.cast = null; }
   else if (k === 'sum') { const p = pick(RG[RI(S.st)].pool), ys = [-180, 190, -90, 120]; for (let i = 0; i < v; i++) { const a = mob(p[i % p.length], 540 + i * 90, GY + ys[i % 4], { ox: 300 + i * 40 }); a.hp = a.max = a.show = Math.round(m.max * .022); a.dm = .6; MO.push(a); } snd('mon', .5, .6); shine('#ff7a5a', X, Y - m.h * .5, m.h, .5); m.cast = null; }
   else if (k === 'drain') { c.go = 1; c.n = 5; c.nt = 0; c.hp0 = m.hp; }
   else if (k === 'shield') { m.arm = v; m.armT = 7; FX.push({ k: 'aura', mo: m, c: '#7fd0ff', l: 7, m: 7 }); snd('eq', .6, .7); if (!m.wkk) toast('보스의 방패! 빼앗으면 깨져요'); m.cast = null; }
@@ -132,7 +132,7 @@ function foeTick(dt) {
   const pl = G.pool; if (pl) { pl.t -= dt; if ((pl.nt -= dt) <= 0) { pl.nt = .5; hurt(0, pl.m, 0, pl.pc * fkR(S.st)); } if (pl.t <= 0 || pl.m.hp <= 0) G.pool = null; }
   for (const m of MO) {
     if (m.hp <= 0 || !m.boss) continue; if (m.armT > 0 && (m.armT -= dt) <= 0) m.arm = 0;
-    G.bsT = (G.bsT || 0) + dt; if (m.cast) { castTick(m, dt); continue; } if (m.ox) continue; if (!m.cap && (m.bn || 0) < 3 && m.hp / m.max <= BTH[m.bn || 0]) { m.bn = (m.bn || 0) + 1; m.bq = 1; }   /* 체력 고비: 다음 사건은 꼭 보스의 큰 기술(사건 감독이 차례를 앞당긴다) */
+    G.bsT = (G.bsT || 0) + dt; bxTick(m, dt); if (m.cast) { castTick(m, dt); continue; } if (m.ox) continue; if (!m.cap && (m.bn || 0) < 3 && m.hp / m.max <= BTH[m.bn || 0]) { m.bn = (m.bn || 0) + 1; m.bq = 1; }   /* 체력 고비: 다음 사건은 꼭 보스의 큰 기술(사건 감독이 차례를 앞당긴다) */
   }
 }
 /* ── 31판 사건 감독: 한 번에 사건 하나. 빼앗을 수 있는 준비(S, 노란 검)와 못 빼앗는 기술(R: 잡몹의 붉은 예고, 보스의 큰 기술)이 번갈아 나오고, 사이에 EVG 초 쉰다 ──
@@ -154,7 +154,7 @@ function evTick(dt) {
   { const m = G.evK === 'S' && !(G.t < G.shG) && MO.find(m => m.sht && m.hp > 0 && m.sc <= 0 && !m.ox && !m.sig && !m.act && !m.cast && shD(m) > 150); if (m) { m.sc = rnd(...SHC); G.shG = G.t + rnd(...SHG) * (G.srv > 0 ? 1.3 : 1); m.stun = 0; G.fkL = 'o'; foeCast(m); G.evK = 'R'; return; } }   /* 구슬은 빼앗을 기회 바로 뒤의 차례(R)만 대신한다: 끼어들었더니 빼앗을 기회가 1분에 10.9에서 9.4번으로 줄었다(12-26, 챗GPT: 빼앗기를 먼저 두고 구슬을 늦출 것) */
   if (MO.some(m => m.hp > 0 && m.ch > 0)) { if ((G.sg -= dt) <= 0) { signal(); G.sg = .35; } return; }   /* 잇달아 오는 보스 공격은 쉬지 않고 이어진다 */
   if ((G.evG = (G.evG === undefined ? 1 : G.evG) - dt) > 0) return;
-  const R1 = G.evK === 'S' || MO.some(m => m.hp > 0 && m.bq), r = R1 ? evR() || evS() : evS() || evR();
+  const R1 = G.evK === 'S' || MO.some(m => m.hp > 0 && bxOn(m)) || MO.some(m => m.hp > 0 && m.bq), r = R1 ? evR() || evS() : evS() || evR();
   if (r !== 1) G.evG = .15;
 }
 /* 막기: 보스가 예고하는 동안 누른다. 끝에 가까울수록 좋다 */
@@ -191,4 +191,4 @@ function foeHud(T) {
 /* 내가 걸린 탈: 내 체력 막대 왼쪽 위에 보석 그림과 한 줄 */
 function ailHud(by) { const a = G.ail; if (!a || UI.p || UI.s) return; const X = 18, Y = by - 23, w = 300, al = Math.min(1, a.t * 5, (a.L - a.t) * 8); x.globalAlpha = al; G.ailR = [X, Y - 27, w, 54]; sl('pill', X, Y - 27, w, 54); ic('gem' + a.k, X + 36, Y, 46); tb(AILS[a.k], X + 66, Y - 7, 30, FC[a.k], 'left', w - 88); bar(X + 66, Y + 14, w - 92, 7, a.t / a.L, a.t / a.L, FC[a.k], FD[a.k]); x.globalAlpha = 1;   /* 32판: 목표 줄(by - 150 ~ by - 52) 밑으로 내리고 조금 낮춤. 전에는 by - 66 부터라 목표 줄의 아래 14를 덮었다(탈에 걸린 장면을 찍어 보고 찾음) */
   /* 내가 당한 순간: 우리 편이 적에게 건 반응 글씨(색 글씨에 남색 테)와 헷갈리지 않게 흰 글씨에 붉은 테로 기사 발밑에 크게(반응 글씨는 머리 위라 서로 안 겹침) */
-  const e = a.L - a.t - (shOk() ? .34 : 0); if (a.sy && e > 0 && e < .9) { x.globalAlpha = Math.min(1, e * 9, (.9 - e) * 5); at(cl(sX(P.X), 230, W - 230), BY + (P.Y + 64) * BS - 30 * ease(Math.min(1, e * 1.6)), 1 + .9 * Math.max(0, 1 - e * 7), () => tb(AILN[a.k], 0, 0, 58, '#fff', 'center', 440, '#b0121e')); x.globalAlpha = 1; } }
+  const e = a.L - a.t - (shOk() ? .34 : 0); if (a.sy && e > 0 && e < .9 && !(CMO && (S.aiN = S.aiN || [0, 0, 0])[a.k] > 3)) { if (CMO && !a.cn) { a.cn = 1; S.aiN[a.k]++; } x.globalAlpha = Math.min(1, e * 9, (.9 - e) * 5); at(cl(sX(P.X), 230, W - 230), BY + (P.Y + 64) * BS - 30 * ease(Math.min(1, e * 1.6)), 1 + .9 * Math.max(0, 1 - e * 7), () => tb(AILN[a.k], 0, 0, 58, '#fff', 'center', 440, '#b0121e')); x.globalAlpha = 1; } }

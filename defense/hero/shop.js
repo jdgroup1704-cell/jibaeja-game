@@ -1,12 +1,12 @@
 'use strict';
 /* ── 상점(28판): 뽑기 / 오늘 / 꾸러미 / 다이아 / 꾸미기 ──
    훈장과 순위는 팔지 않는다. 진짜 결제는 SHOP.pay 가 이어질 때까지 꺼져 있고, 다이아와 금화로 사는 것만 실제로 사진다 */
-const SHT = [[0, '뽑기'], [4, '오늘'], [5, '패스'], [1, '꾸러미'], [2, '다이아'], [3, '꾸미기']], shopPay = (t, k) => { snd('tap', .3); SHOP.pay ? SHOP.pay(t, k) : toast('시험판이라 아직 살 수 없어요'); };
+const SHT = [[0, '뽑기'], [4, '오늘'], [5, '패스'], [1, '꾸러미'], [2, '다이아'], [3, '꾸미기']], shopPay = (t, k) => payAsk(t, k);
 
 /* ── 망토 색 ── 파란 천만 뽑은 회색 층(art/c_이름.webp)에 색을 곱해 기사 위에 덧그린다. 힘은 하나도 붙지 않는다.
    [이름, 색, 얻는 길] 얻는 길이 숫자면 다이아 값, 배열이면 [짧은 글, 긴 글, 조건] */
 const CPD = [['파랑', 0, 0], ['하늘', '#3fc0ff', 500], ['풀빛', '#34c46e', 500], ['분홍', '#ff80be', 800], ['보라', '#9654f0', 800],
-['진홍', '#e83048', ['3-10', '3-10 을 깨면 받아요', () => S.best > 30]], ['하양', '#ecf2ff', ['친구 12', '친구 열둘을 모으면 받아요', () => MN.filter(id => S.dex[id]).length >= 12]], ['밤빛', '#565c86', ['탑 20층', '탑 20층에 오르면 받아요', () => (S.tw || 0) >= 20]], ['황금 도둑', '#ffc020', ['이벤트', '이벤트 교환에서 받아요', () => 0]]];
+['진홍', '#e83048', ['3-10', '3-10 을 깨면 받아요', () => S.best > 30]], ['하양', '#ecf2ff', ['친구 12', '친구 열둘을 모으면 받아요', () => MN.filter(id => S.dex[id]).length >= 12]], ['밤빛', '#565c86', ['탑 20층', '탑 20층에 오르면 받아요', () => (S.tw || 0) >= 20]], ['황금 도둑', '#ffc020', ['이벤트', '이벤트 교환에서 받아요', () => 0]], ['새벽빛', '#ff8f7a', ['여정', '시즌 패스로 여정을 끝까지 가면 받아요', () => 0]]];
 let CPL = {}, CPB = null, CPQ = 0, CPC = new Map(), CPA = 0, CTH = {};
 function capeImg(s) { let q = CPL[s]; if (!q) { q = CPL[s] = new Image(); q.src = 'art/' + (s[1] === '_' ? '' : 'c_') + s + '.webp' + VER; } if (q.hf) return q.hf; if (!(q.complete && q.naturalWidth)) return null; if (s === 'big' || s === 'k_big' || s === 'h_big') return q;   /* 싸움에서 쓰는 층은 절반 크기로 담는다: 화면에 그려지는 크기보다 여전히 촘촘하고, 기억 공간은 40MB에서 10MB로 준다(36판) */ q.hf = mk(q.naturalWidth >> 1, q.naturalHeight >> 1, g => { g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, q.naturalWidth >> 1, q.naturalHeight >> 1); }); q.src = ''; return q.hf; }
 function capeLoad(all) { if (!CPB && !CPQ) { CPQ = 1; fetch('art/c.json' + VER).then(r => r.json()).then(j => { CPB = j; CPC.clear(); CPA = 0; }).catch(() => { CPQ = 0; }); } ['big', ...(all || S.cape ? ['idle', 'run', 'slash'] : [])].forEach(capeImg); }
@@ -22,7 +22,7 @@ function capeTh(i) { if (CTH[i]) return CTH[i]; if (i && !capeImg('big')) return
 /* 조건을 채운 망토는 저절로 열린다 */
 function capeScan() { let n = 0; CPD.forEach((c, i) => { if (!S.cps[i] && Array.isArray(c[2]) && c[2][2]()) { S.cps[i] = 1; S.cpN = i; n++; } }); if (n) { calc(); save(); toast('새 망토를 얻었어요. 상점 꾸미기에서 입어 봐요'); } return n; }
 function capeGet(i) {
-  const c = CPD[i]; if (S.cape === i) return snd('tap', .3); if (!S.cps[i]) { if (Array.isArray(c[2])) return snd('no', .3), toast(c[2][1]); if (S.dia < c[2]) return snd('no', .3), toast('다이아가 ' + (c[2] - S.dia) + '개 모자라요'); S.dia -= c[2]; S.cps[i] = 1; UI.flash = .6; snd('win', .5); calc(); toast(c[0] + ' 망토를 얻었어요. ' + lookTx()); } else snd('up', .5, 1.1);
+  const c = CPD[i]; if (S.cape === i) return snd('tap', .3); if (!S.cps[i]) { if (Array.isArray(c[2])) return snd('no', .3), toast(c[2][1]); if (S.dia < c[2]) return snd('no', .3), toast('다이아가 ' + (c[2] - S.dia) + '개 모자라요'); S.dia -= c[2]; S.cps[i] = 1; calc(); capeLoad(1); gnCape(i, S.cape); } else snd('up', .5, 1.1);
   S.cape = i; capeLoad(1); save();
 }
 /* ── 보유 효과(30판 · 12-24 17:17 「아바타 사면 뭐가 쎄지고 이런거」) ── 끼지 않아도 가지고만 있으면 붙는다. 예쁜 것과 센 것 사이에서 고르지 않게.
@@ -35,7 +35,7 @@ function lookSum() { const v = lookOff() ? 0 : lookV(); return { a: v, h: v, s: 
 const lookTx = () => '꾸미기 ' + lookN() + '개: 공격과 체력 +' + lookV() + '%';
 /* ── 칼빛 ── 기본은 전직한 기사단 색을 따른다 */
 const LOOK = ['기본', '파랑', '빨강', '노랑', '황금 도둑'], LC = ['#fff', '#4fc3ff', '#ff6a4a', '#ffd93b', '#ffc93a'], LKP = 1000;
-function lookGet(i) { if (S.look === i) return snd('tap', .3); if (!S.lks[i] && i === 4) return snd('no', .3), toast('대도둑 주간의 이벤트 패스 끝에서 받아요'); if (!S.lks[i]) { if (S.dia < LKP) return snd('no', .3), toast('다이아가 ' + (LKP - S.dia) + '개 모자라요'); S.dia -= LKP; S.lks[i] = 1; UI.flash = .6; snd('win', .5); calc(); toast(LOOK[i] + ' 칼빛을 얻었어요. ' + lookTx()); } else snd('up', .5, 1.1); S.look = i; save(); }
+function lookGet(i) { if (S.look === i) return snd('tap', .3); if (!S.lks[i] && i === 4) return snd('no', .3), toast('대도둑 주간의 이벤트 패스 끝에서 받아요'); if (!S.lks[i]) { if (S.dia < LKP) return snd('no', .3), toast('다이아가 ' + (LKP - S.dia) + '개 모자라요'); S.dia -= LKP; S.lks[i] = 1; calc(); gnBlade(i); } else snd('up', .5, 1.1); S.look = i; save(); }
 
 /* ── 오늘의 상품 ── 첫 칸은 언제나 공짜, 나머지 다섯은 날마다 바뀐다.
    값의 잣대: 금화 한 시간 = 다이아 15(빠른 방치 두 시간이 30), 던전 재화 한 판치 = 다이아 동굴 한 판치(같은 열쇠 한 개 값), 장비 상자 = 뽑기 한 번(30)
@@ -65,7 +65,9 @@ function dsBuy(i) {
   if (cu === 1 && S.gold < c) return snd('no', .3), toast('금화가 모자라요'); if (!cu && S.dia < c) return snd('no', .3), toast('다이아가 ' + (c - S.dia) + '개 모자라요');
   if (cu === 1) S.gold -= c; else if (!cu) S.dia -= c; q.b[i] = 1; dsGive(k, n); save();
 }
-function dsRef() { const q = dsD(); if (q.r >= DSM) return snd('no', .3), toast('오늘은 다 바꿨어요'); if (S.dia < DSR) return snd('no', .3), toast('다이아가 모자라요'); S.dia -= DSR; q.r++; const f = q.it[0], b0 = q.b[0]; q.it = dsRoll(q.r); q.it[0] = f; q.b = [b0]; save(); snd('open', .5); UI.t = 0; }
+/* 광고 없애기를 산 손님은 하루 한 번 공짜로 바꾼다 */
+const dsRC = () => payNa() && !dsD().r ? 0 : DSR;
+function dsRef() { const q = dsD(); if (q.r >= DSM) return snd('no', .3), toast('오늘은 다 바꿨어요'); const DSR = dsRC(); if (S.dia < DSR) return snd('no', .3), toast('다이아가 모자라요'); S.dia -= DSR; q.r++; const f = q.it[0], b0 = q.b[0]; q.it = dsRoll(q.r); q.it[0] = f; q.b = [b0]; save(); snd('open', .5); UI.t = 0; }
 
 /* ── 꾸러미(진짜 돈) ── 값의 잣대는 다이아 150개 1,500원(한 개 10원), 금화 한 시간은 다이아 15개. 띠의 「몇 배」는 그 잣대로 셈한 값이다
    [그림, 이름, 한 줄, 값, 쪽, 띠, 담긴 것, 조건] */
@@ -127,9 +129,9 @@ const DM2 = 2;   // 처음 살 때 두 배는 아래 두 단(1,500원과 5,900�
 /* 꾸러미에 든 것을 보여 주는 창. 값 단추는 여기에만 있다 */
 function shopSheets() {
   if (UI.s !== 'pk') return; const p = PKG[UI.pk] || PKX[UI.pk - 100], L = p[6], rh = L.length > 4 ? 80 : 96;
-  const lo = p[4] === 7, my = p[1] === '지역 돌파 특급' || lo && !ldPaid(), gx = p[4] === 6 || my ? 330 : 0, gn = my ? 3 : p[1] === '용사의 큰 상자' ? 2 : 1; sheet(p[1], 560 + gx + L.length * rh, (X, Y, w) => {
+  const lo = p[4] === 7, my = p[1] === '지역 돌파 특급' || lo && !ldPaid(), gx = p[4] === 6 || my ? 330 : 0, gn = my ? 3 : p[1] === '용사의 큰 상자' ? 2 : 1; sheet(p[1], 560 + gx + (UI.pk === 0 ? 110 : 0) + L.length * rh, (X, Y, w) => {
     const iy = Y + 78; x.globalCompositeOperation = 'lighter'; x.globalAlpha = .8; x.drawImage(glow('#ffc65a'), W / 2 - 170, iy - 170, 340, 340); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; pkIc(p[0], W / 2, iy + Math.sin(UI.t * 2) * 5, 190); tl(p[2], W / 2, Y + 196, 30, '#dbe8ff', 'center', w - 80);
     L.forEach(([i, t], k) => { const y = Y + 232 + k * rh, q = typeof i === 'string' && i.length > 3 && i !== 'gold' && i !== 'gift'; sl('row', X + 30, y, w - 60, rh - 8); pkIc(i, X + (q ? 112 : 92), y + rh / 2 - 4, i === 'cape' ? 76 : rh * .66); tb(t, X + (q ? 196 : 150), y + rh / 2 - 3, 32, '#fff', 'left', w - (q ? 280 : 230)); });
-    if (gx) bigPick(X, Y + 240 + L.length * rh, w, p[0] === 'gx5' ? 'gx5' : 'gx6', gn); tl(p[7], W / 2, Y + 252 + gx + L.length * rh, 27, SKY, 'center', w - 80);
-  }, [[lo ? won(ldPrice(+p[0][4])) : p[3], 'yel', () => shopPay(1, UI.pk), 1], ['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]);
+    if (UI.pk === 0) [1, 2, 3].forEach(i => { const cx_ = X + w * .5 + (i - 2) * 210, y_ = Y + 292 + L.length * rh, on = (UI.bl || 1) === i; bt('bl' + i, on ? 'red' : 'blue', cx_ - 98, y_, 196, 84, LOOK[i], () => { UI.bl = i; snd('swing', .5, 1 + i * .1); }, { z: 38 }); }); if (gx) bigPick(X, Y + 240 + L.length * rh, w, p[0] === 'gx5' ? 'gx5' : 'gx6', gn); tl(passTx(payP(1, UI.pk).ky) || p[7], W / 2, Y + 252 + gx + L.length * rh, 27, SKY, 'center', w - 80);
+  }, [(q => q ? [q.length > 9 ? q.includes('일 남음') ? q.split('. ')[1] : '오늘은 닫혔어요' : q, 'gray', () => { snd('no', .3); toast(q); }] : [lo ? won(ldPrice(+p[0][4])) : p[3], 'yel', () => shopPay(1, UI.pk), 1])(payP(1, UI.pk).can()), ['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]);
 }

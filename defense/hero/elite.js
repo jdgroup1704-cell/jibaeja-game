@@ -1,0 +1,23 @@
+'use strict';
+/* ── 53판: 정예의 힘을 빼앗아 되갚기 ──
+   진 싸움의 33%가 정예 때문이었다(49판에 잼). 그런데 정예를 빼앗아도 방패만 깨지고 끝이라, 다른 적처럼 돌아서지도 않아 가장 센 적에게서 가장 덜 얻었다.
+   이제 정예의 빛나는 순간을 빼앗으면 그 정예는 그 힘을 잃고, 그 힘을 기사가 잠깐 쓴다. 단단한 → 방패, 재빠른 → 빠른 칼, 터지는 → 적 한가운데로 던짐, 나뉘는 → 분신.
+   직접 누르면 더 길다. 견주기 스위치 ELO = 0 */
+let ELO = 0; const ELD = { hard: ['단단한 힘', '#a8d8ff', 9], fast: ['재빠른 힘', '#ffe14a', 7], boom: ['터지는 힘', '#ffb070', 1.2], split: ['나뉘는 힘', '#dcb0ff', 8] }, ELK = { sh: .2, sp: .4, bm: .16, bb: .025, cl: .5 };
+function elTake(m, au) {
+  if (!ELO || !m.el || !m.tr || !stg()) return; const k = m.tr, D = ELD[k], q = au ? .7 : 1; m.tr = ''; m.trs = k; G.eg = { k, t: D[2] * q, L: D[2] * q, X: m.X + m.kx, Y: m.Y - m.h * .6, u: 0 }; G.egN = (G.egN || 0) + 1;
+  later(.42, () => { if (!G.eg || G.eg.k !== k) return; say(D[0] + '을 빼앗았다!', 1.1, D[1]); snd('up', .6, .9); buzz(40); if (k === 'hard') { P.sh = Math.max(P.sh || 0, Math.round(C.hp * ELK.sh * q)); } if (k === 'boom') elBomb(q); });
+}
+/* 터지는 힘: 덩이 셋이 날아가 적 셋에게. 적이 모자라면 같은 적에게 */
+function elBomb(q) { for (let i = 0; i < 3; i++) later(.14 * i, () => { const L = alive().filter(o => Math.abs(o.ox) < 60); if (!L.length || G.st !== 'fight') return; const T = L[i % L.length], X0 = P.X + 40, Y0 = P.Y - 150; FX.push({ k: 'elb', X0, Y0, X: T.X + T.kx, Y: T.Y - 40, l: .38, m: .38 }); later(.38, () => { const X = T.X + T.kx, Y = T.Y; cel('fire', X, Y + 14, 330, { l: .5 }); G.shake = Math.max(G.shake, 18); snd('boom', .5, 1.2); alive().filter(o => Math.hypot(o.X + o.kx - X, o.Y - Y) < 220).forEach(o => dmg(o, o.max * (o.boss ? ELK.bb : ELK.bm) * q, 1, 0, 1)); }); }); }
+const elSp = () => ELO && G.eg && G.eg.k === 'fast' ? 1 + ELK.sp : 1;
+/* 분신: 기사가 칠 때 뒤의 분신도 다른 적을 친다 */
+function elStrike(v, T) { if (!ELO || !G.eg || G.eg.k !== 'split') return; const L = alive().filter(o => o !== T); const o = L[Math.random() * L.length | 0] || (T.hp > 0 ? T : 0); if (o) later(.09, () => { if (o.hp > 0) dmg(o, v * ELK.cl, 0, 1); }); }
+function elT(dt) { const e = G.eg; if (!e) return; if (G.st !== 'fight') { if (G.st === 'win' || G.st === 'lose' || G.st === 'home') G.eg = 0; return; } e.u += dt; e.t -= dt; if (e.k === 'hard' && e.u > .6 && !(P.sh > 0)) e.t = 0; if (e.t <= 0) { if (e.k === 'hard') P.sh = 0; G.eg = 0; } }
+const elPl = (P_, c, w = 9) => { x.beginPath(); P_.forEach(([a, b]) => x.lineTo(a, b)); x.closePath(); x.lineWidth = w; x.strokeStyle = NAVY; x.lineJoin = 'round'; x.stroke(); x.fillStyle = c; x.fill(); };
+/* 뒤에: 분신과 빠른 그림자. 앞에: 방패 */
+function elBack() { const e = G.eg; if (!e || e.u < .42) return; const a = Math.min(1, (e.u - .42) * 5, e.t * 3); if (e.k === 'split') { x.save(); x.translate(P.X - 128 * (P.dir || 1), P.Y + 26 + P.jy); if (P.dir < 0) x.scale(-1, 1); x.globalAlpha = .82 * a; knS2(P.an || 'idle', P.f, '#b98cff'); x.restore(); x.globalAlpha = 1; } if (e.k === 'fast') for (let i = 3; i; i--) { x.save(); x.translate(P.X - i * 30 * (P.dir || 1), P.Y + P.jy); if (P.dir < 0) x.scale(-1, 1); knS2(P.an || 'idle', Math.max(0, P.f - i), '#ffd21a', (.5 - i * .12) * a); x.restore(); x.globalAlpha = 1; } }
+function elFront() { const e = G.eg; if (!e) return; if (e.u < .42) { const u = ease(e.u / .42), X = e.X + (P.X - e.X) * u, Y = e.Y + (P.Y - 110 - e.Y) * u - Math.sin(u * Math.PI) * 90; for (let i = 0; i < 5; i++) { const q = Math.max(0, u - i * .06), x_ = e.X + (P.X - e.X) * q, y_ = e.Y + (P.Y - 110 - e.Y) * q - Math.sin(q * Math.PI) * 90; x.fillStyle = i ? ELD[e.k][1] : NAVY; } x.fillStyle = NAVY; x.beginPath(); x.arc(X, Y, 34, 0, 7); x.fill(); x.fillStyle = ELD[e.k][1]; x.beginPath(); x.arc(X, Y, 26, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(X - 7, Y - 7, 9, 0, 7); x.fill(); return; }
+  if (e.k === 'hard' && P.sh > 0) { const d = P.dir || 1, z = Math.min(1, (e.u - .42) * 6), h = P.hurt > 0 ? 8 : 0; x.save(); x.translate(P.X + (92 - h) * d, P.Y - 92); x.scale(z * d, z); elPl([[-42, -78], [0, -92], [42, -78], [44, 8], [26, 52], [0, 76], [-26, 52], [-44, 8]], '#7fc4f5', 12); elPl([[-24, -58], [0, -68], [24, -58], [25, 4], [0, 46], [-25, 4]], '#d9f0ff', 1); elPl([[-6, -40], [6, -40], [6, -14], [22, -14], [22, -2], [6, -2], [6, 26], [-6, 26], [-6, -2], [-22, -2], [-22, -14], [-6, -14]], '#4f93dd', 1); x.restore(); } }
+/* 한 색으로 칠한 기사(분신과 그림자): 모습마다 자세마다 다시 칠하지 않게 한 색 그림을 한 번만 만든다 */
+let ELI = {}; const elI = (s, c) => ELI[s + c] || (ELI[s + c] = mk(IM[s].width, IM[s].height, g => { g.drawImage(IM[s], 0, 0); g.globalCompositeOperation = 'color'; g.fillStyle = c; g.fillRect(0, 0, 9999, 9999); g.globalCompositeOperation = 'destination-in'; g.drawImage(IM[s], 0, 0); })), knS2 = (s, f, c, a = 0) => kn(s, f, elI(s, c), a || x.globalAlpha);
