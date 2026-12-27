@@ -76,14 +76,7 @@ function growHud() {
 
 /* ── 창들 ── */
 function growSheets() {
-  if (UI.s === 'tips') {
-    const L = tipL().slice(0, 4), st = S.fm ? S.best : CUR(), ok = achOk();
-    sheet('세지는 길', 430 + L.length * 124, (X, Y, w) => {
-      const row = (i, ic_, t, d, bl, f, k) => { const y = Y + i * 124; sl('row', X + 24, y, w - 48, 114); ic(ic_, X + 84, y + 57, 84); tb(t, X + 146, y + 38, 34, '#fff', 'left', w - 370); tl(d, X + 146, y + 80, 26, SKY, 'left', w - 370); bt('tp' + k, 'red', X + w - 196, y + 20, 156, 76, bl, f, { z: 32 }); };
-      row(0, 'k' + kd(st), SN_(st) + ' ' + KDN[kd(st)][0] + ' 공략', KTIP[kd(st)], '보기', () => { snd('tap', .3); UI.gs = st; open('guide'); }, 9);
-      L.forEach(([i, t, d, f], k) => row(k + 1, i, t, d, '가기', () => { snd('tap', .4); f(); }, k));
-    }, [['업적', ok ? 'red' : 'blue', () => { snd('tap', .3); open('ach'); }, ok], ['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]);
-  }
+  if (UI.s === 'tips') scTips(Math.max(18, H * .012));
   if (UI.s === 'guide') {
     const st = UI.gs || CUR(), k = kd(st), R = RG[RI(st)], E = [...new Set((isB(st) ? [bossOf(st)] : []).concat(R.pool[0], R.pool[1], R.pool[2]))].slice(0, 6), T = gdTeam(st), K = gdSkills(st);
     sheet(SN_(st) + ' 공략', 1010, (X, Y, w) => {

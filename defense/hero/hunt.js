@@ -85,7 +85,8 @@ function showWin(st, first, it, o, up, jn, dp) {
   if (!HUM) jn = -1;   /* 31판: 사람 동료는 싸움에 서지 않으니 「새 동료!」 큰 창을 띄우지 않는다(12-25 눈 검수: 첫 판을 이기면 싸움에 없는 「번개 궁수」 카드가 떴다). 동료는 조용히 얻어 마을에 선다 */
   let re = '';
   if (S.lz && S.lz[0] === st) { const [, hp, wv] = S.lz; S.lz = null; re = (hp >= 0 ? '아까 남은 대장 체력 ' + hp + '%' : '아까 ' + wv + '번째 파도에서 짐') + ' → 이번엔 승리!'; if (!(jn >= 0 || first && kd(st) === 'W')) toast(re); }   /* 이김 창이 뜨는 판은 알림이 「승리!」 글씨를 덮으니(12-25 사진으로 찾음) 창 안의 전투력 줄 자리에 먼저 보인다(menu.js scWin) */
-  UI.w = { st, first, it, o, up, jn, dp, re, x2: 0 };   if (jn >= 0 || first && kd(st) === 'W') { UI.cd = 6; snd(jn >= 0 ? 'join' : 'open', .5); UI.p = ''; return open('win'); }
+  /* 48판: 창(뽑기 결과, 쉬는 금화, 기사 정보)을 열어 둔 동안 뒤에서 이기면 그 창의 내용을 덮어써서 게임이 멈췄다(47판까지. 관문을 만들다 찾음). 열린 창이 있으면 큰 창 없이 작은 알림으로 넘어간다 */
+  if (!UI.s && (jn >= 0 || first && kd(st) === 'W')) { UI.w = { st, first, it, o, up, jn, dp, re, x2: 0 }; UI.cd = 6; snd(jn >= 0 ? 'join' : 'open', .5); UI.p = ''; return open('win'); }
   G.dr = { t: 2.2, g: G.earn, it, up, dia: G.dia, dp }; if (first && !S.fm) S.st = S.best; else if (S.fm) { if (C.pw > (S.fw || 0) * 1.12 && !S.nofw) { S.fm = 0; toast('더 강해졌어요. 다시 도전해요!'); } } G.hz = .5;
 }
 /* 지면 한 판 앞에서 금화를 모으며 저절로 다시 도전한다 */

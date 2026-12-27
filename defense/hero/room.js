@@ -7,11 +7,17 @@ const RMS = { up: 'forge', gear: 'arm', ally: 'yard', relic: 'case', dex: 'nest'
 const RMC = { forge: '#f3d9b0', arm: '#d9dae0', nest: '#9bd6ff', glass: '#fff6e4', mart: '#a6e6ff', vault: '#fff3dc', flag: '#98d6ff', road: '#6cc8ff', cart: '#9fdcff', robe: '#fffdf8', cape: '#ffc48c', case: '#cdf1e0', yard: '#62c6ff' };
 const RMQ = {}, rmImg = n => { if (IM['rm_' + n]) return IM['rm_' + n]; if (!RMQ[n]) { RMQ[n] = 1; load('rm_' + n, `art/rm_${n}.webp`).catch(() => { RMQ[n] = 0; }); } return null; };
 { const t = setInterval(() => { if (!ready) return; const n = Object.keys(RMC).find(k => !RMQ[k]); n ? rmImg(n) : clearInterval(t); }, 350); }   // 첫 화면이 뜬 뒤 하나씩 미리 받는다
+/* 그림 맨 위의 색 하나: 긴 화면의 남는 하늘과 벽을 결 없이 채운다 */
+const RMV = {}, rmTop = (n, im) => RMV[n] || (RMV[n] = mk(1, 1, g => g.drawImage(im, 100, 2, 800, 8, 0, 0, 1, 1)));
+/* 긴 화면에서 위의 남는 자리를 아래로 나눠 주는 몫(그림 이름마다). 없으면 바닥에 붙인다 */
+const RML = {};
+/* 아래 간판이 앉을 자리를 비우려고 그림을 들어 올리는 높이(그림 이름마다) */
+const RMB = {};
 /* 방을 깔고 그림 자리를 화면 자리로 바꾸는 자를 준다. top: 그림의 첫 물건 높이, need: 화면에서 그 물건이 내려와야 할 높이 */
-function room(key, top = 0, need = 0, span = 0) {   // span: 물건들이 놓인 너비. 긴 화면에서 옆이 잘리지 않게 그 너비가 다 들어올 만큼만 키우고, 남는 높이는 위의 하늘(벽)로 채운다
-  const n = RMS[key], N = H - 196, km = span ? (W - 20) / span : 9, F = N + 14; if (window.__REC) __REC.push(['room', key, n]);
-  let k = Math.min(km, F / 1536); if (top && top * k + F - 1536 * k < need) k = Math.min(km, (F - need) / (1536 - top)); k = Math.max(.66, k); const dy = F - 1536 * k + (top ? 0 : need), ox = (W - 1024 * k) / 2, im = rmImg(n);
-  x.fillStyle = RMC[n]; x.fillRect(0, 0, W, H); if (im) { if (dy > 0) x.drawImage(im, 0, 2, 1024, 3, ox, 0, 1024 * k, dy + 1); x.drawImage(im, ox, dy, 1024 * k, 1536 * k); const yb = dy + 1536 * k; if (yb < H) x.drawImage(im, 0, 1530, 1024, 4, ox, yb - 1, 1024 * k, H - yb + 2); if (ox > 0) { x.drawImage(im, 1, 0, 2, 1536, 0, dy, ox + 1, 1536 * k); x.drawImage(im, 1021, 0, 2, 1536, W - ox - 1, dy, ox + 1, 1536 * k); if (yb < H) { x.drawImage(im, 1, 1530, 2, 4, 0, yb - 1, ox + 1, H - yb + 2); x.drawImage(im, 1021, 1530, 2, 4, W - ox - 1, yb - 1, ox + 1, H - yb + 2); } if (dy > 0) { x.drawImage(im, 1, 2, 2, 2, 0, 0, ox + 1, dy + 1); x.drawImage(im, 1021, 2, 2, 2, W - ox - 1, 0, ox + 1, dy + 1); } } }   // 납작한 화면(태블릿)에서는 방이 화면보다 좁아지니 양옆을 벽 색으로 잇는다
+function room(key, top = 0, need = 0, span = 0, full = 0) {   // span: 물건들이 놓인 너비. 긴 화면에서 옆이 잘리지 않게 그 너비가 다 들어올 만큼만 키우고, 남는 높이는 위의 하늘(벽)로 채운다
+  const n = RMS[key], N = full ? H : H - 196, km = span ? (W - 20) / span : 9, F = N + 14 - (RMB[n] || 0); if (window.__REC) __REC.push(['room', key, n]);
+  let k = Math.min(km, F / 1536); if (top && top * k + F - 1536 * k < need) k = Math.min(km, (F - need) / (1536 - top)); k = Math.max(.66, k); let dy = F - 1536 * k + (top ? 0 : need); if (top && RML[n]) dy -= Math.max(0, top * k + dy - need) * RML[n]; const ox = (W - 1024 * k) / 2, im = rmImg(n);
+  x.fillStyle = RMC[n]; x.fillRect(0, 0, W, H); if (im) { if (dy > 0) x.drawImage(rmTop(n, im), 0, 0, 1, 1, 0, 0, W, dy + 1); x.drawImage(im, ox, dy, 1024 * k, 1536 * k); const yb = dy + 1536 * k; if (yb < H) { const c = Math.min(500, (H - yb) / k + 2); x.save(); x.translate(0, yb); x.scale(1, -1); x.drawImage(im, 0, 1536 - c, 1024, c, ox, -c * k, 1024 * k, c * k + 1); x.restore(); } if (ox > 0) { const q = Math.min(1024, ox / k + 1); for (const [X0, sx] of [[ox + 1, 0], [W + (ox - (W - 1024 * k - ox)), 1024 - q]]) { x.save(); x.translate(sx ? W : X0, 0); x.scale(-1, 1); x.drawImage(im, sx, 0, q, 1536, sx ? 0 : 0, dy, q * k, 1536 * k); if (yb < H) x.drawImage(im, sx, 1532, q, 3, 0, yb - 1, q * k, H - yb + 2); x.restore(); } } }   // 납작한 화면(태블릿)에서는 방이 화면보다 좁아지니 양옆을 벽 색으로 잇는다
   return { X: v => ox + v * k, Y: v => dy + v * k, k, N };
 }
 /* 매달린 쇠 간판 한 줄. L: [열쇠, 이름, 새 소식]. 고른 것은 붉은 천을 덮은 간판 */
@@ -118,7 +124,7 @@ function scSkill(T) {
 /* ── 상점: 방 열한 곳. 위의 간판은 가게 여섯, 아래 간판은 그 가게의 안쪽 방 ── */
 function scShop(T) {
   if (UI.sh === undefined) UI.sh = S.gf !== TD() ? 0 : dsD().b[0] ? 0 : 4; const tab = UI.sh; capeScan(); const Y0 = T + 330;
-  if (tab === 0) scPull(Y0); else if (tab === 4) scToday(Y0); else if (tab === 5) (UI.pp ? scGrow : scPass)(Y0); else if (tab === 2) scDia(Y0); else if (tab === 1) { const g = UI.pg === undefined ? 2 : UI.pg; g === 4 ? (scene(.5), window.__REC && __REC.push(['room', 'shop.lord', 'throne']), scLord(Y0 + 8, H - 196 - 100)) : g === 2 ? scRoad(Y0) : scCart(Y0, g); } else if (!UI.lk) scSkin(Y0); else { SNV = -1; try { scLook(Y0); } finally { SNV = null; } }
+  if (tab === 0) scPull(Y0); else if (tab === 4) scToday(Y0); else if (tab === 5) (UI.pp ? scGrow : scPass)(Y0); else if (tab === 2) scDia(Y0); else if (tab === 1) { const g = UI.pg === undefined ? 2 : UI.pg; g === 4 ? scLord(Y0) : g === 2 ? scRoad(Y0) : scCart(Y0, g); } else if (!UI.lk) scSkin(Y0); else { SNV = -1; try { scLook(Y0); } finally { SNV = null; } }
   head('상점', T); signs('sh', SHT.map(([k, n]) => [k, n, k === 4 && !dsD().b[0] || k === 3 && S.cpN > 0 || !k && S.gf !== TD() || k === 5 && gpDot() || k === 1 && rdDot()]), tab, T + 240, k => { UI.sh = k; });
 }
 const SUB_ = (pre, L, on, f, o = {}) => signs(pre, L, on, H - 196 - 92, f, { h: 80, low: 1, z: 31, ...o });
