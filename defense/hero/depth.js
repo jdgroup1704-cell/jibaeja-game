@@ -13,7 +13,7 @@ const dkD = () => S.dk && S.dk.d === TD() ? S.dk : (S.dk = { d: TD() }), dKey = 
 const dRw = (k, lv) => { const q = 1 + rl(6), v = foe(dSt(lv)).g; return Math.round(q * (k === 'gold' ? 240 * IDG * v : k === 'dust' ? 14 + 7 * lv : k === 'dia' ? Math.min(120, 24 + 4 * lv) : 12 + 5 * lv)); };
 const tRw = f => f % 10 === 0 ? { dia: 50, shard: 10 + f } : f % 5 === 0 ? { shard: 8 + f / 2 | 0, cert: 8 + f / 2 | 0 } : { dia: 8 };
 const giveD = (k, n) => { if (k === 'gold') S.gold += n; else if (k === 'dust') S.dust += n; else if (k === 'dia') S.dia += n; else if (k === 'ally' || k === 'cert') S.cert += n; else S.shard += n; };
-const advOk = () => S.best > 5 && (ntLeft() || DN.some(d => S.best > d.o && dKey(d.k) > 0) || S.best > 10 && arT() > 0);
+const advOk = () => S.best > 5 && (gtNew() || ntLeft() || DN.some(d => S.best > d.o && dKey(d.k) > 0) || S.best > 10 && arT() > 0);
 const cIc = (i, X, Y, s) => i === 'evm' || i === 'evs' ? evIc(i, X, Y, s) : i === 0 ? dia(X, Y, s * .42, DUC) : i === 1 ? dia(X, Y, s * .42) : ic(i, X, Y, s);
 function unD() { if (window.NSV) return ntOff(); if (G.back !== undefined) { S.st = G.back; G.back = undefined; } G.dun = null; }
 function goD(D, st, n) { unD(); const b = S.st; start(st); G.back = b; G.dun = D; if (D.k === 'arena') { calc(); P.hp = P.show = C.hp; } POW = []; sdMate(); G.nw = 4; G.srv = 0; G.wave = 4 - n; G.dealt = 0; G.msg = null; say(D.t, 1.3, YE); }
@@ -81,6 +81,7 @@ function scAdv(T) {
     else if (hot) { const q = Y - 128 * s + Math.sin(UI.t * 3.4 + i) * 9; if (d.i !== undefined) cIc(d.i, X, q, 62); else ic('atk', X, q, 70); }
     const cx = cl(X, w / 2 + 12, W - w / 2 - 12); at(cx, L, z, () => { sl('pill', -w / 2 - 12, -52, w + 24, 104); tb(d.n, 0, -13, 35, op ? '#fff' : '#aebde6', 'center', w - 44); tl(!op ? SN_(d.o) + ' 깨면 열려요' : d.k === 'tower' ? (S.tw || 0) + ' / 300층' : d.k === 'arena' ? tier(S.ar)[1] + '  ' + arT() + ' / 5' : '열쇠 ' + key + ' / 2', 0, 21, 24, !op ? '#aebde6' : key ? '#a9ffb8' : '#ffb0a0', 'center', w - 40); });
     hit('dn' + i, cx - w / 2, Y - 90 * s, w, L + 44 - Y + 90 * s, () => { if (!op) return snd('no', .3), toast(SN_(d.o) + ' 을 깨면 열려요'); snd('tap', .4); if (d.k === 'arena') { UI.p = 'arena'; UI.t = 0; arLoad(); } else { UI.dk = d.k; open('dun'); } }); });
+  gtMap(ox, oy, s);
   { const n = swpN(); window.SWN = n; }
   { const y0 = head('모험', T), n = window.SWN; bt('swa', n ? 'yel' : 'gray', W - 300, T + 116, 284, 86, n ? '모두 받기 ' + n + '번' : '모두 받기', sweepAll, { z: 30, pulse: n > 0 }); ntCard(y0 - 8); }
 }
