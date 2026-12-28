@@ -4,7 +4,7 @@
    이제 정예의 빛나는 순간을 빼앗으면 그 정예는 그 힘을 잃고, 그 힘을 기사가 잠깐 쓴다. 단단한 → 방패, 재빠른 → 빠른 칼, 터지는 → 적 한가운데로 던짐, 나뉘는 → 분신.
    59판: 넷을 한꺼번에 켜 보니 힘이 딱 맞는 손님의 정예 판 승률이 49%에서 69%로 뛰었고, 방패가 작아 빼앗은 줄도 몰랐다. 단단한 정예 하나부터 켠다(ELA).
    ① 단단한 정예가 처음부터 큰 방패를 들고 있다 ② 빼앗으면 그 방패가 뽑혀 날아와 기사 팔에 꽂힌다 ③ 몬스터의 예고한 공격을 통째로 막는다(저절로 둘, 직접 셋. 보스의 공격은 못 막는다. 챗GPT) ④ 다 막거나 시간이 되면 던져서 적 셋을 튕기며 치고 깨진다. 겹쳐 쌓이지 않는다. 견주기 스위치 ELO = 0 */
-let ELO = 1, ELA = { hard: 1 }; const ELD = { hard: ['단단한 힘', '#a8d8ff', 9], fast: ['재빠른 힘', '#ffe14a', 7], boom: ['터지는 힘', '#ffb070', 1.2], split: ['나뉘는 힘', '#dcb0ff', 8] }, ELK = { sp: .4, bm: .16, bb: .025, cl: .5 };
+let ELO = 1, ELA = { hard: 1, fast: 1 }; const ELD = { hard: ['단단한 힘', '#a8d8ff', 9], fast: ['재빠른 힘', '#ffe14a', 7], boom: ['터지는 힘', '#ffb070', 1.2], split: ['나뉘는 힘', '#dcb0ff', 8] }, ELK = { sp: .4, bm: .16, bb: .025, cl: .5 };
 /* 방패: n 막는 수(저절로, 직접) · t 적이 있는 동안 들고 있는 초 · d 던져서 치는 세기 · h 기사가 든 크기 · f 뽑혀 날아오는 초 · g 한 번 튕기는 초 */
 let ELS = { n: [2, 3], t: 6, d: 2, h: 176, f: .56, g: .21, v: 330 };
 const elS = () => G.eg && G.eg.k === 'hard' ? G.eg : null, elUp = () => { const e = ELO && elS(); return e && !e.th && e.n > 0 && e.u >= ELS.f ? e : null; }, elF = e => e.N - e.n <= 0 ? 0 : e.n >= 2 ? 1 : 2;
@@ -12,6 +12,7 @@ const elS = () => G.eg && G.eg.k === 'hard' ? G.eg : null, elUp = () => { const 
 const elAt = m => [m.X + m.ox + m.kx - (m.side || 1) * m.h * .33, m.Y + m.h * .03, m.h * .84], elHas = m => ELO && m.tr === 'hard' && m.el && !m.brk && !m.trs && m.hp > 0;
 function elTake(m, au) {
   if (!ELO || !m.el || !m.tr || m.trs || !stg() || !ELA[m.tr]) return; const k = m.tr, D = ELD[k], q = au ? .7 : 1; m.trs = k; G.egN = (G.egN || 0) + 1;
+  if (k === 'fast') return ezTake(m, au);
   if (k === 'hard') { const [X, Y, h] = elAt(m), n = ELS.n[au ? 0 : 1]; G.eg = { k, n, N: n, u: 0, t: Math.max(2, ELS.t / Math.max(1, atR())) /* 셀수록 싸움이 빨리 끝나니 들고 있는 초도 그만큼 짧게: 6초로 두니 2.5배 손님은 한 번도 못 던지고 이겼다 */, X, Y: Y - h * .5, h, hit: 0, m, sd: m.side || 1 }; snd('swing', .5, .7);
     later(ELS.f, () => { const e = elS(); if (!e || e.u < ELS.f - .1 || e.th) return; e.hit = 1; snd('eq', .6, .8); snd('big', .4, 1.1); G.shake = Math.max(G.shake, 18); buzz(35); const [x_, y_] = elH(e); FX.push({ k: 'ring', foe: 1, X: x_, Y: y_, r: 170, c: '#d8fff4', l: .26, m: .26 }); }); return; }
   m.tr = ''; G.eg = { k, t: D[2] * q, L: D[2] * q, X: m.X + m.kx, Y: m.Y - m.h * .6, u: 0 };
@@ -19,6 +20,7 @@ function elTake(m, au) {
 }
 /* 막기: 예고한 공격이 닿는 순간 부른다(atHit). 막았으면 1. last: 잇달아 떨어지는 것의 마지막에만 센다 */
 function elBlk(m, last) {
+  if (P.act && P.act.k === 'e' && !m.boss && stg()) { m.pry = 0; return 1; }   /* 번개처럼 오가는 동안은 못 맞힌다 */
   const e = elUp(); if (!e || m.boss || !stg()) return 0; e.hit = 1; e.gA = 0; e.gB = Math.max(e.gB || 0, G.t + .34); const [X, Y] = elH(e), d = P.dir || 1; FX.push({ k: 'elk', foe: 1, bk: 1, X: X + 14 * d, Y, z: last ? 1.55 : 1.2, l: .26, m: .26 }); FX.push({ k: 'ring', foe: 1, X: X + 20 * d, Y, r: last ? 240 : 150, c: '#d8fff4', l: .24, m: .24 }); snd('eq', .6, .95 + Math.random() * .15); snd('hit', .4, .6); G.shake = Math.max(G.shake, last ? 16 : 8); G.stop = Math.max(G.stop || 0, last ? .06 : .02); buzz(18);
   if (last) { m.pry = 0; e.n--; G.elB = (G.elB || 0) + 1; for (let i = 0; i < 6; i++) FX.push({ k: 'bit', foe: 1, X: X + 20 * d, Y, vx: rnd(60, 420) * d, vy: rnd(-460, 60), r: rnd(6, 13), a: rnd(0, 6), c: i % 2 ? '#1f8f8a' : '#e6f4f7', l: .45, m: .45 }); if (e.n <= 0) e.t = Math.min(e.t, .22); } return 1;
 }
@@ -47,10 +49,10 @@ function elHT(e, dt) {
   if (e.am && e.am.hp > 0 && (e.am.fc || e.am.act) && e.u < ELS.f + 3 && e.n === e.N) return;   /* 덤비는 중이면 던지지 않고 막는다 */
   if (!alive().some(o => Math.abs(o.ox) < 40)) return; if ((e.t -= dt) > 0 || P.act && P.act.k === 'c' || TN.some(o => !o.go)) return; elThrow(e);
 }
-function elT(dt) { const e = G.eg; if (!e) return; if (e.k === 'hard') return elHT(e, dt); if (G.st !== 'fight') { if (G.st === 'win' || G.st === 'lose' || G.st === 'home') G.eg = 0; return; } e.u += dt; e.t -= dt; if (e.t <= 0) G.eg = 0; }
+function elT(dt) { ezT(dt); const e = G.eg; if (!e) return; if (e.k === 'hard') return elHT(e, dt); if (G.st !== 'fight') { if (G.st === 'win' || G.st === 'lose' || G.st === 'home') G.eg = 0; return; } e.u += dt; e.t -= dt; if (e.t <= 0) G.eg = 0; }
 const elPl = (P_, c, w = 9) => { x.beginPath(); P_.forEach(([a, b]) => x.lineTo(a, b)); x.closePath(); x.lineWidth = w; x.strokeStyle = NAVY; x.lineJoin = 'round'; x.stroke(); x.fillStyle = c; x.fill(); };
 /* 뒤에: 분신과 빠른 그림자. 앞에: 방패 */
-function elBack() { const e = G.eg; if (!e || e.u < .42) return; const a = Math.min(1, (e.u - .42) * 5, e.t * 3); if (e.k === 'split') { x.save(); x.translate(P.X - 128 * (P.dir || 1), P.Y + 26 + P.jy); if (P.dir < 0) x.scale(-1, 1); x.globalAlpha = .82 * a; knS2(P.an || 'idle', P.f, '#b98cff'); x.restore(); x.globalAlpha = 1; } if (e.k === 'fast') for (let i = 3; i; i--) { x.save(); x.translate(P.X - i * 30 * (P.dir || 1), P.Y + P.jy); if (P.dir < 0) x.scale(-1, 1); knS2(P.an || 'idle', Math.max(0, P.f - i), '#ffd21a', (.5 - i * .12) * a); x.restore(); x.globalAlpha = 1; } }
+function elBack() { ezBack(); const e = G.eg; if (!e || e.u < .42) return; const a = Math.min(1, (e.u - .42) * 5, e.t * 3); if (e.k === 'split') { x.save(); x.translate(P.X - 128 * (P.dir || 1), P.Y + 26 + P.jy); if (P.dir < 0) x.scale(-1, 1); x.globalAlpha = .82 * a; knS2(P.an || 'idle', P.f, '#b98cff'); x.restore(); x.globalAlpha = 1; } if (e.k === 'fast') for (let i = 3; i; i--) { x.save(); x.translate(P.X - i * 30 * (P.dir || 1), P.Y + P.jy); if (P.dir < 0) x.scale(-1, 1); knS2(P.an || 'idle', Math.max(0, P.f - i), '#ffd21a', (.5 - i * .12) * a); x.restore(); x.globalAlpha = 1; } }
 /* 기사가 든 방패의 자리(가운데) */
 const elH = e => [P.X + (58 + 34 * ease(e.g || 0) - 22 * e.hit) * (P.dir || 1), P.Y - 84 - 14 * (e.g || 0) + P.jy];
 /* 방패 그림 한 장: f 0 성함 1 금 2 많이 금 3 조각. 가운데가 (X, Y), 높이 h */
@@ -66,8 +68,9 @@ function elHold(e) {
 }
 const ELP = [[0, 345, 141, 160, 50, -84], [145, 345, 113, 152, -66, -87], [262, 345, 125, 140, 58, 40], [391, 345, 121, 127, -61, 35], [516, 345, 135, 119, -5, 104]];   /* 다섯 조각의 자리와 가운데에서 떨어진 만큼(kit/shield59.py 가 찍어 줌) */
 /* 방패가 뽑혀 오거나 날아다니는 동안 다른 기술 그림(불꽃, 얼음, 번개, 흰 별)은 안 그린다: 방패가 주인공. 58판에서 챗GPT가 짚은 「빼앗을 몬스터가 묻힌다」 */
-const ELW = { elk: 1, els: 1, bit: 1, hit: 1, ring: 1, coin: 1, puff: 1, moon: 1, warn: 1, aim: 1, mark: 1, chg: 1, gth: 1, say: 1 }, elHide = f => { const e = elS(); return e && (e.th || e.u < ELS.f + .06) && !ELW[f.k]; };
+const ELW = { ezz: 1, ezc: 1, ezb: 1, elk: 1, els: 1, bit: 1, hit: 1, ring: 1, coin: 1, puff: 1, moon: 1, warn: 1, aim: 1, mark: 1, chg: 1, gth: 1, say: 1 }, elHide = f => { const e = elS(); return ezOn() && !ELW[f.k] || e && (e.th || e.u < ELS.f + .06) && !ELW[f.k]; };
 function fxEl(f, p, q) {
+  if (f.k[0] === 'e' && f.k[1] === 'z') return ezFx(f, p, q);
   if (f.k === 'elk') { const u = ease(cl(p * 3)), z = (1 - cl((p - .4) / .6)) * (f.z || 1); x.save(); x.translate(f.X, f.Y); for (const [R, c] of [[118, NAVY], [100, '#fff'], [54, '#7ff0d8']]) { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + .3, r = (i % 2 ? .4 : 1 - (i % 4 ? .2 : 0)) * R * u * z; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); } x.restore(); return 1; }
   if (f.k === 'els') { const k = f.z / 300, t = f.m - f.l; x.globalAlpha = Math.min(1, q * 4); ELP.forEach(([sx, sy, w, h, dx, dy], i) => { const L = Math.hypot(dx, dy), X = f.X + dx * k + dx / L * 520 * t * (1 - t * .5), Y = f.Y + dy * k + dy / L * 330 * t - 260 * t + 1150 * t * t; x.save(); x.translate(X, Y); x.rotate((i % 2 ? -1 : 1) * t * (5 + i)); x.scale(k, k); x.drawImage(IM.x_shd, sx, sy, w, h, -w / 2, -h / 2, w, h); x.restore(); }); x.globalAlpha = 1; return 1; } return 0;
 }
@@ -75,3 +78,54 @@ function elFront() { const e = G.eg; if (!e) return; if (e.k === 'hard') return 
 }
 /* 한 색으로 칠한 기사(분신과 그림자): 모습마다 자세마다 다시 칠하지 않게 한 색 그림을 한 번만 만든다 */
 let ELI = {}; const elI = (s, c) => ELI[s + c] || (ELI[s + c] = mk(IM[s].width, IM[s].height, g => { g.drawImage(IM[s], 0, 0); g.globalCompositeOperation = 'color'; g.fillStyle = c; g.fillRect(0, 0, 9999, 9999); g.globalCompositeOperation = 'destination-in'; g.drawImage(IM[s], 0, 0); })), knS2 = (s, f, c, a = 0) => kn(s, f, elI(s, c), a || x.globalAlpha);
+
+/* ── 60판: 재빠른 정예의 번개 날개 ──
+   전에는 이름표에 「재빠른」이라고만 떠서 무엇이 재빠른지 안 보였고, 빼앗아도 얻는 것이 없었다.
+   ① 재빠른 정예는 등에 황금 번개 날개를 달고 있다 ② 빼앗으면 날개가 뜯겨 기사 허리에 붙는다 ③ 기사가 번개처럼 적 사이를 지그재그로 오가며 벤다(저절로 넷, 직접 다섯. 챗GPT) ④ 앞으로 돌아와 멈춰 서면 지나간 칼금이 한꺼번에 터진다.
+   방패는 오래 버티는 묵직한 힘, 날개는 한순간의 빠른 힘. 질풍 기사의 질주는 앞으로 한 번 지나가는 것이라 모양이 다르다. 방패와 자리가 따로라(G.ez) 둘 다 가질 수 있다 */
+let EZS = { n: [4, 5], d: 1.7, f: .44, c: .12, b: .24, h: 210, v: 120 };   /* d 칼금 하나의 세기 · f 날개가 날아오는 초 · c 한 번 베는 초 · b 멈춰 섰다가 터지기까지 */
+const ezOn = () => P.act && P.act.k === 'e' || G.ez && G.ez.u < EZS.f, ezHas = m => ELO && ELA.fast && m.tr === 'fast' && m.el && !m.trs && m.hp > 0;
+function ezTake(m, au) {
+  G.ez = { u: 0, n: EZS.n[au ? 0 : 1], X: m.X + m.ox + m.kx, Y: m.Y - m.h * .55 - (m.fly || 0), h: m.h * 1.15, m }; m.stun = Math.max(m.stun, .3); snd('swing', .5, 1.4);
+  later(EZS.f, () => { if (!G.ez) return; snd('bolt', .4, 1.3); G.shake = Math.max(G.shake, 12); buzz(25); FX.push({ k: 'ring', foe: 1, X: P.X, Y: P.Y - 92, r: 170, c: '#ffe14a', l: .24, m: .24 }); });
+}
+/* 언제: 날개가 붙고, 빼앗는 장면이 끝나고, 칠 적이 있을 때. 없으면 단 채로 다음 파도까지 */
+function ezT(dt) {
+  const e = G.ez; if (!e) return; e.u += dt; if (G.st === 'win') { e.w = 1; return; } if (e.w || G.st === 'lose' || G.st === 'home') { G.ez = 0; return; }
+  if (e.r) { if (!P.act || P.act.k !== 'e') G.ez = 0; return; }   /* 달리다 다른 장면에 끊기면 다시 달리지 않는다 */
+  if (G.st !== 'fight' || e.u < EZS.f + .08 || P.act && !(P.act.k === 'w' || P.act.k === 'n') || TN.some(o => !o.go) || sigs().length || G.eg && G.eg.th) return;   /* 빼앗을 기회가 떠 있으면 기다린다: 질주 도중에 빼앗기가 끼어들면 처음부터 다시 달렸다 */
+  const L = alive().filter(o => !o.gold && !o.sig && Math.abs(o.ox) < 40); if (!L.length) return;
+  L.sort((a, b) => a.X + a.kx - b.X - b.kx); const A = []; for (let i = 0; i < e.n; i++) A.push(L[i % L.length]);
+  P.act = { k: 'e', A, i: 0, t: 0, x0: P.X, y0: P.Y, M: [], bx: Math.max(150, Math.min(P.X, HX + 30)), by: P.Y }; P.jy = 0; G.ezN = (G.ezN || 0) + 1; e.r = 1; G.show = Math.max(G.show || 0, .5 + EZS.c * e.n + EZS.b + .3); snd('swing', .6, 1.6);
+}
+function ezRun(a, dt) {
+  a.t += dt; G.show = Math.max(G.show || 0, .3); if (!a.b) NUM = NUM.filter(n => n.me); /* 숫자는 마지막에만 */ const e = G.ez; if (!e || G.st !== 'fight' && G.st !== 'clear') { P.act = null; P.wait = .03; return; }
+  if (a.i < a.A.length) {
+    const m = a.A[a.i]; if (a.x1 === undefined) { const X = m.X + m.kx, R = CX + (W / 2 - 78) / BS; let sd = P.X < X ? 1 : -1; a.x1 = X + sd * 128; if (a.x1 > R) a.x1 = Math.min(Math.max(P.X + 40, R), R + 20); a.y1 = m.Y + 5; P.dir = a.x1 >= P.X ? 1 : -1; a.x0 = P.X; a.y0 = P.Y; }
+    const u = cl(a.t / EZS.c), v = ease(u); P.X = a.x0 + (a.x1 - a.x0) * v; P.Y = a.y0 + (a.y1 - a.y0) * v; P.an = 'slash'; P.f = 20; /* 휘두른 뒤의 자세로 미끄러진다: 큰 흰 칼바람이 든 그림은 기사를 가린다(챗GPT) */ if (P.trail.length < 7) P.trail.push({ s: 'slash', f: 20, X: P.X, Y: P.Y, l: .13, d: P.dir }); if (u < 1) return;
+    const X = m.X + m.kx, Y = m.Y - m.h * .5, g = Math.atan2(a.y1 - a.y0, a.x1 - a.x0); FX.push({ k: 'ezz', foe: 1, bk: 1, x0: a.x0, y0: a.y0 - 90, x1: a.x1, y1: a.y1 - 90, l: .34, m: .34 }); a.M.push([m, g + (a.i % 2 ? .5 : -.5)]); { const L_ = EZS.c * (a.A.length - a.i) + .12 + EZS.b; FX.push({ k: 'ezc', foe: 1, mo: m, a: g + (a.i % 2 ? .5 : -.5), l: L_, m: L_ }); }
+    FX.push({ k: 'hit', X, Y, r: 60, a: 1, l: .12, m: .12 }); snd('hit', .35, 1.2 + a.i * .08); snd('swing', .35, 1.5 + a.i * .1); G.shake = Math.max(G.shake, 10); m.sq = 1; m.fl = .06; if (!m.boss) { m.stun = Math.max(m.stun, .7); if (!m.cast) m.fc = 0; } a.i++; a.t = 0; a.x1 = undefined; if (a.i >= a.A.length) { a.x0 = P.X; a.y0 = P.Y; } return;
+  }
+  const u = cl(a.t / .12); P.X = a.x0 + (a.bx - a.x0) * ease(u); P.Y = a.y0 + (a.by - a.y0) * ease(u); if (u < 1) { if (P.trail.length < 14) P.trail.push({ s: 'run', f: 3, X: P.X, Y: P.Y, l: .16, d: -1 }); P.dir = -1; P.an = 'run'; P.f = 3; return; }
+  P.dir = 1; if (P.an !== 'idle') { P.an = 'idle'; P.f = 0; } if (a.t < .12 + EZS.b) return;
+  if (!a.b) { a.b = 1; const S_ = new Map(); a.M.forEach(([m, g]) => { if (m.hp > 0 || !S_.has(m)) S_.set(m, (S_.get(m) || []).concat(g)); }); G.shake = Math.max(G.shake, 38); G.stop = Math.max(G.stop || 0, .1); snd('boom', .55, .9); snd('bolt', .5, .8); buzz(45); NUM = NUM.filter(n => n.me);
+    S_.forEach((L, m) => { const X = m.X + m.kx, Y = m.Y - m.h * .5; L.forEach(g => FX.push({ k: 'ezb', foe: 1, X, Y, a: g, h: m.h, l: .3, m: .3 })); FX.push({ k: 'ring', foe: 1, X, Y, r: 210, c: '#ffe14a', l: .28, m: .28 }); if (m.hp > 0) dmg(m, SSV * EZS.d * L.length * TNK * C.sk * C.ct, 1); if (!m.boss && m.hp <= 0) { m.vx = 1100; m.vy = -700; } });
+    for (let i = 0; i < 10; i++) FX.push({ k: 'bit', foe: 1, X: P.X, Y: P.Y - 92, vx: rnd(-420, 420), vy: rnd(-420, 60), r: rnd(6, 12), a: rnd(0, 6), c: i % 3 ? '#ffd21a' : '#fff', l: .45, m: .45 }); G.ez = 0; P.act = { k: 'w', t: .4, bx: P.X, by: P.Y }; G.show = Math.max(G.show || 0, .62); }
+}
+/* 날개 그림: f 0 편 것 1 내려친 것. 뿌리가 (X, Y), d 1 오른쪽 -1 왼쪽 */
+const ezW = (f, X, Y, h, d, r = 0) => { const k = h / 400; x.save(); x.translate(X, Y); x.scale(d * k, k); x.rotate(r); x.drawImage(IM.x_wng, f * 400, 0, 400, 400, -EZR[f][0], -EZR[f][1], 400, 400); x.restore(); };
+let EZR = [[30, 317], [28, 40]];
+const ezPair = (X, Y, h, t, sp = 9) => { const s = Math.sin(t * sp), f = s > -.2 ? 0 : 1, r = f ? .18 * (s + .6) : -.16 * s; for (const d of [-1, 1]) ezW(f, X + d * h * .06, Y, h, d, r); };
+function ezMob(m, ox, hop) { if (!ezHas(m) || !IM.x_wng) return; ezPair(m.X + m.ox + m.kx + ox, m.Y - m.h * .5 + hop, m.h * .95, G.t, m.act || m.fc || G.st === 'come' ? 26 : 11); }
+function ezBack() {
+  const e = G.ez; if (!e || !IM.x_wng) return; const X = P.X - 6 * (P.dir || 1), Y = P.Y - 96 + P.jy, p = e.u / EZS.f; if (p < 1) return; const z = 1 + .25 * Math.max(0, 1 - (e.u - EZS.f) * 6); ezPair(X, Y, EZS.h * z, G.t, P.act && P.act.k === 'e' ? 34 : 10);
+}
+/* 뜯겨 날아오는 동안은 맨 앞에 그린다 */
+function ezFront() { const e = G.ez; if (!e || !IM.x_wng || e.u >= EZS.f) return; const p = e.u / EZS.f, a = cl(p / .28), b = ease(cl((p - .28) / .72)), X1 = P.X - 6 * (P.dir || 1), Y1 = P.Y - 96; if (p < .28) return ezPair(e.X + Math.sin(p * 120) * 6, e.Y - 26 * a, e.h * (1 + .15 * a), G.t, 40); { const q0 = Math.max(0, b - .62), pt = q => [e.X + (X1 - e.X) * q, e.Y - 26 + (Y1 - e.Y + 26) * q - Math.sin(q * Math.PI) * EZS.v]; x.lineCap = 'round'; x.lineJoin = 'round'; for (const [w, c] of [[30, NAVY], [19, '#ffc400'], [7, '#fff']]) { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); for (let i = 0; i <= 10; i++) x.lineTo(...pt(q0 + (b - q0) * i / 10)); x.stroke(); } }   /* 누구에게서 빼앗았는지 보이게(챗GPT) */
+  const h = e.h * 1.15 + (EZS.h - e.h * 1.15) * b; for (let i = 2; i >= 0; i--) { const q = Math.max(0, b - i * .1); x.globalAlpha = i ? .18 : 1; ezPair(e.X + (X1 - e.X) * q, e.Y - 26 + (Y1 - e.Y + 26) * q - Math.sin(q * Math.PI) * EZS.v, h, G.t, 40); } x.globalAlpha = 1; }
+const ezLens = (L, w, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(-L, 0); x.quadraticCurveTo(0, -w, L, 0); x.quadraticCurveTo(0, w, -L, 0); x.fill(); };
+function ezFx(f, p, q) {
+  if (f.k === 'ezz') { const a = Math.atan2(f.y1 - f.y0, f.x1 - f.x0), D = Math.hypot(f.x1 - f.x0, f.y1 - f.y0); x.save(); x.translate((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2); x.rotate(a); for (const [w, c] of [[40, NAVY], [28, '#ffd21a'], [11, '#fff']]) ezLens(D * .56, w * q, c); x.restore(); return 1; }
+  if (f.k === 'ezc') { const m = f.mo, u = ease(cl((f.m - f.l) * 12)), L = Math.max(90, m.h * .78) * u; x.save(); x.translate(m.X + m.kx, m.Y - m.h * .5); x.rotate(f.a); for (const [w, c] of [[36, NAVY], [24, '#ffc400'], [9, '#fff']]) ezLens(L, w, c); x.restore(); return 1; }
+  if (f.k === 'ezb') { const u = ease(cl(p * 2.4)), L = Math.max(110, f.h * .9) * (1 + .5 * u); x.save(); x.translate(f.X, f.Y); x.rotate(f.a); for (const [w, c] of [[78, NAVY], [62, '#ffd21a'], [34, '#fff']]) ezLens(L, w * u * q * 2, c); x.restore(); return 1; } return 0;
+}
