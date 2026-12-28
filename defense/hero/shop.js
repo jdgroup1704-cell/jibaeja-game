@@ -177,7 +177,7 @@ let PWC = ['', 0, 0];
 function pwRow(X, Y, w, q) {
   const L = q[3] || gxList(q[1], q[2]), k = UI.pk + ':' + L + ':' + Math.round(C.pw); if (PWC[0] !== k) PWC = [k, ...pkPw(q[0], L)]; const [, a, b] = PWC, up = Math.round((b / a - 1) * 100);
   sl('row', X + 30, Y, w - 60, 80); if (up < 1) return tk('지금 낀 것이 더 좋아요', W / 2, Y + 40, 34, RDK, 'center', w - 100);
-  tk('전투력', X + 60, Y + 40, 32, INK, 'left'); tk(fmt(a), X + w * .36, Y + 40, 36, INK, 'center', 150); x.fillStyle = GNK; x.beginPath(); x.moveTo(X + w * .49, Y + 22); x.lineTo(X + w * .53, Y + 40); x.lineTo(X + w * .49, Y + 58); x.fill(); tk(fmt(b), X + w * .645, Y + 40, 44, GNK, 'center', 170); tk(up > 199 ? (b / a).toFixed(1) + '배' : '+' + up + '%', X + w - 60, Y + 40, 38, RDK, 'right');
+  tk('전투력', X + 60, Y + 40, 32, INK, 'left'); tk(fmt(a), X + w * .335, Y + 40, 36, INK, 'center', 150); x.fillStyle = GNK; x.beginPath(); x.moveTo(X + w * .45, Y + 22); x.lineTo(X + w * .49, Y + 40); x.lineTo(X + w * .45, Y + 58); x.fill(); tk(fmt(b), X + w * .605, Y + 40, 44, GNK, 'center', 170); tk(up > 199 ? (b / a).toFixed(1) + '배' : '+' + up + '%', X + w - 60, Y + 40, 38, RDK, 'right');
 }
 /* 빼앗기 꾸러미의 위: 고른 친구가 싸우는 모습과 별이 오르는 것 */
 function stlPick(X, y, w) {

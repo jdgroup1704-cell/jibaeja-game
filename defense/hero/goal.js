@@ -62,7 +62,8 @@ function qkGo() { if (G.qkU) { G.qkU = 0; return; } qkBuy(0); }
 let GQ0 = 0, GQH = 0, GQR = 0; const GQX = 10, GQW_ = 312, GQH_ = 98, QKX = W - 10 - 312;
 /* 아직 못 만난 친구의 그림자 */
 let GQS = {}; const gqSh = id => GQS[id] || (GQS[id] = mk(96, 96, g => { g.drawImage(icon(id), 0, 0, 96, 96); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,28,92,.82)'; g.beginPath(); g.arc(48, 48, 35, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; g.font = '56px B,G'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.lineJoin = 'round'; g.strokeStyle = NAVY; g.strokeText('?', 48, 52); g.fillStyle = '#bfe9ff'; g.fillText('?', 48, 52); }));
-const gqTri = (X, Y, a) => { x.fillStyle = NAVY; x.beginPath(); x.moveTo(X - 34, Y - 44 - a); x.lineTo(X + 34, Y - 44 - a); x.lineTo(X, Y + 10 - a); x.closePath(); x.fill(); x.fillStyle = '#ffe14a'; x.beginPath(); x.moveTo(X - 23, Y - 38 - a); x.lineTo(X + 23, Y - 38 - a); x.lineTo(X, Y - a); x.closePath(); x.fill(); };
+/* 68판: 노란 화살표는 1-5 까지만. 늘 떠 있어 싸움보다 먼저 눈에 띄었다(챗GPT 지적) */
+const gqTri = (X, Y, a) => { if (S.best > 5) return; x.fillStyle = NAVY; x.beginPath(); x.moveTo(X - 34, Y - 44 - a); x.lineTo(X + 34, Y - 44 - a); x.lineTo(X, Y + 10 - a); x.closePath(); x.fill(); x.fillStyle = '#ffe14a'; x.beginPath(); x.moveTo(X - 23, Y - 38 - a); x.lineTo(X + 23, Y - 38 - a); x.lineTo(X, Y - a); x.closePath(); x.fill(); };
 const gqBusy = () => G.st === 'fight' && (sigs().length > 0 || G.grd && !G.grd.on) || !!G.cut;
 function gqHud(by) {
   if (S.best < 2 || UI.s === 'win' || !HN()) return; const dt = cl(UI.t - GQ0, 0, .1); GQ0 = UI.t;
@@ -87,9 +88,9 @@ function gqHud(by) {
     at(X + w / 2, Y + h / 2, PR === 'qk' ? .94 : hot ? 1 + .028 * Math.sin(UI.t * 7 + 1) : 1, () => {
       x.translate(-w / 2, -h / 2); sl(can ? 'blue' : 'gray', 0, 0, w, h); ic(k, 44, h / 2 - 3, 60); const cs = gqF(c), gs = '▲' + gqF(upG(k)), fit = qkFit(cs, gs);
       let sn_ = 0;
-      { const sn = k === 'atk' && (fit || swNx() - S.up.atk <= 10 && UI.t % 4 < 2) ? swNx() : 0, /* 수가 커져 한 줄에 다 안 들어가면(뒤 구간) 열 칸 안일 때 오르는 전투력과 2초씩 번갈아 보인다 */ st = sn ? SWT[SWL.indexOf(sn)] + '까지 ' + (sn - S.up.atk) : ''; x.font = '30px B,G'; if (st && 80 + x.measureText(st).width <= w - 18) { tb(st, 80, 30, 30, '#ffe9a0', 'left'); sn_ = 1; } else tb(UP[k].n + (fit ? ' 강화' : ''), 80, 30, 32, '#fff', 'left'); }   /* 33판: 공격을 살 차례이고 다음 검 단계가 남았으면 「칼바람까지 3」(챗GPT: 강화 단추에 남은 횟수) */ ic('gold', 94, 68, 32); tb(cs, 112, 69, 30, can ? '#fff' : '#ffc2b4', 'left'); if (fit || !sn_) tb(gs, fit ? w - 18 : w - 14, fit ? 69 : 31, 30, can ? '#eaffd0' : '#cfe0ff', 'right');   /* 오르는 전투력: 금화 값 옆에 자리가 되면 거기, 수가 커져 안 되면 윗줄 오른쪽(글씨를 줄여 넣지 않는다) */
+      { const sn = k === 'atk' && fit && swNx() - S.up.atk <= 10 ? swNx() : 0, /* 수가 커져 한 줄에 다 안 들어가면(뒤 구간) 열 칸 안일 때 오르는 전투력과 2초씩 번갈아 보인다 */ st = sn ? SWT[SWL.indexOf(sn)] + '까지 ' + (sn - S.up.atk) : ''; x.font = '30px B,G'; if (st && 80 + x.measureText(st).width <= w - 18) { tb(st, 80, 30, 30, '#ffe9a0', 'left'); sn_ = 1; } else tb(UP[k].n + (fit ? ' 강화' : ''), 80, 30, 32, '#fff', 'left'); }   /* 33판: 공격을 살 차례이고 다음 검 단계가 남았으면 「칼바람까지 3」(챗GPT: 강화 단추에 남은 횟수) */ ic('gold', 94, 68, 32); tb(cs, 112, 69, 30, can ? '#fff' : '#ffc2b4', 'left'); if (fit || !sn_) tb(gs, fit ? w - 18 : w - 14, fit ? 69 : 31, 30, can ? '#eaffd0' : '#cfe0ff', 'right');   /* 오르는 전투력: 금화 값 옆에 자리가 되면 거기, 수가 커져 안 되면 윗줄 오른쪽(글씨를 줄여 넣지 않는다) */
     });
     x.globalAlpha = 1; HIT.push([X, Y - 6, w, h + 12, qkGo, 'qk', 1]);
     if (hot && !S.fm && !G.qkF && ((S.qkN || 0) < 3 || G.qkP > 0) && !cmTri()) gqTri(X + w / 2, Y - 10, Math.abs(Math.sin(UI.t * 6 + 1)) * 18); if (G.qkP > 0) G.qkP -= dt;
-    const f = G.qkF; if (f) { f.t += dt; const p = f.t / .9; if (p >= 1) G.qkF = null; else { x.globalAlpha = Math.min(1, (1 - p) * 3); tb('전투력 ▲ ' + gqF(f.d), X + w / 2, Y - 30 - 56 * ease(Math.min(1, p * 1.5)), 38, GRN, 'center'); x.globalAlpha = 1; } } }
+    const f = G.qkF; if (f) { f.t += dt; const p = f.t / .9; if (p >= 1) G.qkF = null; else if ((S.qkN || 0) < 6) { x.globalAlpha = Math.min(1, (1 - p) * 3); tb('전투력 ▲ ' + gqF(f.d), X + w / 2, Y - 30 - 56 * ease(Math.min(1, p * 1.5)), 38, GRN, 'center'); x.globalAlpha = 1; } } }
 }

@@ -78,7 +78,7 @@ function drawCut(dt) {
 function drawBossIn(dt) {
   const c = G.bossIn; if (!c || G.pause) return; c.t += dt; const L = 1, t = c.t; if (t > L) { G.bossIn = null; return; } const a = ease(t / .12) * ease((L - t) / .16), Y = H * .29, h = 230 * a, k = .05, [bi, sx, sy, sw, sh] = bossPic(c.id), sl_ = (1 - ease(t / .2)) * 620 - t * 40; x.save(); x.translate(W / 2, Y); x.transform(1, k, 0, 1, 0, 0); x.fillStyle = NAVY; x.fillRect(-W, -h / 2 - 16, W * 2, h + 32); x.fillStyle = '#fff'; x.fillRect(-W, -h / 2 - 7, W * 2, h + 14); x.beginPath(); x.rect(-W, -h / 2, W * 2, h); x.clip(); x.fillStyle = '#a80f2e'; x.fillRect(-W, -h / 2, W * 2, h);
   for (let i = 0; i < 13; i++) { const y = -200 + i * 32, X = -W * 1.6 + ((t * 2600 + i * 431) % (W * 3)), w = 300 + i * 83 % 320, z = 6 + i % 3 * 6; x.fillStyle = i % 4 ? '#e8304a' : '#ff8a7a'; x.beginPath(); x.moveTo(X, y); x.lineTo(X + w, y - z / 2); x.lineTo(X + w * 1.15, y); x.lineTo(X + w, y + z / 2); x.fill(); } const z = .62; x.drawImage(bi, sx, sy, sw, sh, 180 - sw * z / 2 + sl_, -sh * z / 2 + 14, sw * z, sh * z); x.restore();
-  x.save(); x.translate(W * .27 - (1 - ease((t - .08) / .2)) * 460, Y + 40); x.transform(1, k, -.1, 1, 0, 0); x.globalAlpha = a; tb('보스 등장', 0, -78, 38, YE); tb(c.n, 0, -16, 76, '#fff', 'center', 400); x.restore(); x.globalAlpha = 1;
+  x.save(); x.translate(W * .27 - (1 - ease((t - .08) / .2)) * 460, Y + 40); x.transform(1, k, -.1, 1, 0, 0); x.globalAlpha = a; tb(c.n, 0, -40, 88, '#fff', 'center', 400); x.restore(); x.globalAlpha = 1;
 }
 
 /* 날리는 것: 성터 꽃잎 · 얼음 숲 눈 · 불의 땅 불씨 · 동굴 별빛 · 하늘성 깃털. 판이 오르면 낮 → 노을 → 밤 */

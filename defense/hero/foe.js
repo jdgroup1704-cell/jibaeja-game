@@ -40,7 +40,7 @@ const bossKit = m => m.wkk && G.wq ? wkKit(m) : m.cap ? S.st > 4 && MS[m.id] ? l
 /* 비율 피해. 막기를 올렸으면 줄어든다 */
 const BKD = { B: .8 };   /* 보스 판의 큰 기술 배수: 보스 판은 큰 기술이 다섯 번이라(다른 판은 한두 번) 한 방이 같으면 모두 합쳐 52%가 됐다(30판은 32%). 12-24 잼 */
 function hitP(pc, m, big) { if (bxOn(m)) { const c = m.cast && m.cast.s; hurt(0, m, 1, big || !c ? bxP('slam', m) : bxP(c[1], m, c[1] === 'volley' ? c[3] : 1)); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: 240, c: '#ff4a3a', l: .3, m: .3 }); return; } const g = G.grd, k = (g && g.on ? GDK[g.pf ? 1 : 0] : 1) * fkR(S.st) * BKX * (stg() && BKD[kd(S.st)] || 1) * (g && !g.on ? tlGuard(m, big) : 1); if (g && g.on && !g.sd) { g.sd = 1; snd('eq', .5, g.pf ? 1.5 : 1.1); } hurt(0, m, big && k > .2, pc * k); FX.push({ k: 'ring', X: P.X, Y: P.Y - 60, r: big ? 240 : 150, c: '#ff4a3a', l: .3, m: .3 }); }
-function cutSay(m) { FX.push({ k: 'txt', t: '끊었다!', X: m.X + m.kx, Y: m.Y - m.h - 10, c: '#8dff9e', l: .8, m: .8 }); G.cutN = (G.cutN || 0) + 1; snd('eq', .4, 1.4); }
+function cutSay(m) { if ((S.cutN = (S.cutN || 0) + 1) < 4) FX.push({ k: 'txt', t: '끊었다!', X: m.X + m.kx, Y: m.Y - m.h - 10, c: '#8dff9e', l: .8, m: .8 }); G.cutN = (G.cutN || 0) + 1; snd('eq', .4, 1.4); }
 
 /* ── 36판: 멀리서 쏘는 적 ──
    잰 값(34판, 대표님만큼 키운 상태): 붉은 예고는 1분에 11.5번인데 정말 날아온 것은 2.7번. 나머지는 붙어 서서 준비하다 기사의 칼에 굳어 끊겼고, 예고할 때 거리의 가운데 값이 106(기사 키의 반)이라 날아오는 것이 안 보였다.
@@ -187,10 +187,10 @@ function fxFoe(f, p, q) {
 const foeHudY = T => T + (HN() ? 244 : 206) + 92;
 function foeHud(T) {
   const b = G.bsay; if (!b || UI.p || UI.s || G.cut) return; const a = Math.min(1, b.t * 6, (b.L - b.t) * 4), w = 560, Y = foeHudY(T), sd = (1 - ease(Math.min(1, b.t * 5))) * 300, X = W - 14 - w + sd;
-  x.globalAlpha = a; const q = J.g3.flag, h = w * q[3] / q[2] * 1.05; x.drawImage(IM.gui3, q[0], q[1], q[2], q[3], X, Y - h / 2, w, h); x.drawImage(icon(b.id), X + 78, Y - 42, 80, 80); tb(b.n + '!', X + w / 2 + 44, Y - 4, 46, '#fff', 'center', w - 240, '#7a0f14');
+  x.globalAlpha = a; const h = w * .245; sl('flag', X, Y - h / 2, w, h); x.drawImage(icon(b.id), X + 78, Y - 42, 80, 80); tb(b.n + '!', X + w / 2 + 44, Y - 4, 46, '#fff', 'center', w - 240, '#7a0f14');
   const m = MO.find(m => m.boss && m.cast && !m.cast.go); if (m) { const k = cl(1 - m.cast.t / m.cast.L); bar(X + 150, Y + h / 2 - 8, w - 230, 14, k, k, '#ffe14a', '#ff7a2a'); } x.globalAlpha = 1;
 }
 /* 내가 걸린 탈: 내 체력 막대 왼쪽 위에 보석 그림과 한 줄 */
-function ailHud(by) { const a = G.ail; if (!a || UI.p || UI.s) return; const X = 18, Y = by - 23, w = 300, al = Math.min(1, a.t * 5, (a.L - a.t) * 8); x.globalAlpha = al; G.ailR = [X, Y - 27, w, 54]; sl('pill', X, Y - 27, w, 54); ic('gem' + a.k, X + 36, Y, 46); tb(AILS[a.k], X + 66, Y - 7, 30, FC[a.k], 'left', w - 88); bar(X + 66, Y + 14, w - 92, 7, a.t / a.L, a.t / a.L, FC[a.k], FD[a.k]); x.globalAlpha = 1;   /* 32판: 목표 줄(by - 150 ~ by - 52) 밑으로 내리고 조금 낮춤. 전에는 by - 66 부터라 목표 줄의 아래 14를 덮었다(탈에 걸린 장면을 찍어 보고 찾음) */
+function ailHud(by) { const a = G.ail; if (!a || UI.p || UI.s) return; const X = 18, Y = by - 23, w = 300, al = Math.min(1, a.t * 5, (a.L - a.t) * 8); x.globalAlpha = al; G.ailR = [X, Y - 27, w, 54]; sl('pill', X, Y - 27, w, 54); ic('gem' + a.k, X + 36, Y, 46); bar(X + 66, Y - 8, w - 92, 16, a.t / a.L, a.t / a.L, FC[a.k], FD[a.k]); x.globalAlpha = 1;   /* 32판: 목표 줄(by - 150 ~ by - 52) 밑으로 내리고 조금 낮춤. 전에는 by - 66 부터라 목표 줄의 아래 14를 덮었다(탈에 걸린 장면을 찍어 보고 찾음) */
   /* 내가 당한 순간: 우리 편이 적에게 건 반응 글씨(색 글씨에 남색 테)와 헷갈리지 않게 흰 글씨에 붉은 테로 기사 발밑에 크게(반응 글씨는 머리 위라 서로 안 겹침) */
-  const e = a.L - a.t - (shOk() ? .34 : 0); if (a.sy && e > 0 && e < .9 && !(CMO && (S.aiN = S.aiN || [0, 0, 0])[a.k] > 3)) { if (CMO && !a.cn) { a.cn = 1; S.aiN[a.k]++; } x.globalAlpha = Math.min(1, e * 9, (.9 - e) * 5); at(cl(sX(P.X), 230, W - 230), BY + (P.Y + 64) * BS - 30 * ease(Math.min(1, e * 1.6)), 1 + .9 * Math.max(0, 1 - e * 7), () => tb(AILN[a.k], 0, 0, 58, '#fff', 'center', 440, '#b0121e')); x.globalAlpha = 1; } }
+  const e = a.L - a.t - (shOk() ? .34 : 0); if (a.sy && e > 0 && e < .9 && !(CMO && (S.aiN = S.aiN || [0, 0, 0])[a.k] > 1)) { if (CMO && !a.cn) { a.cn = 1; S.aiN[a.k]++; } x.globalAlpha = Math.min(1, e * 9, (.9 - e) * 5); at(cl(sX(P.X), 230, W - 230), BY + (P.Y + 64) * BS - 30 * ease(Math.min(1, e * 1.6)), 1 + .9 * Math.max(0, 1 - e * 7), () => tb(AILN[a.k], 0, 0, 58, '#fff', 'center', 440, '#b0121e')); x.globalAlpha = 1; } }
