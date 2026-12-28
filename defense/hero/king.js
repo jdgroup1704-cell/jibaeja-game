@@ -8,7 +8,7 @@ let KGO = 1, KGH = 430, KGZ = [.66, .75, .84, .92, 1], KGI = .5;
 const KGK = { coin: 1, kgb: 1, kgs: 1, puff: 1, bit: 1, hit: 1, ring: 1, arc: 1 };
 let kgM = null; const kgHide = f => { if (!kgM || KGK[f.k]) return 0; if (!MO.includes(kgM) && G.t - kgM.dt0 > .9) { kgM = null; return 0; } return kgM.hp <= 0 ? kgM.dead > .05 || !MO.includes(kgM) : kgM.kpt > 0; };
 function kgMake() {
-  const m = mob('slime', 670, GY + 60, { boss: 1, cap: 1, ox: 1 }); m.king = 1; m.gold = 20; m.hp = m.max = m.show = Math.round(m.hp * .3); m.kt = 0; m.kz = .12; m.ks = 5; m.kp = m.kpt = m.khop = 0; m.h = KGH * .5; G.kgV = 0;
+  const m = mob('slime', 670, GY + 60, { boss: 1, cap: 1, ox: 1 }); m.king = 1; m.gold = 20; m.hp = m.max = m.show = Math.round(m.hp * .3 * hdT()); m.kt = 0; m.kz = .12; m.ks = 5; m.kp = m.kpt = m.khop = 0; m.h = KGH * .5; G.kgV = 0;
   for (let i = 0; i < 16; i++) { const p = SP[i % 6], b = i % 2 ? 1 : -1; FX.push({ k: 'kgb', foe: 1, X0: p[0] + rnd(-90, 90) + 120, Y0: GY + p[1] + rnd(-40, 20), mo: m, r: rnd(15, 34), hh: rnd(90, 260), l: .34 + i * .022, m: .34 + i * .022 }); }
   snd('up', .4, .8); kgM = m; m.dt0 = 0; return m;
 }
