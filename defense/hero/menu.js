@@ -71,7 +71,7 @@ function veil() { x.fillStyle = 'rgba(17,24,70,.98)'; x.fillRect(0, 0, W, H); }
 /* ── 여닫기 ── */
 /* 큰 알림 한 줄(h: 검이 자람, 새 재주, 새 친구)은 1.2초는 보인다. 그 사이에 온 작은 안내는 뒤에 뜬다(35판: 검이 자란 줄이 0.5초 만에 「같이 싸워요」에 덮였다) */
 /* 63판: 방을 보는 동안에는 뒤에서 도는 싸움의 알림이 방을 가리지 않는다. 손을 댄 지 4초 안의 알림(내가 한 일의 답)만 띄우고, 나머지는 방을 나오면 보여 준다(20초가 지나면 버림) */
-const tsBack = () => (UI.p || UI.s) && typeof PLL !== 'undefined' && PLL && Date.now() - PLL > 4000;
+const tsBack = () => UI.s === 'way' && UI.wa || (UI.p || UI.s) && typeof PLL !== 'undefined' && PLL && Date.now() - PLL > 4000;
 function toast(t, h) { if (!h && tsBack()) { UI.tw = { t, at: Date.now() }; return; } if (!h && BXO && cmBoss() && bxOn(MO.find(m => m.boss && m.hp > 0))) { UI.tb = t; return; } if (!h && UI.ts && UI.ts.h && UI.ts.l > .7 && HN() && !UI.s && !UI.p) { UI.tq = t; return; } UI.ts = { t, l: 1.9, h: h || 0 }; }
 /* 싸움 화면의 알림 글 자리: 보스와 싸울 때는 보스 기술 띠와 「새 친구」 카드 밑으로 내려 서로 안 겹치게 */
 const toastY = T => { if (!MO.some(m => m.boss)) return T + 238; if ((G.nc || G.nm) && !G.ban && !G.got) return H * .245 + (G.bsay ? 150 : 0) + 140; if (G.bsay) return foeHudY(T) + 120; return T + 340; };

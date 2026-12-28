@@ -20,7 +20,7 @@ const wyL = i => wyS().on === i && stg() && HN() ? wyS().l[i] : 0, wyCan = () =>
 /* 고른 순간: 바로 그 싸움이 나온다(10초 안에 달라져 보이게) */
 function wyPick(i) {
   const w = wyS(); let up = 0; if (w.p > 0 && w.l[i] < 3) { if (S.best >= (w.t || 0)) w.e = w.on >= 0 ? w.l[w.on] : 0; w.t = S.best + WYR; w.p--; w.l[i]++; up = 1; } else if (!w.l[i]) return 0; w.on = i; save(); plog('y', [i, w.l[i], w.p, up]); if (S.best <= 12) lg('싸움법', WYN[i] + ' ' + w.l[i]);
-  snd('up', .6, 1.05); snd('open', .5, 1.2); buzz(40); G.wzN = 2; G.wpT = .5; G.wyT = 1; toast(WYN[i] + (up ? ' ' + w.l[i] + '단계! ' + WYT[i][w.l[i] - 1] : '로 바꿨어요')); return 1;
+  snd('up', .6, 1.05); snd('open', .5, 1.2); buzz(40); G.wzN = 2; G.wpT = .5; G.wyT = 1; if (up && !w.l.some((v, k) => k !== i ? v : v > 1)) G.wyQ = 2.4; toast(WYN[i] + (up ? ' ' + w.l[i] + '단계! ' + WYT[i][w.l[i] - 1] : '로 바꿨어요')); return 1;
 }
 /* ── 질풍 기사: 큰 베기 WYQ.dash 번마다 적들 사이를 꿰뚫고 달린다 ── */
 const wyBusy = (s = .55) => quiet(s) || !!G.cut || MO.some(m => m.hp > 0 && m.cast && m.cast.go);
@@ -78,6 +78,7 @@ function wyPals(dt) {
 function wyFin(L, K) { if (!G.wyFn) return; G.wyFn = 0; if (!wyL(2)) return; const m = L[0]; if (!m) return; const X = m.X + m.kx, Y = m.Y - m.h * .5; boomAt(X, Y, 150, '#8dff9e', .3); FX.push({ k: 'ring', X, Y, r: 240, c: '#8dff9e', l: .3, m: .3 }); wyDmg(2, m, 520 * K * WYV.fin * (m.boss ? WYV.b[2] : 1), 1); G.shake = Math.max(G.shake, 24); }
 function wyTick(dt) {
   if (G.wf) { const f = G.wf; if (G.st === 'fight' && !(G.show > 0)) f.t -= dt; if (f.a > 0) f.a = Math.max(0, f.a - dt / .3); const k = Math.min(1, dt * 9); f.X += (P.X - 120 * (P.dir || 1) - f.X) * k; f.Y += (P.Y - 14 - f.Y) * k; if (f.t <= 0 || !wyL(1) || G.st === 'win' || G.st === 'lose') G.wf = null; }
+  if (G.wyQ > 0 && G.st === 'fight' && !UI.s && !UI.p) G.wyQ -= dt;
   if (G.wyT && G.st === 'fight' && !UI.s && !UI.p) { G.wyT = 0; if (wyL(1)) { const m = alive()[0], p = POW.find(p => !p.br); wyForm(p ? p.id : m ? midOf(m) : 'slime'); } }   /* 방금 고른 변신은 다음 빼앗기를 기다리지 않고 한 번 보여 준다 */
   wyPals(dt); amTick(dt);
 }
@@ -119,20 +120,27 @@ function wyScene(i, lv, X, Y, w, h) {
 }
 /* 고르는 창: 움직이는 미리 보기, 달라지는 것 한 문장, 셋째 단계의 마지막 모습(아래 줄). 누르면 고르고 아래 단추로 정한다 */
 function waySheet() {
-  if (UI.s !== 'way') return; const w_ = wyS(), can = w_.p > 0 && w_.l.some(v => v < 3); if (UI.wyc === undefined) UI.wyc = w_.on >= 0 ? w_.on : 0; const c = UI.wyc, lv = w_.l[c], up = w_.p > 0 && lv < 3, sw = !up && lv > 0 && w_.on !== c;
+  if (UI.s !== 'way') return; const w_ = wyS(), can = w_.p > 0 && w_.l.some(v => v < 3); if (UI.wyc === undefined) UI.wyc = w_.on >= 0 ? w_.on : 0; const c = UI.wyc, lv = w_.l[c], up = w_.p > 0 && lv < 3, sw = !up && lv > 0 && w_.on !== c, wt = UI.wa && UI.t < .9;
   sheet(can ? '어떤 기사가 될까요?' : '나의 기사', 1240, (X, Y, w) => {
-    tl(can ? (w_.p > 1 ? '고를 수 있는 수 ' + w_.p + '번. ' : '') + '언제든 공짜로 바꿔요' : w_.g >= WYX ? '모두 배웠어요. 언제든 공짜로 바꿔요' : '다음은 ' + SN_(w_.n - 1) + ' 을 깨면 골라요', W / 2, Y + 6, 31, '#dbe8ff', 'center');
+    tl(can && wyNo() ? '싸우는 모습이 바뀌어요. 언제든 공짜로 바꿔요' : can ? (w_.p > 1 ? '고를 수 있는 수 ' + w_.p + '번. ' : '') + '언제든 공짜로 바꿔요' : w_.g >= WYX ? '모두 배웠어요. 언제든 공짜로 바꿔요' : '다음은 ' + SN_(w_.n - 1) + ' 을 깨면 골라요', W / 2, Y + 6, 31, '#dbe8ff', 'center');
     for (let i = 0; i < 3; i++) {
       const y = Y + 34 + i * 300, on = c === i, l = w_.l[i], nl = Math.min(3, w_.p > 0 && l < 3 ? l + 1 : Math.max(1, l)), h = 288; at(W / 2, y + h / 2, (PR === 'wy' + i ? .97 : 1) * pp(.06 + i * .07), () => {
         const x0 = -w / 2 + 22, ww = w - 44; if (on) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = .6 + .2 * Math.sin(UI.t * 5); x.drawImage(glow(WYC[i]), x0 - 60, -h / 2 - 50, ww + 120, h + 100); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; } sl('row', x0, -h / 2, ww, h); if (on) { x.strokeStyle = YE; x.lineWidth = 8; x.beginPath(); if (x.roundRect) x.roundRect(x0 + 6, -h / 2 + 5, ww - 12, h - 12, 26); else x.rect(x0 + 6, -h / 2 + 5, ww - 12, h - 12); x.stroke(); }
         wyScene(i, nl, x0 + 20, -h / 2 + 20, 326, h - 42); const tx0 = x0 + 366, tw = ww - 384; tb(WYN[i], tx0, -h / 2 + 46, 44, WYC[i], 'left', w_.on === i ? tw - 96 : tw); if (w_.on === i) { sl('pill', x0 + ww - 112, -h / 2 + 20, 92, 46); tb('지금', x0 + ww - 66, -h / 2 + 43, 27, GRN); }
-        tb(nl + '단계 ' + WYT[i][nl - 1], tx0, -h / 2 + 98, 31, '#fff', 'left', tw); wyWrap(WYD[i][nl - 1], tx0, -h / 2 + 138, 29, tw); for (let k = 0; k < 3; k++) { const X_ = tx0 + 22 + k * 50, Y_ = h / 2 - 88; x.fillStyle = NAVY; x.beginPath(); x.arc(X_, Y_, 20, 0, 7); x.fill(); x.fillStyle = k < l ? WYC[i] : k === l && w_.p > 0 ? YE : '#3a4a8a'; x.beginPath(); x.arc(X_, Y_, 14, 0, 7); x.fill(); } if (nl < 3) tl('마지막: ' + WYT[i][2], tx0, h / 2 - 42, 29, '#ffe9a0', 'left', tw); else tl(l > 2 ? '모두 배웠어요' : '마지막 모습이에요', tx0, h / 2 - 42, 29, '#ffe9a0', 'left', tw);
+        tb(WYT[i][nl - 1], tx0, -h / 2 + 98, 38, '#fff', 'left', tw); wyWrap(WYD[i][nl - 1], tx0, -h / 2 + 140, 33, tw); for (let k = 0; k < 3; k++) { const X_ = tx0 + 18 + k * 42, Y_ = h / 2 - 68; x.fillStyle = NAVY; x.beginPath(); x.arc(X_, Y_, 16, 0, 7); x.fill(); x.fillStyle = k < l ? WYC[i] : k === l && w_.p > 0 ? YE : '#3a4a8a'; x.beginPath(); x.arc(X_, Y_, 11, 0, 7); x.fill(); } if (nl < 3) tl('마지막: ' + WYT[i][2], tx0, h / 2 - 32, 29, '#ffe9a0', 'left', tw); else tl(l > 2 ? '모두 배웠어요' : '마지막 모습이에요', tx0, h / 2 - 32, 29, '#ffe9a0', 'left', tw);
       }); hit('wy' + i, X + 22, y, w - 44, h - 4, () => { if (UI.wyc !== i) { UI.wyc = i; snd('tap', .4); } });
     }
-  }, [[can ? '나중에' : '닫기', 'blue', () => { snd('tap', .4); UI.s = ''; if (can) UI.wyN = S.best; }], [up ? '이 기사로!' : sw ? '이 기사로' : lv ? '쓰는 중' : '못 배움', up ? 'red' : sw ? 'yel' : 'gray', () => { if (up || sw) { if (wyPick(c)) { UI.flash = .5; if (!(wyS().p > 0 && wyS().l.some(v => v < 3))) { UI.s = ''; UI.p = ''; } } } else snd('no', .3); }, up]]);
+  }, [[can ? '나중에' : '닫기', 'blue', () => { snd('tap', .4); UI.s = ''; if (can) UI.wyN = S.best; }], [wt && up ? '잠깐만요' : up ? '이 기사로!' : sw ? '이 기사로' : lv ? '쓰는 중' : '못 배움', wt ? 'gray' : up ? 'red' : sw ? 'yel' : 'gray', () => { if (wt) return; if (up || sw) { if (wyPick(c)) { UI.flash = .5; if (!(wyS().p > 0 && wyS().l.some(v => v < 3))) { UI.s = ''; UI.p = ''; } } } else snd('no', .3); }, up]]);
 }
 function wyWrap(s, X, Y, z, w) { x.font = z + 'px B,G'; const L = []; let c = ''; for (const q of s.split(' ')) { const n = c ? c + ' ' + q : q; if (x.measureText(n).width > w && c) { L.push(c); c = q; } else c = n; } L.push(c); L.slice(0, 2).forEach((q, i) => tl(q, X, Y + i * (z + 7), z, '#dbe8ff', 'left', w)); }
-const wyOpen = () => { snd('tap', .4); UI.wyc = undefined; open('way'); };
+const wyOpen = () => { snd('tap', .4); UI.wyc = undefined; UI.wa = 0; open('way'); };
+/* 64판: 싸움이 가장 크게 달라지는 고르기인데 스스로 열리지 않아서, 단추를 못 본 손님은 10분 내내 못 겪었고 그동안 다음 목표도 가려졌다(잰 값: 목표가 보인 화면 36%).
+   1-5 를 처음 깬 뒤 싸움이 한 번 끝난 틈에 저절로 열고, 「나중에」를 누르면 다음 판을 이긴 뒤 한 번만 더 권한다. 대신 골라 주지는 않는다. 그 뒤의 선택권은 목표와 번갈아 보인다(5초 / 20초) */
+/* 처음 고른 뒤 2.4초: 고른 싸움이 묻히지 않게 다른 기술의 그림과 새 적 안내를 거둔다 */
+const wyQ = () => G.wyQ > 0 && G.st === 'fight';
+const wyNo = () => !(wyS().l[0] + wyS().l[1] + wyS().l[2]);
+let WYT_ = 0; const wyTurn = dt => { if (!wyAsk()) { WYT_ = 0; return false; } WYT_ += dt; return !gqOk(gqCur()) && WYT_ % 25 < 5; };
+function wyAuto() { if (!wyNo() || !wyAsk() || (S.wyO || 0) > 1 || UI.s || UI.p || S.wyB === S.best || G.st !== 'fight' && G.st !== 'come' || G.time > 2.5 || G.gt || G.bossIn || G.cut || G.end) return; S.wyO = (S.wyO || 0) + 1; S.wyB = S.best; plog('Y', [S.wyO]); save(); wyOpen(); UI.wa = 1; if (UI.ts) { UI.tw = { t: UI.ts.t, at: Date.now() }; UI.ts = null; } snd('open', .5, 1.1); UI.flash = .3; }
 /* 목표 줄 자리를 잠깐 빌린다(새 단추를 더하지 않는다): 고를 것이 있으면 「어떤 기사가 될까요?」. 「나중에」를 누르면 다음 판까지 안 보인다 */
 function wyRow(X, Y, w, h, al, busy, dt) {
   if (!busy && gqOk(gqCur())) { const q = gqD(); q.w = (q.w || 0) + dt; if (q.w > GQW) gqGet(1); }   /* 자리를 빌린 동안에도 다 한 목표의 보상은 저절로 들어온다 */

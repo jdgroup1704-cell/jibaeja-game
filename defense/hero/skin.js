@@ -87,10 +87,11 @@ function plBack(i, X, Y, s, w, col) {   /* 아직 안 열린 칸 */
   at(X + sh, Y, z, () => { sl('slot_', -s / 2, -s / 2, s, s); if (on) { x.strokeStyle = col; x.lineWidth = 6 + 8 * u; RR(-s * .42, -s * .42, s * .84, s * .84, s * .1); x.stroke(); } tb('?', 0, 2, s * .5, on ? col : '#8fb0ff'); });
   if (on && w.dr !== i) { w.dr = i; snd('swing', .4, .6); } return on;
 }
-/* ── 첫날, 사흘째, 이레째: 그날에 맞는 것 하나만, 목표 줄 자리를 잠깐 빌려 알린다. 한 번씩만, 안 누르면 40초 뒤 사라진다 ── */
-let OFT = 0; const OFQ = () => { const s = snS(); if (s.vd !== TD()) { s.vd = TD(); s.vn = (s.vn || 0) + 1; } const g = s.g || (s.g = {}), w = wyS().on; if (S.best < 11 || !HN() || first1()) return null;
+/* ── 첫날, 사흘째, 이레째: 그날에 맞는 것 하나만, 목표 줄 자리를 잠깐 빌려 알린다. 한 번씩만, 안 누르면 20초 뒤 사라진다(64판: 처음 10분에 목표를 40초나 가렸다) ── */
+let OFT = 0; const OFQ = () => { const s = snS(); if (s.vd !== TD()) { s.vd = TD(); s.vn = (s.vn || 0) + 1; } const g = s.g || (s.g = {}), w = wyS().on; if (S.best < 16 || !HN() || first1()) return null;   /* 64판: 11 → 16. 처음 10분에는 상품과 모습 알림이 목표를 가리지 않는다 */
+ 
   if (!g.a && !s.t && s.d !== TD() && !s.o.some(Boolean)) return ['a', '기사 모습', '공짜로 입어 봐요', () => { UI.p = 'shop'; UI.sh = 3; UI.lk = 0; UI.t = 0; }, 1]; if (s.vn >= 3 && !g.b) return ['b', '월간 패스', '날마다 100개', () => { UI.pk = 5; open('pk'); }, -1]; if (S.best > 34 && amS().c > 2 && !g.d && !ldS().o[0]) return ['d', LDN[0], '구경해 봐요', () => { UI.p = 'shop'; UI.sh = 1; UI.pg = 4; UI.t = 0; }, 3]; if (S.best > 50 && S.ev && S.ev.bs > 4 && !g.e && !ldS().o[1]) return ['e', LDN[1], '구경해 봐요', () => { UI.p = 'shop'; UI.sh = 1; UI.pg = 4; UI.t = 0; }, 4]; if (s.vn >= 7 && !g.c) { const i = Math.max(0, SNK.findIndex(q => q.w === w)); return ['c', SNK[i].n, '구경해 봐요', () => { UI.p = 'shop'; UI.sh = 3; UI.lk = 0; UI.t = 0; }, i]; } return null; };
 function ofRow(q, X, Y, w, h, al, busy, dt) {
-  if (!busy && gqOk(gqCur())) { const d = gqD(); d.w = (d.w || 0) + dt; if (d.w > GQW) gqGet(1); } if (!busy && (OFT += dt) > 40) { S.sn.g[q[0]] = 1; OFT = 0; save(); } x.globalAlpha = al;
+  if (!busy && gqOk(gqCur())) { const d = gqD(); d.w = (d.w || 0) + dt; if (d.w > GQW) gqGet(1); } if (!busy && (OFT += dt) > 20) { S.sn.g[q[0]] = 1; OFT = 0; save(); } x.globalAlpha = al;
   at(X + w / 2, Y + h / 2, PR === 'gq' ? .94 : busy ? 1 : 1 + .025 * Math.sin(UI.t * 6), () => { x.translate(-w / 2, -h / 2); sl('blue', 0, 0, w, h); if (q[4] < 0) ic('p_card', 50, h / 2 - 2, 70); else snKn(q[4], 54, h - 14, 78); x.globalAlpha = al; tb(q[1], 102, 31, 31, YE, 'left', w - 112); tb(q[2], 102, 69, 30, '#fff', 'left', w - 112); }); x.globalAlpha = 1; HIT.push([X, Y - 6, w, h + 12, () => { snd('tap', .4); S.sn.g[q[0]] = 1; OFT = 0; plog('k', [q[0], 'o']); save(); q[3](); }, 'gq', 1]);
 }
