@@ -69,7 +69,7 @@ function elHold(e) {
 }
 const ELP = [[0, 345, 141, 160, 50, -84], [145, 345, 113, 152, -66, -87], [262, 345, 125, 140, 58, 40], [391, 345, 121, 127, -61, 35], [516, 345, 135, 119, -5, 104]];   /* 다섯 조각의 자리와 가운데에서 떨어진 만큼(kit/shield59.py 가 찍어 줌) */
 /* 방패가 뽑혀 오거나 날아다니는 동안 다른 기술 그림(불꽃, 얼음, 번개, 흰 별)은 안 그린다: 방패가 주인공. 58판에서 챗GPT가 짚은 「빼앗을 몬스터가 묻힌다」 */
-const ELW = { wyp: 1, wyx: 1, eck: 1, ezz: 1, ezc: 1, ezb: 1, elk: 1, els: 1, bit: 1, hit: 1, ring: 1, coin: 1, puff: 1, moon: 1, warn: 1, aim: 1, mark: 1, chg: 1, gth: 1, say: 1 }, elHide = f => { const e = elS(); return (ezOn() || ecQ() || wyQ()) && !ELW[f.k] || e && (e.th || e.u < ELS.f + .06) && !ELW[f.k]; };
+const ELW = { hyb: 1, wyp: 1, wyx: 1, eck: 1, ezz: 1, ezc: 1, ezb: 1, elk: 1, els: 1, bit: 1, hit: 1, ring: 1, coin: 1, puff: 1, moon: 1, warn: 1, aim: 1, mark: 1, chg: 1, gth: 1, say: 1 }, elHide = f => { const e = elS(); return (ezOn() || ecQ() || wyQ()) && !ELW[f.k] || e && (e.th || e.u < ELS.f + .06) && !ELW[f.k]; };
 function fxEl(f, p, q) {
   if (f.k[0] === 'e' && f.k[1] === 'z') return ezFx(f, p, q); if (f.k === 'eck') return ecFx(f, p, q);
   if (f.k === 'elk') { const u = ease(cl(p * 3)), z = (1 - cl((p - .4) / .6)) * (f.z || 1); x.save(); x.translate(f.X, f.Y); for (const [R, c] of [[118, NAVY], [100, '#fff'], [54, '#7ff0d8']]) { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + .3, r = (i % 2 ? .4 : 1 - (i % 4 ? .2 : 0)) * R * u * z; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); } x.restore(); return 1; }
