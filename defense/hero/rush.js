@@ -13,7 +13,7 @@ function atT() { if (G.st !== 'come' && G.st !== 'fight') return; const m = MO.f
 function atPry(m) { m.pry = 0; if (!atOn() || m.boss) return; const r = atR(), k = r < PRK[0] ? 0 : Math.min(PRK[3], PRK[1] + PRK[2] * (r - PRK[0])); if (!k) return; if (kd(S.st) === 'S') m.atd = Math.min(1.9, 1 / (1 - k));   /* 버티기는 파도가 하나라 들어오며 덤비는 것이 없다. 쳐 내는 만큼 나머지가 더 아파야 54판과 같다(잰 값: 이긴 판의 바닥 체력 67% → 82% 로 쉬워졌었다) */ G.prA = (G.prA === undefined ? .5 : G.prA) + k; if (G.prA >= 1) { G.prA--; m.pry = 1; } }
 /* 맞을 때 부른다. 쳐 냈으면 1. far: 날아온 것을 되받아쳐 주인에게, last: 잇달아 떨어지는 것의 마지막 */
 function atHit(m, far = 0, last = 1) {
-  if (!m.pry) return 0; const d = m.X + m.kx >= P.X ? 1 : -1, X = P.X + 104 * d, Y = P.Y - 146; if (last) G.pyN = (G.pyN || 0) + 1; P.dir = d; P.act = { k: 'w', t: 0, bx: P.X, by: P.Y }; P.jy = 0; G.show = Math.max(G.show || 0, last ? .95 : .6); G.hdT = Math.max(G.hdT || 0, last ? .7 : .3);
+  if (elBlk(m, last)) return 1; if (!m.pry) return 0; const d = m.X + m.kx >= P.X ? 1 : -1, X = P.X + 104 * d, Y = P.Y - 146; if (last) G.pyN = (G.pyN || 0) + 1; P.dir = d; P.act = { k: 'w', t: 0, bx: P.X, by: P.Y }; P.jy = 0; G.show = Math.max(G.show || 0, last ? .95 : .6); G.hdT = Math.max(G.hdT || 0, last ? .7 : .3);
   FX.push({ k: 'pry', foe: 1, X, Y, dr: d, l: .36, m: .36 }); snd('eq', .5, 1.25 + Math.random() * .2); snd('swing', .35, 1.3); G.shake = Math.max(G.shake, 12); G.stop = Math.max(G.stop || 0, last ? .09 : .04); if (last) { m.pry = 0; if (far) { const T = .2; FX.push({ k: 'pyb', foe: 1, i: shd(m).pj, X0: X, Y0: Y, mo: m, l: T, m: T }); later(T, () => atFling(m)); } else atFling(m); } return 1;
 }
 /* 크게 날아간다. 정예는 밀려나 휘청인다 */
