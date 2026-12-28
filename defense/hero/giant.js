@@ -121,4 +121,6 @@ function gtMap(ox, oy, s) { const op = S.best >= 9, L = cl(ox + 264 * s, 138, W)
   sl('pill', X - w / 2 - 6, Y - 8, w + 12, 100); tb(hy ? HYN : '거인 강탈', X, Y + 26, 34, op ? '#fff' : '#aebde6', 'center', w - 30); tl(!op ? '1-8 깨면 와요' : nw ? '보상 남음' : '별 ' + (hy ? hyS().s : S.gt.s) + ' / 3', X, Y + 60, 26, !op ? '#aebde6' : nw ? '#a9ffb8' : YE, 'center', w - 30); if (nw) dot(X + iw * .36, Y - h * .86);
   hit('gtm', X - w / 2, Y - h * .9, w, h * .9 + 92, () => { if (!op) return snd('no', .3), toast('1-8 을 깨면 거인이 와요'); snd('tap', .4); if (hyDay()) hyGo(!(S.hy && S.hy.n)); else gtGo(!(S.gt && S.gt.n)); if (GT) GT.bk = 1; }); }
 /* 처음 만나는 때: 1-8 을 깨고 사냥하는 동안. 창이 열려 있으면 기다린다 */
-function gtChk() { if (GT || S.best < 9 || S.gt && S.gt.n || UI.s || UI.p || G.dun || G.trial || G.wq || window.NSV || G.st !== 'run' || G.cut || G.swu || G.nm || G.got) return; if (gtLoad()) gtGo(1); }
+/* 67판(대표님 「저거 왜하는거야? 보상이 뭐고 대충눌러도 그냥 때려지고」): 다시 짤 때까지 저절로 나오지 않는다. 챗GPT도 「잠시 뺄 것」 */
+const GTOFF = 1;
+function gtChk() { if (GTOFF || GT || S.best < 9 || S.gt && S.gt.n || UI.s || UI.p || G.dun || G.trial || G.wq || window.NSV || G.st !== 'run' || G.cut || G.swu || G.nm || G.got) return; if (gtLoad()) gtGo(1); }

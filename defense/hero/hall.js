@@ -1,8 +1,8 @@
 'use strict';
 /* 48판: 47판에 못 바꾼 옛 화면 열셋을 모두 장소로 바꾼다. 상자를 쌓지 않고, 그림 속 물건(종이, 돌 터, 비석, 천, 표지판)에 글과 값을 놓는다.
    그림은 챗GPT 가 자리 도면(kit/guide48.py)대로 그린 열일곱 장. 짜임은 kit/scene_gate.py 가 잰다 */
-Object.assign(RMS, { day: 'board', trail: 'trail', 'ev.0': 'den', 'ev.1': 'map', 'ev.2': 'loot', 'ev.3': 'map', job: 'shrine', 'comp.tr': 'lair', 'comp.rk': 'podium', 'comp.gd': 'hall', 'comp.ch': 'camp', arena: 'colos', keep: 'relic2', win: 'dawn', lose: 'dusk', dunwin: 'dawn', dunlose: 'dusk', trial: 'lair', pulled: 'spread', tips: 'cross' });
-Object.assign(RMC, { board: '#63d4ff', trail: '#63d4ff', den: '#ffbf8c', map: '#ffbf8c', loot: '#ffbf8c', shrine: '#43b5ff', lair: '#1ee9f2', podium: '#36eaff', hall: '#fff6e4', camp: '#ffe2c0', colos: '#6fc3ff', relic2: '#fff9ea', dawn: '#7bceff', dusk: '#fca8a2', spread: '#7aeee4', cross: '#66d5ff' });
+Object.assign(RMS, { day: 'board', trail: 'trail', 'ev.0': 'den', 'ev.1': 'map', 'ev.2': 'loot', 'ev.3': 'map', job: 'shrine', 'comp.tr': 'lair', 'comp.rk': 'podium', 'comp.gd': 'hall', 'comp.ch': 'camp', arena: 'colos', keep: 'relic2', win: 'dawn', lose: 'dusk', dunwin: 'dawn', dunlose: 'dusk', trial: 'lair', tips: 'cross' });
+Object.assign(RMC, { board: '#63d4ff', trail: '#63d4ff', den: '#ffbf8c', map: '#ffbf8c', loot: '#ffbf8c', shrine: '#43b5ff', lair: '#1ee9f2', podium: '#36eaff', hall: '#fff6e4', camp: '#ffe2c0', colos: '#6fc3ff', relic2: '#fff9ea', dawn: '#7bceff', dusk: '#fca8a2', cross: '#66d5ff' });
 RMU.relic2 = 240; RMB.relic2 = 30;
 Object.assign(RML, { board: .5, trail: .45, den: .75, map: .5, loot: 0, shrine: .4, lair: .5, podium: .25, hall: .4, camp: 0, colos: .5, relic2: .2 });
 /* 기사의 한 동작에 멈춘 모습: 입은 모습과 망토가 그대로 나온다. 5 검을 높이 듦, 24 몸을 낮춰 검을 짚음 */
@@ -203,9 +203,6 @@ function scTrial(T) {
   at(X(512), Y(1040), pp(.1, .3), () => { tk('점수', 0, -60 * k, 38, DIK); tk(fmt(w.p), 0, 24 * k, 118, INK, 'center', 700 * k); }); tk('피해 ' + fmt(w.dealt), X(512), Y(1150), 38, '#333c70', 'center', 700 * k); if (w.up) at(X(512), Y(1212), pp(.35, .3), () => tk('이번 주 최고 기록!', 0, 0, 48, GNK)); tk(w.rank ? '지금 ' + w.rank + '위' : w.rank === 0 ? '100위 밖이에요' : NET.ok === false ? '연결되면 순위에 올라가요' : '순위를 재는 중...', X(512), Y(1300), 54, w.rank ? RDK : INK, 'center', 700 * k);
   bt('t2', trLeft() > 0 ? 'blue' : 'gray', 24, go_, 400, 154, trLeft() > 0 ? '한 번 더 ' + trLeft() : '내일 또', trial, { z: 48, d: .4 }); bt('t3', 'red', 440, go_, 400, 154, '순위 보기', () => { snd('tap', .4); home('comp'); CP.tab = 'rk'; CP.rkG = 0; }, { z: 48, d: .45, pulse: 1 });
 }
-
-/* ── 뽑기 결과: 궤짝에서 꺼내 붉은 천 위에 펼친다. 위아래로 모자란 돌바닥은 뒤집어 이어 붙인다 ── */
-function clothRm() { const k = Math.max(.6, Math.min((W + 126) / 990, (H - 300) / 1205)), im = rmImg('spread'), ox = (W - 1024 * k) / 2, dy = Math.max(-60 * k, (H - 206) - 1300 * k) * (H - 206 > 1300 * k ? .5 : 1); if (window.__REC) __REC.push(['room', 'pulled', 'spread']); x.fillStyle = RMC.spread; x.fillRect(0, 0, W, H); if (im) { const h = 1536 * k; x.drawImage(im, ox, dy, 1024 * k, h); if (dy > 0) { x.save(); x.beginPath(); x.rect(0, 0, W, dy + 1); x.clip(); x.translate(0, dy); x.scale(1, -1); const c = 296; for (let y = 0; y < dy; y += c * k) x.drawImage(im, 0, 1240, 1024, c, ox, y - 1, 1024 * k, c * k + 2); x.restore(); } if (dy + h < H) { x.save(); x.translate(0, dy + h); x.scale(1, -1); x.drawImage(im, 0, 1240, 1024, 296, ox, -296 * k - 1, 1024 * k, 296 * k + 2); x.restore(); } if (ox > 0) { x.drawImage(im, 0, 0, 40, 1536, 0, dy, ox + 1, h); x.drawImage(im, 984, 0, 40, 1536, W - ox - 1, dy, ox + 1, h); } } return { X: v => ox + v * k, Y: v => dy + v * k, k }; }
 
 /* 천 위에 놓인 물건 하나: 네모 칸 대신 등급 색의 둥근 깔개 */
 function clothIt(g, s) { const c = GR[g.g].c; x.fillStyle = 'rgba(80,4,20,.45)'; x.beginPath(); x.ellipse(0, s * .33, s * .5, s * .15, 0, 0, 7); x.fill(); x.fillStyle = NAVY; x.beginPath(); x.ellipse(0, s * .28, s * .5, s * .15, 0, 0, 7); x.fill(); x.fillStyle = c; x.beginPath(); x.ellipse(0, s * .28, s * .455, s * .12, 0, 0, 7); x.fill(); ic(gic(g), 0, -s * .07, s * .82); for (let i = 0; i < (g.star || 0); i++) star(-s * .4 + i * s * .13, -s * .42, s * .07, YE); }

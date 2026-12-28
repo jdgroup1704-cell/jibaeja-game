@@ -80,14 +80,6 @@ function snKn(i, X, Y, h) { snLoad(1); SNV = i; try { bigK(X - h * .06, Y, h, 0)
 /* 꾸러미 창 안: 받을 부위를 눌러 고른다 */
 const gxList = (n, on) => { const A = on || [0, 1, 2, 3, 4, 5, 6, 7], L = GXL.filter(i => A.includes(i)).slice(-n); for (const i of A) if (L.length < n && !L.includes(i)) L.push(i); return L; };
 function bigPick(X, Y, w, g, n = 1, only = null) { const A = only || [0, 1, 2, 3, 4, 5, 6, 7], z = Math.min(168, (w - 80) / 4); GXL = gxList(n, only); GXS = GXL[GXL.length - 1]; tb('부위 ' + (n > 1 ? n + '곳 ' : '') + '고르기: ' + GXL.map(i => GSL[i]).join(', '), W / 2, Y + 12, 34, GR[g].c, 'center', w - 60); for (let j = 0; j < A.length; j++) { const i = A[j], bx = W / 2 + (j % 4 - (Math.min(4, A.length) - 1) / 2) * z, by = Y + 100 + (j >> 2) * 140, on = GXL.includes(i); x.globalAlpha = on ? 1 : .62; box({ s: i, e: GXE(), g: on ? g : 2, p: 0 }, bx - 60, by - 62, 120); x.globalAlpha = 1; if (on) ic('p_ok', bx + 48, by - 48, 40); hit('gx' + i, bx - z / 2, by - 68, z, 134, () => { gxPick(i, n); snd('eq', .4); }); } }
-/* ── 뽑기 떨림: 닫힌 칸이 하나씩 열린다. 좋은 것은 색이 먼저 새어 나오고, 멈칫했다가 터진다. 누르면 한꺼번에 열린다 ── */
-function plPlan(w) { let t = .55, big = 0; w.tt = w.L.map(g => { const h = g.g > 5 ? 1.15 : g.g > 4 ? .95 : g.g > 3 ? .5 : 0, o = big && h ? h * .55 : h; if (h > .5) big++; t += .13; const s = t; t += o; return [s, t]; }); w.end = t + .25; }
-function plBack(i, X, Y, s, w, col) {   /* 아직 안 열린 칸 */
-  const [a, b] = w.tt[i], u = b > a ? cl((UI.t - a) / (b - a)) : 0, on = UI.t >= a && u > 0, sh = on ? Math.sin(UI.t * 70) * (3 + 7 * u) : 0, z = 1 + (on ? .16 * u : 0);
-  if (on) burst(X + sh, Y, s * (.5 + .3 * u), col, i, 10);
-  at(X + sh, Y, z, () => { sl('slot_', -s / 2, -s / 2, s, s); if (on) { x.strokeStyle = col; x.lineWidth = 6 + 8 * u; RR(-s * .42, -s * .42, s * .84, s * .84, s * .1); x.stroke(); } tb('?', 0, 2, s * .5, on ? col : '#8fb0ff'); });
-  if (on && w.dr !== i) { w.dr = i; snd('swing', .4, .6); } return on;
-}
 /* ── 첫날, 사흘째, 이레째: 그날에 맞는 것 하나만, 목표 줄 자리를 잠깐 빌려 알린다. 한 번씩만, 안 누르면 20초 뒤 사라진다(64판: 처음 10분에 목표를 40초나 가렸다) ── */
 let OFT = 0; const OFQ = () => { const s = snS(); if (s.vd !== TD()) { s.vd = TD(); s.vn = (s.vn || 0) + 1; } const g = s.g || (s.g = {}), w = wyS().on; if (S.best < 16 || !HN() || first1()) return null;   /* 64판: 11 → 16. 처음 10분에는 상품과 모습 알림이 목표를 가리지 않는다 */
  

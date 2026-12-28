@@ -8,7 +8,7 @@ function mergeRun() {
   while (mrgN() && guard++ < 40) {
     const B = mrgL(), g = +Object.keys(B).filter(k => B[k].length >= 3 && k < 10).sort((a, b) => a - b)[0], T = B[g].sort((a, b) => b.p - a.p).slice(0, 3); S.bag = S.bag.filter(q => !T.includes(q));
     const st = Math.max(...T.map(q => q.st || 1)), n = { s: T[0].s, e: T[0].e, g: g + 1, p: Math.round((5 + 1.6 * st) * GR[g + 1].m * rnd(.96, 1.1)), st, o: opRoll(g + 1) }, o = S.eq[n.s]; S.mgN = (S.mgN || 0) + 1; S.mxg = Math.max(S.mxg || 0, n.g);
-    if (starUp(o, n)) { n.st_ = 1; n.up = 1; } else if (!o || n.p > o.p) { S.eq[n.s] = n; if (o) S.bag.push(o); n.up = 1; } else S.bag.push(n); out.push(n);
+    if (starUp(o, n)) { n.st_ = 1; n.up = 1; } else if (better(o, n)) { S.eq[n.s] = n; if (o) S.bag.push(o); n.up = 1; } else S.bag.push(n); out.push(n);
   }
   return out;
 }
@@ -40,7 +40,7 @@ function gdFit(st) { const K = gdSkills(st); for (let i = 0; i < slN(); i++) S.s
 /* ── 추천: 지금 하면 세지는 일, 크게 세지는 순서로 ── */
 function tipL() {
   const L = [], pgo = p => () => { UI.s = ''; UI.p = p; UI.t = 0; }, add = (i, t, d, f) => L.push([i, t, d, f]);
-  const b = S.bag.find(g => { const o = S.eq[g.s]; return !o || g.p > o.p; }); if (b) add('gear', '더 좋은 장비 끼기', GR[b.g].n + ' ' + GSL[b.s] + (jong(GSL[b.s]) ? '이' : '가') + ' 가방에 있어요', pgo('gear'));
+  const b = S.bag.find(g => better(S.eq[g.s], g)); if (b) add('gear', '더 좋은 장비 끼기', GR[b.g].n + ' ' + GSL[b.s] + (jong(GSL[b.s]) ? '이' : '가') + ' 가방에 있어요', pgo('gear'));
   if (canUp()) { const k = upBest(); add(k || 'up', '강화하기', k ? UP[k].n + '부터 올리면 가장 많이 세져요' : '금화가 모였어요', pgo('up')); }
   const shop = () => { UI.s = ''; UI.p = 'shop'; UI.sh = 0; UI.t = 0; }; if (S.gf !== TD()) add('gift', '공짜 뽑기', '하루 한 번 장비를 공짜로 뽑아요', shop); else if (S.dia >= GC * 10) add('gift', '장비 열 번 뽑기', '다이아 ' + GC * 10 + '개가 모였어요', shop);
   if (mrgN()) add('gear', '장비 합성', '같은 등급 셋을 합쳐 한 등급 위로', pgo('gear'));

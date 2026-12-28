@@ -2,9 +2,9 @@
 /* 47판(대표님 12-27 09:27 「짜임을 다시는 안 그러게 고정 틀로」): 메뉴는 상자를 쌓은 표가 아니라 기사의 성 안의 방이다.
    방마다 자기 그림이 있고, 파는 것과 키우는 것은 그 방의 물건(선반, 받침, 벽감, 유리창) 위에 놓인다. 짜임은 kit/scene_gate.py 가 잰다 */
 /* 화면 → 방 그림. 한 방의 딸린 화면끼리만 같은 그림을 쓴다 */
-const RMS = { up: 'forge', gear: 'arm', ally: 'yard', relic: 'case', dex: 'nest2', skill: 'glass', 'shop.today': 'mart', 'shop.pull': 'altar', 'shop.pass': 'flag2', 'shop.rec': 'royal', 'shop.packs': 'royal', 'shop.dia': 'vault', 'shop.skin': 'robe', 'shop.look': 'cape', 'shop.king0': 'king', 'shop.king1': 'king2' };
+const RMS = { up: 'forge', gear: 'arm', ally: 'yard', relic: 'case', dex: 'nest2', skill: 'glass', 'shop.today': 'mart', 'shop.pull': 'maw', 'shop.pass': 'flag2', 'shop.rec': 'royal', 'shop.packs': 'royal', 'shop.dia': 'vault', 'shop.skin': 'robe', 'shop.look': 'cape', 'shop.king0': 'king', 'shop.king1': 'king2' };
 /* 그림이 오기 전에 깔 바탕색(그 방의 벽 색) */
-const RMC = { forge: '#f3d9b0', arm: '#d9dae0', nest2: '#93d6ff', glass: '#fff6e4', mart: '#a6e6ff', vault: '#fff3dc', flag2: '#bfe9ff', royal: '#04114c', robe: '#fffdf8', cape: '#ffc48c', case: '#cdf1e0', yard: '#62c6ff', king: '#4a2a98', king2: '#8fd4ff' };
+const RMC = { forge: '#f3d9b0', arm: '#d9dae0', nest2: '#93d6ff', glass: '#fff6e4', mart: '#a6e6ff', vault: '#fff3dc', flag2: '#bfe9ff', royal: '#04114c', robe: '#fffdf8', cape: '#ffc48c', case: '#cdf1e0', yard: '#62c6ff', king: '#4a2a98', king2: '#8fd4ff', maw: '#8e2148' };
 const RMQ = {}, rmImg = n => { if (IM['rm_' + n]) return IM['rm_' + n]; if (!RMQ[n]) { RMQ[n] = 1; load('rm_' + n, `art/rm_${n}.webp`).catch(() => { RMQ[n] = 0; }); } return null; };
 { const t = setInterval(() => { if (!ready) return; const n = Object.keys(RMC).find(k => !RMQ[k]); n ? rmImg(n) : clearInterval(t); }, 350); }   // 첫 화면이 뜬 뒤 하나씩 미리 받는다
 /* 그림 맨 위의 색 하나: 긴 화면의 남는 하늘과 벽을 결 없이 채운다 */
@@ -69,12 +69,12 @@ function scGear(T) {
   });
   EL.forEach((e, i) => { const cx = X(381 + i * 130.5), cy = Y(1233), n = setN(i); ic('gem' + i, cx, cy - 6, 76 * k); tb(n + '개', cx, cy + 24 * k, 29, n >= 2 ? YE : '#fff', 'center'); if (n >= 2) tb('+' + Math.round(setM(n) * 100 - 100) + '%', cx, cy + 56 * k, 29, '#8dff9e', 'center', 126 * k); });
   /* 궤짝: 가방 */
-  { const bx = X(290), by = Y(1318), bw = 445 * k, bh = 180 * k, up = S.bag.some(g => { const o = S.eq[g.s]; return !o || g.p > o.p; }); if (PR === 'bag') { x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(bx, by, bw, bh); } tb('가방 ' + S.bag.length, W / 2, by + bh * .72, 40, up ? YE : '#fff'); if (up) dot(bx + bw - 12, by + 20, 'g'); hit('bag', bx, by - 10, bw, bh + 10, () => { snd('open', .4); open('bag'); }); }
+  { const bx = X(290), by = Y(1318), bw = 445 * k, bh = 180 * k, up = S.bag.some(g => better(S.eq[g.s], g)); if (PR === 'bag') { x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(bx, by, bw, bh); } tb('가방 ' + S.bag.length, W / 2, by + bh * .72, 40, up ? YE : '#fff'); if (up) dot(bx + bw - 12, by + 20, 'g'); hit('bag', bx, by - 10, bw, bh + 10, () => { snd('open', .4); open('bag'); }); }
   const w = Math.min(208, X(290) - 22), by = N - 150; bt('mrg', mrgN() ? 'red' : 'gray', 12, by, w, 130, '', mergeAll, { pulse: mrgN() > 0 }); tb('모두 합성', 12 + w / 2, by + 44, 34, '#fff', 'center', w - 30); tb(mrgN() ? '합칠 것 ' + mrgN() : '합칠 것 없음', 12 + w / 2, by + 86, 29, mrgN() ? YE : '#e6ecff', 'center', w - 30); if (mrgN()) dot(w, by + 10);
   const on = amgOn(), ax = W - 12 - w; at(ax + w / 2, by + 65, PR === 'amg' ? .94 : 1, () => { sl('iron', -w / 2, -65, w, 130); tk('저절로 합성', 0, -20, 30, INK, 'center', w - 34); tk(on ? '켬' : '끔', 0, 24, 38, on ? GNK : DIK); }); hit('amg', ax, by, w, 130, amgTog);
 }
 /* 가방 속: 궤짝 바닥에 놓인 물건. 눌러서 바로 낀다 */
-function bagSheet() { if (UI.s !== 'bag') return; const cw = 158, rows = Math.max(2, Math.ceil(S.bag.length / 4)); sheet('가방', 330 + rows * 172, (X, Y, w) => { for (let i = S.bag.length; i < rows * 4; i++) { const bx = X + 47 + i % 4 * cw, by = Y - 4 + (i / 4 | 0) * 172; x.fillStyle = '#8f98b4'; x.fillRect(bx, by, 144, 150); x.fillStyle = '#7b84a2'; x.fillRect(bx, by, 144, 10); x.fillRect(bx, by, 10, 150); x.lineWidth = 6; x.strokeStyle = NAVY; x.strokeRect(bx, by, 144, 150); } S.bag.slice(0, rows * 4).forEach((g, i) => { const bx = X + 44 + i % 4 * cw, by = Y - 8 + (i / 4 | 0) * 172, o = S.eq[g.s]; at(bx + 75, by + 80, PR === 'b' + i ? .93 : 1, () => { dkAdd(-75, -80, 150, 160); niche(g, -72, -76, 144, 150); x.lineWidth = 6; x.strokeStyle = NAVY; x.strokeRect(-72, -76, 144, 150); tb('+' + fmt(g.p) + '%', 0, 54, 31, '#fff', 'center', 136); if (!o || g.p > o.p) tb('▲', 50, -50, 36, '#8dff9e'); }); hit('b' + i, bx, by, 150, 160, () => wear(i)); }); tl(S.bag.length ? '누르면 바로 끼워요' : '싸우면 장비가 나와요', W / 2, Y + rows * 172 + 10, 30, SKY, 'center'); }, [['약한 것 녹이기', S.bag.length ? 'blue' : 'gray', sellAll], ['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]); }
+function bagSheet() { if (UI.s !== 'bag') return; const cw = 158, rows = Math.max(2, Math.ceil(S.bag.length / 4)); sheet('가방', 330 + rows * 172, (X, Y, w) => { for (let i = S.bag.length; i < rows * 4; i++) { const bx = X + 47 + i % 4 * cw, by = Y - 4 + (i / 4 | 0) * 172; x.fillStyle = '#8f98b4'; x.fillRect(bx, by, 144, 150); x.fillStyle = '#7b84a2'; x.fillRect(bx, by, 144, 10); x.fillRect(bx, by, 10, 150); x.lineWidth = 6; x.strokeStyle = NAVY; x.strokeRect(bx, by, 144, 150); } S.bag.slice(0, rows * 4).forEach((g, i) => { const bx = X + 44 + i % 4 * cw, by = Y - 8 + (i / 4 | 0) * 172, o = S.eq[g.s]; at(bx + 75, by + 80, PR === 'b' + i ? .93 : 1, () => { dkAdd(-75, -80, 150, 160); niche(g, -72, -76, 144, 150); x.lineWidth = 6; x.strokeStyle = NAVY; x.strokeRect(-72, -76, 144, 150); tb('+' + fmt(g.p) + '%', 0, 54, 31, '#fff', 'center', 136); if (better(o, g)) tb('▲', 50, -50, 36, '#8dff9e'); }); hit('b' + i, bx, by, 150, 160, () => wear(i)); }); tl(S.bag.length ? '누르면 바로 끼워요' : '싸우면 장비가 나와요', W / 2, Y + rows * 172 + 10, 30, SKY, 'center'); }, [['약한 것 녹이기', S.bag.length ? 'blue' : 'gray', sellAll], ['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]); }
 
 /* ── 동료: 연무장. 단 위에 선 셋, 단의 이름판에 힘 ── */
 function scAlly(T) {
@@ -150,13 +150,6 @@ function scToday(Y0) {
     hit('ds' + i, cx - pw / 2 - 8, sy - z, pw + 16, py + ph - sy + z, f); });
   const by = Math.min(N - 124, Y(1330)); tk((t / 3600 | 0) + '시간 ' + (t % 3600 / 60 | 0) + '분 뒤에', 36, by + 36, 34, INK, 'left', 330); tk('새 물건이 와요', 36, by + 80, 34, INK, 'left', 330);
   bt('dsr', left ? 'blue' : 'gray', 372, by, 320, 112, '', dsRef); tb('물건 바꾸기', 532, by + 34, 34, '#fff', 'center', 280); if (left) { price('dia', dsRC(), 468, by + 78, 32, S.dia >= DSR, 0); tb(left + '번 남음', 604, by + 78, 29, '#fff', 'center', 130); } else tb('내일 또', 532, by + 78, 32);
-}
-/* 뽑기: 보물 궤짝의 방 */
-function scPull(Y0) {
-  const N = H - 196, free = S.gf !== TD(), lv = gLv(), nx = GLV[lv + 1], by = N - 150, gy = by - 142; if (window.__REC) __REC.push(['room', 'shop.pull', 'altar']); x.fillStyle = '#b5efe6'; x.fillRect(0, 0, W, H); chestRm(0, 0, W, gy + 10);
-  tb('장비 뽑기 ' + (lv + 1) + '단계', W / 2, Y0 + 36, 50); tb(nx ? nx - S.gn + '번 더 뽑으면 확률이 올라요' : '가장 높은 단계예요', W / 2, Y0 + 84, 33, YE, 'center', W - 60);
-  sl('rowL', 14, gy, W - 28, 128); [['전설 확정', S.gp, GP3, '#ffc93a', '#ff9a1a'], ['신화 확정', S.gq, GP4, '#ff7a90', '#e0304f']].forEach(([n, v, m, a, b], i) => { const y = gy + 38 + i * 52; tk(n, 36, y, 34, INK, 'left'); pgauge(196, y - 18, 400, 36, v, m, a, b); tb(v + ' / ' + m, 396, y, 30); }); bt('odds', 'gray_', W - 238, gy + 16, 210, 96, '확률 보기', () => { snd('tap', .3); UI.odds = 2; }, { z: 32 });
-  bt('g1', free ? 'blue' : 'blue', 20, by, 390, 138, free ? '공짜로 한 번' : '', () => doPull(1, free), { z: 44, pulse: free }); bt('g10', 'red', 426, by, 418, 138, '', () => doPull(10), { z: 44, pulse: S.dia >= GC * 10 }); const pr = (X, n) => { tb(n + '번', X - 74, by + 66, 46); dia(X + 14, by + 64, 24); tb(GC * n, X + 48, by + 66, 42, S.dia >= GC * n ? '#fff' : '#ffb0a0', 'left'); }; if (!free) pr(216, 1); pr(636, 10);
 }
 /* 패스: 성벽에 내건 깃발 여섯 */
 /* 깃발 벽: 긴 화면에서 위가 비지 않게 벽을 세로로 조금(1.3배까지) 늘여 깃발을 키운다 */

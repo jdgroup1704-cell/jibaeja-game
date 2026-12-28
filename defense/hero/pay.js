@@ -15,7 +15,7 @@ const payG = R => ({ dia: (n, w = '') => { S.dia += n; R.push([1, w + '다이아
   box: n => { const L = pull(n); R.box = (R.box || []).concat(L); R.push(['p_box', '장비 상자 ' + n + '개']); }, key: n => { S.kx = (S.kx || 0) + n; R.push(['p_key', '던전 열쇠 ' + n + '개']); }, gear: (I, g_) => { I.forEach(i => { const g = mkG(g_, S.best); g.s = i; g.e = GXE(); take1(g); (R.gear = R.gear || []).push(g); R.push([g_ > 6 ? 'gx7a' : 'gx' + Math.max(4, g_), GR[g_].n + ' ' + GSL[i]]); }); },
   blade: L => { L.forEach(i => { S.lks[i] = 1; }); S.look = L[0]; R.bl = L[0]; R.push(['moon', L.length > 1 ? '칼빛 ' + L.length + '개' : LOOK[L[0]] + ' 칼빛']); }, cape: L => { R.cf = S.cape; L.forEach(i => { S.cps[i] = 1; }); S.cape = L[0]; R.cp = L[0]; R.push(['c0', '망토 ' + L.length + '벌']); }, say: (i, t) => R.push([i, t]) });
 /* 고른 장비는 더 세면 바로 끼고, 아니면 가방에(gxGive 와 같은 규칙) */
-const take1 = g => { const o = S.eq[g.s]; S.mxg = Math.max(S.mxg || 0, g.g); if (!o || g.p > o.p) { S.eq[g.s] = g; if (o) S.bag.push(o); } else S.bag.push(g); };
+const take1 = g => { const o = S.eq[g.s]; S.mxg = Math.max(S.mxg || 0, g.g); if (better(o, g)) { S.eq[g.s] = g; if (o) S.bag.push(o); } else S.bag.push(g); };
 /* 기간 패스: s 산 날, e 끝나는 날(그날은 뺌), g 어디까지 줬나. 빠진 날도 돌아왔을 때 모아서 준다. 날짜가 뒤로 가면 안 준다 */
 const PSD = { m: ['월간 기사증', 30, (G_, d) => G_.dia(100 * d)], b: ['월간 큰 패스', 30, (G_, d) => { G_.dia(100 * d); G_.box(d); }], w: ['주간 패스', 7, (G_, d) => { G_.dia(60 * d); G_.gold(3 * d); }], l: ['평생 기사증', 1e6, (G_, d) => G_.dia(60 * d)] };
 const passOn = (k, G_) => { const d = dayN(); payS().ps[k] = { s: d, e: d + PSD[k][1], g: d }; if (G_) { PSD[k][2](G_, 1); payS().ps[k].g = d + 1; } };   /* 첫날 몫은 산 자리에서 */
