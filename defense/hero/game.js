@@ -12,7 +12,7 @@ const IM = {}; let M, MB, ready = false, loaded = 0; const rnd = (a, b) => a + M
 const fmt = n => n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e5 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
 const VER = (document.currentScript.src.match(/\?v=\d+/) || [''])[0], RT = t => VER + (t ? (VER ? '&' : '?') + 'r=' + t : ''), load = (k, u, t = 0) => new Promise((r, j) => { const i = new Image(); let done = 0; const bad = () => { if (done) return; done = 1; clearTimeout(w); t > 5 ? j() : setTimeout(() => load(k, u, t + 1).then(r, j), 300 + 700 * t); }, w = setTimeout(bad, 12000 + 6000 * t); i.onload = () => { if (done) return; done = 1; clearTimeout(w); if (!IM[k]) loaded++; IM[k] = i; r(); }; i.onerror = bad; i.src = u + RT(t); });
 const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
-let WH = {}, GOLDS = null; const MN = ['slime', 'gobl', 'skel', 'bow', 'bat', 'dino', 'knight', 'golem', 'reap', 'spider', 'drag', 'grif', 'garg', 'wolf', 'scorp', 'shroom', 'storm'], BSM = { spider: 1, reap: 1, golem: 1, drag: 1, grif: 1 }, XN = ['x_coin', 'x_king', 'x_shd', 'x_wng', 'fx_ice', 'fx_bolt', 'fx_fire', 'fx_bits', 'a_ice', 'a_bolt', 'a_fire', 'a_run', 'cut', 'boss', 'big'];
+let WH = {}, GOLDS = null; const MN = ['slime', 'gobl', 'skel', 'bow', 'bat', 'dino', 'knight', 'golem', 'reap', 'spider', 'drag', 'grif', 'garg', 'wolf', 'scorp', 'shroom', 'storm'], BSM = { spider: 1, reap: 1, golem: 1, drag: 1, grif: 1 }, XN = ['x_coin', 'x_king', 'x_shd', 'x_wng', 'x_rec', 'fx_ice', 'fx_bolt', 'fx_fire', 'fx_bits', 'a_ice', 'a_bolt', 'a_fire', 'a_run', 'cut', 'boss', 'big'];
 
 /* ── 빼앗는 힘 ── e: 잘 맞는 기술(0 얼음 · 1 번개 · 2 불) */
 const PW = {
@@ -35,7 +35,7 @@ const KEY = 'hero2d_1';
 /* 60판: 모두 처음부터(12-28 11:59 대표님 「전부 다들 초기화시켜버려 나 포함」). 이 번호보다 옛 저장은 휴대폰에 따로 접어 두고 새로 시작한다. 주소 뒤에 ?back=1 을 붙이면 접어 둔 것을 되살린다. 또 초기화하려면 EP 를 하나 올린다 */
 const EP = 1, EPT = Date.parse('2026-12-28T12:00:00+09:00'), EPB = 'hero2d_bak' + EP; let EPR = 0;
 try {
-  const g = k => localStorage.getItem(k), raw = g(KEY), K_ = { save: KEY, auth: 'hero_net_auth', plog: 'hero2d_plog' };
+  const g = k => localStorage.getItem(k), raw = g(KEY), K_ = { save: KEY, auth: 'hero_net_auth', acct: 'hero_net_acct', plog: 'hero2d_plog' };
   if (/[?&]back=1\b/.test(location.search) && g(EPB)) { const b = JSON.parse(g(EPB)); for (const k in K_) if (b[k]) localStorage.setItem(K_[k], k === 'save' ? JSON.stringify({ ...JSON.parse(b[k]), ep: EP }) : b[k]); }
   else if (raw && !((JSON.parse(raw) || {}).ep >= EP)) { const b = { t: Date.now() }; for (const k in K_) b[k] = g(K_[k]); localStorage.setItem(EPB, JSON.stringify(b)); if (g(EPB)) { for (const k in K_) localStorage.removeItem(K_[k]); EPR = 1; } }   /* 접어 둔 것을 확인한 뒤에만 지운다 */
 } catch (e) { }
@@ -43,7 +43,7 @@ const S0 = () => ({ ep: EP, ab: Math.random() < .5 ? 1 : 0, st: 1, best: 1, gold
 let S; try { S = Object.assign(S0(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = S0(); } if (S.eq.length < 8) { const M_ = [0, 2, 4, 5, 6]; for (const q of [...S.eq, ...S.bag]) if (q) q.g = M_[q.g]; while (S.eq.length < 8) S.eq.push(null); while (S.sl.length < 8) S.sl.push(0); }
 for (const q of [...S.eq, ...S.bag]) if (q && !q.o) q.o = opRoll(q.g);
 if (S.own) S.lks = [1, 1, 1, 1]; if (!S.lks[S.look]) S.look = 0; if (!S.cps[S.cape]) S.cape = 0;
-const save = () => { if (typeof PYH !== 'undefined' && PYH) return; (window.NSV || S).last = typeof HIDT !== 'undefined' && HIDT || Date.now(); try { localStorage.setItem(KEY, JSON.stringify(window.NSV ? NSV : typeof G !== 'undefined' && G.back !== undefined ? { ...S, st: G.back } : S)); } catch (e) { } };
+const save = () => { if (typeof PYH !== 'undefined' && PYH || typeof GKH !== 'undefined' && GKH) return; (window.NSV || S).last = typeof HIDT !== 'undefined' && HIDT || Date.now(); try { localStorage.setItem(KEY, JSON.stringify(window.NSV ? NSV : typeof G !== 'undefined' && G.back !== undefined ? { ...S, st: G.back } : S)); } catch (e) { } };
 const RK = [1, 10, 40, 120, 300], rank = id => RK.filter(v => (S.dex[id] || 0) >= v).length, ranks = () => MN.reduce((s, i) => s + rank(i), 0);
 const UP = { atk: { n: '공격', d: '모든 피해', c: 20, k: 1.13, v: n => '+' + upp('atk', n), i: 'swords' }, hp: { n: '체력', d: '버티는 힘', c: 16, k: 1.13, v: n => '+' + upp('hp', n), i: 'shield' }, sk: { n: '기술', d: '동료 기술 피해', c: 30, k: 1.13, v: n => '+' + upp('sk', n), i: 'star' }, crit: { n: '치명타', d: '두 배 가까이 아프게', c: 40, k: 1.22, v: n => (12 + n) + '%', i: 'skull', max: 48 } };
 /* 10칸마다 크게(1.32배) 뛴다 */
