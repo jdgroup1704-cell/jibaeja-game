@@ -94,7 +94,7 @@ function ntBg(l, X, Y, w, h) { const im = IM['n' + RG[l].bg] || IM[RG[l].bg]; x.
 /* 모험 쪽 맨 위: 오늘의 밤 */
 function ntCard(Y) {
   const op = S.best > NTO, o = ntOf(ntDay()), t = op ? ntT() : { g: 0 }, X = 22, w = W - 44, h = 156, z = PR === 'ntc' ? .97 : pp(.02); if (op) nmLoad();
-  at(W / 2, Y + h / 2, z, () => { x.translate(-W / 2, -Y - h / 2); ntBg(o.l, X, Y, w, h); x.save(); RR(X + 5, Y + 5, w - 10, h - 10, 12); x.clip(); ghost(o.b, W - 150, Y + h + 26, 190, -1, UI.t, op ? 1 : .5, 1, 0); x.restore(); ic('r8', X + 66, Y + 62, 92); tb('도둑의 밤', X + 124, Y + 41, 45, '#fff', 'left', 340); tl(op ? '오늘은 ' + NTR[o.r][0] : SN_(NTO) + ' 깨면 열려요', X + 124, Y + 87, 31, op ? YE : '#aebde6', 'left', 400); if (op) for (let i = 0; i < 4; i++) star(X + 142 + i * 44, Y + 126, 15, t.g >> i & 1 ? '#3a4f8a' : YE); if (op) tl(t.g & 8 ? '내일 새 밤이 와요' : '받을 것이 남았어요', X + 312, Y + 127, 25, '#dbe8ff', 'left', 230); });
+  at(W / 2, Y + h / 2, z, () => { x.translate(-W / 2, -Y - h / 2); ntBg(o.l, X, Y, w, h); x.save(); RR(X + 5, Y + 5, w - 10, h - 10, 12); x.clip(); ghost(o.b, W - 150, Y + h + 26, 190, -1, UI.t, op ? 1 : .5, 1, 0); x.restore(); ic('r8', X + 66, Y + 62, 92); tb('도둑의 밤', X + 124, Y + 41, 45, '#fff', 'left', 340); tb(op ? '오늘은 ' + NTR[o.r][0] : SN_(NTO) + ' 깨면 열려요', X + 124, Y + 87, 31, op ? YE : '#aebde6', 'left', 400); if (op) for (let i = 0; i < 4; i++) star(X + 142 + i * 44, Y + 126, 15, t.g >> i & 1 ? '#3a4f8a' : YE); if (op) tb(t.g & 8 ? '내일 새 밤이 와요' : '받을 것이 남았어요', X + 312, Y + 127, 29, '#fff', 'left', 230); });
   if (op && !(t.g & 8)) dot(X + w - 10, Y + 8, '모험'); hit('ntc', X, Y, w, h, ntOpen);
 }
 function ntSheets() {
