@@ -1,12 +1,12 @@
 'use strict';
 /* 72판: 메뉴 방의 짜임을 새로(12-29 12:22 대표님 「도대체 뭐가 변한 거야?」). 벽에 붙인 칸과 판을 걷고, 드리미나로 그린 큰 풍경 한 장에 기사와 몬스터를 크게 세운다.
-   성 = 절벽 위 발코니의 기사 / 강화 = 용암 모루 위의 내 무기 / 장비 = 용상 앞의 기사 / 기술 = 마법진과 끼운 기술 여섯 / 유물 = 제단 위의 유물 하나 / 내 편 = 바위 무대의 셋과 도감 / 뽑기 = 보물 산 위의 괴물 */
-const BGC = { view: '#2d62a8', lava: '#6b5a96', hero: '#4288c0', star: '#4f70c4', cave: '#7450ae', sea: '#168f96', wild: '#2b8a68' }, BGL = {};
+   성 = 절벽 위 발코니의 기사 / 강화 = 용암 모루에서 내 칼을 두드리는 거인 / 장비 = 용상 앞의 기사 / 기술 = 마법진과 끼운 기술 여섯 / 유물 = 제단 위의 유물 하나 / 내 편 = 바위 무대의 셋과 도감 / 뽑기 = 보물 산 위의 괴물 */
+const BGC = { view: '#2d62a8', forge: '#6b5a96', hero: '#4288c0', star: '#4f70c4', cave: '#7450ae', sea: '#168f96', wild: '#2b8a68' }, BGL = {};
 const bgImg = n => { if (IM['bg_' + n]) return IM['bg_' + n]; if (!BGL[n]) { BGL[n] = 1; load('bg_' + n, `art/bg_${n}.webp`).catch(() => { BGL[n] = 0; }); } return null; };
-{ const t = setInterval(() => { if (!ready || typeof ALLD !== 'undefined' && !ALLD) return; const n = Object.keys(BGC).find(k => !BGL[k]); n ? bgImg(n) : clearInterval(t); }, 400); }
+{ const t = setInterval(() => { if (!ready || typeof ALLD !== 'undefined' && !ALLD) return; const n = Object.keys(BGC).find(k => !BGL[k]); if (n) return bgImg(n); clearInterval(t); if (smOn()) smImg(); }, 400); }
 /* 풍경을 깐다. ay: 그림 속 바닥(1024x1530 자리), sy: 화면에서 그 바닥이 올 높이. 넘치면 어둠으로 잇는다 */
-function bgRm(key, n, ay, sy, km = 0) {
-  const N = H - 196, im = bgImg(n), c = BGC[n], k = Math.max(W / 1024, sy / ay * .8, km), ox = W / 2 - 514 * k; let oy = sy - ay * k; if (window.__REC) __REC.push(['room', key, 'bg_' + n]);
+function bgRm(key, n, ay, sy, km = 0, lf = 0) {   /* lf: 그림의 왼쪽 끝을 화면 왼쪽에 맞춤 */
+  const N = H - 196, im = bgImg(n), c = BGC[n], k = Math.max(W / 1024, sy / ay * .8, km), ox = lf ? 0 : W / 2 - 514 * k; let oy = sy - ay * k; if (window.__REC) __REC.push(['room', key, 'bg_' + n]);
   let ky = k; if (oy > 0) { ky = sy / ay; oy = 0; } x.fillStyle = c; x.fillRect(0, 0, W, H); if (im) x.drawImage(im, ox, oy, 1024 * k, 1530 * ky); const yb = oy + 1530 * ky; if (yb < H) { const q = Math.min(700, (H - yb) / ky + 2); if (im) { const hq = Math.max(q * ky, H - yb + 2); x.save(); x.translate(0, yb); x.scale(1, -1); x.drawImage(im, 0, im.height * (1530 - q) / 1530, im.width, im.height * q / 1530, ox, -hq, 1024 * k, hq + 1); x.restore(); } }
   return { X: v => ox + v * k, Y: v => oy + v * ky, k, N };
 }
@@ -23,21 +23,43 @@ function vHome(T) {
   return { fy, st, go_, top, N };
 }
 
-/* ── 강화: 용암이 떨어지는 모루 위에 지금 낀 칼. 넷은 아래 바닥에 세로로 ── */
+/* ── 강화: 용암 모루 위에 누운 내 칼. 76판(12-30 05:08 대표님 「왜 이렇게 뭐가 익숙하냐」): 내가 빼앗은 용암 거인이 이 방의 대장장이다.
+   「모두 강화」가 모루 바로 밑에 있고, 모루나 거인을 누르면 「추천」 하나만 한 칸 오른다(모르고 눌러도 금화가 한꺼번에 안 나감). 강화가 되는 순간 거인의 주먹이 칼에 닿는다(기다림 없음, 값은 그대로).
+   도감에 용암 거인이 없으면 자리만 비어 있다. 끄는 스위치 SMO = 0 ── */
+const SMO = 1, SMW = 636, SMH = 755, SMX = 563, SMY = 750, SMA = [.07, .15, .24], SM = { at: -9, n: 1, in: -9, ta: -9, z: 60, tl: 1.5 }, smOn = () => SMO && (S.dex.golem || 0) > 0;
+const smImg = () => { if (!IM.smith && !SM.ld) { SM.ld = 1; load('smith', 'art/smith.webp').catch(() => { SM.ld = 0; }); } };
+/* 두드리기: 0.24초 안에 또 누르면 새로 시작하지 않고 넘긴다(강화는 그대로 됨). big: 여러 번을 한꺼번에 */
+/* 이 방의 말은 아래 띠가 아니라 제목 옆에 뜬다(띠는 가격 단추를, 모루 위는 거인을 덮었음) */
+const smSay = (t, z = 46, l = 1.7) => { SM.t = t; SM.ta = UI.t; SM.z = z; SM.tl = l; };
+function smHit(big, t) { smSay(t, 50, 1.6); const d = UI.t - SM.at; if (d >= 0 && d < SMA[2]) return; SM.at = UI.t; SM.n = big ? 1.35 : 1; SM.in = -9; if (smOn()) snd('hit', .5, big ? .7 : .85); }
+/* 거인: 앞발을 땅에 박고 주먹만 움직인다. fx, fy: 주먹이 닿는 곳 */
+function smDraw(fx, fy, z, hi) {   /* hi: 치켜든 주먹이 제목 옆 글을 안 덮게 몸을 살짝 낮추고, 자리가 많이 모자라면 치켜들지 않는다 */
+  const d = UI.t - SM.at, u = UI.t - SM.in, w = u >= 0 && u < .9 ? 1 - u / .9 : 0, X = fx + 456 * z + w * 420, Y = fy + 181 * z, f = d < 0 || d >= SMA[2] ? 0 : d < SMA[0] ? 1 : d < SMA[1] ? 2 : hi > .86 ? 3 : 0, im = IM.smith;
+  shadow(X - 170 * z, Y - 4, 190 * z, .34);
+  x.save(); x.translate(X, Y - (w ? Math.abs(Math.sin(u * 14)) * 22 : 0)); const b = f ? 0 : Math.sin(UI.t * 2.1) * .009; x.scale(1 - b * .5, f === 3 ? Math.min(1, hi) : 1 + b);
+  if (im) x.drawImage(im, f * SMW, 0, SMW, SMH, -SMX * z, -SMY * z, SMW * z, SMH * z); else if (IM.m_golem) { const [fw, fh, ax, ay, bh] = MB.golem, k = 590 * z / bh; x.drawImage(IM.m_golem, ...MSX('golem', f ? 6 : 0), fw, fh, -190 * z - ax * k, -ay * k, fw * k, fh * k); } x.restore();
+}
 function scUp(T) {
-  const N = H - 196, cy = N - 128 - 446, sy = cy - 74, { X, Y, k } = bgRm('up', 'lava', 960, sy); bgDk('lava', sy - 60, sy + 200); head('강화', T); const best = upBest(), av = Y(722), g = S.eq[0], fl = UI.flash > 0 ? UI.flash : 0, hz = Math.min(600, (sy - T - 250) * .82);
-  /* 모루 위의 칼 */
-  { const s = Math.min(420, (av - T - 210) * .8), cx = W / 2 + 74; const n = 'anv' + (!g || g.g < 4 ? 0 : g.g < 7 ? 1 : 2), z = s * 1.34; x.save(); x.translate(cx, av + 26 + fl * 10); x.rotate(.1 + fl * .06); { const r = PT(n)[1], w = z * r[2] / r[3]; gd(n, -w / 2, -z + Math.sin(UI.t * 2) * 3, w, z); } x.restore(); if (fl) burst(cx, av - 20, 120 + (1 - fl) * 160, YE, UI.t); for (let i = 0; i < 12; i++) { const t = (UI.t * .9 + i * .083) % 1, a = -2.6 + i * .19; x.globalAlpha = 1 - t; const d = t * (150 + i * 9); ic('spark', cx + Math.cos(a) * d, av - 14 + Math.sin(a) * d + t * t * 120, 24); } x.globalAlpha = 1; }
-  bigK(W / 2 - 220, sy + 24, hz);
-  if (S.best >= WYF) { const i = wyS().on, wx = W - 76, wy = T + 250; rb('way', r => ghostKn(-6, r * .72), wx, wy, 54, wyOpen); tb(i >= 0 ? WYN[i] : '기사 고르기', wx - 4, wy + 78, 31, i >= 0 ? '#fff' : YE, 'center', 140); if (wyCan()) dot(wx + 42, wy - 40); }
+  const N = H - 196, cy = N - 452, sy = cy - 91, d = UI.t - SM.at, on = smOn(), hot = d >= 0 && d < .5 ? 1 - d / .5 : 0, jolt = d >= 0 && d < .16 ? Math.sin(d * 58) * 7 * SM.n * (1 - d / .16) : 0; if (UI.t < SM.at) SM.at = SM.in = -9;
+  if (on) smImg();
+  if (on && !S.smk) { S.smk = 1; SM.in = UI.t; save(); snd('mon', .4, .7); smSay('용암 거인이 내 대장장이가 됐어요!', 42, 3.2); }
+  x.save(); x.translate(0, jolt); const { X, Y, k } = bgRm('up', 'forge', 1035, sy, on ? sy / 1035 * .87 : 1.067, 1), av = Y(683), gy = Y(862), g = S.eq[0], cx = X(405) - 52, z = Math.min((gy - av + 22) / 181, (gy - T - 150) / 600, (W - 6 - cx) / 491), fy = gy - 181 * z; motes('#ffd27a', T + 200, av, 8);
+  bigK(on ? 148 : 160, Y(930), Math.min(on ? 480 : 530, Y(930) - T - 380));
+  /* 모루 위에 누운 칼 */
+  { const n = 'anv' + (!g || g.g < 4 ? 0 : g.g < 7 ? 1 : 2), r = PT(n)[1], L = 316 * k, w = L * r[2] / r[3]; x.save(); x.translate(X(405) + 22, av - w * .3 + (d >= 0 && d < .12 ? -10 * SM.n * Math.sin(d / .12 * 3.14) : 0)); x.rotate(-1.571 - .035); gd(n, -w / 2, -L / 2, w, L); if (hot) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = hot * .5; gd(n, -w / 2, -L / 2, w, L); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; } x.restore(); }
+  if (on) smDraw(cx, fy, z, (gy - T - 182) / (750 * z));
+  if (hot) { if (d < .16) burst(cx - 16, fy - 8, (44 + d * 210) * SM.n, YE, 1.2); for (let i = 0; i < 14; i++) { const a = -2.95 + i * .212, q = d * (330 + i * 53 % 190) * SM.n; x.globalAlpha = hot; ic('spark', cx + Math.cos(a) * q, fy + Math.sin(a) * q + d * d * 900, 30 - d * 26); } x.globalAlpha = 1; }
+  x.restore(); head('강화', T); const best = upBest(), e = UI.t - SM.ta; if (e < 0) SM.ta = -9; else if (e < SM.tl && SM.t) { x.globalAlpha = Math.min(1, (SM.tl - e) * 4); const q = Math.min(1, e / .14); tb(SM.t, 546, T + 158 - 12 * q, SM.z, YE, 'center', 590); x.globalAlpha = 1; }
+  hit('smt', X(330), Math.max(T + 130, fy - 400 * z), W - 14 - X(330), gy + 40 - Math.max(T + 130, fy - 400 * z), () => buyUp(best));
+  if (S.best >= WYF) { const i = wyS().on, wx = 82, wy = T + 272; rb('way', r => ghostKn(-6, r * .72), wx, wy, 54, wyOpen); tb(i >= 0 ? WYN[i] : '기사 고르기', wx + 4, wy + 76, 31, i >= 0 ? '#fff' : YE, 'center', 150); if (wyCan()) dot(wx + 42, wy - 40); }
   const w = (W - 48) / 4; sl('panel', 10, cy + 100, W - 20, 336); x.fillStyle = 'rgba(27,35,82,.2)'; for (let i = 1; i < 4; i++) x.fillRect(24 + w * i - 1.5, cy + 160, 3, 160);
   Object.entries(UP).forEach(([id, u], i) => { const lv = S.up[id], mx = u.max && lv >= u.max, c = cost(id), ok = !mx && S.gold >= c, q = UI.up[id] || 0, cx = 24 + w * (i + .5), b = id === best && !mx;
-    at(cx, cy + 210, (PR === 'u' + id ? .95 : 1 + q * .08) * pp(i * .04), () => { const y = -210; qfr([4, 5, 2, 3][i], 0, y + 56, 132); ic(id, 0, y + 54, 94); if (b) fgT('추천', -60, y - 26, 30);
+    at(cx, cy + 210, (PR === 'u' + id || b && PR === 'smt' ? .95 : 1 + q * .08) * pp(i * .04), () => { const y = -210; qfr([4, 5, 2, 3][i], 0, y + 56, 132); ic(id, 0, y + 54, 94); if (b) fgT('추천', -60, y - 8, 30);
       tk(u.n, 0, y + 164, 38, INK, 'center', w - 16); tk(lv + '단계', 0, y + 206, 29, '#333c70', 'center', w - 16); if (mx) return tk('끝까지 올림', 0, y + 268, 33, GNK, 'center', w - 16);
       tk(u.v(lv), 0, y + 254, 33, '#333c70', 'center', w - 18); tk('▲ ' + u.v(lv + 1), 0, y + 301, 38, GNK, 'center', w - 12);
       sl(ok ? 'blueS' : 'grayS', -w / 2 + 8, y + 338, w - 16, 90); price('gold', c, 0, y + 385, 34, ok, 0); });
     hit('u' + id, cx - w / 2, cy, w, 436, () => buyUp(id)); });
-  bt('max', canUp() ? 'red' : 'gray', 36, N - 122, W - 72, 118, '모두 강화', maxUp, { z: 54, pulse: canUp() });
+  bt('max', canUp() ? 'red' : 'gray', 96, cy - 150, W - 192, 118, '모두 강화', maxUp, { z: 54, pulse: canUp() });
 }
 
 /* ── 장비: 달빛 용상 앞의 기사. 여덟 부위는 양옆 허공에, 등급 테가 곧 등급 ── */
