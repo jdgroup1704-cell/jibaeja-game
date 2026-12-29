@@ -81,7 +81,7 @@ function growSheets() {
     const st = UI.gs || CUR(), k = kd(st), R = RG[RI(st)], E = [...new Set((isB(st) ? [bossOf(st)] : []).concat(R.pool[0], R.pool[1], R.pool[2]))].slice(0, 6), T = gdTeam(st), K = gdSkills(st);
     sheet(SN_(st) + ' 공략', 1010, (X, Y, w) => {
       ic('k' + k, X + 86, Y + 34, 96); tb(KDN[k][0], X + 150, Y + 12, 44, YE, 'left'); tl(KDN[k][1], X + 150, Y + 60, 30, '#dbe8ff', 'left', w - 200); const lab = (t, y) => tb(t, X + 40, y, 32, SKY, 'left');
-      lab('나오는 적', Y + 122); E.forEach((id, i) => { const cx = X + 86 + i * 110, cy = Y + 196; x.drawImage(icon(id), cx - 48, cy - 48, 96, 96); x.fillStyle = FC[MEL[id]]; RR(cx - 30, cy + 54, 60, 8, 4); x.fill(); });
+      lab('나오는 적', Y + 122); E.forEach((id, i) => { const cx = X + 86 + i * 110, cy = Y + 196; x.drawImage(icon(id), cx - 48, cy - 48, 96, 96);  });
       lab('어울리는 친구', Y + 290); T.forEach((id, i) => { const cx = X + 130 + i * 220, cy = Y + 362; x.drawImage(icon(id, 60, isAu(id)), cx - 50, cy - 50, 100, 100); tl(MRN[MRL[id]], cx, cy + 68, 25, MRC[MRL[id]], 'center', 200); }); if (!T.length) tl('아직 친구가 없어요. 빛나는 적을 빼앗아요', W / 2, Y + 366, 28, '#a9bdf0', 'center');
       lab('어울리는 기술', Y + 478); K.forEach((id, i) => skIc(id, X + 86 + i * 110, Y + 552, 46));
       sl('row', X + 30, Y + 622, w - 60, 96); tl(KTIP[k], W / 2, Y + 670, 30, '#fff', 'center', w - 110);

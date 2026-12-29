@@ -90,7 +90,7 @@ function ntMob(m, X, Y) { x.save(); x.translate(X, Y); x.scale(BS, BS); const e 
 /* ── 들어가는 창과 끝난 창 ── */
 let NTMD = -1; const NTA = [['세게', 0], ['튼튼하게', 1], ['친구 많이', 2]];
 function ntOpen() { if (S.best <= NTO) return snd('no', .3), toast(SN_(NTO) + ' 을 깨면 열려요'); nmLoad(); foeArt && 0; snd('tap', .4); open('nt'); }
-function ntBg(l, X, Y, w, h) { const im = IM['n' + RG[l].bg] || IM[RG[l].bg]; x.save(); RR(X, Y, w, h, 18); x.clip(); if (im) { const k = Math.max(w / im.width, h / im.height); x.drawImage(im, X + (w - im.width * k) / 2, Y + (h - im.height * k) * .2, im.width * k, im.height * k); } else { x.fillStyle = '#1c2360'; x.fillRect(X, Y, w, h); } x.restore(); x.lineWidth = 9; x.strokeStyle = NAVY; RR(X, Y, w, h, 14); x.stroke(); }
+function ntBg(l, X, Y, w, h) { const im = IM['n' + RG[l].bg] || IM[RG[l].bg]; x.save(); RR(X, Y, w, h, 18); x.clip(); if (im) { const k = Math.max(w / im.width, h / im.height); x.drawImage(im, X + (w - im.width * k) / 2, Y + (h - im.height * k) * .2, im.width * k, im.height * k); } x.restore(); sl('picf', X - 8, Y - 8, w + 16, h + 16); }
 /* 모험 쪽 맨 위: 오늘의 밤 */
 function ntCard(Y) {
   const op = S.best > NTO, o = ntOf(ntDay()), t = op ? ntT() : { g: 0 }, X = 22, w = W - 44, h = 156, z = PR === 'ntc' ? .97 : pp(.02); if (op) nmLoad();

@@ -97,7 +97,7 @@ const PKG = [
   ['gx4', '영웅의 칼', '바로 끼고 싸우는 영웅 칼과 선물', '1,500원', 0, '한 번만', [['gx4', '영웅 칼 하나, 꼭 나와요'], [1, '다이아 300개'], ['moon', '칼빛 하나 고르기']], '처음 한 번만 살 수 있어요'],
   ['p_bag', '맛보기 꾸러미', '다이아 200개와 빛가루 50', '1,100원', -1, '~가장 싸요', [[1, '다이아 200개'], [0, '빛가루 50개']], '한 번만 살 수 있어요'],
   ['p_tray', '성장 꾸러미', '다이아 1,500개와 금화 여덟 시간치', '5,500원', -1, '~3배 알차요', [[1, '다이아 1,500개'], ['p_sack', '금화 여덟 시간치']], '한 번만 살 수 있어요'],
-  ['p_fund', '판 기금', '판을 깰 때마다 다이아로 돌려받아요', '11,000원', 3, '4배 알차요', [[1, '1-10 을 깨면 300개'], [1, '3-10 을 깨면 600개'], [1, '5-10 을 깨면 900개'], [1, '8-10 을 깨면 1,300개'], [1, '12-10 을 깨면 1,900개']], '모두 다이아 5,000개. 이미 깬 판은 바로 받아요'],
+  ['p_fund', '판 기금', '판을 깰 때마다 다이아로 돌려받아요', '11,000원', 3, '4배 알차요', [[1, '1-10 을 깨면 300개'], [1, '3-10 을 깨면 600개'], [1, '5-10 을 깨면 900개'], [1, '8-10 을 깨면 1,300개'], [1, '12-10 을 깨면 1,900개']], '12-10 까지 다 깨면 합해서 다이아 5,000개. 이미 깬 판은 바로 받아요'],
   ['p_noad', '광고 없애기', '세 곳의 광고를 안 보고 바로 받아요', '6,900원', 0, '쭉 편해요', [['gold', '보스와 관문을 깬 뒤 금화 두 배: 하루 세 번'], ['p_sack', '빠른 방치 한 번 더: 하루 한 번'], ['p_ref', '오늘의 상품 공짜로 바꾸기: 하루 한 번']], '광고는 이 세 곳에만 붙어요. 싸움 사이에 억지로 뜨는 광고는 없어요'],
   ['p_card', '월간 기사증', '날마다 다이아 100개, 빠르고 오래', '4,400원', 2, '추천', [[1, '사자마자 다이아 300개'], [1, '30일 동안 날마다 100개'], ['p_sack', '쉬는 금화를 열두 시간까지'], ['p_ok', '빠르게 보기를 1-10 부터']], '모두 다이아 3,300개. 30일이 지나면 다시 살 수 있어요'],
   ['p_map', '시즌 패스', '여정에 날마다 다이아 150개 더', '9,900원', 2, '~28일 동안', [[1, '날마다 다이아 150개 더'], ['p_box', '7일마다 장비 상자 열 개'], ['gift', '여정 선물은 그대로 받아요'], ['cape', '덤: 끝까지 가면 한정 망토']], '모두 다이아 4,200개와 장비 상자 마흔 개. 여정이 끝나면 다시 살 수 있어요'],
@@ -142,7 +142,7 @@ const DMP = [[[0, 0, 1]], [[0, -.2, 1], [-.5, .2, .8], [.5, .2, .8]], [[-.32, -.
 [[-.2, -.72, .62], [.24, -.7, .62], [-.5, -.4, .66], [0, -.4, .7], [.5, -.4, .66], [-.78, -.06, .68], [-.26, -.06, .72], [.26, -.06, .72], [.78, -.06, .68], [-1.04, .3, .66], [-.52, .3, .74], [0, .3, .8], [.52, .3, .74], [1.04, .3, .66]]];
 /* 상품 그림: 숫자는 다이아(1)와 빛가루(0), moon 은 칼빛, cape 는 망토를 두른 기사, 나머지는 그림 이름 */
 function pkIc(k, X, Y, s) {
-  if (k === 'mates') { [['gobl', -.3, .06, .62], ['bat', .3, .06, .62], ['slime', 0, -.04, .8]].forEach(([id, a, b_, z]) => x.drawImage(icon(id), X + a * s - s * z / 2, Y + b_ * s - s * z / 2, s * z, s * z)); return; }
+  if (k === 'mates') { [['gobl', -.27, .3, .6], ['bat', .29, .22, .5], ['slime', 0, .42, .56]].forEach(([id, a, b_, z]) => ghost(id, X + a * s, Y + b_ * s, s * z, -1, 0, 1, 1, 0)); return; }
   if (snIcon(k, X, Y, s)) return;
   if (k === 'moon') { for (let i = 1; i < 4; i++) { x.save(); x.translate(X + (i - 2) * s * .2, Y + (i - 2) * s * .1); x.rotate(-.5); x.scale(-1, 1); x.drawImage(IM.x_moon, i * 256, 0, 256, 256, -s * .56, -s * .56, s * 1.12, s * 1.12); x.restore(); } return; }
   if (k === 'cape') { for (const [i, o] of [[1, -1.5], [2, -.5], [3, .5], [4, 1.5]]) x.drawImage(capeTh(i), X + o * s * .5 - s * .34, Y - s * .26, s * .68, s * .51); return; }
@@ -164,11 +164,13 @@ const DM2 = 2;   // 처음 살 때 두 배는 아래 두 단(1,500원과 5,900�
 /* 꾸러미에 든 것을 보여 주는 창. 값 단추는 여기에만 있다 */
 function shopSheets() {
   if (UI.s !== 'pk') return; const p = PKG[UI.pk] || PKX[UI.pk - 100], L = p[6], rh = L.length > 4 ? 80 : 96;
-  const lo = p[4] === 7, q_ = PKG_[UI.pk], my = lo && !ldPaid(), pick = q_ && !q_[3] && (!lo || my), gn = q_ ? q_[1] : 1, gx = pick ? (q_[2] ? 208 : 330) : 0, pw = q_ && !lo ? 92 : 0; sheet(p[1], 560 + (PKA[UI.pk] !== undefined ? 110 : 0) + gx + pw + (UI.pk === 0 ? 110 : 0) + L.length * rh, (X, Y, w) => {
+  const lo = p[4] === 7, q_ = PKG_[UI.pk], my = lo && !ldPaid(), pick = q_ && !q_[3] && (!lo || my), gn = q_ ? q_[1] : 1, gx = pick ? (q_[2] ? 208 : 330) : 0, pw = q_ && !lo ? 92 : 0; const po = POA[UI.pk] && UI.pk !== 25, B = po ? 596 : 240 + L.length * rh; sheet(p[1], (po ? 912 : 560 + (PKA[UI.pk] !== undefined ? 110 : 0) + L.length * rh) + gx + pw + (UI.pk === 0 ? 110 : 0), (X, Y, w) => {
+    if (po) { pkTop(X, Y, w, p, L); } else {
     const big = PKA[UI.pk] !== undefined, iy = Y + (big ? 118 : 78); if (big) Y += 110; x.globalCompositeOperation = 'lighter'; x.globalAlpha = .8; x.drawImage(glow('#ffc65a'), W / 2 - 170, iy - 170, 340, 340); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; if (UI.pk === 25) stlPick(X, iy, w); else if (big) pkArt(UI.pk, W / 2, iy + Math.sin(UI.t * 2) * 5, 330); else pkIc(p[0], W / 2, iy + Math.sin(UI.t * 2) * 5, 190); tl(p[2], W / 2, Y + 196, 30, '#dbe8ff', 'center', w - 80);
     L.forEach(([i, t], k) => { const y = Y + 232 + k * rh, q = typeof i === 'string' && i.length > 3 && i !== 'gold' && i !== 'gift'; sl('row', X + 30, y, w - 60, rh - 8); pkIc(i, X + (q ? 112 : 92), y + rh / 2 - 4, i === 'cape' ? 76 : rh * .66); tb(t, X + (q ? 196 : 150), y + rh / 2 - 3, 32, '#fff', 'left', w - (q ? 280 : 230) - (i === 'p_box' ? 120 : 0)); if (i === 'p_box') bt('odds', 'gray_', X + w - 200, y + 6, 160, rh - 20, '확률', () => { snd('tap', .3); UI.s = ''; UI.odds = 2; }, { z: 32 }); });   /* 상자가 든 상품은 살 창에서 바로 확률을 볼 수 있게 */
-    if (UI.pk === 0) [1, 2, 3].forEach(i => { const cx_ = X + w * .5 + (i - 2) * 210, y_ = Y + 246 + L.length * rh, on = (UI.bl || 1) === i; bt('bl' + i, on ? 'red' : 'blue', cx_ - 98, y_, 196, 84, LOOK[i], () => { UI.bl = i; snd('swing', .5, 1 + i * .1); }, { z: 38 }); }); if (gx) bigPick(X, Y + 240 + L.length * rh, w, q_[0], gn, q_[2]); if (pw) pwRow(X, Y + 236 + gx + (UI.pk === 0 ? 108 : 0) + L.length * rh, w, q_); tl(passTx(payP(1, UI.pk).ky) || p[7], W / 2, Y + 252 + gx + pw + (UI.pk === 0 ? 110 : 0) + L.length * rh, 27, SKY, 'center', w - 80);
-  }, [(q => q ? [q.length > 9 ? q.includes('일 남음') ? q.split('. ')[1] : '오늘은 닫혔어요' : q, 'gray', () => { snd('no', .3); toast(q); }] : [lo ? won(ldPrice(+p[0][4])) : UI.pk === 11 ? won(laurW()) : p[3], 'yel', () => shopPay(1, UI.pk), 1])(payP(1, UI.pk).can()), ['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]);
+    }
+    if (UI.pk === 0) [1, 2, 3].forEach(i => { const cx_ = X + w * .5 + (i - 2) * 210, y_ = Y + B + 6, on = (UI.bl || 1) === i; bt('bl' + i, on ? 'blue' : 'gray', cx_ - 98, y_, 196, 84, LOOK[i], () => { UI.bl = i; snd('swing', .5, 1 + i * .1); }, { z: 38 }); }); if (gx) bigPick(X, Y + B, w, q_[0], gn, q_[2]); if (pw) pwRow(X, Y + B - 4 + gx + (UI.pk === 0 ? 108 : 0), w, q_); tl(passTx(payP(1, UI.pk).ky) || p[7], W / 2, Y + B + 12 + gx + pw + (UI.pk === 0 ? 110 : 0), 27, SKY, 'center', w - 80);
+  }, [(q => q ? [q.length > 9 ? q.includes('일 남음') ? q.split('. ')[1] : '오늘은 닫혔어요' : q, 'gray', () => { snd('no', .3); toast(q); }] : [lo ? won(ldPrice(+p[0][4])) : UI.pk === 11 ? won(laurW()) : p[3], 'red', () => shopPay(1, UI.pk), 1])(payP(1, UI.pk).can()), ['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }]]);
 }
 /* 꾸러미 창 열기: 고르는 상품이면 가장 세지는 부위를 먼저 골라 둔다 */
 function pkGo(id) { const q = PKG_[id]; if (q && !q[3]) { const A = q[2] || [0, 1, 2, 3, 4, 5, 6, 7]; GXL = A.map(i => [i, pkPw(q[0], [i])[1]]).sort((a, b) => a[1] - b[1]).slice(-q[1]).map(v => v[0]); } UI.pk = id; open('pk'); }
@@ -177,12 +179,12 @@ let PWC = ['', 0, 0];
 function pwRow(X, Y, w, q) {
   const L = q[3] || gxList(q[1], q[2]), k = UI.pk + ':' + L + ':' + Math.round(C.pw); if (PWC[0] !== k) PWC = [k, ...pkPw(q[0], L)]; const [, a, b] = PWC, up = Math.round((b / a - 1) * 100);
   sl('row', X + 30, Y, w - 60, 80); if (up < 1) return tk('지금 낀 것이 더 좋아요', W / 2, Y + 40, 34, RDK, 'center', w - 100);
-  tk('전투력', X + 60, Y + 40, 32, INK, 'left'); tk(fmt(a), X + w * .335, Y + 40, 36, INK, 'center', 150); x.fillStyle = GNK; x.beginPath(); x.moveTo(X + w * .45, Y + 22); x.lineTo(X + w * .49, Y + 40); x.lineTo(X + w * .45, Y + 58); x.fill(); tk(fmt(b), X + w * .605, Y + 40, 44, GNK, 'center', 170); tk(up > 199 ? (b / a).toFixed(1) + '배' : '+' + up + '%', X + w - 60, Y + 40, 38, RDK, 'right');
+  tk('전투력', X + 60, Y + 40, 32, INK, 'left'); tk(fmt(a), X + w * .335, Y + 40, 36, INK, 'center', 150); arI(X + w * .456, Y + 41, 40); tk(fmt(b), X + w * .615, Y + 40, 44, GNK, 'center', 170); tk(up > 199 ? (b / a).toFixed(1) + '배' : '+' + up + '%', X + w - 60, Y + 40, 38, RDK, 'right');
 }
 /* 빼앗기 꾸러미의 위: 고른 친구가 싸우는 모습과 별이 오르는 것 */
 function stlPick(X, y, w) {
   const L = stlL(); if (!L.length) return pkArt(25, W / 2, y, 330); let i = Math.max(0, L.indexOf(UI.mp)); UI.mp = L[i]; const id = L[i], r = rank(id), t = UI.t % 2.2, cx = X + 212;
   gtRing(cx, y + 6, 142, '#3aa0ff', 14); shadow(cx, y + 118, 96, .3); ghost(id, cx, y + 120, HG[id] > 240 ? 250 : 226, t < .8 ? t / .8 : -1, UI.t, 1, 1, isAu(id)); tk(MNAME[id], X + 570, y - 96, 46, INK, 'center', 270);
-  for (let k = 0; k < 5; k++) star(X + 570 + (k - 2) * 52, y - 14, k === r ? 29 + 5 * Math.sin(UI.t * 6) : 25, k < r ? YE : k === r ? '#7ff0a0' : '#aab4d8'); tk('별 ' + r, X + 474, y + 74, 46, INK, 'center'); x.fillStyle = GNK; x.beginPath(); x.moveTo(X + 540, y + 54); x.lineTo(X + 574, y + 74); x.lineTo(X + 540, y + 94); x.fill(); tk('별 ' + (r + 1), X + 640, y + 74, 58, GNK, 'center');
+  for (let k = 0; k < 5; k++) star(X + 570 + (k - 2) * 52, y - 14, k === r ? 29 + 5 * Math.sin(UI.t * 6) : 25, k < r ? YE : k === r ? '#7ff0a0' : '#aab4d8'); tk('별 ' + r, X + 474, y + 74, 46, INK, 'center'); arI(X + 556, y + 74, 54); tk('별 ' + (r + 1), X + 640, y + 74, 58, GNK, 'center');
   if (L.length > 1) for (const d of [-1, 1]) rb('mp' + d, arrow(d), cx + d * 172, y + 10, 38, () => { snd('swing', .4, 1.1); UI.mp = L[(i + d + L.length) % L.length]; });
 }

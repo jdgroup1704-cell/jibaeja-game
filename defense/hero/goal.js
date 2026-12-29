@@ -63,7 +63,7 @@ let GQ0 = 0, GQH = 0, GQR = 0; const GQX = 10, GQW_ = 312, GQH_ = 98, QKX = W - 
 /* 아직 못 만난 친구의 그림자 */
 let GQS = {}; const gqSh = id => GQS[id] || (GQS[id] = mk(96, 96, g => { g.drawImage(icon(id), 0, 0, 96, 96); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,28,92,.82)'; g.beginPath(); g.arc(48, 48, 35, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; g.font = '56px B,G'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.lineJoin = 'round'; g.strokeStyle = NAVY; g.strokeText('?', 48, 52); g.fillStyle = '#bfe9ff'; g.fillText('?', 48, 52); }));
 /* 68판: 노란 화살표는 1-5 까지만. 늘 떠 있어 싸움보다 먼저 눈에 띄었다(챗GPT 지적) */
-const gqTri = (X, Y, a) => { if (S.best > 5) return; x.fillStyle = NAVY; x.beginPath(); x.moveTo(X - 34, Y - 44 - a); x.lineTo(X + 34, Y - 44 - a); x.lineTo(X, Y + 10 - a); x.closePath(); x.fill(); x.fillStyle = '#ffe14a'; x.beginPath(); x.moveTo(X - 23, Y - 38 - a); x.lineTo(X + 23, Y - 38 - a); x.lineTo(X, Y - a); x.closePath(); x.fill(); };
+const gqTri = (X, Y, a) => { if (S.best > 5) return; x.save(); x.translate(X, Y - 18 - a); x.rotate(Math.PI / 2); ic('arr', 0, 0, 82); x.restore(); };
 const gqBusy = () => G.st === 'fight' && (sigs().length > 0 || G.grd && !G.grd.on) || !!G.cut;
 function gqHud(by) {
   if (S.best < 2 || UI.s === 'win' || !HN()) return; const dt = cl(UI.t - GQ0, 0, .1); GQ0 = UI.t;

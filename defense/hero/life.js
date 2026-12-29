@@ -88,7 +88,7 @@ function lfTick(dt) {
   }
 }
 /* 잔상: 그 순간의 몸 그대로 옅게 */
-function fxAft(f, p, q) { const m = f.mo, [fw, fh, ax, ay, , N4] = MB[m.id], im = m.au ? auI(m.id) : IM['m_' + m.id], z = m.z, [r, sx, sy, hp] = f.hp; x.save(); x.globalAlpha = q * .32; x.translate(f.X, f.Y - hp); if (m.side < 0) x.scale(-1, 1); x.rotate(r); x.scale(sx, sy); x.drawImage(im, f.f % (N4 || 8) * fw, (f.f / (N4 || 8) | 0) * fh, fw, fh, -ax * z, -ay * z, fw * z, fh * z); x.restore(); x.globalAlpha = 1; }
+function fxAft(f, p, q) { const m = f.mo, [fw, fh, ax, ay, , N4] = MB[m.id], im = m.au ? auI(m.id) : IM['m_' + m.id], z = m.z, [r, sx, sy, hp] = f.hp; x.save(); x.globalAlpha = q * .32; x.translate(f.X, f.Y - hp); if (m.side < 0) x.scale(-1, 1); x.rotate(r); x.scale(sx, sy); x.drawImage(im, ...MSX(m.id, f.f), fw, fh, -ax * z, -ay * z, fw * z, fh * z); x.restore(); x.globalAlpha = 1; }
 /* 내 편 몬스터도 숨쉬고 통통 뛴다: [기울기, 가로, 세로, 위로] */
 function lfPal(id, t, run) { const s = lfSoft[id] || 1, w = run ? 11 : 3.1, b = Math.sin(t * w) * (run ? .06 : .034) * s, y = 1 + b; return [(run ? .05 : .025) * Math.sin(t * w * .5), 1 / Math.sqrt(y), y, run ? Math.abs(Math.sin(t * w * .5)) * 14 : 0]; }
 /* 친구의 자리: 서성이다가, 재주를 쓸 때 한 번 움츠렸다 앞으로 뛰쳐나갔다 돌아온다 */

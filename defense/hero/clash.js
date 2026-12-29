@@ -50,6 +50,6 @@ function fxClash(f, p) {
 }
 /* 가운데 단추: 보스 얼굴과 줄어드는 붉은 고리. 끝에 가까우면 노랗게(그때 누르면 완벽) */
 function bxBtn(X, Y) {
-  const g = G.grd, left = g.L - g.t, k = cl(left / g.L), pf = left <= PERF, R = 112 + 7 * Math.sin(G.t * 16), c = pf ? YE : '#ff5a4a'; { const p = G.t * 1.6 % 1; x.globalAlpha = 1 - p; x.lineWidth = 16 * (1 - p) + 2; x.strokeStyle = '#fff'; x.beginPath(); x.arc(X, Y, R + 14 + p * 54, 0, 7); x.stroke(); x.globalAlpha = 1; }
-  x.fillStyle = NAVY; x.beginPath(); x.arc(X, Y, R + 14, 0, 7); x.fill(); x.drawImage(icon(midOf(g.m), 90), X - R, Y - R, R * 2, R * 2); x.lineCap = 'round'; x.lineWidth = 13; x.strokeStyle = c; x.beginPath(); x.arc(X, Y, R + 7, -Math.PI / 2, -Math.PI / 2 + 6.2832 * k); x.stroke(); tb('빼앗기!', X, Y + R * .74, 60, pf ? YE : '#fff', 'center', 290, '#a01c1c');
+  const g = G.grd, left = g.L - g.t, k = cl(left / g.L), pf = left <= PERF, R = 98 + 6 * Math.sin(G.t * 16), c = pf ? YE : '#ff5a4a'; { const p = G.t * 1.6 % 1; x.globalAlpha = 1 - p; ic(pf ? 'rgY' : 'rgR', X, Y, (R * 1.3 + p * 54) * 2); x.globalAlpha = 1; }
+  x.drawImage(icon(midOf(g.m), 90), X - R, Y - R, R * 2, R * 2); ringG(X, Y, R * 1.3, pf ? 'rgY' : 'rgR', k); tb('빼앗기!', X, Y + R * .74, 60, pf ? YE : '#fff', 'center', 290, '#a01c1c');
 }

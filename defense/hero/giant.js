@@ -72,13 +72,13 @@ const gtImg = m => { const k = m.join(''); if (k === '1111') return IM.gt0; if (
 function gtGiant() {
   const g = GT, off = g.ph === 'steal' && !g.k && g.t > .35 ? g.q : -1, im = gtImg([0, 1, 2, 3].map(i => g.got[i] || i === off ? 0 : 1)), z = g.gs, w = im.width * z, h = im.height * z, X = g.gx + (g.ox || 0), Y = gtGY() + g.gy, br = 1 + .012 * Math.sin(g.T * 2.6), wu = g.ph === 'wind' && g.t > 0; shadow(X, gtGY() + 6, w * .42 * (1 + g.gy / 500), .32); x.save(); x.translate(X, Y + 6); x.rotate(-(g.rot || 0)); x.scale(1 / Math.sqrt(br) * (2 - g.sq), br * g.sq); if (wu && (g.t * 12 | 0) % 2) x.translate(rnd(-4, 4), 0); x.drawImage(im, -w * .5, -h, w, h); x.restore();
 }
-function gtRing(X, Y, r, c, w = 12) { x.lineWidth = w + 8; x.strokeStyle = NAVY; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke(); x.lineWidth = w; x.strokeStyle = c; x.stroke(); }
+function gtRing(X, Y, r, c, w = 12) { ic(c === YE || c === '#ffe14a' ? 'rgY' : /^#ff[0-9a-e]/.test(c) && c !== '#fff8e6' ? 'rgR' : c === '#fff' || c === '#fff8e6' ? 'rg0' : 'rgB', X, Y, r * 2.24); }
 function gtFxD(f) {
   const u = cl((f.t - (f.d || 0)) / f.l), g = GT, gy = gtGY(); if (f.t < (f.d || 0)) return;
-  if (f.k === 'puff') { x.globalAlpha = 1 - u; for (const [r, c] of [[1.12, NAVY], [1, '#fff']]) { x.fillStyle = c; x.beginPath(); x.arc(f.X, f.Y - u * 40, f.r * (.5 + u) * r, 0, 7); x.fill(); } x.globalAlpha = 1; }
+  if (f.k === 'puff') { x.globalAlpha = 1 - u; ic('spark', f.X, f.Y - u * 40, f.r * (.5 + u) * 2.6); x.globalAlpha = 1; }
   else if (f.k === 'star') burst(f.X, f.Y, f.r * (.6 + .6 * u), '#ffe14a', f.X, 9);
-  else if (f.k === 'orb') { const X1 = g.kx, Y1 = gy + g.ky - 150 * g.ks, e = u * u, X = f.X0 + (X1 - f.X0) * e, Y = f.Y0 + (Y1 - f.Y0) * e + Math.sin(u * Math.PI) * f.b; x.fillStyle = NAVY; x.beginPath(); x.arc(X, Y, f.r + 5, 0, 7); x.fill(); x.fillStyle = f.c; x.beginPath(); x.arc(X, Y, f.r, 0, 7); x.fill(); }
-  else if (f.k === 'zone') { if (g.ph !== 'wind') return; const r = 170 * g.ks + 40; x.globalAlpha = .35 + .2 * Math.sin(g.T * 14); x.fillStyle = '#e0203a'; x.beginPath(); x.ellipse(g.kx + 10, gy + 6, r, r * .26, 0, 0, 7); x.fill(); x.globalAlpha = 1; x.lineWidth = 7; x.strokeStyle = '#ff5a6a'; x.beginPath(); x.ellipse(g.kx + 10, gy + 6, r, r * .26, 0, 0, 7); x.stroke(); }
+  else if (f.k === 'orb') { const X1 = g.kx, Y1 = gy + g.ky - 150 * g.ks, e = u * u, X = f.X0 + (X1 - f.X0) * e, Y = f.Y0 + (Y1 - f.Y0) * e + Math.sin(u * Math.PI) * f.b; x.save(); x.translate(X, Y); x.rotate(u * 9); ic('shard', 0, 0, f.r * 3); x.restore(); }
+  else if (f.k === 'zone') { if (g.ph !== 'wind') return; const r = 170 * g.ks + 40; x.globalAlpha = .35 + .2 * Math.sin(g.T * 14); x.globalAlpha += .4; x.save(); x.translate(g.kx + 10, gy + 6); x.scale(1, .28); ic('rgR', 0, 0, r * 2.1); x.restore(); x.globalAlpha = 1; }
   else if (f.k === 'ring') { x.globalAlpha = 1 - u; gtRing(f.X, f.Y, f.r * ease(u), f.c); x.globalAlpha = 1; }
   else if (f.k === 'drop') { const p = Math.min(1, u * 2.4); gtPart(1, f.X, gy - 90 - 620 * (1 - p * p), 380, 1.57); if (p >= 1) gtPart(5, f.X, gy, 460, 0, 1, 1 - u * .5); }
   else if (f.k === 'wind') { const X = f.X0 + (f.X1 - f.X0) * u; gtPart(7, X, f.Y, 210, 0, 1); }
@@ -118,7 +118,7 @@ function gtPet() { if (!S.gt || !S.gt.n || S.gtO || !IM.gtm) { if (S.gt && S.gt.
 const gtNew = () => hyDay() ? hyNew() : S.best >= 9 && !(S.gt && S.gt.d === TD());
 function gtMap(ox, oy, s) { const op = S.best >= 9, L = cl(ox + 264 * s, 138, W) + 142, R = cl(ox + 823 * s, 0, W - 138) - 142, X = (L + R) / 2, w = Math.min(230, R - L), Y = oy + 1652 * s, nw = gtNew(), h = 250 * s, z = (PR === 'gtm' ? .93 : 1); const hy = hyDay(); if (!(hy ? hyLoad() : gtLoad())) return; const im = IM.gt0, iw = hy ? h * .84 : h * im.width / im.height;
   shadow(X, Y, iw * .36, .34); x.save(); x.translate(X, Y); x.scale(z, z * (1 + .016 * Math.sin(UI.t * 2.6))); if (!op) x.filter = 'brightness(.45)'; if (hy) hyMini(0, 0, 0, h, -1); else x.drawImage(im, -iw / 2, -h * .97, iw, h); x.restore();
-  sl('pill', X - w / 2 - 6, Y - 8, w + 12, 100); tb(hy ? HYN : '거인 강탈', X, Y + 26, 34, op ? '#fff' : '#aebde6', 'center', w - 30); tl(!op ? '1-8 깨면 와요' : nw ? '보상 남음' : '별 ' + (hy ? hyS().s : S.gt.s) + ' / 3', X, Y + 60, 26, !op ? '#aebde6' : nw ? '#a9ffb8' : YE, 'center', w - 30); if (nw) dot(X + iw * .36, Y - h * .86);
+  sl('pill', X - w / 2 - 6, Y - 8, w + 12, 100); tb(hy ? HYN : '거인 강탈', X, Y + 26, 34, op ? '#fff' : '#aebde6', 'center', w - 30); tb(!op ? '1-8 깨면 와요' : nw ? '보상 남음' : '별 ' + (hy ? hyS().s : S.gt.s) + ' / 3', X, Y + 57, 27, !op ? '#aebde6' : nw ? '#a9ffb8' : YE, 'center', w - 30); if (nw) dot(X + iw * .36, Y - h * .86);
   hit('gtm', X - w / 2, Y - h * .9, w, h * .9 + 92, () => { if (!op) return snd('no', .3), toast('1-8 을 깨면 거인이 와요'); snd('tap', .4); if (hyDay()) hyGo(!(S.hy && S.hy.n)); else gtGo(!(S.gt && S.gt.n)); if (GT) GT.bk = 1; }); }
 /* 처음 만나는 때: 1-8 을 깨고 사냥하는 동안. 창이 열려 있으면 기다린다 */
 /* 67판(대표님 「저거 왜하는거야? 보상이 뭐고 대충눌러도 그냥 때려지고」): 다시 짤 때까지 저절로 나오지 않는다. 챗GPT도 「잠시 뺄 것」 */

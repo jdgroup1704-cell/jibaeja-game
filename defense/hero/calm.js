@@ -8,16 +8,16 @@ let CMO = 1, CMM = 0, CMT = 0, CMK = 0, CMQ = 0, CMB = 0; const cmBs = () => CMO
 function cmTick(dt) { if (UI.tb && !cmBoss() && !UI.p && !UI.s) { const t = UI.tb; UI.tb = ''; toast(t); } if (!cmBs()) CMB = 0; const t = cmBoss() ? 1 : 0; if (UI.p || UI.s) CMK = 0; else CMK += cl(t - CMK, -dt * 5, dt * 3); }
 const cmDn = () => CMK ? ease(CMK) * (NVH - 24 + (S.auto ? 130 : 0)) : 0;
 /* 「메뉴」 단추: 흰 줄 셋 */
-function cmIc(n, d, y, f) { sideH('mnu', r => { x.lineCap = 'round'; for (const [w, c] of [[17, NAVY], [9, '#fff']]) { x.lineWidth = w; x.strokeStyle = c; for (const y of [-14, 0, 14]) { x.beginPath(); x.moveTo(-17, y); x.lineTo(17, y); x.stroke(); } } }, n, 56, y, d, f); }
+function cmIc(n, d, y, f) { sideH('mnu', 'quest', n, 56, y, d, f); }
 /* 옆 단추: L 과 R 을 받아 접는다. 돌려주는 값 1 이면 그렸음 */
 function cmSide(L, R, T, by) {
   if (!CMO) return 0; if (cmBoss()) { CMM = 0; cmIc('메뉴', 0, T + 262, () => { CMB = 1; }); return 1; } const A = [...L, ...R]; if (!A.length) return 1; const get = L.find(q => q[1] === 'gift' && String(q[2]).startsWith('받기')), hot = A.some(q => q[3] && q !== get), y0 = T + 262;
   if (get && !CMM && !G.swu && !G.got && !G.ban && !G.loot) { sideH('day', 'gift', get[2], 164, y0, 1, get[4]); }
   cmIc(CMM ? '접기' : '메뉴', hot && !CMM, y0, () => { CMM = CMM ? 0 : 1; CMT = UI.t; });
   if (!CMM) return 1; const n = A.length, u = ease(cl((UI.t - CMT) / .16)), cols = 4, cw = 176, rh = 168, w = cols * cw + 44, h = Math.ceil(n / cols) * rh + 40, X = (W - w) / 2, Y = y0 + 84;
-  HIT.push([0, 0, W, H, () => { CMM = 0; snd('tap', .3); }, 'mnx', 1]); HIT.push([X, Y, w, h, () => { }, 'mnb', 1]); x.fillStyle = 'rgba(10,16,60,' + .45 * u + ')'; x.fillRect(0, T + 196, W, H); x.globalAlpha = u; sl('cloth', X - 30, Y - 26 - 20 * (1 - u), w + 60, h + 60);
+  HIT.push([0, 0, W, H, () => { CMM = 0; snd('tap', .3); }, 'mnx', 1]); HIT.push([X, Y, w, h, () => { }, 'mnb', 1]); x.fillStyle = 'rgba(10,16,60,' + .45 * u + ')'; x.fillRect(0, T + 196, W, H); x.globalAlpha = u; sl('cardL', X - 30, Y - 26 - 20 * (1 - u), w + 60, h + 60);
   A.forEach((q, i) => { const cx = X + 22 + cw * (i % cols + .5), cy = Y + 74 + rh * (i / cols | 0) - 20 * (1 - u); at(cx, cy, PR === q[0] ? .9 : 1, () => { gd('round', -54, -54, 108, 108); if (typeof q[1] === 'string') ic(q[1], 0, 0, 74); else q[1](54); tk(q[2], 0, 74, 34, INK, 'center', cw - 10); }); if (q[3]) ic('badge', cx + 40, cy - 38, 40); HIT.push([cx - cw / 2 + 4, cy - 62, cw - 8, rh - 8, () => { CMM = 0; q[4](); }, q[0], 1]); }); x.globalAlpha = 1;
-  HIT.push([4, y0 - 44, 104, 102, () => { snd('tap', .4); CMM = 0; }, 'mnu', 1]); sideH('mnu', r => { x.lineCap = 'round'; for (const [w_, c] of [[17, NAVY], [9, '#fff']]) { x.lineWidth = w_; x.strokeStyle = c; for (const a of [.785, 2.356]) { x.beginPath(); x.moveTo(-17 * Math.cos(a), -17 * Math.sin(a)); x.lineTo(17 * Math.cos(a), 17 * Math.sin(a)); x.stroke(); } } }, '접기', 56, y0, 0, () => { CMM = 0; }); return 1;
+  HIT.push([4, y0 - 44, 104, 102, () => { snd('tap', .4); CMM = 0; }, 'mnu', 1]); sideH('mnu', 'xx', '접기', 56, y0, 0, () => { CMM = 0; }); return 1;
 }
 /* 잠긴 기술 칸은 싸움에서 안 보이고, 남은 칸이 가운데로 모인다 */
 const cmLk = i => CMO && !window.NSV && SK[i] && SK[i].id < 0 && i >= slN(), cmRow = (n, g) => { let k = 0; for (let i = 0; i < n; i++) if (SK[i] && !cmLk(i)) k = i + 1; return CMO && k ? W / 2 - (k - 1) * g / 2 : 64; };

@@ -12,7 +12,7 @@ const IM = {}; let M, MB, ready = false, loaded = 0; const rnd = (a, b) => a + M
 const fmt = n => n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e5 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
 const VER = (document.currentScript.src.match(/\?v=\d+/) || [''])[0], RT = t => VER + (t ? (VER ? '&' : '?') + 'r=' + t : ''), load = (k, u, t = 0) => new Promise((r, j) => { const i = new Image(); let done = 0; const bad = () => { if (done) return; done = 1; clearTimeout(w); t > 5 ? j() : setTimeout(() => load(k, u, t + 1).then(r, j), 300 + 700 * t); }, w = setTimeout(bad, 12000 + 6000 * t); i.onload = () => { if (done) return; done = 1; clearTimeout(w); if (!IM[k]) loaded++; IM[k] = i; r(); }; i.onerror = bad; i.src = u + RT(t); });
 const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
-let WH = {}, GOLDS = null; const MN = ['slime', 'gobl', 'skel', 'bow', 'bat', 'dino', 'knight', 'golem', 'reap', 'spider', 'drag', 'grif', 'garg', 'wolf', 'scorp', 'shroom', 'storm'], BSM = { spider: 1, reap: 1, golem: 1, drag: 1, grif: 1 }, XN = ['x_coin', 'x_king', 'x_shd', 'x_wng', 'x_rec', 'fx_ice', 'fx_bolt', 'fx_fire', 'fx_bits', 'a_ice', 'a_bolt', 'a_fire', 'a_run', 'cut', 'boss', 'big'];
+let WH = {}, GOLDS = null; const MN = ['slime', 'gobl', 'skel', 'bow', 'bat', 'dino', 'knight', 'golem', 'reap', 'spider', 'drag', 'grif', 'garg', 'wolf', 'scorp', 'shroom', 'storm'], BSM = { spider: 1, reap: 1, golem: 1, drag: 1, grif: 1 }, XN = ['x_coin', 'x_king', 'x_shd', 'x_wng', 'x_rec', 'fx_ice', 'fx_bolt', 'fx_fire', 'fx_bits', 'a_ice', 'a_bolt', 'a_fire', 'a_run', 'cut', 'big'];
 
 /* ── 빼앗는 힘 ── e: 잘 맞는 기술(0 얼음 · 1 번개 · 2 불) */
 const PW = {
@@ -50,7 +50,7 @@ const UP = { atk: { n: '공격', d: '모든 피해', c: 20, k: 1.13, v: n => '+'
 const UPS = { atk: .1, hp: .1, sk: .12 }, upv = (k, n = S.up[k]) => (1 + UPS[k] * n) * Math.pow(1.32, Math.floor(n / 10)), upp = (k, n) => fmt((upv(k, n) - 1) * 100) + '%';
 let IDG = 8; const idleG = m => Math.round(Math.min(m === 480 ? 480 : idleCap(), m) * IDG * foe(S.best).g * (1 + rl(0)) * (1 + restP() / 100) * (1 + tpSets() * .05));
 const cost = k => Math.round(UP[k].c * Math.pow(UP[k].k, S.up[k]));
-const GSL = ['칼', '갑옷', '반지', '목걸이', '투구', '장갑', '신발', '망토'], GST = ['공격', '체력', '치명타 피해', '기술', '체력', '공격', '금화', '맞받기'], GEL = ['ice', 'bolt', 'fire'], GR = [['흔함', '#9fb4d8', 1], ['좋음', '#6fd08a', 1.25], ['정교', '#4fc3ff', 1.55], ['귀함', '#7f8dff', 1.95], ['영웅', '#c070ff', 2.5], ['전설', '#ffb02c', 3.2], ['신화', '#ff5a7a', 4.2], ['태초', '#3fe8d0', 5.5], ['초월', '#ff8af0', 7.2], ['영원', '#fff2a0', 9.5], ['천상', '#ffffff', 12.5]].map(([n, c, m]) => ({ n, c, m })), gic = g => g.s < 4 ? 'g' + g.e + g.s : ['h', 'v', 'b', 'c'][g.s - 4] + g.e;
+const GSL = ['칼', '갑옷', '반지', '목걸이', '투구', '장갑', '신발', '망토'], GST = ['공격', '체력', '치명타 피해', '기술', '체력', '공격', '금화', '맞받기'], GEL = ['ice', 'bolt', 'fire'], GR = [['흔함', '#9fb4d8', 1], ['좋음', '#6fd08a', 1.25], ['정교', '#4fc3ff', 1.55], ['귀함', '#7f8dff', 1.95], ['영웅', '#c070ff', 2.5], ['전설', '#ffb02c', 3.2], ['신화', '#ff5a7a', 4.2], ['태초', '#3fe8d0', 5.5], ['초월', '#ff8af0', 7.2], ['영원', '#fff2a0', 9.5], ['천상', '#ffffff', 12.5]].map(([n, c, m]) => ({ n, c, m })), gic = g => (g.s < 4 ? 'g' + g.e + g.s : ['h', 'v', 'b', 'c'][g.s - 4] + g.e) + (g.g === undefined ? 't2' : g.g < 3 ? 't1' : g.g < 5 ? 't2' : 't3');   /* 72판: 등급이 오르면 생김새가 바뀐다(처음 쇠붙이, 귀함부터 보석과 뿔, 전설부터 날개와 불꽃) */
 /* 부위 광채: 장비를 바꿔도 남는다. 한 단계마다 3%씩, 장비와 따로 곱한다 */
 const DST = [1, 2, 3, 5, 9, 16, 30, 60, 120, 250, 500], slc = s => 5 + 2 * S.sl[s], slT = () => S.sl.reduce((a, b) => a + b, 0), GLC = ['#bfe9ff', '#5fb8ff', '#c98bff', '#ffd94a', '#ff6a5a'], glS = () => Math.min(4, slT() / 60 | 0), PTY = 60, slm = i => 1 + .03 * S.sl[i], recP = st => 90 * Math.pow(foe(st).hp, .95);
 const gpct = k => S.eq[k] ? S.eq[k].p : 0, setN = e => S.eq.filter(g => g && g.e === e).length;
@@ -80,6 +80,8 @@ function bgm(k) { bgk = k; if (!AC) return; for (const n in BGM) if (n !== k || 
 const buzz = n => { if (S.snd && navigator.vibrate) try { navigator.vibrate(n); } catch (e) { } };
 
 /* ── 싸움 상태 ── */
+/* 72판: 새 몬스터 그림은 같은 자세를 한 번만 담고 장면 번호로 찾아 쓴다 */
+const MSX = (id, f) => { const b = MB[id], v = b[6] ? b[6][f | 0] || 0 : f | 0, c = b[6] ? b[7] : b[5] || 8; return [v % c * b[0], (v / c | 0) * b[1]]; };
 const HIT_F = 15, SD = Array.from({ length: 31 }, (_, i) => i === 7 ? 0 : i < 7 ? .02 : i < 12 ? .03 : i === 12 ? .085 : i < 16 ? .021 : i < 17 ? .05 : i < 23 ? .03 : i < 26 ? .045 : .026), HX = 420, KS = .95;
 const P = { hp: 1000, show: 1000, X: HX, Y: GY, an: 'idle', f: 0, t: 0, act: null, wait: .4, trail: [], hurt: 0, jy: 0, cb: 0, sh: 0 };
 const AP = [[262, GY - 205], [206, GY + 36], [272, GY + 212]], AZ = [[176, 'ice'], [168, 'bolt'], [168, 'fire']]; let AY = [0, 1, 2].map(i => ({ t: rnd(0, 2), c: 0, s: 0, n: 1 + Math.random() * 2 }));

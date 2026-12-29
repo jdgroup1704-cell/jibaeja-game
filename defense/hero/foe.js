@@ -190,7 +190,7 @@ function fxFoe(f, p, q) {
 const foeHudY = T => T + (HN() ? 244 : 206) + 92;
 function foeHud(T) {
   const b = G.bsay; if (!b || UI.p || UI.s || G.cut) return; const a = Math.min(1, b.t * 6, (b.L - b.t) * 4), w = 560, Y = foeHudY(T), sd = (1 - ease(Math.min(1, b.t * 5))) * 300, X = W - 14 - w + sd;
-  x.globalAlpha = a; const h = w * .245; sl('flag', X, Y - h / 2, w, h); x.drawImage(icon(b.id), X + 78, Y - 42, 80, 80); tb(b.n + '!', X + w / 2 + 44, Y - 4, 46, '#fff', 'center', w - 240, '#7a0f14');
+  x.globalAlpha = a; const h = w * .245; sl('plate', X - 30, Y - h * .42, w + 40, h * .84); x.drawImage(icon(b.id), X + 78, Y - 42, 80, 80); tb(b.n + '!', X + w / 2 + 44, Y - 4, 46, '#fff', 'center', w - 240, '#7a0f14');
   const m = MO.find(m => m.boss && m.cast && !m.cast.go); if (m) { const k = cl(1 - m.cast.t / m.cast.L); bar(X + 150, Y + h / 2 - 8, w - 230, 14, k, k, '#ffe14a', '#ff7a2a'); } x.globalAlpha = 1;
 }
 /* 내가 걸린 탈: 내 체력 막대 왼쪽 위에 보석 그림과 한 줄 */
