@@ -4,11 +4,12 @@
    ① 들어오면서 바로 덤빈다: 붉은 차례의 파도에서 맨 앞 한 마리가 다가오는 동안 준비를 시작한다(ATW 초). 죽으면 공격도 없어진다. 체력 1로 버티게 하지 않는다(챗GPT: 세졌는데 안 죽으면 보람이 없다)
    ② 쳐 내기: 필요한 힘의 1.6배를 넘으면 기사가 그 공격을 칼로 쳐 내고 몬스터가 크게 날아간다. 셀수록 자주. 세져서 달라지는 것이 눈에 보이게
    견주기 스위치 ATO = 0 */
-let ATO = 1, ATW = .62, ATX = 210, PRK = [1.6, .2, .25, .75], ATD = { N: .95, S: 2, E: .98, R: .75, D: 1.1, B: 1, W: .85 };   /* ATD: 들어오며 하는 공격의 아픔(다른 공격에 견줌). 닿는 수가 늘어난 만큼 낮춰 판의 어려움은 54판과 같게 */
+/* 69판: MKB 잡몹이 베일 때 밀리는 거리의 배(「애들이 밀리느라 때리지도 않고」). ATN 들어오며 바로 덤비는 적의 수(판 5까지 / 그 뒤) */
+let MKB = .55, ATN = [1, 2], ATO = 1, ATW = .62, ATX = 210, PRK = [1.6, .2, .25, .75], ATD = { N: .52, S: 2, E: .75, R: .25, D: .75, B: 1, W: .85 };   /* ATD: 들어오며 하는 공격의 아픔(다른 공격에 견줌). 닿는 수가 늘어난 만큼 낮춰 판의 어려움은 54판과 같게 */
 const atR = () => C.pw / Math.max(1, recS(S.st)), atOn = () => ATO && stg() && S.st > 3 && !G.trial && !G.dun;
 /* 파도가 들어올 때 부른다. 첫 파도는 빼앗을 기회부터(판을 열자마자 우리 놀이가 먼저 보이게), 보스가 있는 파도는 그대로 */
-function atSet() { if (!atOn() || G.wave === 1 && ATO < 2 || MO.some(m => m.boss)) return; const L = MO.filter(m => !m.gold && !m.sht && !m.mini && !m.sig); if (!L.length) return; const D = L.filter(m => fkK(m) === 'd'), m = (D.length && Math.random() < .5 ? D : L).sort((a, b) => a.ox - b.ox)[0]; m.opn = 1; }
-function atT() { if (G.st !== 'come' && G.st !== 'fight') return; const m = MO.find(m => m.opn); if (!m || Math.abs(m.ox) > ATX || G.show > 0) return; /* 57판: 앞 장면이 끝난 뒤에 덤빈다 */ m.opn = 0; if (m.hp <= 0 || m.sig || m.act || m.cast) return; m.stun = 0; m.atd = (ATD[kd(S.st)] || .6) * prK(); { const w = ATW * Math.max(1, spdX() / SPS[0]); foeCast(m, w); prNext(m, w); } G.evK = 'R'; G.opN = (G.opN || 0) + 1; }
+function atSet() { if (!atOn() || G.wave === 1 && ATO < 2 || MO.some(m => m.boss)) return; const L = MO.filter(m => !m.gold && !m.sht && !m.mini && !m.sig); if (!L.length) return; const D = L.filter(m => fkK(m) === 'd'), m = (D.length && Math.random() < .5 ? D : L).sort((a, b) => a.ox - b.ox)[0]; m.opn = 1; if (ATN[S.st > 5 ? 1 : 0] > 1 && L.length > 2) { const o = L.filter(q => q !== m && fkK(q) !== 'a').sort((a, b) => a.ox - b.ox)[0]; if (o) o.opn = 2; } }
+function atT() { if (G.st !== 'come' && G.st !== 'fight') return; const m = MO.find(m => m.opn === 1) || MO.find(m => m.opn); if (m && m.opn === 2 && G.t < (G.op2 || 0)) return; if (!m || Math.abs(m.ox) > ATX || G.show > 0) return; /* 57판: 앞 장면이 끝난 뒤에 덤빈다 */ if (m.opn === 1) G.op2 = G.t + .45; m.opn = 0; if (m.hp <= 0 || m.sig || m.act || m.cast) return; m.stun = 0; m.atd = (ATD[kd(S.st)] || .6) * prK(); { const w = ATW * Math.max(1, spdX() / SPS[0]); foeCast(m, w); prNext(m, w); } G.evK = 'R'; G.opN = (G.opN || 0) + 1; }
 /* 이 공격을 쳐 낼지는 준비할 때 정한다. 뽑기가 아니라 쌓아서 센다: 어쩌다 몰리지 않게 */
 function atPry(m) { m.pry = 0; if (!atOn() || m.boss) return; const r = atR(), k = r < PRK[0] ? 0 : Math.min(PRK[3], PRK[1] + PRK[2] * (r - PRK[0])); if (!k) return; if (kd(S.st) === 'S') m.atd = Math.min(1.9, 1 / (1 - k));   /* 버티기는 파도가 하나라 들어오며 덤비는 것이 없다. 쳐 내는 만큼 나머지가 더 아파야 54판과 같다(잰 값: 이긴 판의 바닥 체력 67% → 82% 로 쉬워졌었다) */ G.prA = (G.prA === undefined ? .5 : G.prA) + k; if (G.prA >= 1) { G.prA--; m.pry = 1; } }
 /* 맞을 때 부른다. 쳐 냈으면 1. far: 날아온 것을 되받아쳐 주인에게, last: 잇달아 떨어지는 것의 마지막 */
@@ -32,7 +33,7 @@ function fxRush(f, p, q) {
    때는 되쏜 피해 넷(0.75초부터 0.12초마다)에 맞춘다. 보이는 것뿐 */
 let BKG = 1;
 function bxArt(m, s) {
-  if (!BKG || !shOk()) return; const k = s[1], d = shd(m), X = () => m.X + m.kx + (MB[m.id] ? (MB[m.id][0] / 2 - MB[m.id][2]) * m.z : 0), ok = f => () => { if (G.st === 'fight' && m.hp > 0) f(); };
+  if (!BKG || !shOk()) return; const k = { dive: 'slam', quake: 'slam', swing: 'volley', fan: 'volley', sweep: 'volley', gust: 'volley', web: 'volley' }[s[1]] || s[1], d = shd(m), X = () => m.X + m.kx + (MB[m.id] ? (MB[m.id][0] / 2 - MB[m.id][2]) * m.z : 0), ok = f => () => { if (G.st === 'fight' && m.hp > 0) f(); };
   if (k === 'slam') { FX.push({ k: 'bxg', foe: 1, id: m.id, mo: m, l: .8, m: .8 }); later(.72, ok(() => { shImp(m.id, X(), m.Y, 2, { soft: 1, n: 12 }); FX.push({ k: 'imp', foe: 1, i: 5, X: X(), Y: m.Y + 26, w: 560, c: d.c, l: .5, m: .5 }); FX.push({ k: 'dcl', foe: 1, bk: 1, i: 4, X: X(), Y: m.Y + 12, w: 600, l: 1.5, m: 1.5 }); G.shake = Math.max(G.shake, 34); snd('boom', .6, .7); })); }
   else if (k === 'volley') for (let i = 0; i < 4; i++) later(.35 + i * .12, ok(() => { FX.push({ k: 'bxv', foe: 1, i: d.pj, n: i, X0: P.X + 60, Y0: P.Y - 120, mo: m, w: 260, l: .4, m: .4 }); snd('swing', .3, 1.1 + i * .08); later(.4, ok(() => shImp(m.id, X() - 30 + i * 24, m.Y - 10, 1, { soft: 1, s: .85, a: (i % 3 - 1) * .4, n: 3 }))); }));
   else if (k === 'pool') { FX.push({ k: 'bxv', foe: 1, i: d.pj, n: 1, X0: P.X + 40, Y0: P.Y - 40, mo: m, lo: 1, w: 200, l: .5, m: .5 }); later(.5, ok(() => { FX.push({ k: 'pool', foe: 1, id: m.id, X: X(), Y: m.Y, r: 250, l: 2.6, m: 2.6 }); for (let i = 0; i < 3; i++) later(.25 + i * .2, ok(() => shImp(m.id, X() + [-90, 80, 0][i], m.Y + 6, 1, { soft: 1, s: .7, n: 3 }))); })); }

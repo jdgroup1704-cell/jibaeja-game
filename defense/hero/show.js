@@ -24,6 +24,7 @@ function shPrep(m, L) { m.p0 = G.t; m.pL = L; m.p1 = -9; } const shGo = m => { m
 function shPose(m) {
   if (m.act || m.sig || m.hp <= 0) return null; if (m.qm) return lfQf(m); const N4 = MB[m.id][5], d = shd(m), q = G.t - m.p0, u = G.t - m.p1;
   if (m.dsh && m.dsh.b) return N4 ? [(G.t * 14 | 0) % 2 ? 5 : 7, 0, 0] : [m.id === 'golem' ? 18 : 17, 0, 0];
+  if (m.cast && m.cast.go && m.bsf) return [N4 ? m.bsf : { 4: 12, 5: 12, 6: 20, 7: 21 }[m.bsf], 0, 0];
   if (u >= 0 && u < .42) { const k = Math.sin(cl(u / .3) * Math.PI); return [N4 ? d.f === 'cut' || m.jm ? 6 : 9 : 18 + Math.min(5, u * 15 | 0), -(d.f === 'cut' || m.boss ? m.boss ? 90 : 60 : 20) * k * (m.side < 0 ? -1 : 1), 0]; }
   if (m.fc || m.cast && !m.cast.go) { const p = cl(q / (m.pL || 1)); if (m.stun > 0 && !m.cast) return null; let f = N4 ? m.cast && m.cast.s[1] === 'slam' && p > .68 ? 5 : d.f === 'cut' ? 4 : p < .3 ? 4 : 8 : 10 + Math.min(7, p * 9 | 0); if (m.id === 'golem' && f > 12) f = 12; return [f, (16 * ease(p) + Math.sin(G.t * 74) * 3.4 * p) * (m.side < 0 ? -1 : 1), 0]; }
   if (m.cast && m.cast.go) { const f = N4 ? 8 : 14; return [f, Math.sin(G.t * 60) * 2, 0]; }

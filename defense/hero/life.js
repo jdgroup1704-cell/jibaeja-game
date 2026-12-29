@@ -26,7 +26,7 @@ function lfBody(m, dt) {
   const br = Math.sin(L.ph * (mv > .15 ? 2 : 1)); L.b = (mv > .15 ? .05 * mv * br : .032 * br) * soft; L.sw = (mv > .15 ? .045 * Math.sin(L.ph) : .022 * Math.sin(L.ph * .5)) * (m.boss ? .7 : 1);
 }
 /* 그릴 때 쓰는 값: [기울기, 가로, 세로, 위로] 몸의 부피는 그대로(납작하면 넓어짐) */
-const lfT4 = m => { const L = m.lf; if (!L) return [0, 1, 1, 0]; const y = 1 - L.q + L.b, X = 1 / Math.sqrt(cl(y, .55, 1.5)); return [(L.r + L.sw) * 1, X, y, L.hop + (m.qm ? lfQhop(m) : 0)]; };
+const lfT4 = m => { const L = m.lf; if (!L) return [0, 1, 1, 0]; const y = 1 - L.q + L.b, X = 1 / Math.sqrt(cl(y, .55, 1.5)); return [L.r + L.sw + (m.brr || 0), X, y, L.hop + (m.qm ? lfQhop(m) : 0) + (m.bh || 0)]; };
 /* ── 2. 서성임: 제자리에 서 있지 않는다. 다가오고 물러나고 옆으로 돈다(진짜 자리가 움직인다. 카메라는 본디 자리를 본다) ── */
 const LFW = { m: [66, 40, 105], b: [80, 62, 210] };
 function lfWalk(m, dt) {
@@ -51,7 +51,7 @@ function lfQf(m) {
   if (N4) { if (q.k === 'spit') return [t < w ? 8 : 9, 0, 0]; if (q.k === 'leap') return [t < w ? 4 : u < 0 ? 5 : u < .26 ? 7 : 0, 0, 0]; if (t < w) return [4, 0, 0]; if (q.k === 'ram') return [u < 0 ? (t * 16 | 0) % 2 ? 5 : 7 : u < .3 ? 7 : 0, 0, 0]; return [u >= 0 && u < .26 ? q.n > 1 || h === H_[1] ? 7 : 6 : u < 0 ? 5 : t < H_[H_.length - 1] ? 5 : 0, 0, 0]; }
   if (u >= 0 && u < .34) return [18 + Math.min(5, u * 17 | 0), 0, 0]; if (t < w) return [up(10 + Math.min(6, t / w * 7 | 0)), 0, 0]; if (u < 0 || t < H_[H_.length - 1]) return [up(16), 0, 0]; return null;
 }
-function lfQend(m) { const q = m.qm; if (q && q.k === 'leap') { const L = lfS(m); L.wy += m.Y - q.y0; L.ty = 0; } m.qm = null; m.qc = rnd(...LQG) * (m.rg ? .6 : 1); }
+function lfQend(m) { const q = m.qm; if (q && q.k === 'leap') { const L = lfS(m); L.wy += m.Y - q.y0; L.ty = 0; } m.qm = null; m.qc = rnd(...(bsOn(m) ? BSG[bsP(m)] : LQG)) * (m.rg ? .6 : 1); if (bsOn(m)) m.qs = (m.qs || 0) + 1; }
 /* 몸이 클수록 덜 파고든다(기사를 덮지 않게): 그림 너비의 3분의 1쯤 앞 */
 const lfNear = m => cl(MB[m.id][0] * m.z * .4, 124, 240);
 function lfQtick(m, dt) {
@@ -66,7 +66,7 @@ function lfQtick(m, dt) {
   if (q.k === 'spit' && t0 < w && t >= w) { const d = shd(m); if (shOk()) FX.push({ k: 'fly', foe: 1, i: d.pj, c: d.c, X0: m.X + m.kx - m.h * .35, Y0: m.Y - m.h * .55, X1: P.X + 6, Y1: P.Y - 92, h: 10, w: m.cap ? 150 : 200, l: H_[0] - w, m: H_[0] - w }); m.p1 = G.t; }
   /* 치는 순간에는 내 효과를 잠깐 걷어 보스의 몸이 보이게(기사의 칼빛과 직접 누른 기술은 남는다) */
   if (t > w * .35 && t < H_[H_.length - 1] + .2) { G.hdT = Math.max(G.hdT || 0, .05); G.bqT = .12; }
-  while (q.n < H_.length && t >= H_[q.n]) { q.n++; if (G.st !== 'fight') break; const o = m.dm; m.dm = (o || 1) * LQD * (kd(S.st) === 'D' ? 2.4 : 1) * (H_.length > 1 ? .62 : 1); hurt(stg() ? BHV : 62, m); m.dm = o; lfHit(m, q); }
+  while (q.n < H_.length && t >= H_[q.n]) { q.n++; if (G.st !== 'fight') break; const o = m.dm; m.dm = (o || 1) * LQD * (bsOn(m) ? (BSQ[kd(S.st)] || 2.5) * (S.st < 6 ? .7 : 1) : 1) * (kd(S.st) === 'D' ? 2.4 : 1) * (H_.length > 1 ? .62 : 1); hurt(stg() ? BHV : 62, m); m.dm = o; lfHit(m, q); }
   if (t >= T) lfQend(m);
 }
 /* 짧은 공격이 맞는 순간: 큰 기술보다 작게(강약). 할퀴기는 제 재료 색의 칼자국, 덮치기는 바닥 충격 */
@@ -84,7 +84,7 @@ function lfTick(dt) {
   if (G.st !== 'fight' && G.st !== 'come' && G.st !== 'run' && G.st !== 'clear') { MO.forEach(m => lfBody(m, dt)); return; }
   for (const m of MO) {
     if (m.hp <= 0) continue; lfBody(m, dt); if (G.st !== 'fight' || m.gold) continue; if (lfOn()) lfWalk(m, dt); if (!lfBoss(m) || m.ox) continue;
-    const stop = m.sig || m.cast || m.fc || m.act || m.stun > 0 || G.show > 0; if (m.qm) { if (stop) lfQend(m); else lfQtick(m, dt); continue; } if (stop) { m.qc = Math.min(m.qc === undefined ? .3 : m.qc, .32); continue; } if ((m.qc = (m.qc === undefined ? .35 : m.qc) - dt) <= 0) lfQgo(m);
+    const bs = bsOn(m), stop = m.sig || m.cast || m.fc || m.act || m.stun > 0 || (bs ? G.show > .6 : G.show > 0); if (m.qm) { if (stop) lfQend(m); else lfQtick(m, dt); continue; } if (stop) { m.qc = Math.min(m.qc === undefined ? .3 : m.qc, .32); continue; } if ((m.qc = (m.qc === undefined ? .35 : m.qc) - dt) <= 0) { if (bs && (G.t < (m.brt || 0) || (m.qs || 0) >= BSN[bsP(m)] && (m.qw = (m.qw || 0) + dt) < .8)) continue; m.qw = 0; lfQgo(m); }
   }
 }
 /* 잔상: 그 순간의 몸 그대로 옅게 */
