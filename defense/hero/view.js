@@ -7,7 +7,7 @@ const bgImg = n => { if (IM['bg_' + n]) return IM['bg_' + n]; if (!BGL[n]) { BGL
 /* 풍경을 깐다. ay: 그림 속 바닥(1024x1530 자리), sy: 화면에서 그 바닥이 올 높이. 넘치면 어둠으로 잇는다 */
 function bgRm(key, n, ay, sy, km = 0) {
   const N = H - 196, im = bgImg(n), c = BGC[n], k = Math.max(W / 1024, sy / ay * .8, km), ox = W / 2 - 514 * k; let oy = sy - ay * k; if (window.__REC) __REC.push(['room', key, 'bg_' + n]);
-  let ky = k; if (oy > 0) { ky = sy / ay; oy = 0; } x.fillStyle = c; x.fillRect(0, 0, W, H); if (im) x.drawImage(im, ox, oy, 1024 * k, 1530 * ky); const yb = oy + 1530 * ky; if (yb < H) { const q = Math.min(700, (H - yb) / ky + 2); if (im) { x.save(); x.translate(0, yb); x.scale(1, -1); x.drawImage(im, 0, im.height * (1530 - q) / 1530, im.width, im.height * q / 1530, ox, -q * ky, 1024 * k, q * ky + 1); x.restore(); } }
+  let ky = k; if (oy > 0) { ky = sy / ay; oy = 0; } x.fillStyle = c; x.fillRect(0, 0, W, H); if (im) x.drawImage(im, ox, oy, 1024 * k, 1530 * ky); const yb = oy + 1530 * ky; if (yb < H) { const q = Math.min(700, (H - yb) / ky + 2); if (im) { const hq = Math.max(q * ky, H - yb + 2); x.save(); x.translate(0, yb); x.scale(1, -1); x.drawImage(im, 0, im.height * (1530 - q) / 1530, im.width, im.height * q / 1530, ox, -hq, 1024 * k, hq + 1); x.restore(); } }
   return { X: v => ox + v * k, Y: v => oy + v * ky, k, N };
 }
 /* 아래쪽을 어둡게: 글과 단추가 앉을 자리 */

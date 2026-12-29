@@ -76,9 +76,9 @@ function drawCut(dt) {
 }
 /* 보스 등장: 붉은 띠와 큰 얼굴 */
 function drawBossIn(dt) {
-  const c = G.bossIn; if (!c || G.pause) return; c.t += dt; const L = 1, t = c.t; if (t > L) { G.bossIn = null; return; } const a = ease(t / .12) * ease((L - t) / .16), Y = H * .29, h = 230 * a, k = .05, [bi, sx, sy, sw, sh] = bossPic(c.id), sl_ = (1 - ease(t / .2)) * 620 - t * 40; x.save(); x.translate(W / 2, Y); x.transform(1, k, 0, 1, 0, 0); if (h > 4) gd('boss', -W * .56, -h / 2 - 12, W * 1.12, h + 24); x.beginPath(); x.rect(-W, -h / 2 - 120, W * 2, h + 120); x.clip();
-  const z = .62; x.drawImage(bi, sx, sy, sw, sh, 180 - sw * z / 2 + sl_, -sh * z / 2 + 14, sw * z, sh * z); x.restore();
-  x.save(); x.translate(W * .27 - (1 - ease((t - .08) / .2)) * 460, Y + 40); x.transform(1, k, -.1, 1, 0, 0); x.globalAlpha = a; tb(c.n, 0, -40, 88, '#fff', 'center', 400); x.restore(); x.globalAlpha = 1;
+  const c = G.bossIn; if (!c || G.pause) return; c.t += dt; const L = 1, t = c.t; if (t > L) { G.bossIn = null; return; } const a = ease(t / .12) * ease((L - t) / .16), Y = H * .27, h = 154 * a, k = .05, [bi, sx, sy, sw, sh] = bossPic(c.id), sl_ = (1 - ease(t / .2)) * 620 - t * 40; x.save(); x.translate(W / 2, Y); x.transform(1, k, 0, 1, 0, 0); if (h > 4) gd('boss', -W * .56, -h / 2 - 12, W * 1.12, h + 24); x.beginPath(); x.rect(-W, -h / 2 - 120, W * 2, h + 120); x.clip();
+  const z = .47; x.drawImage(bi, sx, sy, sw, sh, 190 - sw * z / 2 + sl_, -sh * z / 2 + 6, sw * z, sh * z); x.restore();
+  x.save(); x.translate(W * .27 - (1 - ease((t - .08) / .2)) * 460, Y + 32); x.transform(1, k, -.1, 1, 0, 0); x.globalAlpha = a; tb(c.n, 0, -40, 70, '#fff', 'center', 400); x.restore(); x.globalAlpha = 1;
 }
 
 /* 날리는 것: 성터 꽃잎 · 얼음 숲 눈 · 불의 땅 불씨 · 동굴 별빛 · 하늘성 깃털. 판이 오르면 낮 → 노을 → 밤 */

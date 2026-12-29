@@ -33,7 +33,7 @@ function gnDraw(dt0) {
   if (t > e + .7) { x.globalAlpha = .65 + .35 * Math.sin(t * 5); tb('눌러서 계속', W / 2, H - 62, 38, '#fff'); x.globalAlpha = 1; } hit('gn', 0, 0, W, H, gnTap);
 }
 /* 신화 위만의 왕관: 물건 뒤에 선다 */
-function gnCrown(X, Y, w, c, q) { ic('p_king', X, Y, w * 1.12 * q); }
+function gnCrown(X, Y, w, c, q) { ic('p_king', X, Y, w * q); }
 /* 장비: 손이 내려온다 → 기사가 뛰어올라 친다 → 손이 놓친다 → 물건이 떨어진다. 신화 위는 버티고, 땅이 붉어지고, 끝에 기사가 그 물건을 가진 모습 */
 function gnGear(t, e) {
   const g = GN, my = g.my, hs = g.hs, L = hs[hs.length - 1], c = GR[g.g.g].c, r = t - L, s = Math.min(W * .98, H * .5), gy = Math.min(H * .86, H - 290), k = H * .00118, hx = W / 2 + 30, open_ = r > 0; gnBg(g.g.g > 6 && t > hs[1] ? 'rgba(16,150,190,.5)' : my && t > hs[0] ? 'rgba(214,48,120,.42)' : 'rgba(60,96,200,.42)');
@@ -41,12 +41,12 @@ function gnGear(t, e) {
   const n = hs.findIndex(h => t < h + .26 && t > h - .24), u = n < 0 ? 0 : (t - hs[n] + .24) / .5, near = n < 0 ? 0 : u < .48 ? ease(u / .48) : 1 - ease((u - .48) / .52), last = hs.filter(h => t >= h).pop() || -9;
   /* 물건 뒤의 별은 놓친 뒤에만 */
   const iu = cl(r / .4), cy = my && r > .75 ? H * .345 : H * .42, fall = 1 - Math.pow(1 - iu, 3), bounce = Math.sin(iu * Math.PI) * -70, Y1 = open_ ? s * .52 + (cy - s * .52) * fall + bounce : s * .56, z0 = my ? Math.min(470, H * .25) : 370, z = open_ ? 180 + (z0 - 180) * fall : 170, big = my && r > .75, bu = cl((r - .75) / .3);
-  if (open_ && g.g.g > 6) burst(W / 2, Y1, 455 * (.3 + .7 * cl(r / .45)), '#ffd21a', 0, 22); if (open_) burst(W / 2, Y1, (my ? 380 : 270) * (.35 + .65 * cl(r / .3)), c, .2, my ? 18 : 11); if (big) gnCrown(W / 2, Y1 - z * .16, z * 1.28, c, Math.min(1, pp_(r, .78)));
+  if (open_ && g.g.g > 6) burst(W / 2, Y1, 455 * (.3 + .7 * cl(r / .45)), '#ffd21a', 0, 22); if (open_) burst(W / 2, Y1, (my ? 380 : 270) * (.35 + .65 * cl(r / .3)), c, .2, my ? 18 : 11); 
   if (!open_) { const hy = -s * (1 - ease(cl(t / .3))), w = my && t > hs[1] ? Math.sin(t * 70) * (4 + 12 * cl((t - hs[1]) / (L - hs[1]))) : Math.sin(t * 40) * 2, p = t - last < .2 ? 1 : 0; ic(gic(g.g), hx - 30 + w, hy + s * .6, 180); gnHand(p, hx + w, hy, s, t - last < .2 ? .05 : 0); }
   else if (r < .9) gnHand(r < .4 ? 2 : 3, hx + (r < .4 ? rnd(-6, 6) : 0), -s * 1.1 * Math.pow(cl((r - .3) / .6), 2), s, r < .4 ? -.08 : .06);
   if (!big) { const X = W * .24 + near * W * .13, Y = gy - near * H * .2; shadow(X, gy + 6, 88 * k, .34); x.save(); x.translate(X, Y); x.scale(k, k); n < 0 ? kn('idle', t * 17 % 20) : kn('slash', 11 + Math.min(12, u * 17)); x.restore(); }
-  else { const kh = H * .4 * (.8 + .2 * bu); poseK(5, W / 2 - 16, gy - Math.abs(Math.sin(t * 4)) * 8, kh * .92); }
-  if (open_) { ic(gic(g.g), W / 2, Y1, z); for (let i = 0; i < (g.g.star || 0); i++) star(W / 2 + (i - (g.g.star - 1) / 2) * 54, Y1 + z * .5, 26, YE); }
+  else { const kh = H * (H < 1660 ? .235 : .27) * (.8 + .2 * bu); poseK(5, W / 2 - 16, gy - Math.abs(Math.sin(t * 4)) * 8, kh * .92); }
+  if (open_) { ic(gic(g.g), W / 2, Y1, z); if (big) gnCrown(W / 2, Y1 - z * .6, z * .42, c, Math.min(1, pp_(r, .78))); for (let i = 0; i < (g.g.star || 0); i++) star(W / 2 + (i - (g.g.star - 1) / 2) * 54, Y1 + z * .5, 26, YE); }
   const ny = my ? H * .105 : H * .17; gnName(GR[g.g.g].n + ' ' + GSL[g.g.s], c, ny, '', my ? 100 : 88);
   if (t > e) { const y = gy + 74; tb(GST[g.g.s] + ' +' + fmt(g.g.p) + '%', W / 2, y, 52, '#fff', 'center', W - 80); if (g.d > 0) tb('전투력 ▲ ' + fmt(g.d), W / 2, y + 62, 46, GRN, 'center', W - 80); else if (g.g.st_) tb('별이 하나 늘었어요', W / 2, y + 62, 42, YE, 'center', W - 80); if (!my && g.more.length) { const q = 128, y2 = gy - H * .1; g.more.forEach((m, i) => { const X = W / 2 + 130 + (i - (g.more.length - 1) / 2) * (q + 8); burst(X, y2, q * .52, GR[m.g].c, i, 10); ic(gic(m), X, y2, q * .74); }); } if (my && g.more.length) g.more.forEach((m, i) => { const X = i % 2 ? W - 92 : 92, y2 = H * (.52 + .13 * (i >> 1)); burst(X, y2, 74, GR[m.g].c, i, 10); ic(gic(m), X, y2, 104); }); }
 }

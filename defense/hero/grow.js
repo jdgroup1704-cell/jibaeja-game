@@ -87,7 +87,7 @@ function growSheets() {
       sl('row', X + 30, Y + 622, w - 60, 96); tl(KTIP[k], W / 2, Y + 670, 30, '#fff', 'center', w - 110);
     }, [['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }], ['이대로 맞추기', 'red', () => gdFit(st), 1]]);
   }
-  if (UI.s === 'ach') sheet('업적', 300 + ACH.length * 92, (X, Y, w) => {
-    ACH.forEach(([k, n, T], i) => { const t = achT(k), v = achV(k), mx = t >= T.length, g = mx ? T[T.length - 1] : T[t], ok = !mx && v >= g, y = Y - 6 + i * 92; sl('row', X + 20, y, w - 40, 86); tb(n, X + 44, y + 22, 28, '#fff', 'left', 300); pgauge(X + 44, y + 44, 330, 26, Math.min(v, g), g, '#ffe88a', '#ffb31f'); tb(mx ? '모두 받음' : Math.min(v, g) + ' / ' + g, X + 209, y + 58, 22); if (!mx) { dia(X + 418, y + 42, 15); tb('' + (10 + 10 * t), X + 442, y + 43, 28, '#bff2ff', 'left'); bt('ac' + k, ok ? 'red' : 'gray', X + w - 200, y + 8, 166, 70, ok ? '받기' : '아직', () => achGet(k), { z: 28, pulse: ok }); } });
-  }, [['닫기', 'blue', () => { UI.s = 'tips'; UI.t = 9; snd('tap', .3); }], ['모두 받기', achCan() ? 'red' : 'gray', achAll, achCan()]]);
+  if (UI.s === 'ach') { const rh = Math.min(108, Math.floor((H - 470) / ACH.length)); sheet('업적', 300 + ACH.length * rh, (X, Y, w) => {
+    ACH.forEach(([k, n, T], i) => { const t = achT(k), v = achV(k), mx = t >= T.length, g = mx ? T[T.length - 1] : T[t], ok = !mx && v >= g, y = Y - 6 + i * rh; sl('row', X + 20, y, w - 40, 86); tb(n, X + 48, y + 43, 32, '#fff', 'left', 214); pgauge(X + 272, y + 26, 158, 34, Math.min(v, g), g, '#ffe88a', '#ffb31f'); tb(mx ? '모두 받음' : Math.min(v, g) + ' / ' + g, X + 351, y + 44, 29, '#fff', 'center', 136); if (!mx) { dia(X + 468, y + 42, 16); tb('' + (10 + 10 * t), X + 490, y + 43, 30, '#bff2ff', 'left', 50); bt('ac' + k, ok ? 'red' : 'gray', X + w - 184, y + 8, 150, 70, ok ? '받기' : '아직', () => achGet(k), { z: 28, pulse: ok }); } });
+  }, [['닫기', 'blue', () => { UI.s = 'tips'; UI.t = 9; snd('tap', .3); }], ['모두 받기', achCan() ? 'red' : 'gray', achAll, achCan()]]); }
 }
