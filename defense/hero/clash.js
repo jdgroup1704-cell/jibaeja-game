@@ -22,7 +22,7 @@ const bxHold = () => MO.some(m => m.hp > 0 && (m.bxp || m.cast && bxOn(m)));
 /* 눌렀다: 기술을 빼앗아 되쏜다 */
 function bxSteal(au = 0) {
   const g = G.grd, m = g && g.m; if (!g || !g.bx || g.on || !m.cast || m.cast.go || G.st !== 'fight') return 0; m.bxp = 0; m.bxk = (m.bxk || 0) + 1; const s = m.cast.s, left = g.L - g.t, pf = !au && left <= PERF, bs = bsOn(m), sg = bs ? BSU[au ? 0 : pf ? 2 : 1] : BXG + .9; G.grd = null; m.cast = null; m.bh = m.bsf = m.brr = 0; if (!au) G.sb = 1; G.bxH = (G.bxH || 0) + 1; FX = FX.filter(f => !(f.k === 'warn' || f.k === 'bxa' || f.k === 'gth' && f.mo === m || f.k === 'mark' && f.mo === m)); G.bsay = null; m.sr = 0;
-  m.sig = { t: 0, L: pf ? PERF : 1, au: 0 }; counter(0, m, au); if (bs) m.stun = 0; G.stop = Math.max(G.stop, .2); m.stun = Math.max(m.stun, sg); m.bxg = G.t + sg; if (bs) { m.brt = m.bxg; m.qs = 0; bsMore(m, au); } bxBack(m, s, pf, au); return 1;
+  m.sig = { t: 0, L: pf ? PERF : 1, au: 0 }; counter(0, m, au); if (bs) m.stun = 0; G.stop = Math.max(G.stop, .2); m.stun = Math.max(m.stun, sg); m.bxg = G.t + sg; if (bs) { m.brt = m.bxg; m.qs = 0; bsMore(m, au); } bxBack(m, s, pf, au); qyPress(m, au); return 1;
 }
 /* 되쏘기: 새끼들은 돌아서서 어미에게 달려들고, 다른 기술은 기사가 그 기술 그대로 쏜다(swordBack 이 그린다) */
 function bxBack(m, s, pf, au = 0) {

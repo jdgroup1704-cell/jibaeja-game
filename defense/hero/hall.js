@@ -1,36 +1,46 @@
 'use strict';
 /* 48판: 47판에 못 바꾼 옛 화면 열셋을 모두 장소로 바꾼다. 상자를 쌓지 않고, 그림 속 물건(종이, 돌 터, 비석, 천, 표지판)에 글과 값을 놓는다.
    그림은 챗GPT 가 자리 도면(kit/guide48.py)대로 그린 열일곱 장. 짜임은 kit/scene_gate.py 가 잰다 */
-Object.assign(RMS, { day: 'board', trail: 'trail', 'ev.0': 'den', 'ev.1': 'map', 'ev.2': 'loot', 'ev.3': 'map', job: 'shrine', 'comp.tr': 'lair', 'comp.rk': 'podium', 'comp.gd': 'hall', 'comp.ch': 'camp', arena: 'duel', keep: 'relic2', win: 'dawn', lose: 'dusk', dunwin: 'dawn', dunlose: 'dusk', trial: 'lair', tips: 'cross' });
-Object.assign(RMC, { board: '#63d4ff', trail: '#63d4ff', den: '#ffbf8c', map: '#ffbf8c', loot: '#ffbf8c', shrine: '#43b5ff', lair: '#1ee9f2', podium: '#36eaff', hall: '#fff6e4', camp: '#ffe2c0', duel: '#2a2596', relic2: '#fff9ea', dawn: '#7bceff', dusk: '#fca8a2', cross: '#66d5ff' });
+Object.assign(RMS, { day: 'today', trail: 'trail', 'ev.0': 'den', 'ev.1': 'map', 'ev.2': 'loot', 'ev.3': 'map', job: 'shrine', 'comp.tr': 'lair', 'comp.rk': 'podium', 'comp.gd': 'hall', 'comp.ch': 'camp', arena: 'duel', keep: 'relic2', win: 'dawn', lose: 'dusk', dunwin: 'dawn', dunlose: 'dusk', trial: 'lair', tips: 'cross' });
+Object.assign(RMC, { today: '#5a35c0', trail: '#63d4ff', den: '#ffbf8c', map: '#ffbf8c', loot: '#ffbf8c', shrine: '#43b5ff', lair: '#1ee9f2', podium: '#36eaff', hall: '#fff6e4', camp: '#ffe2c0', duel: '#2a2596', relic2: '#fff9ea', dawn: '#7bceff', dusk: '#fca8a2', cross: '#66d5ff' });
 RMU.relic2 = 240; RMB.relic2 = 30;
-Object.assign(RML, { board: .5, trail: .45, den: .75, map: .5, loot: 0, shrine: .4, lair: .5, podium: .25, hall: .4, camp: 0, duel: .6, relic2: .2 });
+Object.assign(RML, { today: .5, trail: .45, den: .75, map: .5, loot: 0, shrine: .4, lair: .5, podium: .25, hall: .4, camp: 0, duel: .6, relic2: .2 });
 /* 기사의 한 동작에 멈춘 모습: 입은 모습과 망토가 그대로 나온다. 5 검을 높이 듦, 24 몸을 낮춰 검을 짚음 */
 const poseK = (f, X, Y, h, sy = 1) => { const z = h / 275; shadow(X, Y - 2, h * .34, .28); x.save(); x.translate(X, Y); x.scale(z, z * sy); kn('slash', f); x.restore(); x.globalAlpha = 1; };
 /* 위 간판 옆에 붙는 낮은 간판 둘 */
-const tab2 = (pre, L, on, T, f) => signs(pre, L, on, T + 116, f, { low: 1, h: 84, w: 236, x: W - 500, z: 34 });
+const tab2 = (pre, L, on, T, f, o) => signs(pre, L, on, T + 116, f, { low: 1, h: 84, w: 236, x: W - 500, z: 34, ...o });
 const note = (t, X, Y, z, c = '#fff', mw = W - 60) => tb(t, X, Y, z, c, 'center', mw);
 
-/* ── 할 일: 마을 광장의 게시판. 꽂힌 종이 다섯이 할 일, 밑의 궤짝이 「다 하면」 ── */
-const DTB = T => tab2('dt', [[0, '오늘'], [1, '28일 여정', jrOk()]], UI.dt || 0, T, k => { UI.dt = k; UI.jw = undefined; });
-const BDP = [[166, 420, 400, 706, -1], [420, 402, 632, 688, 1], [650, 425, 862, 706, 1.6], [173, 744, 512, 1006, -.5], [537, 732, 855, 1000, -.6]];
+/* ── 오늘(71판): 사냥 게시판. 큰 현상금 종이가 오늘의 사냥, 작은 종이 넷이 할 일, 밑의 궤짝이 받을 것 ──
+   전에는 받는 화면이 넷이었다(오늘의 선물, 할 일, 28일 여정, 이벤트 안의 열흘 출석). 받는 단추 하나로 모두 받는다 */
+const DTB = T => tab2('dt', [[0, '오늘'], [1, '여정', jrOk()], [2, '출석', atOk()]], UI.dt || 0, T, k => { UI.dt = k; UI.jw = undefined; }, { w: 160 });
+const BDP = [[176, 757, 502, 877, -.4], [522, 754, 850, 877, .5], [176, 898, 502, 1014, .4], [522, 898, 850, 1016, -.4]], BDB = [176, 392, 850, 727];
+/* 받을 것: 선물, 할 일, 여정, 출석 */
+const dayL = () => { const q = dqD(), L = []; if (S.gift !== day()) L.push(['gift', '선물']); DQ.forEach(([k, , n, i]) => { if ((q[k] || 0) >= n && !q.g[k]) L.push([i, '할 일']); }); if (jrOk()) L.push(['p_map', '여정']); if (atOk()) L.push(['p_box', '출석']); if (DQ.every(([k, , n]) => q.g[k] || (q[k] || 0) >= n) && !q.g.all) L.push(['gold', '궤짝']); return L; };
+function dayAll() { if (!dayL().length) return snd('no', .3); const g0 = S.gold, d0 = S.dia, q = dqD(); if (S.gift !== day()) gift(); DQ.forEach(([k, , n]) => { if (!q.g[k] && (q[k] || 0) >= n) dqGet(k); }); if (!q.g.all && DQ.every(([k]) => q.g[k])) dqGet('all'); if (jrOk()) jrGet(); const g = S.gold - g0, d = S.dia - d0; if (atOk()) atGet(); UI.flash = .5; if (!UI.s) toast('모두 받았어요. 금화 ' + fmt(g) + (d > 0 ? ', 다이아 ' + d + '개' : '')); }
 function scDay(T) {
-  if (UI.dt) return scTrail(T); const { X, Y, k, N } = room('day', 240, T + 222, 800), q = dqD(), done = DQ.filter(([k]) => q.g[k]).length; head('할 일', T); DTB(T);
-  [['gift', '오늘의 선물', 'gift', S.gift === day() ? 1 : 0, 1, S.gift === day(), gift, 60 * foe(S.best).g], ...DQ.map(([k, n, m, i]) => [k, n, i, Math.min(m, q[k] || 0), m, q.g[k], () => dqGet(k), dqG()])].forEach(([id, n, i, v, m, got, f, g], z) => {
-    const [a, b, c, d, r] = BDP[z], w = (c - a) * k, h = (d - b) * k, cx = X((a + c) / 2), cy = Y((b + d) / 2), ok = !got && (v >= m || id === 'gift'), wide = z > 2, tr = id === 't', s = Math.min(wide ? 116 * k : 104 * k, h * .4), sw = Math.min(w - 26, 230), go = () => { if (ok) return f(); snd('tap', .3); if (tr && !got) { if (S.best <= 3) return toast('1-3 을 깨면 열려요'); UI.p = 'comp'; CP.tab = 'tr'; UI.t = 0; } };
-    at(cx, cy, (PR === 'd' + id ? .95 : 1) * pp(z * .04), () => { x.rotate(r * .0175); x.globalAlpha = got ? .45 : 1; const ix = wide ? -w * .3 : 0, tx = wide ? w * .14 : 0; ic(i, ix, wide ? -h * .12 : -h * .22 + (ok ? Math.sin(UI.t * 6) * 4 : 0), s); tk(n, tx, wide ? -h * .22 : h * .05, 34, INK, 'center', wide ? w * .62 : w - 18); if (id !== 'gift') tk(v + ' / ' + m, tx, wide ? -h * .02 : h * .18, 33, v >= m ? GNK : RDK); else price('gold', g, tx, h * .18, 31); x.globalAlpha = 1;
-      const by = h * .37, bh = Math.min(64, h * .22); if (got) { x.save(); x.translate(wide ? w * .14 : 0, by - 6); x.rotate(-.12); tk('받았어요', 0, 0, 38, RDK); x.restore(); } else if (ok) { sl('blue', -sw / 2, by - bh / 2, sw, bh); tb('받기', 0, by - 2, 34); } else if (tr) { sl('gray', -sw / 2, by - bh / 2, sw, bh); tb('하러 가기', 0, by - 2, 32); } else price('gold', g, 0, by, 33); });
+  if (UI.dt === 1) return scTrail(T); if (UI.dt === 2) { const R = room('ev.3', 330, T + 330, 860); head('오늘', T); DTB(T); note('하루에 하나씩, 빠져도 이어서 받아요', W / 2, T + 262, 34); return evT3(R); }
+  const { X, Y, k, N } = room('day', 240, T + 222, 800), q = dqD(), done = DQ.filter(([k]) => q.g[k]).length; head('오늘', T); DTB(T);
+  /* 현상금 종이 */
+  { const [a, b, c, d] = BDB, op = S.best > QYN, K_ = qyK(qyDay()), D = QYD[K_], s = op ? qyS() : { tk: 0, gt: [] }, dn = s.gt.includes(qyDay()), x0 = X(a) + 26 * k, y0 = Y(b) + 40 * k, w = (c - a) * k - 52 * k, h = 190 * k, cx = X((a + c) / 2), cy = Y((b + d) / 2);
+    at(cx, cy, (PR === 'dqy' ? .97 : 1) * pp(0), () => { x.translate(-cx, -cy); qyScene(K_, x0, y0, w, h); tb('오늘의 사냥', x0 + 24, y0 + 36, 38, '#fff', 'left', w * .5); tb(D[0], x0 + 24, y0 + 86, 46, YE, 'left', w * .5); if (op) { const t = dn ? '내일 ' + QYD[qyK(qyDay() + 1)][0] : '보상권 ' + s.tk + '장'; tb(t, x0 + 24, y0 + h - 30, 30, '#fff', 'left', w * .5); }
+      const y1 = y0 + h + 34 * k; if (!op) ic('lock', x0 + 22, y1, 44); tk(op ? D[3] : SN_(QYN) + ' 을 깨면 열려요', x0 + (op ? 4 : 52), y1, 32, INK, 'left', w - 8); tk('잘 통하는 힘: ' + WRN[D[2]], x0 + 4, y1 + 44 * k, 32, RDK, 'left', w - 230); sl(op ? 'blue' : 'gray', x0 + w - 206, y1 + 14 * k, 206, 66 * k); tb(dn ? '연습 가기' : '사냥 가기', x0 + w - 106, y1 + 45 * k, 34); });
+    if (op && !dn && s.tk) dot(X(c) - 8, Y(b) + 6, '오늘'); hit('dqy', X(a), Y(b), (c - a) * k, (d - b) * k, () => qyOpen()); }
+  /* 할 일 넷 */
+  DQ.forEach(([id, n, m, i], z) => { const [a, b, c, d, r] = BDP[z], w = (c - a) * k, h = (d - b) * k, cx = X((a + c) / 2), cy = Y((b + d) / 2), v = Math.min(m, q[id] || 0), got = q.g[id], ok = !got && v >= m, tr = id === 't' && !got && !ok, go = () => { if (ok) return dqGet(id); snd('tap', .3); if (tr) { if (S.best <= 3) return toast('1-3 을 깨면 열려요'); UI.p = 'comp'; CP.tab = 'tr'; UI.t = 0; } };
+    at(cx, cy, (PR === 'd' + id ? .95 : 1) * pp(.06 + z * .04), () => { x.rotate(r * .0175); x.globalAlpha = got ? .42 : 1; ic(i, -w * .35, 8 * k, 74 * k); tk(n, w * .13, -h * .1, 32, INK, 'center', w * .62); if (!got && !ok && !tr) tk(v + ' / ' + m, w * .02, h * .24, 32, RDK); x.globalAlpha = 1; if (got) { x.save(); x.translate(w * .13, h * .22); x.rotate(-.06); tk('받았어요', 0, 0, 32, RDK); x.restore(); } else if (ok) { sl('blue', w * .13 - 76, h * .08, 152, 54 * k); tb('받기', w * .13, h * .08 + 26 * k, 32); } else if (tr) { sl('gray', w * .13 - 76, h * .08, 152, 54 * k); tb('가기', w * .13, h * .08 + 26 * k, 32); } });
     hit('d' + id, cx - w / 2, cy - h / 2, w, h, go); });
-  /* 궤짝: 다 하면 열린다 */
-  const ok = !q.g.all && done >= 4, any = dqCan(), by = Math.max(Y(1396), N - 130), cy = Y(1322), wb = ok ? Math.sin(UI.t * 30) * 3 * Math.max(0, Math.sin(UI.t * 2.4)) : 0;
-  tb(q.g.all ? '모두 다 했어요!' : '넷을 다 하면 ' + done + ' / 4', X(512) + wb, Y(1160), 38, YE, 'center', 400 * k); ic('gold', X(380) + wb, cy, 60 * k + 8); tb(fmt(idleG(120)), X(418) + wb, cy, 34, '#fff', 'left', 120 * k); dia(X(580) + wb, cy, 22); tb('100', X(612) + wb, cy, 36, '#bff2ff', 'left');
-  bt('dall', ok || any ? 'red' : 'gray', W / 2 - 210, Math.min(by, N - 126), 420, 116, any ? '모두 받기' : q.g.all ? '내일 또 만나요' : ok ? '궤짝 열기' : '아직이에요', () => any ? dqAll() : ok ? dqGet('all') : snd('tap', .3), { z: 42, pulse: ok || any });
+  /* 궤짝: 받을 것이 있으면 그것을, 없으면 넷을 다 했을 때 나올 것을 보인다 */
+  const L = dayL(), any = L.length > 0, by = Math.max(Y(1396), N - 130), cy = Y(1322), wb = any ? Math.sin(UI.t * 30) * 3 * Math.max(0, Math.sin(UI.t * 2.4)) : 0;
+  if (any) { tb('받을 것 ' + L.length + '개', X(512) + wb, Y(1160), 38, YE, 'center', 400 * k); const n = Math.min(5, L.length), g = 84 * k; for (let i = 0; i < n; i++) ic(L[i][0], X(512) + wb + (i - (n - 1) / 2) * g, cy, 66 * k); }
+  else { tb(q.g.all ? '모두 다 했어요!' : '넷을 다 하면 ' + done + ' / 4', X(512), Y(1160), 38, YE, 'center', 400 * k); ic('gold', X(380), cy, 60 * k + 8); tb(fmt(idleG(120)), X(418), cy, 34, '#fff', 'left', 120 * k); dia(X(580), cy, 22); tb('100', X(612), cy, 36, '#bff2ff', 'left'); }
+  bt('dall', any ? 'red' : 'gray', W / 2 - 210, Math.min(by, N - 126), 420, 116, any ? '모두 받기' : q.g.all ? '내일 또 만나요' : '아직이에요', () => any ? dayAll() : snd('tap', .3), { z: 42, pulse: any });
 }
 
 /* ── 28일 여정: 성으로 오르는 산길. 이번 주의 돌 일곱만 크게, 기사가 닿은 돌에 서 있다 ── */
 const TRS = [[214, 1190], [512, 1198], [808, 1192], [808, 906], [512, 910], [213, 906], [505, 640]];
 function scTrail(T) {
-  const { X, Y, k, N } = room('trail', 238, T + 222, 850), j = jrD(), ok = jrOk(), nx = ok ? j.n : Math.max(0, j.n - 1), cw = Math.min(3, nx / 7 | 0), wk = UI.jw === undefined ? cw : UI.jw; head('할 일', T); DTB(T);
+  const { X, Y, k, N } = room('trail', 238, T + 222, 850), j = jrD(), ok = jrOk(), nx = ok ? j.n : Math.max(0, j.n - 1), cw = Math.min(3, nx / 7 | 0), wk = UI.jw === undefined ? cw : UI.jw; head('오늘', T); DTB(T);
   TRS.forEach(([a, b], q) => { const i = wk * 7 + q + 1, got = i <= j.n, now = ok && i === j.n + 1, [m, d] = jrR(i), big = q === 6, cx = X(a), cy = Y(b), z = (big ? 100 : 88) * k; at(cx, cy, pp(q * .03) * (now ? 1 + .03 * Math.sin(UI.t * 6) : 1), () => { x.globalAlpha = got ? .4 : 1; tk(i + '일', big ? -120 * k : -58 * k, big ? -62 * k : -54 * k, 33, now ? RDK : DIK); if (big) { dia(-54 * k, 8 * k, z * .42); tk(d, 60 * k, 0, 62, INK); tk('다이아', 60 * k, 46 * k, 31, DIK); } else { if (d) dia(12 * k, -26 * k, z * .36); else ic('gold', 12 * k, -26 * k, z); tk(d ? d + '개' : m / 60 + '시간치', 0, 38 * k, 33, INK, 'center', 200 * k); } x.globalAlpha = 1; if (got) ic('p_ok', big ? 0 : 14 * k, -14 * k, 84 * k); if (now) fgT('오늘', big ? 70 * k : 14 * k, big ? -78 * k : -84 * k, 30); }); });
   /* 기사: 오늘 받을 돌에 막 올라섰다. 다 받았으면 그 돌의 오른쪽 어깨에 */
   { const m = ok ? j.n : j.n - 1, on = m >= 0 && (m / 7 | 0) === wk ? m % 7 : -1, p = on < 0 ? null : ok ? [TRS[on][0] - (on === 6 ? 210 : 134), TRS[on][1] + (on === 6 ? 60 : 104)] : [TRS[on][0] + (on === 6 ? 150 : 84), TRS[on][1] + 56]; if (p) { x.save(); x.translate(Math.max(60, X(p[0])), Y(p[1])); shadow(0, 0, 40, .3); x.scale(.5, .5); kn('idle', UI.t * 17 % 20); x.restore(); x.globalAlpha = 1; } }
@@ -40,15 +50,15 @@ function scTrail(T) {
 
 /* ── 대도둑 주간: 도둑 소굴. 무대(군단 결전), 작전 지도(패스와 출석), 장물 창고(교환) ── */
 function scEv(T) {
-  const e = evwS(), id = evwId(), lv = evwLv(), tab = UI.ev || 0, R = tab === 0 ? room('ev.0', 362, T + 344, 830) : tab === 2 ? room('ev.2', 508, T + 354, 850) : room('ev.' + tab, 330, T + 330, 860); capeLoad(); head('대도둑 주간', T);
+  const e = evwS(), id = evwId(), lv = evwLv(), tab = Math.min(2, UI.ev || 0), R = tab === 0 ? room('ev.0', 362, T + 344, 830) : tab === 2 ? room('ev.2', 508, T + 354, 850) : room('ev.' + tab, 330, T + 330, 860); capeLoad(); head('대도둑 주간', T);
   sl('rowL', W - 196, T + 122, 180, 68); evMask(W - 158, T + 155, 48); tk(fmt(e.c), W - 34, T + 157, 34, INK, 'right', 96); note(evwLeft() + '일 남음', W - 290, T + 157, 31, '#fff', 170);
-  signs('ev', [[0, '결전', e.t < 2 && lv > 0], [1, '패스', evwFree() > 0 || evPay() > 0], [2, '교환'], [3, '출석', atOk()]], tab, T + 240, k => { UI.ev = k; }, { w: 196, z: 38 });
+  signs('ev', [[0, '결전', e.t < 2 && lv > 0], [1, '패스', evwFree() > 0 || evPay() > 0], [2, '교환']], tab, T + 240, k => { UI.ev = k; }, { w: 262, z: 38 });
   [evT0, evT1, evT2, evT3][tab](R, e, lv, id);
 }
 function evT0({ X, Y, k, N }, e, lv, id) {
   /* 무대: 우두머리와 키운 군단 */
   { const fy = Y(872), H0 = Math.min(fy - Y(500), HG[id] > 240 ? 300 : 270) * .92, cx = X(512); for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1, d = (i >> 1) + 1, on = i < lv, X_ = cx + s * (60 + d * 104) * k, Y_ = fy - d * 10; if (on) { shadow(X_, Y_, H0 * .2, .25); ghost(id, X_, Y_ - MFL(id) * .5, H0 * .56, -1, UI.t + i * .4, 1, s > 0 ? 0 : 1, 1); } } shadow(cx, fy + 6, H0 * .42, .3); ghost(id, cx, fy + 8 - MFL(id), H0, UI.t % 3.4 < .8 ? UI.t % 3.4 / .8 : -1, UI.t, 1, 1, lv > 0 ? 1 : 0); evMask(cx, fy - H0 - MFL(id) + 4 + Math.sin(UI.t * 3) * 4, 76); }
-  { const nx = EWL[lv], y = Y(975); tk(EWN[id] + ' 군단' + (lv ? ' ' + lv + '단계' : ''), X(136), y - 26 * k, 38, INK, 'left', 330 * k); pgauge(X(500), y - 46 * k, 380 * k, 40, nx ? e.m : 1, nx || 1, '#ffe88a', '#ffb31f'); tb(nx ? fmt(e.m) + ' / ' + nx : '끝까지 키웠어요!', X(690), y - 46 * k + 20, 31); tk('가면 쓴 몬스터를 빼앗으면 가면을 받아요. 모을수록 군단이 커져요', X(512), y + 26 * k, 31, '#333c70', 'center', 760 * k); }
+  { const nx = EWL[lv], y = Y(975); tk(EWN[id] + ' 군단' + (lv ? ' ' + lv + '단계' : ''), X(136), y - 26 * k, 38, INK, 'left', 330 * k); pgauge(X(500), y - 46 * k, 380 * k, 40, nx ? e.m : 1, nx || 1, '#ffe88a', '#ffb31f'); tb(nx ? fmt(e.m) + ' / ' + nx : '끝까지 키웠어요!', X(690), y - 46 * k + 20, 31); tk('가면 쓴 몬스터를 빼앗으면 군단이 커져요', X(512), y + 26 * k, 31, '#333c70', 'center', 760 * k); }
   /* 결전 터: 내 군단과 우두머리가 마주 본다 */
   { const fy = Y(1262), big = Math.min(230 * k + 20, 280), t = UI.t % 3, n = Math.min(3, Math.max(1, lv)), go = t > 1.1 && t < 1.7 ? Math.sin((t - 1.1) / .6 * Math.PI) * 70 : 0; for (let q = n - 1; q >= 0; q--) { const X_ = X(330) - q * 66 * k + go, Y_ = fy - [0, 34, 6][q]; shadow(X_, Y_, 50, .22); ghost(id, X_, Y_, big * .56, go ? .5 : -1, UI.t + q * .3, lv ? 1 : .4, 1, 1); } shadow(X(690), fy, big * .44, .26); ghost(id, X(690) + (go > 55 ? 12 : 0), fy + 4, big, t < .8 ? t / .8 : -1, UI.t, 1, 0); ic('kN', X(500), Y(1150), 92 * k); if (Y(1424) < N - 140) { tk('내 군단', X(292), Y(1306), 32, BNK); tk('우두머리', X(700), Y(1306), 32, RDK); } }
   const got = S.tro && S.tro[id], ty = Math.min(Y(1424), N - 166), ok = lv > 0 && e.t < 2, by = N - 132; evStat(id, X(180), ty + 24 * k, 74 * k, got ? 1 : .9); tb(got ? '황금 ' + EWN[id] + ' 조각상을 얻었어요' : EVT + '단계를 이기면 황금 ' + EWN[id] + ' 조각상', X(230), ty, 34, got ? GRN : '#fff', 'left', 660 * k);
@@ -76,7 +86,7 @@ function evT2({ X, Y, k, N }, e) {
 const ATP = [[210, 690], [410, 660], [610, 700], [805, 672], [810, 880], [608, 905], [408, 876], [212, 905], [300, 1110], [640, 1120]];
 function evT3({ X, Y, k, N }) {
   const a = atS(), ok = atOk(); x.lineCap = 'round'; x.setLineDash([5, 24]); x.lineWidth = 11; for (let i = 0; i < 9; i++) { x.strokeStyle = i + 1 < a.n ? '#e0a01c' : '#c9b998'; x.beginPath(); x.moveTo(X(ATP[i][0]), Y(ATP[i][1])); x.lineTo(X(ATP[i + 1][0]), Y(ATP[i + 1][1])); x.stroke(); } x.setLineDash([]); x.lineCap = 'butt';
-  ATR.forEach((r, i) => { const [px, py] = ATP[i], g = i < a.n, now = i === a.n && ok, big = i === 9, z = (big ? 170 : 96) * k; at(X(px), Y(py), pp(i * .03) * (now ? 1 + .04 * Math.sin(UI.t * 6) : 1), () => { x.fillStyle = now ? '#ffe08a' : '#fff1cf'; x.strokeStyle = now ? '#c01c30' : '#8a7a58'; x.lineWidth = 5; x.beginPath(); x.ellipse(0, 6 * k, z * .72, z * .6, 0, 0, 7); x.fill(); x.stroke(); x.globalAlpha = g ? .4 : 1; evIc(r[0], 0, 0, z); x.globalAlpha = 1; tb(i + 1 + '일', -z * .5, -z * .5, 30, YE); if (g) ic('p_ok', 0, 0, 74 * k); tk(evTx(r), 0, z * .6 + 24 * k, 31, g ? DIK : INK, 'center', big ? 260 * k : 180 * k); }); });
+  ATR.forEach((r, i) => { const [px, py] = ATP[i], g = i < a.n, now = i === a.n && ok, big = i === 9, z = (big ? 170 : 96) * k; at(X(px), Y(py), pp(i * .03) * (now ? 1 + .04 * Math.sin(UI.t * 6) : 1), () => { x.fillStyle = now ? '#ffe08a' : '#fff1cf'; x.strokeStyle = now ? '#c01c30' : '#8a7a58'; x.lineWidth = 5; x.beginPath(); x.ellipse(0, 6 * k, z * .72, z * .6, 0, 0, 7); x.fill(); x.stroke(); x.globalAlpha = g ? .4 : 1; evIc(r[0], 0, 0, z); x.globalAlpha = 1; tb(i + 1 + '일', -z * .5, -z * .5, 30, YE); if (g) ic('p_ok', 0, 0, 74 * k); if (now) fgT('오늘', z * .1, -z * .78, 30); tk(evTx(r), 0, z * .6 + 24 * k, 31, g ? DIK : INK, 'center', big ? 260 * k : 180 * k); }); });
   bt('atg', ok ? 'red' : 'gray', 20, N - 122, 824, 112, a.n >= 10 ? '열흘을 모두 채웠어요' : ok ? a.n + 1 + '일째 선물 받기' : '내일 또 받아요', atGet, { z: 44, pulse: ok });
 }
 

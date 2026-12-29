@@ -48,11 +48,11 @@ function tipL() {
   if (S.sks.some((v, i) => i < slN() && !(v >= 0)) && S.skh.some(id => !S.sks.includes(id))) add('sk', '빈 칸에 기술 끼우기', '배운 기술이 쉬고 있어요', pgo('skill'));
   if (S.dust >= Math.min(...S.sl.map((_, i) => slc(i)))) add('gear', '광채 올리기', '빛가루가 모였어요. 장비를 바꿔도 남아요', pgo('gear'));
   if (S.best > 3) { if (brOk()) add('dex', '친구 빌리기', '다른 기사의 친구와 30분 같이 싸워요', pgo('dex')); if (advOk()) add('r6', '모험 떠나기', '던전 열쇠가 남았어요', pgo('adv')); if (trLeft() > 0) add('kB', '주간 시련', '오늘 ' + trLeft() + '번 남았어요', () => { CP.tab = 'tr'; pgo('comp')(); }); }
-  if (S.best > NTO && ntLeft()) { add('r8', '도둑의 밤', S.fm ? '막힌 날에도 맨손부터 다시 커요' : '오늘은 ' + NTR[ntOf(ntDay()).r][0], () => { UI.s = ''; ntOpen(); }); if (S.fm) L.unshift(L.pop()); }
+  if (qyDot()) { add('r8', '오늘의 사냥', '오늘은 ' + QYD[qyK(qyDay())][0] + '! 알맞은 친구를 태워요', () => { UI.s = ''; qyOpen(); }); if (S.fm) L.unshift(L.pop()); }
   if (jobT() && !S.job) add('sk', '전직하기', '얼음, 번개, 불 가운데 하나를 골라요', pgo('job'));
   return L;
 }
-const tipHot = () => S.fm && ntLeft() || achOk() || S.gdH === S.best || mrgN() > 0 || S.bag.some(g => { const o = S.eq[g.s]; return !o || g.p > o.p; });
+const tipHot = () => S.fm && qyDot() || achOk() || S.gdH === S.best || mrgN() > 0 || S.bag.some(g => { const o = S.eq[g.s]; return !o || g.p > o.p; });
 
 /* ── 업적: 처음부터 끝까지 이어지는 목표. 다이아를 받는다 ── */
 const ACH = [['st', '판 깨기', [5, 10, 20, 30, 50, 80, 120, 160, 200]], ['fr', '친구 모으기', [3, 6, 9, 12, 15, 17]], ['au', '금빛 친구', [1, 3, 6, 10, 17]], ['sk', '기술 배우기', [5, 8, 12, 16, 20, 23]], ['mg', '장비 합성', [1, 5, 20, 60, 150]], ['gr', '높은 등급 장비', [2, 4, 5, 6, 7, 8]], ['rx', '기술 반응', [10, 100, 500, 2000]], ['mn', '기술 직접 쓰기', [10, 100, 500, 2000]], ['pf', '완벽하게 빼앗기', [5, 30, 100, 400]], ['br', '친구 빌리기', [1, 5, 15, 40]]];

@@ -16,13 +16,13 @@ const wrSp = () => { const f = wrF(); return f < 0 ? 1 : WRV[f][2]; }, wrGap = T
 /* 멀리 쏘는 기사가 다가오는 적을 피해 화면 밖까지 물러나지 않게 */
 const wrFar = X => wrF() > 2 ? Math.max(HX - 90, X) : X;
 /* 누구를 벨까(game.js strike) */
-function wrPick(big, X, Y, D) { const v = WRV[wrF()], n = v[big ? 4 : 3], rx = v[big ? 6 : 5], ry = v[big ? 8 : 7]; return alive().filter(m => (m.X + m.kx - X) * D < rx && (m.X + m.kx - X) * D > -80 && Math.abs(m.Y - Y) < ry).sort((a, b) => Math.hypot(a.X + a.kx - X, (a.Y - Y) * .7) - Math.hypot(b.X + b.kx - X, (b.Y - Y) * .7)).slice(0, n); }
+function wrPick(big, X, Y, D) { const v = WRV[wrF()], n = v[big ? 4 : 3], rx = v[big ? 6 : 5], ry = v[big ? 8 : 7]; return alive().filter(m => (m.X + m.kx - X) * D < rx && (m.X + m.kx - X) * D > -80 && Math.abs(m.Y - Y) < ry).sort((a, b) => Math.hypot(a.X + a.kx - X, (a.Y - Y) * .7) + qyNear(a) - Math.hypot(b.X + b.kx - X, (b.Y - Y) * .7) - qyNear(b)).slice(0, n); }
 /* 한 마리를 때린다. base 는 맨 칼의 아픔 */
 function wrHit(m, base, big, i, L) {
   const id = wrOn(), f = WRF[id], v = WRV[f], q = base * v[big ? 1 : 0] * (m.boss ? WRB[f] : m.el || m.tr ? WRE[f] : 1); if (f === 0) { dmg(m, q * .55, big); later(.08, () => { if (m.hp > 0) dmg(m, q * .55, 0, 0); }); if (big) later(.16, () => { if (m.hp > 0) dmg(m, q * .4, 0, 0); }); return; }
   if (f === 2 && m.tr === 'hard' && !m.brk && big) { m.brk = 1; snd('eq', .6, .6); toast('바위 주먹이 방패를 깼어요!'); } if (f === 2 && m.arm > 0 && big) m.arm = Math.max(0, m.arm - .22);
   if (f === 3) { const dl = .18 + i * .05; return void later(dl, () => { if (m.hp > 0) dmg(m, q * (big && L.length < 2 ? 1.25 : 1), big); }); }
-  dmg(m, q, big); if (f === 5) alive().filter(o => !L.includes(o)).sort((a, b) => Math.hypot(a.X - m.X, a.Y - m.Y) - Math.hypot(b.X - m.X, b.Y - m.Y)).slice(0, big ? 3 : 2).forEach((o, k) => later(.07 + k * .06, () => { if (o.hp > 0) dmg(o, q * (big ? .42 : .34), 0, 1); }));
+  dmg(m, q, big); if (f === 5) alive().filter(o => !L.includes(o)).sort((a, b) => Math.hypot(a.X - m.X, a.Y - m.Y) - Math.hypot(b.X - m.X, b.Y - m.Y)).slice(0, big ? 3 : 2).forEach((o, k) => later(.07 + k * .06, () => { qyArc(o); if (o.hp > 0) dmg(o, q * (big ? .42 : .34), 0, 1); }));
 }
 /* 그 몬스터만의 기술: 큰 베기 때 5초에 한 번 */
 function wrUlt() {
@@ -43,7 +43,7 @@ function wrFx(big, X, Y, D, L) {
 }
 /* 숨결: 입에서 시작해 부채꼴로 퍼지는 불길. 흰 심지, 밝은 색, 진한 색, 남색 테 */
 function fxWear(f, p, q) {
-  if (f.k !== 'wbr') return 0; const dr = f.id === 'drag', C4 = dr ? [NAVY, '#8a2fd8', '#e07aff', '#fff'] : [NAVY, '#e0321c', '#ff9a2c', '#fff3a0'], L = f.L * ease(cl(p * 3.2)), a = Math.min(1, q * 4), N = 13; x.save(); x.translate(f.X, f.Y); x.scale(f.D, 1); x.rotate(.25); C4.forEach((c, j) => { const z = [1.14, 1, .68, .34][j], l0 = L * [1.03, 1, .84, .6][j]; x.fillStyle = c; x.globalAlpha = a; x.beginPath(); x.moveTo(0, 0); for (let s = -1; s <= 1; s += 2) for (let i = s < 0 ? 1 : N; s < 0 ? i <= N : i >= 1; i += s < 0 ? 1 : -1) { const u = i / N, w = f.w * .56 * (u < .7 ? Math.pow(u / .7, .8) : Math.sqrt(Math.max(0, 1 - Math.pow((u - .7) / .3, 2)))) * (L / f.L) * z * (i % 2 ? 1.16 : .8) * (1 + .1 * Math.sin(G.t * 46 + i * 2 + j)); x.lineTo(l0 * u + (i === N ? 24 * Math.sin(G.t * 40 + j) : 0), s * w); } x.closePath(); x.fill(); }); x.restore(); x.globalAlpha = 1; return 1;
+  if (f.k !== 'wbr') return 0; const dr = f.id === 'drag', C4 = dr ? [NAVY, '#8a2fd8', '#e07aff', '#fff'] : [NAVY, '#e0321c', '#ff9a2c', '#fff3a0'], L = f.L * ease(cl(p * 3.2)), a = Math.min(1, q * 4), N = 13; x.save(); x.translate(f.X, f.Y); x.scale(f.D, 1); x.rotate(.25); C4.forEach((c, j) => { const z = [1.14, 1, .68, .34][j], l0 = L * [1.03, 1, .84, .6][j]; x.fillStyle = c; x.globalAlpha = a; x.beginPath(); x.moveTo(0, 0); for (let s = -1; s <= 1; s += 2) for (let i = s < 0 ? 1 : N; s < 0 ? i <= N : i >= 1; i += s < 0 ? 1 : -1) { const u = i / N, w = f.w * .56 * (u < .7 ? Math.pow(u / .7, .8) : Math.sqrt(Math.max(0, 1 - Math.pow((u - .7) / .3, 2)))) * (L / f.L) * z * (u > .62 ? i % 2 ? 1.04 : .94 : i % 2 ? 1.16 : .8) * (1 + .1 * Math.sin(G.t * 46 + i * 2 + j)); x.lineTo(l0 * u + (i === N ? 24 * Math.sin(G.t * 40 + j) : 0), s * w); } x.closePath(); x.fill(); }); x.restore(); x.globalAlpha = 1; return 1;
 }
 /* 등에 탄 몬스터: 숨쉬고, 벨 때 앞으로 기울고, 제 기술 때 뛰어오른다. at 은 미리 보기에서도 쓴다 */
 const wrH = id => ({ slime: 116, bat: 124, golem: 168, reap: 164, spider: 128, drag: 170, grif: 176 }[id] || 142);

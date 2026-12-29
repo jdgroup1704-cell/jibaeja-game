@@ -6,7 +6,7 @@
 const EWM = ['wolf', 'knight', 'garg', 'storm', 'dino', 'scorp', 'shroom', 'skel'], EWN = { wolf: '늑대', knight: '검은 기사', garg: '가고일', storm: '구름', dino: '불 공룡', scorp: '전갈', shroom: '버섯', skel: '해골' }, EWL = [20, 70, 150, 260, 400, 600], EWC = 200, EWP = 20, EWS = 30;
 const evwOn = () => S.best >= 6 && !G.trial && (!G.dun || G.dun.k === 'ev'), evwId = () => EWM[rdW() % EWM.length], evwLeft = () => 7 - Math.floor((Date.now() / 864e5 + 9 / 24 + 3) % 7);
 const evwS = () => { const w = rdW(); if (!S.ev || S.ev.w !== w) { const old = S.ev; S.ev = { w, m: 0, c: 0, b: {}, f: 0, p: 0, bs: 0, d: '', dm: 0, t: 0 }; if (old && old.c > 0) { const n = Math.min(300, Math.ceil(old.c / 2)); S.dia += n; later(1, () => toast('지난 이벤트의 남은 가면을 다이아 ' + n + '개로 바꿨어요')); } } const e = S.ev; if (e.d !== TD()) { e.d = TD(); e.dm = 0; e.t = 0; } return e; };
-const evwLv = () => EWL.filter(v => evwS().m >= v).length, evwDot = () => evwOn() && (evwFree() > 0 || evPay() > 0 || evwS().t < 2 && evwLv() > 0 || atOk());
+const evwLv = () => EWL.filter(v => evwS().m >= v).length, evwDot = () => evwOn() && (evwFree() > 0 || evPay() > 0 || evwS().t < 2 && evwLv() > 0);
 /* 가면 얻기. 하루 200개까지(군단 결전에서 얻는 것은 따로) */
 function evwGet(n, X, Y, free) { if (!evwOn()) return 0; const e = evwS(), l0 = evwLv(); if (!free) { n = Math.min(n, EWC - e.dm); if (n <= 0) return 0; e.dm += n; } e.m += n; e.c += n; if (X !== undefined) FX.push({ k: 'evm', X, Y, n, l: 1.1, m: 1.1 }); if (evwLv() > l0) { const v = evwLv(); later(1.6, () => { if (!UI.s) toast(EWN[evwId()] + ' 군단이 ' + v + '단계로 커졌어요!'); snd('win', .4); }); } return n; }
 /* 도둑 가면 그림: 눈가리개 하나 */
