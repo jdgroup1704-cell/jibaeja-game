@@ -7,12 +7,14 @@ let GNDO = 1, GNDL = 0; const GNDP = [[0,0,147,113],[150,0,121,161],[274,0,148,1
 const GNDK = [[0, 2, 1, 2], [4, 6, 5, 7], [8, 10, 11, 9], [12, 15, 13, 14], [16, 19, 18, 17]], GNDS = [[1012, .82, 140, 0], [1046, .74, 830, 1], [1022, .86, 1460, 2], [1618, 1.12, 430, 3], [1652, 1.2, 1090, 0], [1606, 1.06, 1800, 1]], GNDW = 1980;
 const grImg = () => { if (IM.props) return IM.props; if (!GNDL) { GNDL = 1; load('props', 'art/props.webp').catch(() => { GNDL = 0; }); } return null; };
 /* 배경을 깐 바로 뒤에 부른다. r: 땅 번호, kb: 배경 배율(같은 빠르기로 흐르게) */
+/* 78판: 물감 느낌의 돌무더기와 풀은 새 배경과 따로 놀아 안 놓는다(짙은 선 기사 15%, 돌무더기 0~4%) */
+const GN78 = 1;
 function ground(r, kb) {
-  if (!GNDO) return; const im = grImg(); if (!im) return; const lap = Math.floor(G.cam * kb / GNDW);
+  if (!GNDO || GN78) return; const im = grImg(); if (!im) return; const lap = Math.floor(G.cam * kb / GNDW);
   for (const [i, [Y, z, x0, k]] of GNDS.entries()) { const p = x0 - G.cam * kb, n = Math.floor(p / GNDW), X = p - n * GNDW - 470, g = GNDP[GNDK[r][(k - n + i * 3 & 3)]], w = g[2] * z, h = g[3] * z; if (X < -430 - w || X > 1420) continue; x.drawImage(im, g[0], g[1], g[2], g[3], X - w / 2, Y - h, w, h); }
 }
 /* 적의 발밑: 작은 붉은 세모. 붉은 원(맞기 전 위험)과 헷갈리지 않게 모양부터 다르다 */
 let GNDM = [];
 const gndTop = () => { for (const f of GNDM) f(); GNDM = []; };
-const foeMark = (X, Y, h, a = 1) => { if (GNDO && a > 0) GNDM.push(() => foeMk_(X, Y, h, a)); }, shMark = (X, Y, w, a) => GNDM.push(() => { x.globalAlpha = a; gd('mshd', X - w / 2, Y - w * .66, w, w * 1.22); x.globalAlpha = 1; });
+const foeMark = (X, Y, h, a = 1) => { if (GNDO && a > 0) GNDM.push(() => foeMk_(X, Y, h, a)); }, shMark = (X, Y, w, a) => GNDM.push(() => { x.globalAlpha = a; gd('star', X - w * .55, Y - w * .5, w * 1.1, w * 1.1); x.globalAlpha = 1; });
 function foeMk_(X, Y, h, a) { const w = Math.max(34, Math.min(54, h * .24)); x.globalAlpha = a; gd('foet', X - w / 2, Y - w * .1, w, w); x.globalAlpha = 1; }

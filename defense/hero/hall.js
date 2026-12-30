@@ -3,7 +3,7 @@
    그림은 챗GPT 가 자리 도면(kit/guide48.py)대로 그린 열일곱 장. 짜임은 kit/scene_gate.py 가 잰다 */
 Object.assign(RMS, { ach: 'trophy', day: 'today', trail: 'trail', 'ev.0': 'den', 'ev.1': 'map', 'ev.2': 'loot', 'ev.3': 'map', job: 'shrine', 'comp.tr': 'lair', 'comp.rk': 'podium', 'comp.gd': 'hall', 'comp.ch': 'camp', arena: 'duel', keep: 'relic2', win: 'dawn', lose: 'dusk', dunwin: 'dawn', dunlose: 'dusk', trial: 'lair', tips: 'cross' });
 Object.assign(RMC, { trophy: '#c9606c', today: '#2e96dd', trail: '#1264c8', den: '#b8a3d7', map: '#9ac5ec', loot: '#a696c8', shrine: '#d4cbd8', lair: '#b34fa7', podium: '#0d6ccf', hall: '#ac9888', camp: '#3c89b5', duel: '#6aaee2', relic2: '#748699', dawn: '#63a1db', dusk: '#b89feb', cross: '#5f93c7' });
-RMU.relic2 = 240; RMB.relic2 = 30;
+RMU.relic2 = 240; RMB.relic2 = 30; RMB.lair = 176;
 Object.assign(RML, { today: .5, trail: .45, den: .75, map: .5, loot: 0, shrine: .4, lair: .5, podium: .25, hall: .4, camp: 0, duel: .6, relic2: .2 });
 /* 기사의 한 동작에 멈춘 모습: 입은 모습과 망토가 그대로 나온다. 5 검을 높이 듦, 24 몸을 낮춰 검을 짚음 */
 const poseK = (f, X, Y, h, sy = 1) => { const z = h / 275; shadow(X, Y - 2, h * .34, .28); x.save(); x.translate(X, Y); x.scale(z, z * sy); kn('slash', f); x.restore(); x.globalAlpha = 1; };
@@ -101,17 +101,29 @@ function scJob(T) {
 
 /* ── 경쟁: 시련은 보스의 바위 둥지, 순위는 우승 성벽, 길드는 회관, 채팅은 모닥불 마당 ── */
 function scComp(T) {
-  cpLoad(); const R = CP.tab === 'tr' ? room('comp.tr', 286, T + 336, 880) : CP.tab === 'rk' ? room('comp.rk', 284, T + 336, 850) : CP.tab === 'gd' ? room('comp.gd', 290, T + 336, 850) : room('comp.ch', 244, T + 336, 0); head('경쟁', T);
+  cpLoad(); const R = CP.tab === 'tr' ? room('comp.tr', 400, T + 330, 960) : CP.tab === 'rk' ? room('comp.rk', 284, T + 336, 850) : CP.tab === 'gd' ? room('comp.gd', 290, T + 336, 850) : room('comp.ch', 244, T + 336, 0); head('경쟁', T);
   signs('t', [['tr', '시련', trLeft() > 0], ['rk', '순위'], ['gd', '길드'], ['ch', '채팅']], CP.tab, T + 240, k => { CP.tab = k; CP.page = 0; cpLoad(1); }, { w: 196, z: 38 }); ({ tr: cTr, rk: cRk, gd: cGd, ch: cCh })[CP.tab](R);
 }
 const TRR = [['1위', 60], ['3위 안', 50], ['10위 안', 45], ['상위 10%', 35], ['상위 30%', 25], ['상위 60%', 18]];
 /* 보스가 바위 단에 선다 */
 function trBoss({ X, Y, k }, fy, mh) { const [bi, sx, sy, sw, sh] = bossPic(TRB()), z = Math.min(mh / sh, 560 * k / sw), r = 1 + .02 * Math.sin(UI.t * 3); shadow(X(512), fy, 210 * k, .3); x.drawImage(bi, sx, sy, sw, sh, X(512) - sw * z / 2, fy - sh * z * r + 12, sw * z, sh * z * r); }
+/* 78판(12-30 15:08 대표님 「이건 또 코드냐? 똑바로 안해?」): 흰 판에 글 스무 개를 줄 세운 표를 버리고, 용 뼈 진열대의 붉은 벨벳 칸에 저마다 다른 훈장 여섯이 걸린다.
+   지금 내 순위가 드는 칸은 빛나는 고리가 돌고 「나」가 붙는다. 규칙 한 줄은 보스가 말한다 */
+const TQN_ = ['1위', '3위 안', '10위 안', '10% 안', '30% 안', '60% 안'], TQX_ = [[288, 1099, 200], [515, 1099, 200], [740, 1099, 200], [307, 1298, 148], [515, 1298, 148], [723, 1298, 148]], TQY_ = [1199, 1377];
+/* 훈장 진열대: 순위(1부터, 모르면 -1)가 드는 칸이 빛난다 */
+function trRack({ X, Y, k }, rk) { const me = rk < 1 ? -1 : rk < 2 ? 0 : rk < 4 ? 1 : rk < 11 ? 2 : -1;
+  TRR.forEach(([, m], q) => { const [cx, cy, s] = TQX_[q], sw = q ? 0 : Math.sin(UI.t * 2) * .03; if (q === me) ringG(X(cx), Y(cy), s * .56 * k, 'rgY', 1); at(X(cx), Y(cy - (q < 3 ? 4 : 2)), pp(q * .05) * (q === me ? 1.08 + .03 * Math.sin(UI.t * 5) : 1), () => { x.rotate(sw); ic('md' + q, 0, 0, s * k * (q < 3 ? .98 : .94)); });
+    tb(TQN_[q], X(cx), Y(TQY_[q > 2 ? 1 : 0]), 30, '#fff', 'center'); { const bx = X(cx) + s * .5 * k, by = Y(cy) - s * .4 * k; const q_ = cl(k * 40, 25, 31); gd('round', bx - q_, by - q_, q_ * 2, q_ * 2); tb(m, bx, by + 1, 31, YE, 'center'); } });
+  if (me >= 0) fgT('나', X(TQX_[me][0]) - 40, Y(TQX_[me][1]) - TQX_[me][2] * .5 * k, 32);
+}
 function cTr(R) {
-  const { X, Y, k, N } = R, w = WK(), b = S.trW === w ? S.trB || 0 : 0, i = CP.rk ? CP.rk.findIndex(e => e.id === NET.uid) : -1, n = trLeft(); trBoss(R, Y(806), Y(806) - Y(330));
-  tk('이번 주 ' + MNAME[TRB()], X(512), Y(974), 46, RDK, 'center', 760 * k); tk('45초 동안 누가 더 세게 때리나! ' + wkLeft(), X(512), Y(1018), 31, '#333c70', 'center', 760 * k); tk('내 점수 ' + fmt(b), X(300), Y(1078), 42, INK, 'center', 360 * k); tk(i >= 0 ? '지금 ' + (i + 1) + '위' : !CP.rk ? '순위를 재는 중' : b ? '100위 밖' : '아직 참가 전', X(716), Y(1078), 42, GNK, 'center', 360 * k);
-  x.fillStyle = 'rgba(27,35,82,.22)'; x.fillRect(X(140), Y(1112), 740 * k, 4); tk('월요일 0시에 받는 훈장', X(512), Y(1144), 31, DIK); TRR.forEach(([a, m], q) => { const cx = X(250 + q % 3 * 262), y = Y(q > 2 ? 1262 : 1194); ic('r10', cx - 84 * k, y, (q < 3 ? 60 - q * 6 : 40) * k); tk(a, cx + 18 * k, y - 15 * k, 31, INK, 'center', 160 * k); tk(m + '개', cx + 18 * k, y + 17 * k, 31, RDK); });
-  tk('내 훈장 ' + (S.med || 0) + '개, 모든 피해 +' + medPct().toFixed(1) + '% (최대 30%)', X(512), Y(1334), 32, GNK, 'center', 740 * k); bt('trg', n > 0 ? 'red' : 'gray', W / 2 - 280, N - 132, 560, 122, n > 0 ? '도전하기 ' + n + ' / 3' : '내일 또 만나요', trial, { z: 50, pulse: n > 0 });
+  const { X, Y, k, N } = R, w = WK(), b = S.trW === w ? S.trB || 0 : 0, i = CP.rk ? CP.rk.findIndex(e => e.id === NET.uid) : -1, n = trLeft(), z = Math.max(1, .84 / k); const T0 = Math.max(16, H * .012) + 300; R.T0 = T0; trBoss(R, Y(812), Math.min(Y(806) - Y(380), Y(806) - T0));
+  { const t = UI.t % 9; if (t > .5 && t < 5) { const s = '45초 동안 때려 봐라!'; x.font = '31px G'; const bw = x.measureText(s).width + 70; at(Math.min(W - bw / 2 - 14, X(512) + (Y(400) < R.T0 + 84 ? 330 : 150) * k), Math.max(Y(400), R.T0 + 84), Math.min(1, (t - .5) * 7, (5 - t) * 7), () => { talkB(-bw / 2, -44, bw, 104, -60); x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '31px G'; x.fillText(s, 0, -4); }); } }
+  tb(MNAME[TRB()], X(515), Y(957), Math.min(54, 66 * k), YE, 'center', 350 * k); tb(wkLeft(), W - 26, T0 - 143, 36, '#fff', 'right', 330);
+  trRack(R, i < 0 ? -1 : i + 1);
+  const lo = Y(1452) + 160 > N - 196, y1 = N - (lo ? 184 : 196), y2 = N - (lo ? 144 : 150); if (lo) { x.save(); x.beginPath(); x.rect(0, N - 216, W, H); x.clip(); wallB(N - 344, 560); x.restore(); sl('rail', -10, N - 230, W + 20, 26); } else wallB(Y(1452), 460);   /* 짧은 화면에는 성가퀴 없이 벽만 */ tb('내 점수 ' + fmt(b), W / 2 - 24, y1, 38, '#fff', 'right', 380); tb(i >= 0 ? '지금 ' + (i + 1) + '위' : !CP.rk ? '순위를 재는 중' : b ? '100위 밖' : '아직 참가 전', W / 2 + 24, y1, 38, YE, 'left', 380);
+  tb('월요일 0시에 훈장! 내 훈장 ' + (S.med || 0) + '개, 모든 피해 +' + medPct().toFixed(1) + '% (최대 30%)', W / 2, y2, 29, '#dbe8ff', 'center', W - 40);
+  bt('trg', n > 0 ? 'red' : 'gray', W / 2 - 280, N - 114, 560, 108, n > 0 ? '도전하기 ' + n + ' / 3' : '내일 또 만나요', trial, { z: 50, pulse: n > 0 });
 }
 /* 천에 적힌 한 줄: 상자 없이 가는 금으로만 나눈다 */
 function inkRow(X0, Y, w, h, i, a, b, c, me) { const m = Y + h / 2; if (me) { x.fillStyle = '#ffe49a'; x.fillRect(X0, Y + 2, w, h - 4); } x.fillStyle = 'rgba(27,35,82,.16)'; x.fillRect(X0, Y + h - 2, w, 3); tk(i + 1, X0 + 44, m, 34, i < 3 ? RDK : DIK); tk(a, X0 + 92, m - (b && h > 74 ? h * .17 : 0), 34, INK, 'left', w * .46); if (b && h > 74) tk(b, X0 + 92, m + h * .22, 29, DIK, 'left', w * .46); tk(c, X0 + w - 14, m, 36, RDK, 'right', w * .3); }
@@ -217,8 +229,10 @@ function scLose(T) {
 
 /* ── 시련 끝: 같은 둥지의 비석에 기록을 새긴다 ── */
 function scTrial(T) {
-  const w = UI.w, go_ = H - 196, k0 = Math.max(.66, Math.min((W - 20) / 900, (H + 14) / 1536)), up = H + 14 - 112 * k0 - (go_ - 24), R = room('trial', 0, -up, 900, 1), { X, Y, k } = R, fy = Y(816); HIT = []; poseK(5, X(490), fy - Math.abs(Math.sin(UI.t * 4)) * 5, Math.min(430, (fy - T - 200) * .86)); if (w.up) ic('r10', X(496), fy - Math.min(430, (fy - T - 200) * .86) * 1.0 + Math.sin(UI.t * 3) * 5, 104 * k); flagT('시련 끝!', T + 84, 66);
-  at(X(512), Y(1040), pp(.1, .3), () => { tk('점수', 0, -60 * k, 38, DIK); tk(fmt(w.p), 0, 24 * k, 118, INK, 'center', 700 * k); }); tk('피해 ' + fmt(w.dealt), X(512), Y(1150), 38, '#333c70', 'center', 700 * k); if (w.up) at(X(512), Y(1212), pp(.35, .3), () => tk('이번 주 최고 기록!', 0, 0, 48, GNK)); tk(w.rank ? '지금 ' + w.rank + '위' : w.rank === 0 ? '100위 밖이에요' : NET.ok === false ? '연결되면 순위에 올라가요' : '순위를 재는 중...', X(512), Y(1300), 54, w.rank ? RDK : INK, 'center', 700 * k);
+  const w = UI.w, go_ = H - 196, k0 = Math.max(.56, Math.min((W - 20) / 900, (H + 14) / 1536)), up = H + 14 - 106 * k0 - (go_ - 210) - 176, R = room('trial', 0, -Math.max(0, up), 900, 1), { X, Y, k } = R, fy = Y(816); HIT = []; poseK(5, X(490), fy - Math.abs(Math.sin(UI.t * 4)) * 5, Math.min(430, (fy - T - 200) * .86)); if (w.up) ic('r10', X(496), fy - Math.min(430, (fy - T - 200) * .86) * 1.0 + Math.sin(UI.t * 3) * 5, 104 * k); flagT('시련 끝!', T + 84, 66);
+  trRack(R, w.rank || -1); const wy = Math.min(Y(1452), go_ - 214); wallB(wy, H - wy + 20);
+  at(X(515), Y(957), pp(.1, .3), () => tb(fmt(w.p), 0, 0, Math.min(72, 86 * k), YE, 'center', 360 * k)); if (w.up) fgT('이번 주 최고 기록!', W / 2 - 150, Y(872), 36);
+  tb('점수 ' + fmt(w.p) + ', 피해 ' + fmt(w.dealt), W / 2, go_ - 82, 34, '#fff', 'center', W - 60); tb(w.rank ? '지금 ' + w.rank + '위' : w.rank === 0 ? '100위 밖이에요' : NET.ok === false ? '연결되면 순위에 올라가요' : '순위를 재는 중...', W / 2, go_ - 36, 44, YE, 'center', W - 60);
   bt('t2', trLeft() > 0 ? 'blue' : 'gray', 24, go_, 400, 154, trLeft() > 0 ? '한 번 더 ' + trLeft() : '내일 또', trial, { z: 48, d: .4 }); bt('t3', 'red', 440, go_, 400, 154, '순위 보기', () => { snd('tap', .4); home('comp'); CP.tab = 'rk'; CP.rkG = 0; }, { z: 48, d: .45, pulse: 1 });
 }
 

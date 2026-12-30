@@ -10,13 +10,13 @@ const mmEye = (f, p, g) => { const k = 'e' + f + p + g; if (MMI[k]) return MMI[k
 /* X 가운데, Y 발, w 몸 너비, p 자세(0 다묾 1 맞음 2 벌림), o: g 눈빛 등급, q 눌린 정도, r 기울기 */
 function mimic(p, X, Y, w, o = {}) { if (!mmLoad()) return; const f = o.f === undefined ? mmF() : o.f, k = w / 320, q = o.q || 0, e = o.g > 3 && p !== 1; if (!o.n) shadow(X + 8 * k, Y - 4 * k, w * .5, .34); x.save(); x.translate(X, Y); x.rotate(o.r || 0); x.scale(k * (1 + q * .5), k * (1 - q)); e ? x.drawImage(mmEye(f, p, o.g), -MMW / 2, -392) : x.drawImage(IM.mimic, f * MMW, p * MMH, MMW, MMH, -MMW / 2, -392, MMW, MMH); x.restore(); }
 /* 굴을 깐다. 그림의 금화 둥지(y 1062)가 화면의 ny 에 오게 */
-function mawRm(key, ny) { bgRm(key, 'cave', 1010, ny); bgDk('cave', ny, H, 'b0'); bgTp('cave', 260); }
+function mawRm(key, ny) { bgRm(key, 'cave', 1300, ny); bgDk('cave', ny, H, 'b0'); bgTp('cave', 260); }
 const mmKn = (X, Y, h, s = 'idle', f = UI.t * 17 % 20) => { const z = h / 275; shadow(X, Y - 2, h * .3, .3); x.save(); x.translate(X, Y); x.scale(z, z); kn(s, f); x.restore(); x.globalAlpha = 1; };
 
 /* ── 뽑기 방 ── */
 function scPull(Y0) {
   mmLoad(); gnLoad(); const N = H - 196, free = S.gf !== TD(), lv = gLv(), nx = GLV[lv + 1], by = N - 150, gy = by - 142, ny = gy - 34, av = ny - Y0 - 120, w = Math.min(700, av * 1.02) * mmG(lv), X = W * .57, t = UI.t % 4.6, bite = UI.mb && UI.t - UI.mb < .3 && UI.t >= UI.mb;
-  { bgRm('shop.pull', 'cave', 960, ny + 10); bgTp('cave', 420); bgDk('cave', ny + 30, N - 40); motes('#d9b0ff', Y0 + 100, ny); } const yawn = !bite && t > 3.7 && t < 4.15, q = bite ? .16 * Math.sin((UI.t - UI.mb) / .3 * Math.PI) : .018 * Math.sin(UI.t * 2.6) + (yawn ? -.03 : 0);
+  { bgRm('shop.pull', 'cave', 1290, ny + 10); bgTp('cave', 420); bgDk('cave', ny + 30, N - 40); motes('#d9b0ff', Y0 + 100, ny); } const yawn = !bite && t > 3.7 && t < 4.15, q = bite ? .16 * Math.sin((UI.t - UI.mb) / .3 * Math.PI) : .018 * Math.sin(UI.t * 2.6) + (yawn ? -.03 : 0);
   mimic(bite ? 1 : yawn ? 2 : 0, X, ny + 14, w, { q, r: yawn ? 0 : .008 * Math.sin(UI.t * 2.6) }); mmKn(Math.max(96, X - w * .5 - 104), ny + 26, Math.min(340, w * .56)); hit('mm', X - w * .46, ny - w * .8, w * .92, w * .8, () => { UI.mb = UI.t; snd('hit', .5, .8); });
   tb('장비 뽑기 ' + (lv + 1) + '단계', W / 2, Y0 + 36, 50); tb(nx ? nx - S.gn + '번 더 뽑으면 괴물이 자라고 확률이 올라요' : '가장 큰 괴물이에요. 확률도 가장 높아요', W / 2, Y0 + 84, 33, YE, 'center', W - 60);
   sl('rowL', 14, gy, W - 28, 128); mmPity(36, gy + 38, 0); bt('odds', 'gray_', W - 238, gy + 16, 210, 96, '확률 보기', () => { snd('tap', .3); UI.odds = 2; }, { z: 32 });

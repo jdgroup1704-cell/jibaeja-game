@@ -174,7 +174,7 @@ function fxFoe(f, p, q) {
     x.globalAlpha = a * .68; x.beginPath(); x.arc(0, 0, r * (pool ? .7 + .08 * bl : Math.min(1, p * 1.03)), 0, 7); x.fill();
     x.globalAlpha = a; x.lineWidth = (f.big ? 10 : 7) + 9; x.strokeStyle = pool ? '#4a0f6a' : '#6a0a14'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); x.lineWidth = f.big ? 10 : 7; x.strokeStyle = pool ? '#e07aff' : '#ff5a4a'; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.beginPath(); x.arc(0, 0, r - (f.big ? 10 : 7), 0, 7); x.stroke(); x.restore(); x.globalAlpha = 1; return 1;
   }
-  if (f.k === 'mark') { const m = f.mo; if (m.hp <= 0) return 1; const s = (f.big ? 104 : 84) * (1 + .12 * Math.sin(G.t * 18)) * Math.min(1, p * 9); x.globalAlpha = Math.min(1, q * 8); ic('p_warn', m.X + m.kx, m.Y - m.h - (f.big ? 100 : 118), s); x.globalAlpha = 1; return 1; }
+  if (f.k === 'mark') { const m = f.mo; if (m.hp <= 0) return 1; const s = (f.big ? 104 : 84) * (1 + .12 * Math.sin(G.t * 18)) * Math.min(1, p * 9); x.globalAlpha = Math.min(1, q * 8); ic('bstG', m.X + m.kx, m.Y - m.h - (f.big ? 100 : 118), s); x.globalAlpha = 1; return 1; }
   if (f.k === 'aim') return 1;   /* 67판: 붉은 화살촉도 없앰. 알리는 것은 느낌표 방패와 몸짓 */
   if (f.k === 'aim_') {
     const m = f.mo; if (m.hp <= 0) return 1; const X0 = m.X + m.kx, Y0 = m.Y - m.h * .5, X1 = P.X + (X0 > P.X ? 64 : -64), Y1 = P.Y - 76, D = Math.hypot(X1 - X0, Y1 - Y0), an = Math.atan2(Y1 - Y0, X1 - X0), n = cl(D / 84 | 0, 2, 7), a = Math.min(1, p * 6, q * 9); x.lineJoin = 'round';

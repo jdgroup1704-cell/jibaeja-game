@@ -59,7 +59,7 @@ const qkFit = (cs, gs) => { x.font = '30px B,G'; return 112 + x.measureText(cs).
 function qkGo() { if (G.qkU) { G.qkU = 0; return; } qkBuy(0); }
 
 /* ── 그리기 ── */
-let GQ0 = 0, GQH = 0, GQR = 0; const GQX = 10, GQW_ = 312, GQH_ = 98, QKX = W - 10 - 312;
+let GQ0 = 0, GQH = 0, GQR = 0; const GQX = 10, GQW_ = 286, GQH_ = 98, QKX = W - 10 - 286;
 /* 아직 못 만난 친구의 그림자 */
 let GQS = {}; const gqSh = id => GQS[id] || (GQS[id] = mk(96, 96, g => { g.drawImage(icon(id), 0, 0, 96, 96); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,28,92,.82)'; g.beginPath(); g.arc(48, 48, 35, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; g.font = '56px B,G'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.lineJoin = 'round'; g.strokeStyle = NAVY; g.strokeText('?', 48, 52); g.fillStyle = '#bfe9ff'; g.fillText('?', 48, 52); }));
 /* 68판: 노란 화살표는 1-5 까지만. 늘 떠 있어 싸움보다 먼저 눈에 띄었다(챗GPT 지적) */
@@ -72,7 +72,7 @@ function gqHud(by) {
   wyAuto(); const wt_ = wyTurn(dt), of_ = wt_ ? null : OFQ(); UI.gqv = !wt_ && !of_; if (wt_) wyRow(GQX, Y, w, h, al, busy, dt); else if (of_) ofRow(of_, GQX, Y, w, h, al, busy, dt); else { const q = gqD(); let g = gqCur(), ok = gqOk(g); if (ok && !busy) { q.w = (q.w || 0) + dt; if (q.w > GQW) { gqGet(1); g = gqCur(); ok = gqOk(g); } } const v = gqV(g), n = gqN(g), X = GQX, gold = gqF(gqG(g)), d = g[3] || 0;
     x.globalAlpha = al; if (ok && !busy) { const r = 150 + 14 * Math.sin(UI.t * 6); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .55; x.drawImage(glow('#ffd84a'), X + w / 2 - r * 1.3, Y + h / 2 - r * .62, r * 2.6, r * 1.24); x.globalAlpha = al; x.globalCompositeOperation = 'source-over'; }
     at(X + w / 2, Y + h / 2, PR === 'gq' ? .94 : ok && !busy ? 1 + .028 * Math.sin(UI.t * 7) : 1, () => {
-      x.translate(-w / 2, -h / 2); sl(ok ? 'red' : 'pill', 0, 0, w, h);
+      x.translate(-w / 2, -h / 2); sl(ok ? 'red' : 'blue', 0, 0, w, h);
       if (ok) { tb('받기', 30, h / 2 - 2, 42, '#fff', 'left'); ic('gold', 136, h / 2 - 2, 44); const gw = tb(gold, 162, h / 2 - 1, 32, YE, 'left'); if (d) { dia(184 + gw, h / 2 - 4, 14); tb(d, 202 + gw, h / 2 - 1, 32, '#bff2ff', 'left'); } else if (gqB(g) && 204 + gw < w - 12) { ic('r9', 186 + gw, h / 2 - 3, 36); if (226 + gw < w - 10) tb(gqB(g), 206 + gw, h / 2 - 1, 32, '#bff2ff', 'left'); } }
       else { const pic = g[0] === 'sn' || g[0] === 'fr'; if (g[0] === 'sn') skIc(g[5], 46, 32, 22); else if (g[0] === 'fr') x.drawImage(icon(g[5], 60, isAu(g[5])), 23, 8, 46, 46);
         tb(gqT(g), pic ? 78 : 26, 31, 30, '#fff', 'left'); if (g[0] === 'fr') tb(n - v + '번', w - 26, 31, 30, YE, 'right'); else if (n > 1 || pic) tb(v + '/' + n, w - 26, 31, 30, YE, 'right');
@@ -86,7 +86,7 @@ function gqHud(by) {
     if (PR === 'qk' && can && !busy) { GQH += dt; if (GQH > .42) { GQR += dt; while (GQR > .09) { GQR -= .09; if (qkBuy(1)) G.qkU = 1; } } } else { if (PR === 'qk' && busy && GQH > .42) G.qkU = 1;   /* 누르고 있는 동안 빼앗을 기회가 뜨면 이어 사기를 멈춘다. 손을 떼도 한 칸 더 사지 않는다(챗GPT: 길게 누르는 중에도 빼앗기에 손이 가야 함) */ GQH = PR === 'qk' && busy ? GQH : 0; GQR = 0; if (PR !== 'qk' && G.qkU) G.qkU = 0; }
     x.globalAlpha = al; if (hot) { const r = 150 + 14 * Math.sin(UI.t * 6 + 1); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5; x.drawImage(glow('#ffd84a'), X + w / 2 - r * 1.3, Y + h / 2 - r * .62, r * 2.6, r * 1.24); x.globalAlpha = al; x.globalCompositeOperation = 'source-over'; }
     at(X + w / 2, Y + h / 2, PR === 'qk' ? .94 : hot ? 1 + .028 * Math.sin(UI.t * 7 + 1) : 1, () => {
-      x.translate(-w / 2, -h / 2); sl(can ? 'blue' : 'gray', 0, 0, w, h); ic(k, 44, h / 2 - 3, 60); const cs = gqF(c), gs = '▲' + gqF(upG(k)), fit = qkFit(cs, gs);
+      x.translate(-w / 2, -h / 2); sl(can ? 'yel' : 'gray', 0, 0, w, h); ic({ atk: 'i_at', hp: 'i_hp', sk: 'i_sk', crit: 'i_cr' }[k], 44, h / 2 - 3, 78); const cs = gqF(c), gs = '▲' + gqF(upG(k)), fit = qkFit(cs, gs);
       let sn_ = 0;
       { const sn = k === 'atk' && fit && swNx() - S.up.atk <= 10 ? swNx() : 0, /* 수가 커져 한 줄에 다 안 들어가면(뒤 구간) 열 칸 안일 때 오르는 전투력과 2초씩 번갈아 보인다 */ st = sn ? SWT[SWL.indexOf(sn)] + '까지 ' + (sn - S.up.atk) : ''; x.font = '30px B,G'; if (st && 80 + x.measureText(st).width <= w - 18) { tb(st, 80, 30, 30, '#ffe9a0', 'left'); sn_ = 1; } else tb(UP[k].n + (fit ? ' 강화' : ''), 80, 30, 32, '#fff', 'left'); }   /* 33판: 공격을 살 차례이고 다음 검 단계가 남았으면 「칼바람까지 3」(챗GPT: 강화 단추에 남은 횟수) */ ic('gold', 94, 68, 32); tb(cs, 112, 69, 30, can ? '#fff' : '#ffc2b4', 'left'); if (fit || !sn_) tb(gs, fit ? w - 18 : w - 14, fit ? 69 : 31, 30, can ? '#eaffd0' : '#cfe0ff', 'right');   /* 오르는 전투력: 금화 값 옆에 자리가 되면 거기, 수가 커져 안 되면 윗줄 오른쪽(글씨를 줄여 넣지 않는다) */
     });
