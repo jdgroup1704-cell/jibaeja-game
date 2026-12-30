@@ -77,7 +77,7 @@ function growHud() {
 /* ── 업적: 전리품 방(77판) ── 76판까지는 똑같은 줄 열 개에 「받기」가 줄마다 하나씩인 표였다.
    선반 셋에 전리품 열 개. 물건을 누르면 받는다. 아직 못 채운 것은 돌빛, 받을 수 있는 것은 제 색으로 한 번 튀어 오르고 가만히 있는다(계속 흔들면 거슬린다)
    친구 둘은 정말 내가 빼앗은 친구가 선다 */
-const ACP = [[212, 0], [512, 0], [812, 0], [152, 1], [392, 1], [632, 1], [872, 1], [212, 2], [512, 2], [812, 2]], ACY = [556, 838, 1128], ACO = ['st', 'fr', 'au', 'sk', 'mg', 'gr', 'rx', 'mn', 'pf', 'br'];
+const ACP = [[240, 0], [515, 0], [788, 0], [179, 1], [400, 1], [627, 1], [848, 1], [238, 2], [515, 2], [790, 2]], ACY = [662, 976, 1322], ACO = ['st', 'fr', 'au', 'sk', 'mg', 'gr', 'rx', 'mn', 'pf', 'br'];
 const ACI = { st: 'crown', sk: 'r9', mg: 'up', gr: 'gear', rx: 'gem1', mn: 'fist', pf: 'grab', br: 'mshd' }, ACH2 = { st: ['판을 ', '판까지 깨면'], fr: ['친구를 ', '마리 모으면'], au: ['금빛 친구를 ', '마리 모으면'], sk: ['기술을 ', '개 배우면'], mg: ['장비를 ', '번 합성하면'], gr: 0, rx: ['색이 다른 기술을 ', '번 이으면'], mn: ['기술을 직접 ', '번 쓰면'], pf: ['완벽하게 ', '번 빼앗으면'], br: ['친구를 ', '번 빌리면'] };
 /* 돌빛 전리품: 색만 빼고 밝은 돌로. 물건마다 한 번만 만든다 */
 const ACS = {}, acStone = n => { const [im, r] = PT(n); return ACS[n] && ACS[n].im === im ? ACS[n] : (ACS[n] = Object.assign(mk(r[2], r[3], g => { const d = () => g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); d(); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, r[2], r[3]); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .42; g.fillStyle = '#c9d2e6'; g.fillRect(0, 0, r[2], r[3]); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; d(); }), { im })); };
@@ -86,22 +86,23 @@ function acPic(k, X, Y, s, st) {   /* Y 는 물건의 발 */
   if (!st) return ic(ACI[k], X, Y - s * .5, s); const c = acStone(ACI[k]), q = s / Math.max(c.width, c.height); x.drawImage(c, X - c.width * q / 2, Y - s * .5 - c.height * q / 2, c.width * q, c.height * q);
 }
 /* 긴 화면에서는 선반 사이의 휘장만 늘린다: 둥근 창과 선반과 글 자리는 찌그러지지 않고, 전리품은 그만큼 커진다. [그림 줄, 남는 높이의 몫] */
-const ACR = [[0, 345, 0], [345, 540, .25], [540, 668, 0], [668, 808, .27], [808, 956, 0], [956, 1088, .27], [1088, 1250, 0], [1250, 1294, .05], [1294, 1536, .16]];
+/* 79판: 은 고리 벽감 열. 긴 화면에서는 벽돌뿐인 줄만 늘린다 */
+const ACR = [[0, 426, 0], [426, 456, .28], [456, 774, 0], [774, 806, .26], [806, 1084, 0], [1084, 1112, .26], [1112, 1395, 0], [1395, 1536, .2]];
 function acRoom() {
-  if (window.__REC) __REC.push(['room', 'ach', RMS.ach]); const k = Math.max(.66, Math.min((W - 20) / 1000, (H + 14) / 1536)), ex = Math.max(0, H + 8 - 1536 * k), ox = (W - 1024 * k) / 2, im = rmImg(RMS.ach), P_ = []; let y = 0;
-  x.fillStyle = RMC[RMS.ach]; x.fillRect(0, 0, W, H); for (const [a, b, q] of ACR) { const h = (b - a) * k + ex * q; P_.push([a, y, h / (b - a)]); if (im) { x.drawImage(im, 0, a, 1024, b - a, ox, y, 1024 * k, h + 1); if (ox > 0) { const w = Math.min(1024, ox / k + 1); for (const s of [0, 1]) { x.save(); x.translate(s ? ox + 1024 * k - 1 : ox + 1, 0); x.scale(-1, 1); x.drawImage(im, s ? 1024 - w : 0, a, w, b - a, s ? -w * k : 0, y, w * k, h + 1); x.restore(); } } } y += h; }
+  if (window.__REC) __REC.push(['room', 'ach', RMS.ach]); const k = Math.max(.6, Math.min((W - 20) / 1000, (H - 190) / 1400)), lo = Math.max(0, 198 - 136 * k), ex = Math.max(0, H + 8 - 1536 * k - lo), ox = (W - 1024 * k) / 2, im = rmImg(RMS.ach), P_ = []; let y = 0;
+  x.fillStyle = RMC[RMS.ach]; x.fillRect(0, 0, W, H); for (const [a, b, q] of ACR) { const h = (b - a) * k + ex * q + (b > 1535 ? lo : 0); P_.push([a, y, h / (b - a)]); if (im) { x.drawImage(im, 0, a, 1024, b - a, ox, y, 1024 * k, h + 1); if (ox > 0) { const w = Math.min(1024, ox / k + 1); for (const s of [0, 1]) { x.save(); x.translate(s ? ox + 1024 * k - 1 : ox + 1, 0); x.scale(-1, 1); x.drawImage(im, s ? 1024 - w : 0, a, w, b - a, s ? -w * k : 0, y, w * k, h + 1); x.restore(); } } } y += h; }
   return { k, X: v => ox + v * k, Y: v => { let q = P_[0]; for (const p of P_) if (p[0] <= v) q = p; return q[1] + (v - q[0]) * q[2]; } };
 }
 function scAch(T) {
-  const { X, Y, k } = acRoom(), can = achCan(); HIT = []; tb('전리품 방', W / 2, Math.max(T + 44, Y(184)), 58);
-  ACO.forEach((id, i) => { const [ax, r] = ACP[i], A = ACH.find(a => a[0] === id), t = achT(id), v = achV(id), mx = t >= A[2].length, g = mx ? A[2][A[2].length - 1] : A[2][t], ok = !mx && v >= g, st = !ok && !t, cx = X(ax), fy = Y(ACY[r]), s = Math.min(r === 1 ? 200 : 236, fy - Y([350, 668, 956][r]) - 16) * (r === 1 && k < .8 ? k / .8 : 1), u = cl((UI.t - .2 - i * .05) / .4), gt = UI.acG && UI.acG[0] === id ? UI.t - UI.acG[1] : 9, hop = ok && u < 1 && gt > 1 ? Math.sin(u * Math.PI) * 34 : gt < .4 ? Math.sin(gt / .4 * Math.PI) * 46 : 0, w = (r === 1 ? 232 : 276) * k;
+  const { X, Y, k } = acRoom(), can = achCan(); HIT = []; tb('전리품', X(515), Math.max(T + 44, Y(240)), 56);
+  ACO.forEach((id, i) => { const [ax, r] = ACP[i], A = ACH.find(a => a[0] === id), t = achT(id), v = achV(id), mx = t >= A[2].length, g = mx ? A[2][A[2].length - 1] : A[2][t], ok = !mx && v >= g, st = !ok && !t, cx = X(ax), fy = Y(ACY[r]), s = (r === 1 ? 154 : 184) * k, u = cl((UI.t - .2 - i * .05) / .4), gt = UI.acG && UI.acG[0] === id ? UI.t - UI.acG[1] : 9, hop = ok && u < 1 && gt > 1 ? Math.sin(u * Math.PI) * 34 : gt < .4 ? Math.sin(gt / .4 * Math.PI) * 46 : 0, w = (r === 1 ? 216 : 226) * k, py = Y([701, 1014, 1364][r]);
     shadow(cx, fy - 2, s * .36, .26); at(cx, fy - hop, prS('ac' + id, .92), () => { acPic(id, 0, 0, s, st); });
-    tk(A[1], cx, fy + 40 * k, 34, INK, 'center', w - 12); tk(mx ? '모두 채움' : Math.min(v, g) + ' / ' + g, cx, fy + 78 * k, 31, ok || mx ? GNK : INK, 'center', w - 12);
+    tb(mx ? '모두' : Math.min(v, g) + ' / ' + g, cx, py, 31, ok || mx ? GRN : '#fff', 'center', 124 * k); tb(A[1], cx, py + 48 * k, 32, '#fff', 'center', w - 8);
     /* 받은 만큼 별이 붙는다: 돌빛(아직) / 제 색과 다이아(받을 것) / 제 색과 별(내 것) */
-    if (t) { const q = gt < .5 ? 1 + 1.1 * (1 - gt / .5) : 1; at(Math.max(66, cx - s * .36), fy - 24, q, () => { ic('star', 0, 0, 82); tk('' + t, 0, 5, 36, INK, 'center', 44); }); }
-    if (ok) { const dx = Math.min(cx + s * .34, W - 72), dy = fy - s * .86 - hop; dia(dx - 8, dy, 21); tb('' + (10 + 10 * t), dx + 18, dy + 1, 36, '#fff', 'left', 90); }
-    hit('ac' + id, cx - w / 2, fy - s, w, s + 92 * k, () => { if (ok) { UI.acG = [id, UI.t]; UI.acT = ''; return achGet(id); } snd('tap', .3); const q = ACH2[id]; UI.acT = mx ? '이 전리품은 다 채웠어요' : q ? q[0] + g + q[1] + ' 다이아 ' + (10 + 10 * t) + '개' : GR[g].n + ' 장비를 얻으면 다이아 ' + (10 + 10 * t) + '개'; }); });
-  const by = H - 170; tb(UI.acT || (can ? '다이아가 뜬 것을 눌러 받아요' : '전리품을 누르면 무엇을 하면 되는지 알려 줘요'), W / 2, by - 40, 34, UI.acT ? '#fff' : YE, 'center', W - 60);
+    if (t) { const q = gt < .5 ? 1 + 1.1 * (1 - gt / .5) : 1; at(cx - s * .5, fy - 14, q, () => { ic('star', 0, 0, 66); tb('' + t, 0, 4, 31, '#fff', 'center', 40); }); }
+    if (ok) { const dx = Math.min(cx + s * .4, W - 72), dy = fy - s * 1.06 - hop; dia(dx - 8, dy, 21); tb('' + (10 + 10 * t), dx + 18, dy + 1, 36, '#fff', 'left', 90); }
+    hit('ac' + id, cx - w / 2, fy - s, w, s + 130 * k, () => { if (ok) { UI.acG = [id, UI.t]; UI.acT = ''; return achGet(id); } snd('tap', .3); const q = ACH2[id]; UI.acT = mx ? '이 전리품은 다 채웠어요' : q ? q[0] + g + q[1] + ' 다이아 ' + (10 + 10 * t) + '개' : GR[g].n + ' 장비를 얻으면 다이아 ' + (10 + 10 * t) + '개'; }); });
+  const by = H - 170; tb(UI.acT || (can ? '다이아가 뜬 것을 눌러 받아요' : '전리품을 누르면 무엇을 하면 되는지 알려 줘요'), X(515), Y(382), 34, UI.acT ? '#fff' : YE, 'center', 640 * k);
   bt('k1', can ? 'red' : 'gray', W / 2 - 330, by, 316, 128, '모두 받기', achAll, { z: 44, pulse: can }); bt('k0', 'gray', W / 2 + 14, by, 316, 128, '닫기', () => { UI.s = 'tips'; UI.t = 9; UI.acT = ''; snd('tap', .3); }, { z: 44 });
 }
 /* ── 창들 ── */

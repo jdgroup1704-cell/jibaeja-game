@@ -36,7 +36,7 @@ const mmRows = (n, lo) => n < 5 ? [n] : lo ? n < 6 ? [n] : [Math.ceil(n / 2), n 
 const mmWhy = (o, n) => { const e = n.e, k = setN(e); return o.e !== e && k > 1 ? ['얼음', '번개', '불'][e] + ' 장비 ' + k + '개가 모여 더 세요' : '옵션까지 보면 더 세서 꼈어요'; };
 /* 77판: 같은 장비라 별이 붙은 것. 76판까지는 「이전 +70%, 새 +63%」로 줄어든 것처럼 보였다(1,000번 가운데 별 66번, 줄어 보인 것 24번) */
 function mmStar(a, b, X, Y, s, z) {
-  at(X, Y, z, () => clothIt({ ...b, star: 0 }, s)); const n = b.star || 0, d = Math.min(64, s * .23); for (let i = 0; i < 5; i++) { const nw = i === n - 1, q = nw ? 1 + .9 * Math.max(0, 1 - (UI.t - UI.w.end) * 3.2) : 1; at(X + (i - 2) * d, Y + s * .5 + 14, q, () => ic(i < n ? 'star' : 'star0', 0, 0, d)); }
+  at(X, Y, z, () => clothIt({ ...b, star: 0 }, s)); const n = b.star || 0, d = Math.min(64, s * .23); for (let i = 0; i < 5; i++) { const nw = i === n - 1, q = nw ? 1 + .9 * Math.max(0, 1 - (UI.t - UI.w.end) * 3.2) : 1; at(X + (i - 2) * d, Y + s * .5 + 14, q, () => i < n || !INW ? ic(i < n ? 'star' : 'star0', 0, 0, d) : star(0, 0, d / 2.7, 0)); }
   tb(GR[b.g].n + ' ' + GSL[b.s], X, Y - s * .5 - 66, 48, GR[b.g].c, 'center', 500); const y = Y + s * .5 + 88; tb(GST[b.s] + ' +' + a.p + '%', X - 34, y, 40, '#fff', 'right', 300); at(X, y, .5, () => arrow(1)(52)); tb('+' + b.p + '%', X + 34, y, 54, GRN, 'left', 260);
 }
 /* 물건 하나: 등급 색 깔개 위의 그림, 그 아래에 등급과 힘. 글은 그림과 겹치지 않는다 */
@@ -56,10 +56,10 @@ function scPulled(T, dt) {
     mimic(p, hx + sh, fy, hw, { q, g: t > MMT.hit && t < last + .5 ? w.bg : 0 }); if (t >= MMT.hit && t < MMT.hit + .16) burst(hx - hw * .42, fy - hw * .42, hw * .3 * (.6 + 3 * (t - MMT.hit)), '#ffe14a', .3, 10);
     const u = cl(t / .42), nr = u < .48 ? ease(u / .48) : 1 - ease((u - .48) / .52), kx = W * .17 + nr * (hx - hw * .5 - 90 - W * .17), kh = mz * .74; u < 1 ? mmKn(kx, fy + 8 - nr * 26, kh, 'slash', 11 + Math.min(12, u * 17)) : mmKn(W * .17, fy + 8, kh);
   } else { flagT('합성 결과', T + 76); mmKn(W * .64, fy + 8, mz * .78); }
-  { const e = done ? by - (mg ? 14 : 78) : cb; sl('paper', X0 - 4, ct - 14, cw + 8, e - ct + 14); } /* 끝난 뒤에는 판을 아래로 늘여 결과 글까지 한 판에 담는다(금화 더미 위의 글이 안 읽혔다) */
+  { const e = done ? by - (mg ? 14 : 78) : cb; frmW(X0 - 4, ct - 14, cw + 8, e - ct + 14); } /* 끝난 뒤에는 판을 아래로 늘여 결과 글까지 한 판에 담는다(금화 더미 위의 글이 안 읽혔다) */
   /* 가진 다이아: 다시 뽑을지 여기서 바로 정할 수 있게 */
   if (!mg && !w.gift) { sl('pill', 12, T + 2, 236, 62); dia(50, T + 32, 21); tb(fmt(S.dia), 82, T + 33, 38, '#fff', 'left', 150); }
-  /* 천 위의 자리 */ INKM = 1;
+  /* 천 위의 자리 */ NITE = 1;
   const ca = ct + (cb - ct) * .06, cc = cb - (cb - ct) * .115 - (w.xn ? 38 : 0), one = n === 1, g0 = L[0], ov = one && !mg ? OLDG.get(g0) : 0, sr = ov && g0.st_ ? S.eq[g0.s] : 0, od = sr ? 0 : ov, R = mmRows(n, lo), rh = (cc - ca) / R.length, mr = Math.max(...R), s = one ? Math.min(300, (cc - ca) * .5, od ? 260 : sr ? lo ? 280 : 360 : 300) : Math.min(212, (cw - 120) / mr - 14, rh - 88), st = one ? 0 : (cw - 120) / mr;
   const P = one ? [[od ? W * .71 : W / 2, (ca + cc) / 2 - (od ? lo ? 40 : 90 : 30)]] : []; if (!one) R.forEach((c, r) => { for (let i = 0; i < c; i++) P.push([W / 2 + (i - (c - 1) / 2) * st, ca + rh * (r + .5) - 32]); });
   if (od) { const Y = P[0][1], z = s * .78; x.globalAlpha = done && w.on[0] ? .55 : 1; at(W * .26, Y + s * .06, 1, () => clothIt(od, z)); x.globalAlpha = 1; tb(GR[od.g].n, W * .26, Y + s * .5 + 20, 38, GR[od.g].c); tb(GST[od.s] + ' +' + od.p + '%', W * .26, Y + s * .5 + 60, 33); tb((done && w.on[0] ? '이전 ' : '지금 낀 ') + GSL[g0.s], W * .26, Y - s * .5 - 58, 38, '#fff'); tb('새 ' + GSL[g0.s], W * .71, Y - s * .5 - 58, 38, '#fff'); if (!lo) [[od, W * .26], [g0, W * .71]].forEach(([g, X]) => (g === od || t > w.tt[0][1]) && (g.o || []).slice(0, 3).forEach((q, i) => tb(opT(q), X, Y + s * .5 + 124 + i * 42, 33, '#cfe0ff', 'center', 340))); if (done) at(W * .49, Y + s * .06, pp(end, .2), () => arrow(1)(104)); }
@@ -67,14 +67,14 @@ function scPulled(T, dt) {
   L.forEach((g, i) => { const u = t - w.tt[i][1]; if (u > 0 && g.g > 3) burst(P[i][0], P[i][1] - s * .08, s * (g.g > 4 ? .56 : .5) * (.5 + .5 * cl(u * 6)), GR[g.g].c, .2 + g.g, g.g > 4 ? 14 : 10); });
   L.forEach((g, i) => { const [a, b] = w.tt[i], [X, Y] = P[i]; if (t < a) return; if (t < b) { const u = (t - a) / (b - a), sx = mg ? X : hx - hw * .1, sy = mg ? ct - 60 : fy - hw * .42; at(sx + (X - sx) * u, sy + (Y - sy) * u - Math.sin(u * Math.PI) * (mg ? 0 : 130), .35 + .65 * u, () => { x.rotate((1 - u) * -2.2); ic(gic(g), 0, 0, s * .82); }); return; }
     if (w.k < i) { w.k = i; snd(g.g > 4 ? 'win' : g.g > 2 ? 'join' : 'tap', g.g > 4 ? .6 : .35, 1 + g.g * .1); if (g.g > 3) buzz(30); } if (!(sr && done)) mmIt(g, X, Y, s, t - b, w.on[i], done); });
-  if (!done) { hit('pskip', 0, 0, W, H, () => { UI.t = Math.max(UI.t, end + .4); w.k = n; if (L.some(g => g.g > 4)) snd('win', .6); }); INKM = 0; return; }
+  if (!done) { hit('pskip', 0, 0, W, H, () => { UI.t = Math.max(UI.t, end + .4); w.k = n; if (L.some(g => g.g > 4)) snd('win', .6); }); NITE = 0; return; }
   /* 결과: 힘이 얼마나 올랐는지 가장 크게, 새로 낀 것, 확정까지 남은 횟수 */
   const y = cb + 14, up = w.d > 0, nb = Object.values(w.al.filter(g => S.eq[g.s] === g || g.st_ && S.eq[g.s] && S.eq[g.s].g === g.g && S.eq[g.s].e === g.e).reduce((a, g) => { if (!a[g.s] || S.eq[g.s] === g) a[g.s] = g; return a; }, {})), u = cl((t - end) / .5), dx = w.b > 0;
   if (one && !mg) tb(w.on[0] ? g0.st_ ? '같은 것이라 별이 붙었어요' : od && g0.p <= od.p ? mmWhy(od, g0) : '더 세서 바로 꼈어요' : (od && g0.p > od.p ? '옵션까지 보면 ' : '') + (g0.bg_ ? '지금 것이 더 세서 가방에 넣었어요' : '지금 것이 더 세서 빛가루로 바꿨어요'), W / 2, cc - 6, 38, w.on[0] ? GRN : '#fff', 'center', cw - 140); else if (w.xn) tb('그 밖에 ' + w.xn + '개도 받았어요', W / 2, cc + 22, 33, '#fff', 'center', cw - 140);
   const py = y + (lo ? 16 : one && !mg ? 108 : 18); if (up) tb('전투력 ▲ ' + fmt(Math.round(w.d * (1 - Math.pow(1 - u, 3)))), dx ? W * .38 : W / 2, py, lo ? 54 : 70, GRN, 'center', dx ? 500 : W - 130); else tb(mg ? '합쳤어요' : nb.some(g => GST[g.s] === '금화') ? '금화를 더 많이 벌어요' : '이번에는 더 센 것이 없어요', dx ? W * .37 : W / 2, py, 44, '#fff', 'center', dx ? 480 : W - 130);
   if (dx) { dia(W - 262, py, 22, DUC); tb('빛가루 +' + fmt(w.b), W - 232, py, 35, '#d3e6ff', 'left', 176); }
   if (!lo) { const m = nb.length, B = nb.slice().sort((a, b) => b.g - a.g || b.p - a.p).slice(0, 3), Y = y + 112; if (!one && m) { B.forEach((g, i) => { const X = W / 2 + (i - (B.length - 1) / 2) * 250, o = mmOld(g, w.al); at(X, Y, pp(end + .12 + i * .1, .24), () => { if (o) { x.globalAlpha = .6; ic(gic(o), -88, 6, 54); x.globalAlpha = 1; at(-48, 4, 1, () => arrow(1)(26)); } const a = o ? 46 : 20; ic(gic(g), a - 52, 0, 92); tb(GSL[g.s], a, -19, 33, '#fff', 'left', 84); tb(g.st_ ? '별 +1' : o && g.p > o.p ? '+' + (g.p - o.p) + '%' : o ? '옵션' : '새로', a, 21, 33, GRN, 'left', 84); }); }); if (m > 3) tb('새로 낀 장비 ' + m + '개', W / 2, y + 178, 33, YE); } else if (!one && dx) tb('안 낀 장비는 빛가루가 됐어요', W / 2, Y, 33, SKY, 'center', W - 60); }
-  INKM = 0; if (!mg) mmPity(0, by - (lo ? 66 : 64), 1);
+  if (!mg) mmPity(0, by - (lo ? 66 : 64), 1);
   const cl_ = () => { UI.s = ''; UI.t = 0; snd('tap', .3); }; if (mg || w.gift) return bt('p0', 'gray', W / 2 - 200, by, 400, bh, '닫기', cl_, { z: 46 });
   bt('p0', 'gray', 20, by, 212, bh, '닫기', cl_, { z: 46 }); for (const [id, c, X, bw, k] of [['p2', 'blue', 246, 268, 1], ['p1', 'red', 528, 316, 10]]) { const ok = S.dia >= GC * k; bt(id, c, X, by, bw, bh, '', () => doPull(k), { z: 46 }); tb(k + '번 더', X + bw / 2, by + 44, 46); dia(X + bw / 2 - 38, by + 97, 22); tb(GC * k, X + bw / 2 - 6, by + 98, 38, ok ? '#fff' : '#ffb0a0', 'left'); }
 }
