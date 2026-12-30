@@ -6,7 +6,11 @@
 let CMO = 1, CMM = 0, CMT = 0, CMK = 0, CMQ = 0, CMB = 0; const cmBs = () => CMO && HN() && G.st === 'fight' && !UI.p && !UI.s && MO.some(m => m.boss && m.hp > 0), cmBoss = () => cmBs() && !CMB;
 /* 보스와 싸우는 동안: 아래 메뉴 줄이 내려가고(저절로 싸울 때는 기술 줄도 사라짐) 체력 막대와 가운데 단추가 그 자리로 내려온다. 보스가 쓰러지거나 「메뉴」를 누르면 돌아온다. CMK 0 에서 1 */
 function cmTick(dt) { if (UI.tb && !cmBoss() && !UI.p && !UI.s) { const t = UI.tb; UI.tb = ''; toast(t); } if (!cmBs()) CMB = 0; const t = cmBoss() ? 1 : 0; if (UI.p || UI.s) CMK = 0; else CMK += cl(t - CMK, -dt * 5, dt * 3); }
-const cmDn = () => CMK ? ease(CMK) * (NVH - 24 + (S.auto ? 130 : 0)) : 0;
+/* 81판: 싸움터를 넓힌다. 저절로 싸울 때는 기술 줄을 따로 두지 않고 체력 막대 옆에 작게 붙인다(싸움터가 화면의 60%에서 70%로). CMV = 비운 높이 */
+const CMV = () => CMO && HN() && S.auto && !window.NSV ? 128 : 0, cmDn = () => CMV() + (CMK ? ease(CMK) * (NVH - 24 + (S.auto ? 130 - CMV() : 0)) : 0);
+/* 작은 기술 줄: 본디 줄을 줄여 그리고 누르는 자리도 같이 옮긴다 */
+function skMini(Y) { let n = 0; for (let i = 0; i < 6; i++) if (SK[i] && !cmLk(i)) n = i + 1; if (!n) return 0; const g = 147, k = Math.min(.72, 440 / (n * g)), x0 = cmRow(6, g), x1 = x0 + (n - 1) * g + 62, tx_ = W - 34 - x1 * k, h0 = HIT.length; x.save(); x.translate(tx_, Y); x.scale(k, k); SKM = 1; skRow(0, []); SKM = 0; x.restore(); for (let i = h0; i < HIT.length; i++) { const h = HIT[i]; HIT[i] = [h[0] * k + tx_, h[1] * k + Y, h[2] * k, h[3] * k, ...h.slice(4)]; } return ((n - 1) * g + 134) * k; }
+const skMw = () => { if (!CMV() || CMK > .5) return 0; let n = 0; for (let i = 0; i < 6; i++) if (SK[i] && !cmLk(i)) n = i + 1; return n ? ((n - 1) * 147 + 134) * Math.min(.72, 440 / (n * 147)) + 28 : 0; };
 /* 「메뉴」 단추: 흰 줄 셋 */
 function cmIc(n, d, y, f) { sideH('mnu', 'quest', n, 56, y, d, f); }
 /* 옆 단추: L 과 R 을 받아 접는다. 돌려주는 값 1 이면 그렸음 */
