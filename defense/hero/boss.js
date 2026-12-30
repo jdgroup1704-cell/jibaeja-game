@@ -48,7 +48,7 @@ function bsGo(m, s) {
 const BSP = { dive: .66, swing: .5 };
 function bsCast(m, dt) {
   const c = m.cast, k = c.s[1], T = BSP[k]; c.u = (c.u || 0) + dt;
-  if (!T) { m.kx += (Math.min(130, Math.max(15, CX + (W / 2 - 134) / BS - m.X)) - m.kx) * Math.min(1, dt * 7); m.vx = 0; if (k === 'sweep') m.brr = .2 - .42 * cl(c.u / 1.05); if (c.u >= c.end) { m.brr = 0; m.cast = null; G.grd = null; bsRest(m); } return; }
+  if (!T) { m.kx += (Math.min(130, Math.max(15, CX + (W / 2 - 134) / BSL - m.X)) - m.kx) * Math.min(1, dt * 7); m.vx = 0; if (k === 'sweep') m.brr = .2 - .42 * cl(c.u / 1.05); if (c.u >= c.end) { m.brr = 0; m.cast = null; G.grd = null; bsRest(m); } return; }
   const i = Math.min(c.n - 1, c.u / T | 0), u = c.u / T - i, H_ = k === 'dive' ? .62 : .5, near = c.bx + lfNear(m) - m.X, back = Math.max(c.x0, 0) + (k === 'dive' ? 150 : 90), p = cl(u / H_), a = i ? near : c.x0;
   if (k === 'dive') { m.kx = u < .22 ? a + (back - a) * ease(u / .22) : back + (near + (i % 2 ? 26 : 0) - back) * ease(cl((u - .22) / (H_ - .22))); m.bh = u > .22 && u < H_ ? Math.sin(cl((u - .22) / (H_ - .22)) * Math.PI) * (i ? 420 : 340) : 0; m.bsf = u < .22 ? 4 : u < H_ ? 5 : 7; }
   else { m.kx = a + (near - a) * Math.pow(p, 1.5); m.bsf = u < .3 ? 4 : 6; m.bh = 0; } m.vx = 0;

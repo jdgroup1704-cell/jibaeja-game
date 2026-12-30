@@ -10,12 +10,12 @@ const HDP = ['slime', 'gobl', 'bat', 'skel', 'wolf', 'scorp', 'shroom', 'garg', 
 const hdOn = () => HDO && stg() && HN() && !G.dun && !G.trial && !G.wq && !window.NSV && !G.am0 && !(S.best < 2 && G.wave < 2), hdBoss = () => MO.some(m => m.boss && m.hp > 0);
 /* 지금 판에 나오는 몬스터 둘을 졸개로 */
 function hdPool() { const R = RG[RI(S.st)], p = [...R.pool[0], ...R.pool[Math.min(2, Math.max(0, G.wave - 1))]].filter((v, i, a) => HDP.includes(v) && IM['m_' + v] && a.indexOf(v) === i); return p.length ? p.slice(0, 3) : ['slime']; }
-const hdMax = () => S.best < 3 ? 10 : hdBoss() ? 11 : Math.min(24, 16 + (S.st / 4 | 0)), hdK = () => HD.filter(h => h.s === 1 && h.k > 0).length;
+const hdMax = () => typeof V3 === 'number' && V3 ? Math.max(0, (S.best < 3 ? 5 : hdBoss() ? 4 : 8) - Math.max(0, MO.filter(m => m.hp > 0 && !m.boss).length - 2)) : S.best < 3 ? 10 : hdBoss() ? 11 : Math.min(24, 16 + (S.st / 4 | 0)), hdK = () => HD.filter(h => h.s === 1 && h.k > 0).length;
 /* 떼로 들어온다: 다섯에서 여덟씩 한쪽에서 달려 들어와 기사 둘레에 자리를 잡는다 */
 function hdSpawn(n) {
-  const P_ = hdPool(), id = P_[hr() * P_.length | 0], sd = hr() < (P.X < CX - 60 ? .85 : .6) ? 1 : -1, hw = W / 2 / BS, y0 = P.Y + hr(-150, 190);
+  const P_ = hdPool(), v_ = typeof V3 === 'number' && V3, id = P_[v_ ? 0 : hr() * P_.length | 0], sd = v_ ? 1 : hr() < (P.X < CX - 60 ? .85 : .6) ? 1 : -1, hw = W / 2 / BS, y0 = P.Y + hr(-150, 190);
   for (let i = 0; i < n; i++) {
-    const a = (sd > 0 ? 0 : Math.PI) + (n > 1 ? (i / (n - 1) - .5) * 2.7 : 0) + hr(-.2, .2), r = hr(205, 330) + (i % 3) * 62, h = Math.max(92, HG[id] * hr(.62, .78));
+    const a = (sd > 0 ? 0 : Math.PI) + (n > 1 ? (i / (n - 1) - .5) * (v_ ? 1.7 : 2.7) : 0) + hr(-.2, .2), r = hr(205, 330) + (i % 3) * 62, h = Math.max(92, HG[id] * hr(.62, .78));
     HD.push({ id, s: 0, h, X: CX + sd * (hw + 70 + i * 34 + hr(0, 40)), Y: cl(y0 + hr(-120, 120), GY - 265, GY + 330 + CMV() * .9), a, r, t: hr(0, 9), k: 0, f: 0, vx: 0, sd: sd, sp: hr(820, 1080), p: hr(1, 4), j: 0, w: hr(0, 6) });
   }
 }
@@ -53,7 +53,8 @@ function hdUp(dt) {
     if ((h.p -= dt) < 0) { h.p = hr(1.6, 4.2); h.pk = .5; } if (h.pk > 0) h.pk -= dt;
   }
   /* 서로 겹치지 않게 조금씩 민다 */
-  for (let i = 0; i < HD.length; i++) { const a = HD[i]; if (a.s > 1) continue; for (let j = i + 1; j < HD.length; j++) { const b = HD[j]; if (b.s > 1) continue; const dx = b.X - a.X, dy = (b.Y - a.Y) * 1.7, d = Math.hypot(dx, dy), R = (a.h + b.h) * .5; if (d < R && d > .1) { const q = (R - d) / d * .34; a.X -= dx * q; b.X += dx * q; a.Y -= dy * q * .5; b.Y += dy * q * .5; } } }
+  for (let i = 0; i < HD.length; i++) { const a = HD[i]; if (a.s > 1) continue; for (let j = i + 1; j < HD.length; j++) { const b = HD[j]; if (b.s > 1) continue; const dx = b.X - a.X, dy = (b.Y - a.Y) * 1.7, d = Math.hypot(dx, dy), R = (a.h + b.h) * (typeof V3 === 'number' && V3 ? .78 : .5); if (d < R && d > .1) { const q = (R - d) / d * .34; a.X -= dx * q; b.X += dx * q; a.Y -= dy * q * .5; b.Y += dy * q * .5; } } }
+  if (typeof V3 === 'number' && V3) { const w = W / 2 / BS - 66; for (const q of HD) if (q.s === 1) q.X = Math.min(q.X, CX + w); }
   /* 안 누르는 손님: 혼이 여섯 넘게 나와 2.6초가 지나면 저절로 */
   const k = hdK(); if (k >= 6) HDA += dt; if (S.auto && HDA > 2.6 && !(G.show > 0) && !sigs().length) hdRip(0);
 }
@@ -64,7 +65,7 @@ const HDE = {}, hdRd = id => { if (HDE[id]) return HDE[id]; const m = IM['m_' + 
 function hdSpr(im, id, f, X, Y, h, fl, ro, a, sx = 1, sy = 1) { const [fw, fh, ax, ay, bh] = MB[id], z = h / bh; x.save(); x.globalAlpha = a; x.translate(X, Y); if (fl) x.scale(-1, 1); if (ro) { x.translate(0, -h * .5); x.rotate(ro); x.translate(0, h * .5); } x.scale(sx, sy); x.drawImage(im, ...MSX(id, f), fw, fh, -ax * z, -ay * z, fw * z, fh * z); x.restore(); x.globalAlpha = 1; }
 const hdF = h => { const n4 = MB[h.id][5]; if (h.s === 2 || h.j > 0) return n4 ? 10 : 11; if (h.pk > 0) { const p = 1 - h.pk / .5; return n4 ? [5, 6, 7, 9][Math.min(3, p * 4 | 0)] : 10 + Math.min(13, p * 14 | 0); } return n4 ? (h.mv ? [2, 0, 3, 0][(h.t * 9 | 0) % 4] : [0, 1][(h.t * 3 | 0) % 2]) : (h.t * (h.mv ? 16 : 9) | 0) % 10; };
 function hdDraw(h) {
-  if (!IM['m_' + h.id]) return; const im = hdRd(h.id), fl = h.X < P.X, fy = h.id === 'bat' || h.id === 'storm' ? 30 : 0, hop = h.mv && !h.j ? Math.abs(Math.sin(h.t * 11)) * 12 : 0, f = hdF(h);
+  if (!IM['m_' + h.id]) return; const im = IM['m_' + h.id], fl = h.X < P.X, fy = h.id === 'bat' || h.id === 'storm' ? 30 : 0, hop = h.mv && !h.j ? Math.abs(Math.sin(h.t * 11)) * 12 : 0, f = hdF(h);
   if (h.s === 3) { const a = cl(1.5 - h.t3 * 1.5); hdSpr(h.t3 < .04 ? hdWh(h.id) : im, h.id, f, h.X, h.Y + h.oy, h.h, fl, h.ro, a); return; }
   x.globalAlpha = .5; x.fillStyle = '#8a0f2e'; x.beginPath(); x.ellipse(h.X, h.Y, h.h * .34, h.h * .13, 0, 0, 7); x.fill(); x.globalAlpha = 1; const sq = h.f > 0 ? h.f * 2.2 : 0;
   if (h.s === 2) { const q = cl(HR ? HR.t / HR.T : 1), s = 1 + .16 * q; hdSpr(hdWh(h.id), h.id, f, h.X + Math.sin((HR ? HR.t : 0) * 130 + h.w) * 5 * q, h.Y - fy, h.h, fl, 0, 1, 1 / s, s); return; }
@@ -87,7 +88,7 @@ function hdSay() {
   if (UI.s || UI.p || G.st === 'home') return; x.setTransform(K, 0, 0, K, 0, 0);
   if (HT) { const t = HT.t, z = (1 + 1.1 * Math.max(0, 1 - t * 9)) * (1 - .06 * cl((t - 1) * 4)), a = Math.min(1, t * 14, (1 - t) * 5), bz = G.nm && G.nm.t > 0 || G.msg || G.ban && !G.cut || G.got && G.got.t > 0 || G.swu || G.nmP || G.bossIn; if (bz) HT.lo = 1; const Y = H * (HT.lo ? .35 : .255); /* 다른 글이 떠 있으면 그 아래로. 새 적 카드는 이 글씨가 떠 있는 동안 접혀서 기다린다(steal.js newHud) */ x.globalAlpha = a; x.save(); x.translate(W / 2, Y); x.rotate(-.07); { const q = HT.lo ? .74 : .92; x.scale(z * q, z * q); } const c = HT.n >= 20 ? '#ffb02e' : HT.n >= 14 ? '#ffd93b' : '#8fe6ff'; if (HT.w) tx(HT.w, 0, -34, 96 + Math.min(22, HT.n), c, '#0a1a52'); if (HT.best) tx('내 최고 기록!', 0, 128, 50, '#fff', '#0a1a52'); tx(HT.n + '마리', HT.w ? 150 : 0, HT.w ? 58 : 0, HT.w ? 74 : 66, '#fff', HT.n >= 14 ? '#a01c1c' : '#0a1a52'); x.restore(); x.globalAlpha = 1; return; }
   if (!hdOn() || G.st !== 'fight' || HR || amRdy() || sigs().length || G.show > 0) return; const k = hdK(), X = W / 2, Y = hdBY() - 128;
-  /* 처음 세 번만 알려 준다 */ if (k >= 5 && (S.hdm || 0) < 3 && S.tut > 1 && !G.nc && !G.ban && !G.msg) { sl('pill', W / 2 - 330, H * .215 - 46, 660, 92); tb('누르면 혼을 한꺼번에 뽑아요!', W / 2, H * .215, 42, '#ffe14a', 'center', 610); x.save(); x.translate(X, Y - 74 - Math.abs(Math.sin(G.t * 6)) * 22); x.rotate(Math.PI / 2); ic('arr', 0, 0, 96); x.restore(); }
+  /* 처음 세 번만 알려 준다 */ if (!(typeof V3 === 'number' && V3) && k >= 5 && (S.hdm || 0) < 3 && S.tut > 1 && !G.nc && !G.ban && !G.msg) { sl('pill', W / 2 - 330, H * .215 - 46, 660, 92); tb('누르면 혼을 한꺼번에 뽑아요!', W / 2, H * .215, 42, '#ffe14a', 'center', 610); x.save(); x.translate(X, Y - 74 - Math.abs(Math.sin(G.t * 6)) * 22); x.rotate(Math.PI / 2); ic('arr', 0, 0, 96); x.restore(); }
 }
 /* 가운데 단추에 「지금 누르면 몇 마리」를 보인다: 누를 까닭이 단추에서 읽혀야 한다(처음에는 단추 위에 「혼 8」만 떠서 무엇을 얻는지 몰랐다) */
 function hdBtn(X, Y, r) {

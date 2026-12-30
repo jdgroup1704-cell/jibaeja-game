@@ -60,7 +60,7 @@ function lfQtick(m, dt) {
   else if (t < w) kx = q.x0 + back * ease(t / w);
   else if (q.k === 'spit') kx = q.x0 + back * (1 - ease(cl((t - w) / .3))) - (t < H_[0] ? 24 * Math.sin(cl((t - w) / .2) * Math.PI) : 0);
   else { const h = H_[q.n] !== undefined ? H_[q.n] : H_[H_.length - 1], a = q.n ? H_[q.n - 1] : w; if (q.n < H_.length) { const from = q.n ? near + 46 : q.x0 + back, p = cl((t - a) / (h - a)); kx = from + (near - from) * Math.pow(p, 1.6); } else kx = near + (q.x0 * .5 - near) * ease(cl((t - h) / (T - h))); }
-  const lim = Math.max(15, CX + (W / 2 - 134) / BS - m.X); m.kx = Math.min(kx, lim); m.vx = 0;
+  const lim = Math.max(15, CX + (W / 2 - 134) / BSL - m.X); m.kx = Math.min(kx, lim); m.vx = 0;
   /* 빠르게 움직이는 동안의 잔상 */
   const sp = Math.abs(m.kx - (q.px === undefined ? m.kx : q.px)) / Math.max(dt, .001); q.px = m.kx; if ((sp > 700 || q.k === 'leap' && t > w && t < H_[0]) && (q.g = (q.g || 0) - dt) <= 0) { q.g = .035; FX.push({ k: 'aft', foe: 1, bk: 1, mo: m, X: m.X + m.kx, Y: m.Y, hp: lfT4(m), f: m.ff || 0, l: .16, m: .16 }); }
   if (q.k === 'spit' && t0 < w && t >= w) { const d = shd(m); if (shOk()) FX.push({ k: 'fly', foe: 1, i: d.pj, c: d.c, X0: m.X + m.kx - m.h * .35, Y0: m.Y - m.h * .55, X1: P.X + 6, Y1: P.Y - 92, h: 10, w: m.cap ? 150 : 200, l: H_[0] - w, m: H_[0] - w }); m.p1 = G.t; }

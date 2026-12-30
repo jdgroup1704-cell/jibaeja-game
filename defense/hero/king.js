@@ -24,7 +24,7 @@ function kgHit(m, v) {
 function kgT(m, dt) {
   m.kt += dt; const in_ = m.kt < KGI, z = KGZ[m.ks - 1]; m.kz += ((in_ ? ease(m.kt / KGI) * 1.08 : z) - m.kz) * (1 - Math.exp(-dt * (in_ ? 40 : 13))); m.h = KGH * cl(m.kz, .3, 1) * .86;
   if (m.kpt > 0 && (m.kpt -= dt) <= 0) { m.kpt = 0; m.kp = m.hp < m.max * .25 ? 1 : 0; } if (m.khop > 0 && (m.khop -= dt) <= 0) { m.khop = 0; if (!m.kpt) m.kp = m.hp < m.max * .25 ? 1 : 0; puff(m.X + m.kx, m.Y + 6, 3, 120, .7); }
-  if (m.gold <= .06) return; const R = CX + (W / 2 - 16) / BS - m.h * .62 - m.X; m.kx += ((m.khop > 0 ? 120 : Math.sin(m.kt * 2.6) * 34) - m.kx) * (1 - Math.exp(-dt * 6)); m.kx = Math.min(m.kx, R);
+  if (m.gold <= .06) return; const R = CX + (W / 2 - 16) / BSL - m.h * .62 - m.X; m.kx += ((m.khop > 0 ? 120 : Math.sin(m.kt * 2.6) * 34) - m.kx) * (1 - Math.exp(-dt * 6)); m.kx = Math.min(m.kx, R);
   if (!in_ && !m.kg1 && G.st === 'fight') { m.kg1 = 1; m.sig = { t: 0, L: 1.15, au: S.auto ? 1 : 0 }; snd('warn', .4, 1.2); }
   const s = m.sig; if (s) { s.t += dt; if (s.au && s.t > s.L - .04) kgSpit(m, 1); else if (s.t >= s.L) m.sig = null; }
 }

@@ -16,5 +16,5 @@ function ground(r, kb) {
 /* 적의 발밑: 작은 붉은 세모. 붉은 원(맞기 전 위험)과 헷갈리지 않게 모양부터 다르다 */
 let GNDM = [];
 const gndTop = () => { for (const f of GNDM) f(); GNDM = []; };
-const foeMark = (X, Y, h, a = 1) => { if (GNDO && a > 0) GNDM.push(() => foeMk_(X, Y, h, a)); }, shMark = (X, Y, w, a) => GNDM.push(() => { x.globalAlpha = a; gd('star', X - w * .55, Y - w * .5, w * 1.1, w * 1.1); x.globalAlpha = 1; });
+const foeMark = (X, Y, h, a = 1) => { if (typeof V3 === 'number' && V3 && a !== .99) return; /* 83판: 적은 모두 오른쪽에서 오고 내 편은 푸른 고리에 선다. 붉은 세모는 군더더기 */ if (GNDO && a > 0) GNDM.push(() => foeMk_(X, Y, h, a)); }, shMark = (X, Y, w, a) => GNDM.push(() => { x.globalAlpha = a; gd('star', X - w * .55, Y - w * .5, w * 1.1, w * 1.1); x.globalAlpha = 1; });
 function foeMk_(X, Y, h, a) { const w = Math.max(34, Math.min(54, h * .24)); x.globalAlpha = a; gd('foet', X - w / 2, Y - w * .1, w, w); x.globalAlpha = 1; }

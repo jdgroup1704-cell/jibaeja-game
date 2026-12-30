@@ -13,7 +13,7 @@ const hgS = o => Math.max(HGS[o.pf ? 1 : 0], HGM[o.pf ? 1 : 0] / o.h);
 /* 지금 몸집 배수: 돌아서며 커지고, 치고 나서 줄며 친구 자리로 */
 function hgZ(o) { if (!hgOn(o)) return 1; const S_ = hgS(o), up = cl((o.t - .58) / .3), b = up < 1 ? ease(up) + .16 * Math.sin(up * Math.PI) : 1; return 1 + (S_ - 1) * (o.go ? 1 - ease(cl(o.go.t / o.go.L * 1.3)) : b); }
 /* 오른쪽 끝: 커진 몸이 화면에서 잘리지 않는 자리 */
-const hgW = o => o.h * hgS(o) * .76, hgR = o => CX + (W / 2 - 14) / BS - hgW(o);
+const hgW = o => o.h * hgS(o) * .76, hgR = o => CX + (W / 2 - 14) / BSL - hgW(o);
 const dt_ = (o, t0) => Math.max(0, o.t - t0);
 /* 땅이 갈라지는 크기: 완벽할 때의 두 번째는 첫 번째의 1.6배 */
 const hgB = (o, last) => o.pf && last ? 1.6 : 1;
