@@ -1,8 +1,8 @@
 'use strict';
 /* 48판: 47판에 못 바꾼 옛 화면 열셋을 모두 장소로 바꾼다. 상자를 쌓지 않고, 그림 속 물건(종이, 돌 터, 비석, 천, 표지판)에 글과 값을 놓는다.
    그림은 챗GPT 가 자리 도면(kit/guide48.py)대로 그린 열일곱 장. 짜임은 kit/scene_gate.py 가 잰다 */
-Object.assign(RMS, { day: 'today', trail: 'trail', 'ev.0': 'den', 'ev.1': 'map', 'ev.2': 'loot', 'ev.3': 'map', job: 'shrine', 'comp.tr': 'lair', 'comp.rk': 'podium', 'comp.gd': 'hall', 'comp.ch': 'camp', arena: 'duel', keep: 'relic2', win: 'dawn', lose: 'dusk', dunwin: 'dawn', dunlose: 'dusk', trial: 'lair', tips: 'cross' });
-Object.assign(RMC, { today: '#2e96dd', trail: '#1264c8', den: '#b8a3d7', map: '#9ac5ec', loot: '#a696c8', shrine: '#d4cbd8', lair: '#b34fa7', podium: '#0d6ccf', hall: '#ac9888', camp: '#3c89b5', duel: '#6aaee2', relic2: '#748699', dawn: '#63a1db', dusk: '#b89feb', cross: '#5f93c7' });
+Object.assign(RMS, { ach: 'trophy', day: 'today', trail: 'trail', 'ev.0': 'den', 'ev.1': 'map', 'ev.2': 'loot', 'ev.3': 'map', job: 'shrine', 'comp.tr': 'lair', 'comp.rk': 'podium', 'comp.gd': 'hall', 'comp.ch': 'camp', arena: 'duel', keep: 'relic2', win: 'dawn', lose: 'dusk', dunwin: 'dawn', dunlose: 'dusk', trial: 'lair', tips: 'cross' });
+Object.assign(RMC, { trophy: '#c9606c', today: '#2e96dd', trail: '#1264c8', den: '#b8a3d7', map: '#9ac5ec', loot: '#a696c8', shrine: '#d4cbd8', lair: '#b34fa7', podium: '#0d6ccf', hall: '#ac9888', camp: '#3c89b5', duel: '#6aaee2', relic2: '#748699', dawn: '#63a1db', dusk: '#b89feb', cross: '#5f93c7' });
 RMU.relic2 = 240; RMB.relic2 = 30;
 Object.assign(RML, { today: .5, trail: .45, den: .75, map: .5, loot: 0, shrine: .4, lair: .5, podium: .25, hall: .4, camp: 0, duel: .6, relic2: .2 });
 /* 기사의 한 동작에 멈춘 모습: 입은 모습과 망토가 그대로 나온다. 5 검을 높이 듦, 24 몸을 낮춰 검을 짚음 */
@@ -230,7 +230,7 @@ function clothIt(g, s) { gslot(g, 0, -s * .06, s * .9); }
 const CRP = [[492, 350, 1], [540, 516, 0], [492, 676, 1], [540, 836, 0]];
 function scTips(T) {
   const L = tipL().slice(0, 4), st = S.fm ? S.best : CUR(), ok = achOk(), go_ = H - 170, k0 = Math.max(.66, Math.min((W - 20) / 780, (H + 14) / 1536)), up = H + 14 - 206 * k0 - (go_ - 8), { X, Y, k } = room('tips', 0, -Math.max(0, up), 780, 1); HIT = []; tb('세지는 길', W / 2, Math.max(T + 60, Math.min(Y(150), T + 120)), 64);
-  [['k' + kd(st), SN_(st) + ' ' + KDN[kd(st)][0] + ' 공략', KTIP[kd(st)], () => { UI.gs = st; open('guide'); }, 9], ...L.map(([i, t, d, f], q) => [i, t, d, f, q])].slice(0, 4).forEach(([i, t, d, f, id], q) => { const [a, b, lf] = CRP[q], w = 530 * k, cx = X(a), cy = Y(b); at(cx, cy, (prS('tp' + id, .96)) * pp(q * .04), () => { ic(i, -w / 2 + (lf ? 32 : 44) * k, 0, 96 * k); const l = -w / 2 + 100 * k; tk(t, l, -26 * k, 37, INK, 'left', w - 110 * k); lines_(d, l, 16 * k, 29, w - 150 * k); }); hit('tp' + id, X(a - 330), cy - 74 * k, 660 * k, 148 * k, () => { snd('tap', .4); f(); }); });
+  [['k' + kd(st), SN_(st) + ' ' + KDN[kd(st)][0] + ' 공략', KTIP[kd(st)], () => { UI.gs = st; open('guide'); }, 9], ...L.map(([i, t, d, f], q) => [i, t, d, f, q])].slice(0, 4).forEach(([i, t, d, f, id], q) => { const [a, b, lf] = CRP[q], w = 530 * k, cx = X(a), cy = Y(b); at(cx, cy, (prS('tp' + id, .96)) * pp(q * .04), () => { ic(i, -w / 2 + (lf ? 32 : 44) * k, 0, 96 * k); const l = -w / 2 + 100 * k; x.font = Math.max(zs(29), FZ()) + 'px B,G'; const dw = w - (lf ? 124 : 150) * k, two = x.measureText(d).width > dw * 1.08; tk(t, l, (two ? -36 : -26) * k, two ? 34 : 37, INK, 'left', w - 110 * k); lines_(d, l, (two ? 2 : 16) * k, two ? 27 : 29, dw); }); hit('tp' + id, X(a - 330), cy - 74 * k, 660 * k, 148 * k, () => { snd('tap', .4); f(); }); });
   bt('k0', ok ? 'yel' : 'blue', W / 2 - 330, go_, 316, 128, '업적', () => { snd('tap', .3); open('ach'); }, { z: 44, pulse: ok }); if (ok) dot(W / 2 - 34, go_ + 14); bt('k1', 'blue', W / 2 + 14, go_, 316, 128, '닫기', () => { UI.s = ''; snd('tap', .3); }, { z: 44 });
 }
 /* 왼쪽으로 붙인 글: 두 줄까지 */

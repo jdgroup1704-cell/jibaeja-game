@@ -80,7 +80,7 @@ function drawRival(m, ov) {
 const cur = (i, n, X, Y) => { sl('pill', X, Y, 176, 70); cIc(i, X + 38, Y + 34, 50); tb(fmt(n), X + 158, Y + 35, 32, '#fff', 'right', 92); };
 const MPL = [[264, 1590, 1748], [823, 1590, 1748], [237, 1238, 1376], [807, 1238, 1376], [271, 925, 1056], [548, 540, 772], [818, 915, 1056]]; // 지도 속 자리: 가운데 x, y, 이름표 y
 function scAdv(T) {
-  const im = IM.map, s = Math.max(W / 1080, (H - 250) / 1920), ox = (W - 1080 * s) / 2, o_ = H - 150 - 1920 * s, oy = o_ < 0 ? o_ * .5 : o_; x.fillStyle = '#1b2f8f'; x.fillRect(0, 0, W, H); x.drawImage(im, ox, oy, 1080 * s, 1920 * s); if (oy > 0) topSt(im, 1080, ox, oy, s);
+  const im = IM.map, s = Math.max(W / 1080, (H - 250) / 1920), ox = (W - 1080 * s) / 2, o_ = H - 150 - 1920 * s, oy = o_ < 0 ? o_ * .66 : o_; x.fillStyle = '#1b2f8f'; x.fillRect(0, 0, W, H); x.drawImage(im, ox, oy, 1080 * s, 1920 * s); if (oy > 0) topSt(im, 1080, ox, oy, s);
   for (let i = 0; i < 4; i++) { const p = (UI.t * .012 + i * .27) % 1, X = p * (W + 500) - 250, Y = H * (.2 + i * .17); x.globalAlpha = .2; x.drawImage(glow('#fff'), X - 260, Y - 70, 520, 140); x.globalAlpha = 1; }
   [...DN, { k: 'tower', n: '끝없는 탑', o: 10, p: 5 }, { k: 'arena', n: '결투장', o: 10, p: 6 }].forEach((d, i) => { const [mx, my, ly] = MPL[i], X = ox + mx * s, Y = oy + my * s, L = oy + ly * s, op = S.best > d.o, key = d.k === 'tower' ? 1 : d.k === 'arena' ? arT() : dKey(d.k), hot = op && key > 0 && d.k !== 'tower', z = (prS('dn' + i, .93)) * pp(.05 + i * .04), w = 252; if (hot) { const r = 190 * s * (1 + .08 * Math.sin(UI.t * 3 + i)); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .34; x.drawImage(glow('#ffe9a0'), X - r, Y - r, r * 2, r * 2); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
     if (!op) { const r = 175 * s; gd('round', X - r * .52, Y - r * .52, r * 1.04, r * 1.04); ic('lock', X, Y, 96 * z); }
@@ -89,7 +89,7 @@ function scAdv(T) {
     hit('dn' + i, cx - w / 2, Y - 90 * s, w, L + 44 - Y + 90 * s, () => { if (!op) return snd('no', .3), toast(SN_(d.o) + ' 을 깨면 열려요'); snd('tap', .4); if (d.k === 'arena') { UI.p = 'arena'; UI.t = 0; arLoad(); } else { UI.dk = d.k; open('dun'); } }); });
   gtMap(ox, oy, s);
   { const n = swpN(); window.SWN = n; }
-  { const y0 = head('모험', T), n = window.SWN; bt('swa', n ? 'yel' : 'gray', W - 300, T + 116, 284, 86, n ? '모두 받기 ' + n + '번' : '모두 받기', sweepAll, { z: 30, pulse: n > 0 }); (QYO ? qyCard : ntCard)(y0 - 8); }
+  { const y0 = head('모험', T), n = window.SWN; bt('swa', n ? 'yel' : 'gray', W - 300, T + 116, 284, 86, n ? '모두 받기 ' + n + '번' : '모두 받기', sweepAll, { z: 30, pulse: n > 0 }); if (QYO) qyMap(ox, oy, s, y0); else ntCard(y0 - 8); }
 }
 let SHD_ = null; const SHD = () => SHD_ || (SHD_ = mk(128, 128, g => { const r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, '#0a1250'); r.addColorStop(.6, 'rgba(10,18,80,.8)'); r.addColorStop(1, 'rgba(10,18,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }));
 const GTB = [['gear', '장비'], ['ally', '동료'], ['relic', '유물']];

@@ -48,7 +48,7 @@ function tipL() {
   if (S.sks.some((v, i) => i < slN() && !(v >= 0)) && S.skh.some(id => !S.sks.includes(id))) add('sk', '빈 칸에 기술 끼우기', '배운 기술이 쉬고 있어요', pgo('skill'));
   if (S.dust >= Math.min(...S.sl.map((_, i) => slc(i)))) add('gear', '광채 올리기', '빛가루가 모였어요. 장비를 바꿔도 남아요', pgo('gear'));
   if (S.best > 3) { if (brOk()) add('dex', '친구 빌리기', '다른 기사의 친구와 30분 같이 싸워요', pgo('dex')); if (advOk()) add('r6', '모험 떠나기', '던전 열쇠가 남았어요', pgo('adv')); if (trLeft() > 0) add('kB', '주간 시련', '오늘 ' + trLeft() + '번 남았어요', () => { CP.tab = 'tr'; pgo('comp')(); }); }
-  if (qyDot()) { add('r8', '오늘의 사냥', '오늘은 ' + QYD[qyK(qyDay())][0] + '! 알맞은 친구를 태워요', () => { UI.s = ''; qyOpen(); }); if (S.fm) L.unshift(L.pop()); }
+  if (qyDot()) { add('r8', '오늘의 사냥', QYD[qyK(qyDay())][0] + '에 맞는 친구를 태워요', () => { UI.s = ''; qyOpen(); }); if (S.fm) L.unshift(L.pop()); }
   if (jobT() && !S.job) add('sk', '전직하기', '얼음, 번개, 불 가운데 하나를 골라요', pgo('job'));
   return L;
 }
@@ -74,6 +74,36 @@ function growHud() {
   }
 }
 
+/* ── 업적: 전리품 방(77판) ── 76판까지는 똑같은 줄 열 개에 「받기」가 줄마다 하나씩인 표였다.
+   선반 셋에 전리품 열 개. 물건을 누르면 받는다. 아직 못 채운 것은 돌빛, 받을 수 있는 것은 제 색으로 한 번 튀어 오르고 가만히 있는다(계속 흔들면 거슬린다)
+   친구 둘은 정말 내가 빼앗은 친구가 선다 */
+const ACP = [[212, 0], [512, 0], [812, 0], [152, 1], [392, 1], [632, 1], [872, 1], [212, 2], [512, 2], [812, 2]], ACY = [556, 838, 1128], ACO = ['st', 'fr', 'au', 'sk', 'mg', 'gr', 'rx', 'mn', 'pf', 'br'];
+const ACI = { st: 'crown', sk: 'r9', mg: 'up', gr: 'gear', rx: 'gem1', mn: 'fist', pf: 'grab', br: 'mshd' }, ACH2 = { st: ['판을 ', '판까지 깨면'], fr: ['친구를 ', '마리 모으면'], au: ['금빛 친구를 ', '마리 모으면'], sk: ['기술을 ', '개 배우면'], mg: ['장비를 ', '번 합성하면'], gr: 0, rx: ['색이 다른 기술을 ', '번 이으면'], mn: ['기술을 직접 ', '번 쓰면'], pf: ['완벽하게 ', '번 빼앗으면'], br: ['친구를 ', '번 빌리면'] };
+/* 돌빛 전리품: 색만 빼고 밝은 돌로. 물건마다 한 번만 만든다 */
+const ACS = {}, acStone = n => { const [im, r] = PT(n); return ACS[n] && ACS[n].im === im ? ACS[n] : (ACS[n] = Object.assign(mk(r[2], r[3], g => { const d = () => g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); d(); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, r[2], r[3]); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .42; g.fillStyle = '#c9d2e6'; g.fillRect(0, 0, r[2], r[3]); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; d(); }), { im })); };
+function acPic(k, X, Y, s, st) {   /* Y 는 물건의 발 */
+  if (k === 'fr' || k === 'au') { const L = ownL(), id = k === 'au' ? L.find(v => isAu(v)) || L[0] || 'slime' : L.filter(v => !isAu(v)).sort((a, b) => rank(b) - rank(a))[0] || L[0] || 'gobl'; x.save(); if (st) x.globalAlpha = .5; ghost(id, X, Y - 10, s * .88, -1, st ? 0 : UI.t, 1, 1, k === 'au' ? 1 : 0, 1); x.restore(); x.globalAlpha = 1; return; }
+  if (!st) return ic(ACI[k], X, Y - s * .5, s); const c = acStone(ACI[k]), q = s / Math.max(c.width, c.height); x.drawImage(c, X - c.width * q / 2, Y - s * .5 - c.height * q / 2, c.width * q, c.height * q);
+}
+/* 긴 화면에서는 선반 사이의 휘장만 늘린다: 둥근 창과 선반과 글 자리는 찌그러지지 않고, 전리품은 그만큼 커진다. [그림 줄, 남는 높이의 몫] */
+const ACR = [[0, 345, 0], [345, 540, .25], [540, 668, 0], [668, 808, .27], [808, 956, 0], [956, 1088, .27], [1088, 1250, 0], [1250, 1294, .05], [1294, 1536, .16]];
+function acRoom() {
+  if (window.__REC) __REC.push(['room', 'ach', RMS.ach]); const k = Math.max(.66, Math.min((W - 20) / 1000, (H + 14) / 1536)), ex = Math.max(0, H + 8 - 1536 * k), ox = (W - 1024 * k) / 2, im = rmImg(RMS.ach), P_ = []; let y = 0;
+  x.fillStyle = RMC[RMS.ach]; x.fillRect(0, 0, W, H); for (const [a, b, q] of ACR) { const h = (b - a) * k + ex * q; P_.push([a, y, h / (b - a)]); if (im) { x.drawImage(im, 0, a, 1024, b - a, ox, y, 1024 * k, h + 1); if (ox > 0) { const w = Math.min(1024, ox / k + 1); for (const s of [0, 1]) { x.save(); x.translate(s ? ox + 1024 * k - 1 : ox + 1, 0); x.scale(-1, 1); x.drawImage(im, s ? 1024 - w : 0, a, w, b - a, s ? -w * k : 0, y, w * k, h + 1); x.restore(); } } } y += h; }
+  return { k, X: v => ox + v * k, Y: v => { let q = P_[0]; for (const p of P_) if (p[0] <= v) q = p; return q[1] + (v - q[0]) * q[2]; } };
+}
+function scAch(T) {
+  const { X, Y, k } = acRoom(), can = achCan(); HIT = []; tb('전리품 방', W / 2, Math.max(T + 44, Y(184)), 58);
+  ACO.forEach((id, i) => { const [ax, r] = ACP[i], A = ACH.find(a => a[0] === id), t = achT(id), v = achV(id), mx = t >= A[2].length, g = mx ? A[2][A[2].length - 1] : A[2][t], ok = !mx && v >= g, st = !ok && !t, cx = X(ax), fy = Y(ACY[r]), s = Math.min(r === 1 ? 200 : 236, fy - Y([350, 668, 956][r]) - 16) * (r === 1 && k < .8 ? k / .8 : 1), u = cl((UI.t - .2 - i * .05) / .4), gt = UI.acG && UI.acG[0] === id ? UI.t - UI.acG[1] : 9, hop = ok && u < 1 && gt > 1 ? Math.sin(u * Math.PI) * 34 : gt < .4 ? Math.sin(gt / .4 * Math.PI) * 46 : 0, w = (r === 1 ? 232 : 276) * k;
+    shadow(cx, fy - 2, s * .36, .26); at(cx, fy - hop, prS('ac' + id, .92), () => { acPic(id, 0, 0, s, st); });
+    tk(A[1], cx, fy + 40 * k, 34, INK, 'center', w - 12); tk(mx ? '모두 채움' : Math.min(v, g) + ' / ' + g, cx, fy + 78 * k, 31, ok || mx ? GNK : INK, 'center', w - 12);
+    /* 받은 만큼 별이 붙는다: 돌빛(아직) / 제 색과 다이아(받을 것) / 제 색과 별(내 것) */
+    if (t) { const q = gt < .5 ? 1 + 1.1 * (1 - gt / .5) : 1; at(Math.max(66, cx - s * .36), fy - 24, q, () => { ic('star', 0, 0, 82); tk('' + t, 0, 5, 36, INK, 'center', 44); }); }
+    if (ok) { const dx = Math.min(cx + s * .34, W - 72), dy = fy - s * .86 - hop; dia(dx - 8, dy, 21); tb('' + (10 + 10 * t), dx + 18, dy + 1, 36, '#fff', 'left', 90); }
+    hit('ac' + id, cx - w / 2, fy - s, w, s + 92 * k, () => { if (ok) { UI.acG = [id, UI.t]; UI.acT = ''; return achGet(id); } snd('tap', .3); const q = ACH2[id]; UI.acT = mx ? '이 전리품은 다 채웠어요' : q ? q[0] + g + q[1] + ' 다이아 ' + (10 + 10 * t) + '개' : GR[g].n + ' 장비를 얻으면 다이아 ' + (10 + 10 * t) + '개'; }); });
+  const by = H - 170; tb(UI.acT || (can ? '다이아가 뜬 것을 눌러 받아요' : '전리품을 누르면 무엇을 하면 되는지 알려 줘요'), W / 2, by - 40, 34, UI.acT ? '#fff' : YE, 'center', W - 60);
+  bt('k1', can ? 'red' : 'gray', W / 2 - 330, by, 316, 128, '모두 받기', achAll, { z: 44, pulse: can }); bt('k0', 'gray', W / 2 + 14, by, 316, 128, '닫기', () => { UI.s = 'tips'; UI.t = 9; UI.acT = ''; snd('tap', .3); }, { z: 44 });
+}
 /* ── 창들 ── */
 function growSheets() {
   if (UI.s === 'tips') scTips(Math.max(18, H * .012));
@@ -87,7 +117,5 @@ function growSheets() {
       sl('row', X + 30, Y + 622, w - 60, 96); tl(KTIP[k], W / 2, Y + 670, 30, '#fff', 'center', w - 110);
     }, [['닫기', 'blue', () => { UI.s = ''; snd('tap', .3); }], ['이대로 맞추기', 'red', () => gdFit(st), 1]]);
   }
-  if (UI.s === 'ach') { const rh = Math.min(108, Math.floor((H - 470) / ACH.length)); sheet('업적', 300 + ACH.length * rh, (X, Y, w) => {
-    ACH.forEach(([k, n, T], i) => { const t = achT(k), v = achV(k), mx = t >= T.length, g = mx ? T[T.length - 1] : T[t], ok = !mx && v >= g, y = Y - 6 + i * rh; sl('row', X + 20, y, w - 40, 86); tb(n, X + 48, y + 43, 32, '#fff', 'left', 214); pgauge(X + 272, y + 26, 158, 34, Math.min(v, g), g, '#ffe88a', '#ffb31f'); tb(mx ? '모두 받음' : Math.min(v, g) + ' / ' + g, X + 351, y + 44, 29, '#fff', 'center', 136); if (!mx) { dia(X + 468, y + 42, 16); tb('' + (10 + 10 * t), X + 490, y + 43, 30, '#bff2ff', 'left', 50); bt('ac' + k, ok ? 'red' : 'gray', X + w - 184, y + 8, 150, 70, ok ? '받기' : '아직', () => achGet(k), { z: 28, pulse: ok }); } });
-  }, [['닫기', 'blue', () => { UI.s = 'tips'; UI.t = 9; snd('tap', .3); }], ['모두 받기', achCan() ? 'red' : 'gray', achAll, achCan()]]); }
+  if (UI.s === 'ach') scAch(Math.max(18, H * .012));
 }
