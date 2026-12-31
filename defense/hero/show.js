@@ -94,7 +94,7 @@ function shVol(m, n, k) { if (!shOk()) return; shGo(m); const id = m.id, d = SHM
 
 /* ── 빼앗은 뒤: 내 편이 쓰는 같은 기술(챗GPT와 정함 「빼앗으면 같은 기술의 방향과 표식만 바뀐다」) ──
    맞는 때는 전(steal.js msk)의 셈과 똑같이 둔다: 그림만 바뀌고 세기와 빠르기는 그대로 */
-const shTm = { drop: (q, t, o) => q * .06 + .3, moon: (q, t, o) => .06 + Math.abs(t.X - o.X) / 2000, lance: q => q * .06 + .24, quake: () => .3, row: (q, t, o) => .1 + Math.abs(t.X - o.X) / 1900, arc: q => q * .06, bolt: q => q * .06 };
+const shTm = { drop: (q, t, o) => q * .06 + .3, moon: (q, t, o) => .06 + Math.abs(t.X - (o.tX ?? o.X)) / 2000, lance: q => q * .06 + .24, quake: () => .3, row: (q, t, o) => .1 + Math.abs(t.X - (o.tX ?? o.X)) / 1900, arc: q => q * .06, bolt: q => q * .06 };
 function shMate(id, o, T, hit, big) {
   const d = SHM_[id], f = MS[id][1], tm = shTm[f], mx = f === 'lance' ? 6 : f === 'arc' || f === 'bolt' ? 7 : 99, y0 = o.Y - o.h * .55, dr = T[0].X < o.X ? -1 : 1; shine(d.c, o.X, y0, o.h * .8, .35); snd(['ice', 'ice', 'boom', 'bolt', 'swing', 'swing', 'swing', 'boom', 'boom', 'bolt', 'ice', 'swing'][d.pj], .36);
   T.slice(0, mx).forEach((t, q) => { const L = tm(q, t, o), top = f === 'drop' || f === 'bolt'; if (q < 4 && L > .05) FX.push({ k: 'fly', i: d.pj, c: d.c, wat: d.pj === 0 ? 1 : 0, fall: top ? 1 : 0, X0: top ? t.X - 190 : o.X, Y0: top ? t.Y - 820 : y0, X1: t.X, Y1: t.Y - t.h * .45, w: 130 * big, sp: d.pj === 8 || d.pj === 5 ? 11 : 0, l: Math.max(.12, L), m: Math.max(.12, L) });
