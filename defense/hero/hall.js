@@ -185,7 +185,7 @@ function scKeep(T) {
   if (0) { tb('찾은 보물 ' + tpN() + ' / 20', W / 2, Y(150), 46, YE, 'center', W - 60); tb('지금 방치 금화 +' + tpSets() * 5 + '%', W / 2, Y(204), 34, '#fff', 'center', W - 60); } else { tb('찾은 보물 ' + tpN() + ' / 20', W - 30, T + 144, 38, YE, 'right', 380); tb('지금 방치 금화 +' + tpSets() * 5 + '%', W - 30, T + 190, 30, '#fff', 'right', 380); }
   signs('kl', RG.slice(0, 5).map((r, i) => [i, r.n]), l, N - 92, i => { UI.kl = i; }, { h: 80, low: 1, z: 31 });
 }
-const KBG = {}, keepBg = l => { const n = RG[l].bg; if (IM[n]) return IM[n]; if (!KBG[n]) { KBG[n] = new Image(); KBG[n].src = 'art/' + n + '.jpg' + VER; } return KBG[n].complete && KBG[n].naturalWidth ? KBG[n] : null; };
+const KBG = {}, keepBg = l => { const n = RG[l].bg; if (IM[n]) return IM[n]; if (!KBG[n]) { KBG[n] = new Image(); KBG[n].src = 'art/' + n + '.jpg' + AQ(n + '.jpg'); } return KBG[n].complete && KBG[n].naturalWidth ? KBG[n] : null; };
 
 /* ── 군단 지배자와 천상의 군주: 두 왕좌의 방 ── */
 /* 63판: 비싼 상품은 상점의 작은 칸이 아니라 그 왕의 알현실에서 하나씩 본다(12-28 14:58 대표님 「게임 ui 이정도면 유료맞는거니」. 챗GPT: 그 값만큼 특별해 보이지 않는다, 그림 위에 설명이 겹친다) */

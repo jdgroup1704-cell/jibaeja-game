@@ -88,7 +88,7 @@ const twDraw = {
 };
 /* 층 자리 */
 function twLay() { let y = 0; TW.F = TWN.map(([k]) => { const h = TWHT[k](), o = { k, y, h }; y += h + 26; return o; }); TW.max = Math.max(0, y - 8 - (twBot() - twTop(Math.max(16, H * .012)))); }
-const twGo = (k, now) => { twLay(); const f = TW.F.find(q => q.k === k), y = Math.min(TW.max, f.y + (k === 'skin' && UI.lk ? 1480 * TK : 0)); TW.v = 0; if (now) { TW.y = y; TW.to = null; } else TW.to = y; TW.cur = k; };
+const twGo = (k, now) => { twLay(); const f = TW.F.find(q => q.k === k), y = Math.min(TW.max, f.y + (k === 'skin' && UI.lk ? 1480 * TK : k === 'pull' ? Math.max(0, 992 - (twBot() - 14 - twTop(Math.max(16, H * .012)))) : 0)); TW.v = 0; if (now) { TW.y = y; TW.to = null; } else TW.to = y; TW.cur = k; };
 /* 다른 화면이 상점의 어느 칸을 열라고 했는지 */
 const twSig = () => [UI.sh, UI.pg, UI.lk].join(), twWant = () => UI.sh === 0 ? 'pull' : UI.sh === 4 ? 'day' : UI.sh === 5 ? 'pass' : UI.sh === 2 ? 'dia' : UI.sh === 3 ? 'skin' : UI.pg === 6 ? 'gear' : UI.pg === 7 ? 'grow' : 'in';
 const twSet = k => { [UI.sh, UI.pg] = { in: [1, 5], day: [4, 5], pull: [0, 5], gear: [1, 6], grow: [1, 7], pass: [5, 5], dia: [2, 5], skin: [3, 5] }[k]; TW.sig = twSig(); };

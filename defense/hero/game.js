@@ -10,7 +10,21 @@ const sX = X => W / 2 + (X - CX) * BS, inX = (X, m = 70) => cl(X, CX - (W / 2 - 
 addEventListener('resize', () => size()); size();
 const IM = {}; let M, MB, ready = false, loaded = 0; const rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = p => { p = cl(p); return p * p * (3 - 2 * p); }, pick = a => a[Math.random() * a.length | 0];
 const fmt = n => n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e5 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
-const VER = (document.currentScript.src.match(/\?v=\d+(&r=\d+)?/) || [''])[0], RT = t => VER + (t ? (VER ? '&' : '?') + 'r=' + t : ''), load = (k, u, t = 0) => new Promise((r, j) => { const i = new Image(); let done = 0; const bad = () => { if (done) return; done = 1; clearTimeout(w); t > 5 ? j() : setTimeout(() => load(k, u, t + 1).then(r, j), 300 + 700 * t); }, w = setTimeout(bad, 12000 + 6000 * t); i.onload = () => { if (done) return; done = 1; clearTimeout(w); if (!IM[k]) loaded++; IM[k] = i; r(); }; i.onerror = bad; i.src = u + RT(t); });
+const VER = (document.currentScript.src.match(/\?v=\d+(&r=\d+)?/) || [''])[0], RT = t => VER + (t ? (VER ? '&' : '?') + 'r=' + t : '');
+/* 87판(느린 회선): 전에는 그림마다 12초를 재서, 잘 오고 있는 그림도 다른 주소로 처음부터 다시 불렀다(3Mbps 에서 111초, 받은 40.8MB 가운데 29.3MB 가 헛것).
+   이제 받은 양을 실제로 센다. 한 글자도 안 온 지 12초면 그 줄을 끊고 그 파일만 다시 부른다. 한꺼번에 여섯, 나중에 써도 되는 것(lo)은 넷까지만 불러 방을 열 때 쓸 그림이 먼저 온다 */
+const AQ = (u, k = 0) => { const h = typeof AH !== 'undefined' && AH[u.split('/').pop()]; return (h ? '?h=' + h : VER) + (k ? (h || VER ? '&' : '?') + 'r=' + k : ''); };
+const IMQ = { q: [], a: new Set(), lo: 0, t: 0, STL: 12 };
+function iqGo() { for (let i = 0; i < IMQ.q.length && IMQ.a.size < 6;) { const j = IMQ.q[i]; if (j.lo && IMQ.lo > 3) { i++; continue; } IMQ.q.splice(i, 1); IMQ.a.add(j); IMQ.lo += j.lo; j.go(); } }
+function iqTick() { const n = performance.now(), d = Math.min(3, (n - IMQ.t) / 1000); IMQ.t = n; let m = 99; for (const j of IMQ.a) if (j.r) { j.s += d; m = Math.min(m, j.s); } for (const j of [...IMQ.a]) if (j.r && j.s > (m < 4 ? IMQ.STL : IMQ.STL + 5) * Math.min(4, 1 << j.cut)) { j.cut++; j.again(0); } }
+setInterval(iqTick, 1000);
+const imGet = (u, lo = 0) => new Promise((ok, no) => { const j = { u, lo: lo ? 1 : 0, s: 0, p: 0, k: 0, cut: 0, r: null }, end = () => { IMQ.a.delete(j); IMQ.lo -= j.lo; iqGo(); };
+  j.again = w => { const r = j.r; j.r = null; if (r) { r.onload = r.onerror = r.onprogress = null; r.abort(); } j.k++; j.p = 0; setTimeout(j.go, w); };
+  j.go = () => { const r = j.r = new XMLHttpRequest(); j.s = 0; r.open('GET', u + AQ(u, j.k)); r.responseType = 'blob'; r.onprogress = e => { j.s = 0; LDT = 0; if (e.lengthComputable && e.total) j.p = e.loaded / e.total; };
+    r.onerror = () => j.again(Math.min(4000, 300 + 700 * j.k)); r.onload = () => { if (r.status !== 200) { if (j.k > 5) { j.r = null; end(); return no(); } return j.again(300 + 700 * j.k); }
+      const i = new Image(), a = URL.createObjectURL(r.response), z = () => setTimeout(() => URL.revokeObjectURL(a), 0); j.r = null; j.p = 1; LDT = 0; i.onload = () => { z(); end(); ok(i); }; i.onerror = () => { z(); if (j.k > 5) { end(); return no(); } j.again(300 + 700 * j.k); }; i.src = a; }; r.send(); };
+  const q = IMQ.q, at = lo ? q.length : q.findIndex(v => v.lo); q.splice(at < 0 ? q.length : at, 0, j); iqGo(); }),
+  load = (k, u, lo = 0) => imGet(u, lo).then(i => { if (!IM[k]) loaded++; IM[k] = i; });
 const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
 let WH = {}, GOLDS = null; const MN = ['slime', 'gobl', 'skel', 'bow', 'bat', 'dino', 'knight', 'golem', 'reap', 'spider', 'drag', 'grif', 'garg', 'wolf', 'scorp', 'shroom', 'storm'], BSM = { spider: 1, reap: 1, golem: 1, drag: 1, grif: 1 }, XN = ['x_coin', 'x_king', 'x_shd', 'x_wng', 'fx_ice', 'fx_bolt', 'fx_fire', 'fx_bits', 'a_ice', 'a_bolt', 'a_fire', 'a_run', 'cut', 'big'];
 

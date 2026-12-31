@@ -35,6 +35,23 @@ function v3Menu(T) {
   const y2 = Y + rh * 2 + 26, w2 = W / C_.length; C_.forEach(([id, i, t, d, f], k) => { const X = w2 * (k + .5); at(X, y2, prS(id, .88) * (.7 + .3 * u), () => { ic(i, 0, 0, 92); tb(t, 0, 72, 36, '#d3e6ff', 'center', w2 - 6); }); if (d) dot(X + 40, y2 - 38, 'n'); hit(id, X - w2 / 2 + 4, y2 - 60, w2 - 8, 170, () => { snd('tap', .4); V3H = 0; f(); }); });
   v3Rd('v3c', 'tri', '싸움으로', W / 2, H - 176, 78, 0, () => { V3H = 0; snd('tap', .3); }, 1);
 }
+/* 87판(대표님 12-31 20:10 「너무줄였나? 뭘 해야할지 난 모르겠는데」): 단추는 셋 그대로 두고, 지금 할 일 하나를 말로 적는다. 셈은 32판의 목표(goal.js)를 그대로 쓴다. 누르면 그 일을 하는 곳으로 */
+function nowDo() {
+  const g = gqCur(), [k, n, , , e, id] = g, v = gqV(g), m = gqN(g); if (gqOk(g)) return { t: '다 했어요! 눌러서 받기', i: 'gift', ok: 1, r: gqG(g), d: g[3] || 0 };
+  /* 금화가 네 번 올릴 만큼 쌓이면 다른 목표보다 강화부터(안내만 따라가는 로봇이 7분 동안 안 세졌다) */ { const q = canUp() && qkK(); if (q && (k === 'st' || k !== 'up' && S.gold >= cost(q) * 4)) return { t: UP[q].n + ' 강화하기', i: { atk: 'i_at', hp: 'i_hp', sk: 'i_sk', crit: 'i_cr' }[q], f: () => drOpen('up') }; } if (k === 'st') { return { t: '싸워서 ' + SN_(n) + (kd(n) === 'B' ? ' 보스' : '') + ' 이기기', i: 'crown', na: 1, f: () => toast('빛나는 적이 나오면 가운데를 눌러 빼앗아요') }; }
+  if (k === 'up') if (canUp()) return { t: '강화 ' + (e || n) + '번 하기', i: 'up', v, m, f: () => drOpen('up') }; { const c = Math.min(...Object.keys(UP).filter(q => upG(q) > 0).map(cost)); return { t: '싸워서 금화 모으는 중', i: 'gold', s: fmt(S.gold) + ' / ' + fmt(c), na: 1, f: () => drOpen('up') }; }
+  if (k === 'sk') return { t: '기술 하나 키우기', i: NVI.skill, f: () => drOpen('skill') };
+  if (k === 'sn') return { t: SKD[id][0] + ' ' + n + '단계까지', i: NVI.skill, v, m, f: gqGo };
+  if (k === 'fr') return { t: MNAME[id] + ' ' + n + '별까지', i: 'dex', v, m, f: gqGo };
+  if (k === 'fast') return { t: '공짜 금화 받기', i: 'gold', f: gqGo };
+  return { t: k === 'pu' ? '장비 10번 뽑기' : '장비 한 번 뽑기', i: NVI.gear, v: k === 'pu' ? v : 0, m: k === 'pu' ? m : 0, f: gqGo };
+}
+function nowRow(Y) {
+  if (S.best < 2 || G.cut || gqBusy() || G.st === 'win') return; const o = nowDo(), h = 92, z = 40; x.font = z + 'px B,G'; const t = o.t, w = Math.min(W - 60, Math.max(470, x.measureText(t).width + (o.s ? 170 + x.measureText(o.s).width : o.m ? 330 : o.ok ? 350 : 200))), X = W / 2 - w / 2;
+  at(W / 2, Y, PR === 'now' ? .95 : o.ok ? 1 + .025 * Math.sin(UI.t * 6) : 1, () => { x.translate(-w / 2, 0); sl(o.ok ? 'yel' : 'pill', 0, -h / 2, w, h); if (o.i === 'dex') x.drawImage(icon(gqCur()[5]), 22, -40, 80, 80); else ic(o.i, 62, -2, 84); let r = w - 34; if (o.ok) { const s_ = '+' + gqF(o.r); x.font = '38px B,G'; tb(s_, r, 0, 38, YE, 'right'); r -= x.measureText(s_).width + 30; ic('gold', r, 0, 46); r -= 30; } else { if (!o.na) { ic('arr', r - 14, 0, 40); r -= 52; } if (o.m || o.s) { const s_ = o.s || o.v + '/' + o.m; x.font = '36px B,G'; tb(s_, r, 0, 36, YE, 'right'); r -= x.measureText(s_).width + 14; } } tb(t, 114, 0, z, '#fff', 'left', r - 114); if (!o.ok) tb('지금 할 일', 34, -h / 2 - 9, 32, YE, 'left', 200); });
+  HIT.push([X, Y - h / 2 - 6, w, h + 12, () => { if (o.ok) return gqGet(0); plog('p', (S.goal || {}).i || 0); snd('tap', .4); o.f(); }, 'now', 1]);
+  if (!o.ok && S.best <= 3 && (S.qkN || 0) + upT() < 3 && canUp()) gqTri(W / 2, Y - 56, Math.abs(Math.sin(UI.t * 6)) * 14);
+}
 /* 옛 줄(목표, 저절로 받기)은 화면 밖에서 돌려 셈만 살린다 */
 function v3Off(f) { const n = HIT.length; x.save(); x.beginPath(); x.rect(0, 0, 0, 0); x.clip(); x.translate(4000, 0); try { f(); } finally { x.restore(); HIT.length = n; } }
 /* 싸움터를 화면 가운데로, 크기는 10% 아래로 */
@@ -46,6 +63,7 @@ function v3Off(f) { const n = HIT.length; x.save(); x.beginPath(); x.rect(0, 0, 
     if (DR && !UI.p && !UI.s && !V3H) { drHud(T); lootHud(); wkHud(T, H); gotHud(); swuHud(); mateHud(); return; }
     const Y0 = H - 176; clawB(W / 2, Y0, 116); stealBtn(Y0 + 114); const up = qkL().some(q => S.gold >= cost(q));
     v3Rd('v3u', 'up', '키우기', 142, Y0 + 18, 70, drDot(), () => { snd('tap', .4); drOpen('up'); }, up); if (up) tb('▲', 196, Y0 - 30, 46, '#7dff8e'); v3Rd('v3m', 'quest', '메뉴', W - 142, Y0 + 18, 70, NAV().some(n => n[2]) || wyAsk(), () => { snd('tap', .4); V3H = 1; V3L = UI.t; });
+    if (!S.fm && !UI.s) nowRow(Y0 - 206); /* 창이 떠 있을 때는 비치지 않게 */
     if (S.fm) { /* 졌을 때 돌아가 모으는 중: 다시 도전하는 단추가 없으면 앞으로 못 나간다 */ const st = S.best, ok = C.pw >= recS(st), y = Y0 - 296; if (wkCan()) { bt('wkg', 'red', 40, y, 300, 96, '약점 훔치기', wkGo, { z: 38, pulse: 1 }); } else bt('how', 'blue', 40, y, 260, 96, '세지는 길', () => { snd('tap', .4); open('lose'); }, { z: 38 }); bt('chl', ok ? 'red' : 'gray', W - 340, y, 300, 96, SN_(st) + ' 도전', () => { plog('c', st); S.fm = 0; S.nofw = 0; snd('tap', .5); huntNext(); UI.p = ''; }, { z: 40, pulse: ok }); }
     lootHud(); growHud(); wkHud(T, Y0 + 114); gotHud(); swuHud(); mateHud(); foeHud(T); qyHud(T); nmHud(T); if (V3H && !UI.p && !UI.s) v3Menu(T);
   };
