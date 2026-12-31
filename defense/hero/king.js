@@ -31,7 +31,7 @@ function kgT(m, dt) {
 /* 빼앗기: 삼킨 금화를 토한다. 직접 누르면 훨씬 많이(보이기만), 완벽하면 더 */
 function kgSpit(m, au) {
   const s = m.sig; if (!s) return; const pf = !au && s.L - s.t <= PERF; m.sig = null; S[au ? 'stA' : 'stM'] = (S[au ? 'stA' : 'stM'] || 0) + 1; if (!au) { PLR += s.t; PLRN++; } G.steal++; amGain(au); if (pf) { G.perf++; S.pfN = (S.pfN || 0) + 1; }
-  const n = au ? 12 : pf ? 44 : 30; m.kp = 2; m.kpt = au ? .4 : .55; m.khop = 0; G.cx = G.t + 1; P.dir = 1; P.act = { k: 'c', tg: m, ph: 'cut', hit: 1 }; P.an = 'slash'; P.f = 14; P.ft = 0; P.jy = 0; /* 벌린 입이 보이게 한 걸음 떨어져 벤다 */ P.X = Math.max(190, m.X + m.kx - 186 * KGH * m.kz / 351 - 170); P.Y = m.Y + 5;
+  const n = au ? 12 : pf ? 44 : 30; m.kp = 2; m.kpt = au ? .4 : .55; m.khop = 0; G.cx = G.t + 1; P.dir = 1; P.act = { k: 'c', tg: m, ph: 'cut', hit: 1 }; P.an = 'slash'; P.f = felOn() ? 15 : 14; P.ft = felOn() ? -SD[14] : 0; if (felOn()) felMoon(0); P.jy = 0; /* 벌린 입이 보이게 한 걸음 떨어져 벤다 */ P.X = Math.max(190, m.X + m.kx - 186 * KGH * m.kz / 351 - 170); P.Y = m.Y + 5;
   say(pf ? '완벽!' : '빼앗았다!', .75, pf ? '#ffe14a' : '#fff', pf ? 1.15 : 1); G.shake = Math.max(G.shake, au ? 12 : pf ? 34 : 24); G.stop = Math.max(G.stop || 0, au ? .04 : .1); snd('big', .5, 1.2); buzz(au ? 10 : 35);
   for (let i = 0; i < 6; i++) later(.03 + i * .06, () => { if (m.hp > 0 || i < 2) kgCoin(m.X + m.kx - m.h * .42, m.Y - m.h * .34, Math.round(n / 6), [-820, -240], [-620, 60], 25); snd('coin', .2, 1 + i * .06); });
   dmg(m, m.max * (au ? .06 : pf ? .3 : .2), 1, 0, 1);

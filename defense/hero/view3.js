@@ -55,7 +55,7 @@ function nowRow(Y) {
 /* 옛 줄(목표, 저절로 받기)은 화면 밖에서 돌려 셈만 살린다 */
 function v3Off(f) { const n = HIT.length; x.save(); x.beginPath(); x.rect(0, 0, 0, 0); x.clip(); x.translate(4000, 0); try { f(); } finally { x.restore(); HIT.length = n; } }
 /* 싸움터를 화면 가운데로, 크기는 10% 아래로 */
-{ const z0 = size; size = function () { z0(); if (V3 && BS0) { BS0L = BS0; BY0L = BY0; BSL = BS0; /* 싸움의 셈(밀려나는 한계, 서는 자리)은 크게 보이기 전의 너비로: 크게만 했더니 뒤 관문 승률이 64.9 → 52.3% */ BS0 *= V3Z; BS = BS0; BYA += H * V3D; BY = BY0 = BYA - 884 * BS; } }; size(); }
+{ const z0 = size; size = function () { z0(); if (V3 && BS0) { BS0L = BS0; BY0L = BY0; BSL = BS0; /* 싸움의 셈(밀려나는 한계, 서는 자리)은 크게 보이기 전의 너비로: 크게만 했더니 뒤 관문 승률이 64.9 → 52.3% */ BS0 *= V3Z; BS = BS0; BYA += H * (H < 1600 ? V3D * .35 : V3D); BY = BY0 = BYA - 884 * BS; } }; size(); }
 {
   const h0 = hud; hud = function () {
     if (!v3()) return h0(); x.setTransform(K, 0, 0, K, 0, 0); HIT = []; const T = Math.max(16, H * .012), by = H - 150 + 0; if (G.st === 'win' || UI.s === 'win') return; qyVeil(); if (!UI.p && !UI.s) v3Off(() => { gqHud(by); topBar(T); });
@@ -71,7 +71,7 @@ function v3Off(f) { const n = HIT.length; x.save(); x.beginPath(); x.rect(0, 0, 
   /* 다시 넓어질 때도 같은 자리 */
   const n0 = nav; nav = function () { if (!V3 || !HN()) return n0(); if (v3() && !UI.p) return; if (G.st === 'home' && !UI.p) return n0(); if (CMK > .5) return; x.drawImage(V3N = V3N || mk(IM.navb.width, IM.navb.height, g => { g.globalAlpha = 1; g.drawImage(IM.navb, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(170,222,255,.42)'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }), 0, H - 168, W, 172); sl('rail', -10, H - 184, W + 20, 34); const Y = H - 118; if (UI.p !== 'castle') v3Rd('v3b', 'tri', G.st === 'home' ? '성으로' : '싸움으로', W / 2, Y, 70, 0, () => { snd('tap', .4); UI.p = ''; V3H = 0; DR = ''; }, 1); v3Rd('v3m', 'quest', '메뉴', W - 142, Y + 4, 62, NAV().some(n => n[2]), () => { snd('tap', .4); UI.p = ''; V3H = 1; V3L = UI.t; }); };
   const s0 = hdSay; hdSay = function () { if (V3H) return; s0(); };
-  const u0 = update; update = function (dt) { u0(dt); if (!v3()) return; G.ban = G.ban && MO.some(m => m.boss) ? G.ban : null; G.msg = null; if (G.nc) G.nc = null; FX = FX.filter(f => f.k !== 'ring' && f.k !== 'txt'); G.shake = Math.min(G.shake, 9); G.kx = Math.min(G.kx, 10); if (NUM.length > 2) { const me = NUM.filter(n => n.me), o = NUM.filter(n => !n.me).sort((a, b) => a.t - b.t).slice(0, 2); NUM = [...o, ...me]; } };
+  const u0 = update; update = function (dt) { u0(dt); if (!v3()) return; G.ban = G.ban && MO.some(m => m.boss) ? G.ban : null; G.msg = null; if (G.nc) G.nc = null; FX = FX.filter(f => f.k !== 'ring' && f.k !== 'txt'); G.shake = Math.min(G.shake, 9); G.kx = Math.min(G.kx, 18); if (NUM.length > 3) { const me = NUM.filter(n => n.me), o = NUM.filter(n => !n.me).sort((a, b) => (b.k || 0) - (a.k || 0) || a.t - b.t).slice(0, 3); NUM = [...o, ...me]; } };
 }
 /* 느린 휴대폰 알아서 살피기: 진짜 한 장면 시간을 재서 1.5초 넘게 초당 28장 아래면 칠하는 넓이를 한 단계 줄인다(760 → 600 → 480). 다시 올리지는 않는다(왔다 갔다 하면 더 어지럽다). 다음에 켤 때도 그 크기로 시작한다 */
 let QMA = 0, QMN = 0, QMB = 0; try { QMX = Math.min(760, Math.max(480, +localStorage.getItem('hero_q') || 760)); if (QMX < 760) size(); } catch (e) { }
