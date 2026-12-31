@@ -67,7 +67,7 @@ let RVQ = 0; const rvLoad = () => { if (RVQ || IM.rivals) return; RVQ = 1; load(
 /* 발 가운데를 (X, Y)에, 몸 높이가 h 가 되게 그린다. 모두 왼쪽을 본다 */
 function rvDraw(k, X, Y, h) { rvLoad(); const im = IM.rivals; if (!im) return; const q = RVK[k], r = J.rv[q[2]], z = h * (q[5] > 1 ? 1 : q[5]) / Math.max(q[4], r[3] * .8); x.drawImage(im, r[0], r[1], r[2], r[3], X - r[2] * q[3] * z, Y - r[3] * z, r[2] * z, r[3] * z); }
 function rvHead(k, X, Y, z) { rvLoad(); const im = IM.rivals; if (!im) return; const q = RVK[k], r = J.rv[q[2]], [a, b, w] = q[6]; x.drawImage(im, r[0] + a, r[1] + b, w, w, X, Y, z, z); }
-const RVF = [], rvFace = n => { const k = rvN(n); if (!IM.rivals) { rvLoad(); return 0; } return RVF[k] || (RVF[k] = mk(180, 180, g => { const r = J.rv[RVK[k][2]], [X, Y, w] = RVK[k][6]; g.imageSmoothingQuality = 'high'; g.drawImage(IM.rivals, r[0] + X, r[1] + Y, w, w, 0, 0, 180, 180); })); };
+const RVF = [], rvFace = (n, rk) => { const k = rk === undefined ? rvKd({ name: n }) : rk; /* 85판: 이름이 여섯 인물이면 그 얼굴(달궁 미라가 수염 난 얼굴로 나오던 것) */ if (!IM.rivals) { rvLoad(); return 0; } return RVF[k] || (RVF[k] = mk(180, 180, g => { const r = J.rv[RVK[k][2]], [X, Y, w] = RVK[k][6]; g.imageSmoothingQuality = 'high'; g.drawImage(IM.rivals, r[0] + X, r[1] + Y, w, w, 0, 0, 180, 180); })); };
 /* 싸우는 상대: 숨 쉬고, 뒤로 젖혔다가 앞으로 내지르며 몸을 숙인다 */
 function drawRival(m, ov) {
   const p = m.act ? m.at / 1.25 : 0, s = m.sig, q = s ? s.t / s.L : 0, X = m.X + m.ox + m.kx, ox = m.act ? (-ease((p - .28) / .26) + ease((p - .72) / .28)) * Math.max(0, m.dx - 60) : 0, k = rvKd(G.dun && G.dun.o), h = 330 * RVK[k][5];
