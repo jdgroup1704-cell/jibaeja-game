@@ -13,7 +13,7 @@ function poBack(id, h, dx = 0, a = 1) {
 /* 등급 테: 장비 그림은 그 등급의 테, 나머지는 쓰임새 색 */
 const QF = [0, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9], qfOf = ic_ => /^gx/.test(ic_) ? QF[parseInt(ic_[2])] : ic_ === 1 ? 2 : ic_ === 0 ? 3 : 1;
 /* 테 그림은 날개와 뿔이 밖으로 나온 크기가 달라, 안쪽 칸의 크기를 기준으로 맞춘다 */
-const qfr = (g, X, Y, s) => { const r = J.g8['q' + g], w = s * r[2] / 180, h = s * r[3] / 180; gd('q' + g, X - w / 2, Y + s * .636 - h, w, h); };
+const qfr = (g, X, Y, s, kd) => { if (slotG(g, X, Y, s, kd === undefined ? slK() : kd)) return; const r = J.g8['q' + g], w = s * r[2] / 180, h = s * r[3] / 180; gd('q' + g, X - w / 2, Y + s * .636 - h, w, h); };
 const gxIc = (id, ic_, X, Y, s) => ic_ === 'cape' ? x.drawImage(capeTh(1), X - s * .62, Y - s * .46, s * 1.24, s * .93) : /^gx/.test(ic_) ? ic(gic({ s: (PKG_[id] || [])[3] ? 0 : (PKG_[id] || [])[2] ? PKG_[id][2][0] : 0, e: GXE(), g: 6 }), X, Y, s) : pkIc(ic_, X, Y, s);
 /* 사기 전과 산 뒤의 전투력(장비 상품만). 자주 세지 않게 적어 둔다 */
 const POWC = {}; function poPw(id) { const q = PKG_[id]; if (!q || !SHN[id]) return 0; const k = id + '_' + Math.round(C.pw); if (POWC[k] === undefined) { const A = q[3] || (q[2] || [0, 1, 2, 3, 4, 5, 6, 7]).map(i => [i, pkPw(q[0], [i])[1]]).sort((a, b) => a[1] - b[1]).slice(-q[1]).map(v => v[0]); const [a, b] = pkPw(q[0], A); POWC[k] = b > a * 1.01 ? [a, b] : 0; } return POWC[k]; }

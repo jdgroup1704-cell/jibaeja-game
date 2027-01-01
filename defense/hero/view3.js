@@ -28,6 +28,7 @@ function v3Menu(T) {
   const of_ = OFQ(); if (of_) A.push(['v_of', of_[4] < 0 ? 'p_card' : 'gift', of_[0] === 'a' ? '입어 보기' : of_[1], 1, () => { S.sn.g[of_[0]] = 1; plog('k', [of_[0], 'o']); save(); of_[3](); }]); if (wyAsk()) A.push(['v_wy', 'p_medal', '어떤 기사', 1, () => wyOpen()]);
   if (spOpen()) A.push(['v_sp', 'tri', spI() ? '빠르게 켬' : '빠르게 끔', 0, spTog]);
   if (jobT() && !S.job) A.push(['v_jo', 'sk', '전직', 1, () => pg('job')]); if (evwOn()) A.push(['v_ev', 'n_adv', '이벤트', evwDot(), () => pg('ev')]);
+  if (townMenu(A)) return;   /* 93판: 표가 아니라 마을 그림에서 집을 누른다(frame.js) */
   /* 판 없이: 싸움터를 짙게 가라앉히고 물건 그림을 크게 바로 놓는다(흰 판에 줄 세운 표가 되지 않게) */
   if (UI.t < V3L) V3L = UI.t; const u = ease(cl((UI.t - V3L) / .18)), B = A.slice(0, 8), C_ = A.slice(8), cw = W / 4, rh = Math.min(290, H * .165), Y = H * .3; HIT = []; HIT.push([0, 0, W, H, () => { V3H = 0; snd('tap', .3); }, 'v3x', 1]); x.fillStyle = `rgba(14,24,84,${.88 * u})`; x.fillRect(0, 0, W, H);
   ic('gold', 60, 70, 62); tb(fmt(S.gold), 100, 72, 46, '#fff', 'left', 260); ic('dia9', 400, 70, 56); tb(fmt(S.dia), 438, 72, 46, '#fff', 'left', 220); tb(nick(), W / 2, Y - rh * .92, 40, '#bfe4ff'); tb('전투력 ' + fmt(C.pw), W / 2, Y - rh * .92 + 58, 58, YE);
