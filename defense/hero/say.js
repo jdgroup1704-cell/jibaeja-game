@@ -16,7 +16,7 @@ function saySrv(Y) { if (!(G.srv > 0)) return; const n = Math.ceil(G.srv), l = G
 /* 힘 모으는 중인 둥근 단추: 빈 곳은 가라앉고, 모은 칸만큼 아래부터 푸른빛이 차오른다(처음 본 눈이 모으는 중에도 65점으로 눌린다고 봤다. 챗GPT: 그대로 두는 데 반대). 그림은 발톱 단추 그림 하나를 짙게 물들여 쓴다 */
 let SAYC = null, SAYF = 0; const SAYR = 113, SAYX = 251, SAYY = 187; /* 그림 안 유리알의 한가운데와 반지름을 재서 */
 function sayOrb(X, Y, R) {
-  if (!SAY || !amOn() || amRdy() || sigs().length || G.grd || G.am) { SAYF = amS().g / AMK.n; return; }
+  if (owOn() || !SAY || !amOn() || amRdy() || sigs().length || G.grd || G.am) { SAYF = amS().g / AMK.n; return; }
   const k = R / 150, [im, r] = PT('claw'), f = amS().g / AMK.n; SAYF += (f - SAYF) * .12;
   if (!SAYC || SAYC.im !== im) SAYC = { im, c: mk(r[2], r[3], g => { const z = r[2] / 500; g.beginPath(); g.arc(SAYX * z, SAYY * z, SAYR * z, 0, 7); g.clip(); g.drawImage(im, ...r, 0, 0, r[2], r[3]); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .78; g.fillStyle = '#1a2f7c'; g.fillRect(0, 0, r[2], r[3]); }) };
   const y0 = Y + (SAYY - 176 - SAYR) * k, h = SAYR * 2 * k * (1 - SAYF), w = Math.sin(G.t * 2.4) * 3; if (h < 2) return; x.save(); x.beginPath(); x.moveTo(X - R, y0 - 4); x.lineTo(X + R, y0 - 4); x.lineTo(X + R, y0 + h - w); x.quadraticCurveTo(X, y0 + h + w * 3, X - R, y0 + h + w); x.closePath(); x.clip(); x.drawImage(SAYC.c, X - 249 * k, Y - 176 * k, 500 * k, 381 * k); x.restore();

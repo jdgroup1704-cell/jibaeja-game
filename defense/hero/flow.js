@@ -54,8 +54,8 @@ function flLose() {
 }
 /* 95판: 이긴 기사(칼을 치켜듦)와 진 기사(무릎 꿇고 칼로 버팀)를 새로 그림(드리미나 한 장, kit/kend95.py). 그리는 모습만 바꾸고 자리(P.X, P.Y)는 그대로.
    기본 옷일 때만: 다른 옷이나 망토를 입었으면 그 옷이 벗겨져 보이니 94판의 모습 그대로 */
-const FLK = [[0, 0, 364, 292, 196], [368, 0, 332, 556, 214]], flKn = () => IM.kend && snOn() < 0 && !S.cape;
-function flPose(i, u) { const [a, b, w, h, c] = FLK[i], z = i ? .74 : .59; /* 이긴 순간에만 크게(처음 본 눈: 「이긴 기사의 모습이 작아 기쁨이 약하다」) */ shadow(P.X, P.Y - 1, i ? 86 : 110, .32); x.save(); x.translate(P.X, P.Y + 4); x.scale(z * (1 + .1 * (1 - u)), z * (i ? .86 + .14 * u + .05 * Math.sin(u * Math.PI) : 1.16 - .16 * u)); x.drawImage(IM.kend, a, b, w, h, -c, -h, w, h); x.restore(); }
+const FLK = [[0, 0, 364, 292, 196], [368, 0, 332, 556, 214]], flKn = () => IM.kend && (OWN || snOn() < 0 && !S.cape);
+function flPose(i, u) { const [a, b, w, h, c] = FLK[i], z = i ? .74 : .59; /* 이긴 순간에만 크게(처음 본 눈: 「이긴 기사의 모습이 작아 기쁨이 약하다」) */ shadow(P.X, P.Y - 1, i ? 86 : 110, .32); x.save(); x.translate(P.X, P.Y + 4); x.scale(z * (1 + .1 * (1 - u)), z * (i ? .86 + .14 * u + .05 * Math.sin(u * Math.PI) : 1.16 - .16 * u)); x.drawImage(OWN ? owEnd() : IM.kend, a, b, w, h, -c, -h, w, h); x.restore(); }
 {
   const s1 = start; start = function (...a) { s1(...a); if (!IM.kend && !LDN_.kend && typeof load === 'function') { LDN_.kend = 1; load('kend', 'art/kend.webp', 1).catch(() => { LDN_.kend = 0; }); } };
   const d0 = drawP; drawP = function () {
