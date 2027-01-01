@@ -72,7 +72,7 @@ function scGear(T) {
   EL.forEach((e, i) => { const cx = W / 2 + (i - 1) * 156, cy = sy + 128, n = setN(i); ic('gem' + i, cx - 40, cy, 70); tb(n + '개', cx + 34, n >= 2 ? cy - 16 : cy, 34, n >= 2 ? YE : '#fff', 'center', 76); if (n >= 2) tb('+' + Math.round(setM(n) * 100 - 100) + '%', cx + 34, cy + 20, 29, '#8dff9e', 'center', 76); });
   const by = N - 150, m = mrgN(), up = S.bag.some(g => better(S.eq[g.s], g)); bt('mrg', m ? 'red' : 'gray', 14, by, 262, 134, '', mergeAll, { pulse: m > 0 }); tb('모두 합성', 145, by + 48, 38, '#fff', 'center', 200); tb(m ? '합칠 것 ' + m : '합칠 것 없음', 145, by + 90, 30, m ? YE : '#fff', 'center', 200);
   at(W / 2, by + 40, prS('bag', .93), () => { cIc('p_box', 0, -8, 176); tb('가방 ' + S.bag.length, 0, 84, 40, up ? YE : '#fff'); }); if (up) dot(W / 2 + 70, by - 40, 'g'); hit('bag', W / 2 - 130, by - 60, 260, 200, () => { snd('open', .4); open('bag'); });
-  const on = amgOn(), ax = W - 276; at(ax + 131, by + 67, prS('amg', .95), () => { sl('iron', -127, -56, 254, 112); tk('저절로 합성', 0, -20, 34, INK, 'center', 220); tk(on ? '켜짐' : '꺼짐', 0, 24, 34, on ? GNK : DIK); }); hit('amg', ax, by, 262, 134, amgTog);
+  const on = amgOn(), ax = W - 276; at(ax + 131, by + 67, prS('amg', .95), () => { if (SAY) { sl(on ? 'blue' : 'gray', -131, -60, 262, 120); tb('저절로 합성', 0, -20, 34, '#fff', 'center', 210); tb(on ? '켜짐' : '꺼짐', 0, 22, 34, on ? GRN : '#fff'); return; } sl('iron', -127, -56, 254, 112); tk('저절로 합성', 0, -20, 34, INK, 'center', 220); tk(on ? '켜짐' : '꺼짐', 0, 24, 34, on ? GNK : DIK); }); hit('amg', ax, by, 262, 134, amgTog);
 }
 
 /* ── 기술: 별의 신전. 마법진의 여섯 자리에 끼운 기술, 아래 하늘에 그 원소의 기술 여덟 ── */

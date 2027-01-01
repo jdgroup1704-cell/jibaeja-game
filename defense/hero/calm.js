@@ -28,4 +28,4 @@ const cmLk = i => CMO && !window.NSV && SK[i] && SK[i].id < 0 && i >= slN(), cmR
 /* 노란 세모는 한 번에 하나만 */
 let CMTR = -1; const cmTri = () => { if (!CMO) return 0; if (amRdy() || CMTR === UI.t) return 1; CMTR = UI.t; return 0; };
 /* 버티기의 남은 시간: 막대에 가리지 않게 그 아래에 */
-function cmSrv(T) { if (!CMO || !HN()) return 0; if (G.srv > 0) { sl('pill', W / 2 - 122, T + 190, 244, 76); tb(Math.ceil(G.srv) + '초 버티기', W / 2, T + 227, 40, G.srv < 6 ? YE : '#fff', 'center', 216); } return 1; }
+function cmSrv(T) { if (!CMO || !HN()) return 0; if (SAY) saySrv(T + 227); else if (G.srv > 0) { sl('pill', W / 2 - 122, T + 190, 244, 76); tb(Math.ceil(G.srv) + '초 버티기', W / 2, T + 227, 40, G.srv < 6 ? YE : '#fff', 'center', 216); } return 1; }

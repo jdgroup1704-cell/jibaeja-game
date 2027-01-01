@@ -48,7 +48,8 @@ function nowDo() {
 }
 function nowRow(Y) {
   if (S.best < 2 || G.cut || gqBusy() || G.st === 'win') return; const o = nowDo(), h = 92, z = 40; x.font = z + 'px B,G'; const t = o.t, w = Math.min(W - 60, Math.max(470, x.measureText(t).width + (o.s ? 170 + x.measureText(o.s).width : o.m ? 330 : o.ok ? 350 : 200))), X = W / 2 - w / 2;
-  at(W / 2, Y, PR === 'now' ? .95 : o.ok ? 1 + .025 * Math.sin(UI.t * 6) : 1, () => { x.translate(-w / 2, 0); sl(o.ok ? 'yel' : 'pill', 0, -h / 2, w, h); if (o.i === 'dex') x.drawImage(icon(gqCur()[5]), 22, -40, 80, 80); else ic(o.i, 62, -2, 84); let r = w - 34; if (o.ok) { const s_ = '+' + gqF(o.r); x.font = '38px B,G'; tb(s_, r, 0, 38, YE, 'right'); r -= x.measureText(s_).width + 30; ic('gold', r, 0, 46); r -= 30; } else { if (!o.na) { ic('arr', r - 14, 0, 40); r -= 52; } if (o.m || o.s) { const s_ = o.s || o.v + '/' + o.m; x.font = '36px B,G'; tb(s_, r, 0, 36, YE, 'right'); r -= x.measureText(s_).width + 14; } } tb(t, 114, 0, z, '#fff', 'left', r - 114); if (!o.ok) tb('지금 할 일', 34, -h / 2 - 9, 32, YE, 'left', 200); });
+  if (SAY && amRdy() && sayAm()) return; if (SAY && o.na) return sayNow(o, Y);
+  at(W / 2, Y, PR === 'now' ? .95 : o.ok ? 1 + .025 * Math.sin(UI.t * 6) : 1, () => { x.translate(-w / 2, 0); sl(o.ok ? 'yel' : SAY ? 'blue' : 'pill', 0, -h / 2, w, h); if (o.i === 'dex') x.drawImage(icon(gqCur()[5]), 22, -40, 80, 80); else ic(o.i, 62, -2, 84); let r = w - 34; if (o.ok) { const s_ = '+' + gqF(o.r); x.font = '38px B,G'; tb(s_, r, 0, 38, YE, 'right'); r -= x.measureText(s_).width + 30; ic('gold', r, 0, 46); r -= 30; } else { if (!o.na) { ic('arr', r - 14, 0, 40); r -= 52; } if (o.m || o.s) { const s_ = o.s || o.v + '/' + o.m; x.font = '36px B,G'; tb(s_, r, 0, 36, YE, 'right'); r -= x.measureText(s_).width + 14; } } tb(t, 114, 0, z, '#fff', 'left', r - 114); if (!o.ok) tb('지금 할 일', 34, -h / 2 - 9, 32, YE, 'left', 200); });
   HIT.push([X, Y - h / 2 - 6, w, h + 12, () => { if (o.ok) return gqGet(0); plog('p', (S.goal || {}).i || 0); snd('tap', .4); o.f(); }, 'now', 1]);
   if (!o.ok && S.best <= 3 && (S.qkN || 0) + upT() < 3 && canUp()) gqTri(W / 2, Y - 56, Math.abs(Math.sin(UI.t * 6)) * 14);
 }
@@ -59,9 +60,9 @@ function v3Off(f) { const n = HIT.length; x.save(); x.beginPath(); x.rect(0, 0, 
 {
   const h0 = hud; hud = function () {
     if (!v3()) return h0(); x.setTransform(K, 0, 0, K, 0, 0); HIT = []; const T = Math.max(16, H * .012), by = H - 150 + 0; if (G.st === 'win' || UI.s === 'win') return; qyVeil(); if (!UI.p && !UI.s) v3Off(() => { gqHud(by); topBar(T); });
-    powHit(); if (!V3H || UI.p) { v3Top(T); bossBar(T + 10); } if (G.srv > 0) { sl('pill', W / 2 - 122, T + 220, 244, 76); tb(Math.ceil(G.srv) + '초 버티기', W / 2, T + 257, 40, G.srv < 6 ? YE : '#fff', 'center', 216); }
+    powHit(); if (!V3H || UI.p) { v3Top(T); bossBar(T + 10); } if (SAY) saySrv(T + 246); else if (G.srv > 0) { sl('pill', W / 2 - 122, T + 220, 244, 76); tb(Math.ceil(G.srv) + '초 버티기', W / 2, T + 257, 40, G.srv < 6 ? YE : '#fff', 'center', 216); }
     if (DR && !UI.p && !UI.s && !V3H) { drHud(T); lootHud(); wkHud(T, H); gotHud(); swuHud(); mateHud(); return; }
-    const Y0 = H - 176; clawB(W / 2, Y0, 116); stealBtn(Y0 + 114); const up = qkL().some(q => S.gold >= cost(q));
+    const Y0 = H - 176; clawB(W / 2, Y0, 116); sayOrb(W / 2, Y0, 116); stealBtn(Y0 + 114); const up = qkL().some(q => S.gold >= cost(q));
     v3Rd('v3u', 'up', '키우기', 142, Y0 + 18, 70, drDot(), () => { snd('tap', .4); drOpen('up'); }, up); if (up) tb('▲', 196, Y0 - 30, 46, '#7dff8e'); v3Rd('v3m', 'quest', '메뉴', W - 142, Y0 + 18, 70, NAV().some(n => n[2]) || wyAsk(), () => { snd('tap', .4); V3H = 1; V3L = UI.t; });
     if (!S.fm && !UI.s) nowRow(Y0 - 206); /* 창이 떠 있을 때는 비치지 않게 */
     if (S.fm) { /* 졌을 때 돌아가 모으는 중: 다시 도전하는 단추가 없으면 앞으로 못 나간다 */ const st = S.best, ok = C.pw >= recS(st), y = Y0 - 296; if (wkCan()) { bt('wkg', 'red', 40, y, 300, 96, '약점 훔치기', wkGo, { z: 38, pulse: 1 }); } else bt('how', 'blue', 40, y, 260, 96, '세지는 길', () => { snd('tap', .4); open('lose'); }, { z: 38 }); bt('chl', ok ? 'red' : 'gray', W - 340, y, 300, 96, SN_(st) + ' 도전', () => { plog('c', st); S.fm = 0; S.nofw = 0; snd('tap', .5); huntNext(); UI.p = ''; }, { z: 40, pulse: ok }); }
