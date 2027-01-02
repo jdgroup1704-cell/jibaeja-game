@@ -121,7 +121,7 @@ function cTr(R) {
   tb(MNAME[TRB()], X(515), Y(957), Math.min(54, 66 * k), YE, 'center', 350 * k); tb(wkLeft(), W - 26, T0 - 143, 36, '#fff', 'right', 330);
   trRack(R, i < 0 ? -1 : i + 1);
   const lo = Y(1452) + 160 > N - 196, y1 = N - (lo ? 184 : 196), y2 = N - (lo ? 144 : 150); if (lo) { x.save(); x.beginPath(); x.rect(0, N - 216, W, H); x.clip(); wallB(N - 344, 560, '#9a7ab8', .2); x.restore(); sl('rail', -10, N - 230, W + 20, 26); } else wallB(Y(1452), 460, '#9a7ab8', .2);   /* 짧은 화면에는 성가퀴 없이 벽만 */ tb('내 점수 ' + fmt(b), W / 2 - 24, y1, 38, '#fff', 'right', 380); tb(i >= 0 ? '지금 ' + (i + 1) + '위' : !CP.rk ? '순위를 재는 중' : b ? '100위 밖' : '아직 참가 전', W / 2 + 24, y1, 38, YE, 'left', 380);
-  tb('월요일 0시에 훈장! 내 훈장 ' + (S.med || 0) + '개, 모든 피해 +' + medPct().toFixed(1) + '% (최대 30%)', W / 2, y2, 32, '#fff', 'center', W - 30);
+  tb('월요일에 적힌 수만큼 훈장! 내 훈장 ' + (S.med || 0) + '개, 모든 피해 +' + medPct().toFixed(1) + '% (최대 30%)', W / 2, y2, 32, '#fff', 'center', W - 30);
   bt('trg', n > 0 ? 'red' : 'gray', W / 2 - 280, N - 114, 560, 108, n > 0 ? '도전하기 ' + n + ' / 3' : '내일 또 만나요', trial, { z: 50, pulse: n > 0 });
 }
 /* 천에 적힌 한 줄: 상자 없이 가는 금으로만 나눈다 */
