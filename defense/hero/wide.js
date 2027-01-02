@@ -18,10 +18,12 @@ function wdNum() {
 }
 function wdIn(f) {
   if (!(WDQ > 0) || WDA) return f(); if (f.wd) wdNum(); const A = [], D = new Set(), by = BY, set = (o, k, v) => { A.push([o, k, o[k]]); o[k] = v; }, sh = Y => wdF(Y) - Y, N_ = NUM.map(n => [n, n.me ? sh(P.Y) : n.m && typeof n.m.Y === 'number' ? sh(n.m.Y) : sh((n.Y || GY) + 170)]);
-  const body = [P, ...MO, ...(P.trail || []), ...(typeof HD !== 'undefined' && HD ? HD : [])], air = [...FX, ...(typeof AR !== 'undefined' && AR ? AR : []), ...(typeof FELB !== 'undefined' ? FELB : []), ...(typeof FELC !== 'undefined' ? FELC : [])];
+  const body = [P, ...MO, ...TN, ...TN.map(o => o.go), ...(typeof AR !== 'undefined' && AR ? AR : []), ...(P.trail || []), ...(typeof HD !== 'undefined' && HD ? HD : [])], air = [...FX, ...(typeof FELB !== 'undefined' ? FELB : []), ...(typeof FELC !== 'undefined' ? FELC : [])];
   for (const o of body) { if (!o || D.has(o)) continue; D.add(o); for (const k of ['Y', 'by']) if (typeof o[k] === 'number') set(o, k, wdF(o[k])); }
   for (const o of air) { if (!o || D.has(o)) continue; D.add(o); for (const k of ['Y', 'Y0', 'Y1']) if (typeof o[k] === 'number') set(o, k, o[k] + sh(o[k] + 90)); }
   for (const [n, d] of N_) if (!D.has(n) && typeof n.Y === 'number') { D.add(n); set(n, 'Y', n.Y + d); if (n.ln === undefined) set(n, 'ln', -1); else if (typeof n.by_ === 'number') set(n, 'by_', n.by_ + sh(P.Y)); }
+  /* 기사가 아랫줄에 있으면 한 줄 더 아래(128)에 서는 친구의 발이 단추 쪽으로 내려갔다: 제가 섰던 자리와 단추 위 가운데 더 낮은 쪽까지만 */ { const L = (H - 590 - (by - wdU_())) / BS; for (const o of TN) if (o.Y0 !== undefined && !o.go && !o.boss && o.Y > L) set(o, 'Y', Math.min(o.Y, Math.max(L, wdF(o.Y0)))); }
+  /* 99판: 돌아선 몬스터(TN)와 막 들어오는 친구의 출발 자리(fy)도. 95판에서 빠뜨려 빼앗는 순간 위로 39점(가장 큰 것 103점) 순간이동했다(kit/hop99.py) */ for (const p of POW) if (typeof p.fy === 'number' && p.in < .6) set(p, 'fy', wdF(p.fy));
   for (const g of GS) set(g, 1, wdF(GY + g[1]) - GY); WDA = 1; WDR = { A, by }; BY = by - wdU_();
   try { return f(); } finally { for (let i = A.length; i--;) { const [o, k, v] = A[i]; o[k] = v; } BY = by; WDA = 0; WDR = null; }
 }

@@ -12,7 +12,7 @@ function sayNow(o, Y) {
   tb('지금 할 일', W / 2, Y - 50, 32, YE); ic(o.i, X + 32, Y, 72); tb(o.t, X + 78, Y, z, '#fff', 'left', W - 120 - b); if (s) tb(s, X + w, Y, z, YE, 'right', 300);
   HIT.push([X - 10, Y - 52, w + 20, 104, () => { plog('p', (S.goal || {}).i || 0); snd('tap', .4); o.f(); }, 'now', 1]);
 }
-function saySrv(Y) { if (!(G.srv > 0)) return; const n = Math.ceil(G.srv), l = G.srv < 6; tb(n + '초 버티기', W / 2, Y, l ? 64 : 56, l ? YE : '#fff', 'center', 420); }
+function saySrv(Y) { if (!(G.srv > 0) || UI.ts && !UI.ts.b && !UI.p && !UI.s) return; /* 99판: 같은 자리에 뜨는 알림(「강화 150번! 선물…」)과 글자가 겹쳤다. 알림이 먼저 */ const n = Math.ceil(G.srv), l = G.srv < 6; tb(n + '초 버티기', W / 2, Y, l ? 64 : 56, l ? YE : '#fff', 'center', 420); }
 /* 힘 모으는 중인 둥근 단추: 빈 곳은 가라앉고, 모은 칸만큼 아래부터 푸른빛이 차오른다(처음 본 눈이 모으는 중에도 65점으로 눌린다고 봤다. 챗GPT: 그대로 두는 데 반대). 그림은 발톱 단추 그림 하나를 짙게 물들여 쓴다 */
 let SAYC = null, SAYF = 0; const SAYR = 113, SAYX = 251, SAYY = 187; /* 그림 안 유리알의 한가운데와 반지름을 재서 */
 function sayOrb(X, Y, R) {
