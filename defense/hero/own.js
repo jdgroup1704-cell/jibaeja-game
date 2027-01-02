@@ -67,9 +67,9 @@ function otDraw(ox, oy, k, ky, t) {
 const otNext = () => { let b = '', v = -1; for (const q in OTL) { if (otLv(q) > 2 || S.best <= 3 && (q === 'ad' || q === 'co')) continue; const f = otFr(q); if (f > v) { v = f; b = q; } } return b; };
 /* 집 이름 아래: 자란 만큼 차는 가는 막대, 곧 자랄 집에는 글 한 줄 */
 /* 곧 자랄 집과 얼마나 남았는지: 집 사이에 띄우면 다른 집과 겹쳐(처음 본 눈) 아래 빈 풀밭에 단추 하나로. 누르면 그 방으로 */
-function otGoal(A, nx, lo) {
-  const q = OTL[nx]; if (!q) return; const a = A.find(v => v[0] === 'v_' + nx), n = Math.max(1, q[otLv(nx) + 3] - otV(nx)), w = 356, h = lo ? 104 : 116, X = 24, Y = H - (lo ? 104 : 126); if (!a) return;
-  at(X + w / 2, Y, prS('otg', .94), () => { sl('blue', -w / 2, -h / 2, w, h); tb(q[2] + n + q[3], 0, -19, 34, '#fff', 'center', w - 70); tb(q[0] + q[1] + ' 커져요', 0, 21, 38, YE, 'center', w - 70); }); hit('otg', X, Y - h / 2, w, h, () => { snd('tap', .4); V3H = 0; a[4](); });
+function otGoal(A, nx, lo, rt) {
+  const q = OTL[nx]; if (!q) return; const a = A.find(v => v[0] === 'v_' + nx), n = Math.max(1, q[otLv(nx) + 3] - otV(nx)), w = rt ? 340 : 356, h = lo ? 104 : 116, X = rt ? W - w - 20 : 24, Y = H - (lo ? 104 : 126); if (!a) return;
+  at(X + w / 2, Y, prS('otg', .94), () => { sl('blue', -w / 2, -h / 2, w, h); tb(q[2] + n + q[3], 0, -19, 34, '#fff', 'center', w - (rt ? 56 : 70)); tb(q[0] + q[1] + ' 커져요', 0, 21, 38, YE, 'center', w - 70); }); hit('otg', X, Y - h / 2, w, h, () => { snd('tap', .4); V3H = 0; a[4](); });
 }
 function otTag(id, cx, cy, t) {
   const k = id.slice(2), q = OTL[k], up = k === 'ad' || k === 'da'; if (!q) return; const l = otLv(k), i = (OTG || []).indexOf(k), y1 = cy + (up ? -66 : 64), X = inX2(cx); if (i >= 0 && t < 3.4) { if (t > .3 + i * .18) tx(q[0] + q[1] + ' 커졌어요!', X, y1, 40, YE); return; } if (l > 2) return; bar(cx - 62, cy + (up ? -60 : 46), 124, 12, otFr(k), otFr(k), '#9ff0ff', '#25a8ee');

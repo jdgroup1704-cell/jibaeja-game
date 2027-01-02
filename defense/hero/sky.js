@@ -33,7 +33,10 @@ function kyBeast(e, mask) {
   const im = kyImg(e), id = e + '_' + mask; if (!im) return null; if (KYC[id]) return KYC[id]; for (const k in KYC) if (k[0] === '' + e) delete KYC[k];
   return KYC[id] = mk(im.width, im.height, g => {
     g.drawImage(im, 0, 0); const w = im.width, h = im.height, d = g.getImageData(0, 0, w, h), D = d.data, P_ = KYP[e], n = P_.length;
-    for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) { const i = (y * w + X) * 4; if (D[i + 3] < 6) continue; let b = 1e9, c = 1e9, q = 0; for (let j = 0; j < n; j++) { const u = X - P_[j][0], v = (y - P_[j][1]) * 1.15, s = u * u + v * v; if (s < b) { c = b; b = s; q = j; } else if (s < c) c = s; } if (mask >> q & 1) continue; const l = (D[i] * .3 + D[i + 1] * .55 + D[i + 2] * .15) / 255, v = l < .2 ? 0 : Math.min(1, .28 + .5 * l); D[i] = 44 + v * 108; D[i + 1] = 26 + v * 84; D[i + 2] = 104 + v * 122; }
+    /* 98판: 가장 가까운 자리로 딱 잘라 칠하니 몸에 네모난 얼룩처럼 보였다. 8점 칸으로 셈한 뒤 번지게 해 물들 듯 바뀐다 */
+    const C = 8, gw = Math.ceil(w / C) + 1, gh = Math.ceil(h / C) + 1; let M = new Float32Array(gw * gh); for (let y = 0; y < gh; y++) for (let X = 0; X < gw; X++) { let b = 1e9, q = 0; for (let j = 0; j < n; j++) { const u = X * C - P_[j][0], v = (y * C - P_[j][1]) * 1.15, s = u * u + v * v; if (s < b) { b = s; q = j; } } M[y * gw + X] = mask >> q & 1 ? 0 : 1; }
+    for (let r = 0; r < 3; r++) for (const hz of [1, 0]) { const o = new Float32Array(gw * gh), R = 4; for (let y = 0; y < gh; y++) for (let X = 0; X < gw; X++) { let a = 0; for (let e = -R; e <= R; e++) a += hz ? M[y * gw + Math.max(0, Math.min(gw - 1, X + e))] : M[Math.max(0, Math.min(gh - 1, y + e)) * gw + X]; o[y * gw + X] = a / (R * 2 + 1); } M = o; }
+    for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) { const i = (y * w + X) * 4; if (D[i + 3] < 6) continue; const gx = X / C, gy = y / C, a0 = gx | 0, b0 = gy | 0, fx_ = gx - a0, fy_ = gy - b0, I = b0 * gw + a0, m = (M[I] * (1 - fx_) + M[I + 1] * fx_) * (1 - fy_) + (M[I + gw] * (1 - fx_) + M[I + gw + 1] * fx_) * fy_; if (m < .01) continue; const r0 = D[i], g0 = D[i + 1], b1 = D[i + 2], l = (D[i] * .3 + D[i + 1] * .55 + D[i + 2] * .15) / 255, v = l < .2 ? 0 : Math.min(1, .28 + .5 * l); D[i] = r0 + (44 + v * 108 - r0) * m; D[i + 1] = g0 + (26 + v * 84 - g0) * m; D[i + 2] = b1 + (104 + v * 122 - b1) * m; }
     g.putImageData(d, 0, 0);
   });
 }
